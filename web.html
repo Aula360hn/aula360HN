@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 360 HN — Cuaderno Docente Digital para Honduras</title>
+    <meta name="description" content="Sistema integral para cualquier docente en Honduras: Personalidad (Asistencia y Conducta), Evaluación SACE, Gestión de Clase, Cursos y Matrícula, Reportes, SART, Bitácoras y Herramientas.">
+    <link rel="icon" type="image/png" href="logo-192.png">
+    <link rel="apple-touch-icon" href="logo-192.png">
+    <link rel="stylesheet" href="assets/fonts/outfit.css">
+    <script src="lucide.min.js" defer></script>
+    <style>
+        :root {
+            --navy: #0a1f44;
+            --hero-1: #0b2d48;
+            --hero-2: #0f4466;
+            --hero-3: #0d5b7c;
+            --primary: #003399;
+            --primary-2: #0b4fa3;
+            --teal: #008ca8;
+            --emerald: #059669;
+            --amber: #ff7a00;
+            --ink: #0f172a;
+            --slate: #475569;
+            --muted: #64748b;
+            --bg: #ffffff;
+            --soft: #f8fafc;
+            --border: #e2e8f0;
+            --radius: 20px;
+            --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 14px 36px rgba(10, 31, 68, 0.09);
+            --shadow-lg: 0 26px 64px rgba(7, 25, 54, 0.28);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--ink);
+            background: var(--bg);
+            line-height: 1.55;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; }
+
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* Announcement strip */
+        .promo-strip {
+            background: linear-gradient(90deg, #071936 0%, #0b4fa3 55%, #008ca8 100%);
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-align: center;
+            padding: 8px 14px;
+        }
+        .promo-strip strong { color: #fde68a; }
+
+        /* Navbar */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+        }
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+            gap: 14px;
+        }
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 900;
+            font-size: 19px;
+            letter-spacing: -0.02em;
+            color: var(--navy);
+            flex-shrink: 0;
+        }
+        .brand img {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            box-shadow: 0 4px 12px rgba(0, 51, 153, 0.18);
+        }
+        .brand-tag {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--primary-2);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--slate);
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 13px;
+            font-weight: 800;
+            font-size: 14px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+            white-space: nowrap;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 60%, var(--teal) 100%);
+            color: #ffffff;
+            box-shadow: 0 10px 24px rgba(0, 51, 153, 0.24);
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0, 51, 153, 0.32); }
+        .btn-amber {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff8a00 100%);
+            color: #ffffff;
+            box-shadow: 0 10px 24px rgba(255, 107, 0, 0.3);
+        }
+        .btn-amber:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(255, 107, 0, 0.4); }
+        .btn-outline {
+            background: #ffffff;
+            color: var(--ink);
+            border-color: #cbd5e1;
+        }
+        .btn-outline:hover { background: var(--soft); border-color: #94a3b8; }
+        .btn-lg { padding: 13px 22px; font-size: 15px; border-radius: 14px; }
+
+        .mobile-menu-btn {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--ink);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .mobile-drawer {
+            display: none;
+            border-top: 1px solid var(--border);
+            background: #ffffff;
+            padding: 14px 20px 18px;
+        }
+        .mobile-drawer.open { display: block; }
+        .mobile-drawer a.m-link {
+            display: block;
+            padding: 10px 4px;
+            font-weight: 700;
+            color: var(--ink);
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .mobile-drawer .m-ctas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        /* HERO */
+        .hero {
+            position: relative;
+            padding: 48px 0 56px;
+            background: linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 52%, var(--hero-3) 100%);
+            color: #ffffff;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -140px;
+            right: -120px;
+            width: 440px;
+            height: 440px;
+            border-radius: 50%;
+            border: 52px solid rgba(255, 255, 255, 0.04);
+            pointer-events: none;
+        }
+        .hero-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1.06fr 0.88fr 0.86fr;
+            gap: 24px;
+            align-items: center;
+        }
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #e0f2fe;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+        .hero-pill .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2);
+        }
+        .hero h1 {
+            font-size: clamp(28px, 3.2vw, 41px);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.025em;
+            color: #ffffff;
+            margin-bottom: 14px;
+        }
+        .hero h1 .accent { color: #7dd3fc; }
+        .hero-sub {
+            font-size: 15px;
+            color: #dbeafe;
+            margin-bottom: 18px;
+            line-height: 1.55;
+        }
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #bae6fd;
+        }
+        .hero-meta span { display: inline-flex; align-items: center; gap: 5px; }
+        .hero-meta i { width: 15px; height: 15px; color: #34d399; }
+
+        /* CLEAN UNOBSTRUCTED AMBASSADOR + 3D PALM HOLOGRAM */
+        .hero-ambassador {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 22px;
+            perspective: 1100px;
+        }
+        .amb-frame {
+            position: relative;
+            width: 100%;
+            max-width: 292px;
+            height: 344px;
+            border-radius: 28px;
+            background: #ffffff;
+            padding: 24px 10px 0;
+            box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.22s ease-out, box-shadow 0.25s ease;
+        }
+        .amb-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 74%, rgba(11, 45, 72, 0.14) 100%);
+            pointer-events: none;
+        }
+        .amb-frame img.amb-model {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: 18px 18px 0 0;
+            filter: contrast(1.03) saturate(1.03) brightness(0.99);
+            display: block;
+            transition: transform 0.22s ease-out;
+        }
+
+        /* 3D Hologram projecting from her outstretched right palm (Copilot 3D floating over hand) */
+        .palm-hologram {
+            position: absolute;
+            right: 6px;
+            bottom: 56px;
+            width: 98px;
+            height: 116px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            pointer-events: none;
+            z-index: 4;
+            transform: translateZ(28px);
+            transition: transform 0.22s ease-out;
+        }
+        @keyframes holoFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-7px) scale(1.04); }
+        }
+        @keyframes holoSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes holoBeamPulse {
+            0%, 100% { opacity: 0.52; }
+            50% { opacity: 0.88; }
+        }
+        .holo-orb {
+            position: relative;
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.36) 0%, rgba(16, 185, 129, 0.16) 62%, transparent 74%);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 26px rgba(56, 189, 248, 0.55), 0 0 44px rgba(16, 185, 129, 0.28);
+            animation: holoFloat 3.4s ease-in-out infinite;
+        }
+        .holo-ring {
+            position: absolute;
+            inset: -4px;
+            width: 96px;
+            height: 96px;
+            animation: holoSpin 9s linear infinite;
+        }
+        .holo-orb img {
+            width: 78px;
+            height: 78px;
+            object-fit: contain;
+            background: transparent;
+            padding: 0;
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 14px rgba(16, 185, 129, 0.5));
+            display: block;
+            position: relative;
+            z-index: 2;
+        }
+        .holo-beam {
+            width: 58px;
+            height: 24px;
+            margin-top: -6px;
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.5) 0%, rgba(16, 185, 129, 0.06) 100%);
+            clip-path: polygon(14% 0%, 86% 0%, 62% 100%, 38% 100%);
+            filter: blur(1px);
+            animation: holoBeamPulse 2.6s ease-in-out infinite;
+        }
+
+        /* Subtle 3D interactive tilt on Avatar cards too */
+        .amb-card {
+            transition: transform 0.25s ease-out, box-shadow 0.25s ease;
+            transform-style: preserve-3d;
+        }
+        .amb-photo {
+            position: relative;
+            transition: transform 0.25s ease-out;
+        }
+        .amb-photo.crop-close img {
+            transform: scale(1.16);
+            object-position: 50% 10%;
+        }
+
+        /* Author / Creator Section */
+        .creator-section {
+            background: linear-gradient(135deg, #0b2d48 0%, #0f4466 60%, #0b3a82 100%);
+            color: #ffffff;
+        }
+        .creator-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(186, 230, 253, 0.24);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 26px;
+            padding: 28px;
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 26px;
+            align-items: center;
+            box-shadow: var(--shadow-lg);
+        }
+        .creator-avatar-wrap {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid rgba(125, 211, 252, 0.6);
+            background: radial-gradient(circle, #f8fafc 0%, #dbeafe 100%);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+            margin: 0 auto;
+        }
+        .creator-avatar-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 14%;
+            transform: scale(1.04);
+            display: block;
+        }
+        .creator-body h2 { font-size: clamp(22px, 2.8vw, 30px); font-weight: 900; margin-bottom: 8px; }
+        .creator-body p { font-size: 14.5px; color: #dbeafe; margin-bottom: 14px; max-width: 720px; }
+        .creator-facts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .creator-facts span {
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #f8fafc;
+            padding: 5px 11px;
+            border-radius: 999px;
+        }
+
+        /* FLOATING INTERACTIVE COPILOT DOCK (tours the visitor across the entire landing page) */
+        .copilot-dock {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 950;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            max-width: 310px;
+        }
+        .copilot-bubble {
+            background: #ffffff;
+            color: var(--ink);
+            border: 1.5px solid #bfdbfe;
+            border-radius: 18px 18px 4px 18px;
+            padding: 12px 14px;
+            box-shadow: 0 18px 42px rgba(7, 25, 54, 0.26);
+            font-size: 12.5px;
+            line-height: 1.4;
+            display: none;
+        }
+        .copilot-bubble.open { display: block; animation: previewEnter 0.22s ease; }
+        .cb-b-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+        .cb-b-top strong { font-size: 12px; color: var(--primary); font-weight: 900; }
+        .cb-b-close {
+            border: none;
+            background: #f1f5f9;
+            color: var(--slate);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .cb-b-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 9px;
+        }
+        .cb-chip-btn {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--navy);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .cb-chip-btn.primary { background: var(--amber); border-color: var(--amber); color: #ffffff; }
+        .copilot-fab {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2.5px solid #38bdf8;
+            background: #0a2a3d;
+            padding: 3px;
+            box-shadow: 0 12px 30px rgba(10, 42, 61, 0.42), 0 0 0 4px rgba(56, 189, 248, 0.22);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            overflow: hidden;
+        }
+        .copilot-fab:hover { transform: scale(1.07) translateY(-2px); }
+        .copilot-fab img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+        }
+
+        /* Mobile Sticky Bottom CTA */
+        .mobile-sticky-cta {
+            display: none;
+        }
+        @media (max-width: 720px) {
+            .creator-card { grid-template-columns: 1fr; text-align: center; }
+            .creator-facts { justify-content: center; }
+            .copilot-dock { right: 12px; bottom: 72px; max-width: 270px; }
+            .mobile-sticky-cta {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 900;
+                background: rgba(255, 255, 255, 0.96);
+                backdrop-filter: blur(10px);
+                border-top: 1px solid var(--border);
+                padding: 9px 12px;
+                box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.1);
+            }
+            .mobile-sticky-cta .btn { padding: 9px 10px; font-size: 12.5px; }
+            footer { padding-bottom: 84px; }
+        }
+        .hero-module-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            max-width: 310px;
+        }
+        .hm-pill {
+            background: rgba(10, 31, 68, 0.76);
+            border: 1px solid rgba(125, 211, 252, 0.36);
+            color: #e0f2fe;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .hm-pill:hover { transform: translateY(-1px); background: rgba(11, 79, 163, 0.92); color: #ffffff; }
+        .hm-pill i { width: 13px; height: 13px; color: #34d399; }
+
+        /* Right White CTA Box */
+        .hero-cta-card {
+            background: #ffffff;
+            color: var(--ink);
+            border-radius: 22px;
+            padding: 24px 22px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        .hcc-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .hcc-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            background: #eff6ff;
+            color: var(--primary-2);
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .hero-cta-card h2 {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--navy);
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+        .hcc-list {
+            list-style: none;
+            display: grid;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--slate);
+            margin-bottom: 16px;
+        }
+        .hcc-list li { display: flex; align-items: center; gap: 7px; }
+        .hcc-list li i { width: 15px; height: 15px; color: var(--emerald); flex-shrink: 0; }
+        .hcc-actions { display: grid; gap: 9px; }
+        .hcc-actions .btn { width: 100%; }
+        .hcc-foot {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 11.5px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        /* Metrics bar */
+        .metrics-strip {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 22px 0;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .metric-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: var(--soft);
+            border: 1px solid #eef2f6;
+        }
+        .metric-ico {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #e0ecff;
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .metric-box strong { display: block; font-size: 15.5px; font-weight: 900; color: var(--navy); line-height: 1.15; }
+        .metric-box span { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+        /* Section shared */
+        section { padding: 72px 0; }
+        .section-head {
+            text-align: center;
+            max-width: 760px;
+            margin: 0 auto 38px;
+        }
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--teal);
+            background: #ecfeff;
+            border: 1px solid #bae6fd;
+            padding: 4px 11px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+        .section-head h2 {
+            font-size: clamp(25px, 3.2vw, 37px);
+            font-weight: 900;
+            letter-spacing: -0.025em;
+            color: var(--navy);
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+        .section-head p { color: var(--slate); font-size: 15.5px; }
+
+        /* HIGH-CLARITY 3D PERSPECTIVE DEVICE SHOWCASE */
+        .devices-section { background: var(--soft); border-bottom: 1px solid var(--border); }
+        .device-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+        .dev-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--slate);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .dev-btn i { width: 15px; height: 15px; }
+        .dev-btn:hover { border-color: #94a3b8; color: var(--ink); }
+        .dev-btn.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+
+        .stage-grid-3d {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+            align-items: stretch;
+        }
+        .stage-grid-3d.is-hidden, .stage-single.is-hidden { display: none; }
+
+        .dev3d-card {
+            background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+            border: 1px solid #cbd5e1;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            perspective: 1400px;
+        }
+        .dev3d-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .dev3d-head strong { font-size: 15.5px; font-weight: 900; color: var(--navy); }
+        .dev3d-zoom-btn {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--primary-2);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 5px 11px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .dev3d-zoom-btn:hover { background: #dbeafe; }
+
+        .frame-3d {
+            position: relative;
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .frame-3d.tilt-left { transform: rotateY(7deg) rotateX(2.5deg); }
+        .frame-3d.tilt-right { transform: rotateY(-7deg) rotateX(2.5deg); }
+        .dev3d-card:hover .frame-3d { transform: rotateY(0deg) rotateX(0deg) scale(1.015); }
+
+        .bezel-pc {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 16px 16px 6px 6px;
+            padding: 10px;
+            box-shadow: 0 22px 44px rgba(10, 31, 68, 0.24);
+        }
+        .bezel-pc img, .bezel-laptop img, .bezel-tablet img, .bezel-phone img {
+            width: 100%;
+            display: block;
+            border-radius: 8px;
+            object-fit: cover;
+            object-position: top center;
+        }
+        .bezel-pc img { aspect-ratio: 16 / 9.5; }
+        .pc-foot {
+            width: 96px;
+            height: 22px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 100%);
+            clip-path: polygon(16% 0%, 84% 0%, 100% 100%, 0% 100%);
+        }
+        .pc-base {
+            width: 150px;
+            height: 6px;
+            margin: 0 auto;
+            background: #94a3b8;
+            border-radius: 999px;
+        }
+
+        .bezel-laptop {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 14px 14px 4px 4px;
+            padding: 9px;
+            box-shadow: 0 22px 44px rgba(10, 31, 68, 0.24);
+        }
+        .bezel-laptop img { aspect-ratio: 16 / 9.5; object-position: top left; }
+        .laptop-base {
+            height: 12px;
+            width: 104%;
+            margin-left: -2%;
+            background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+            border-radius: 2px 2px 10px 10px;
+        }
+
+        .bezel-tablet-wrap {
+            display: flex;
+            justify-content: center;
+        }
+        .bezel-tablet {
+            width: 72%;
+            max-width: 340px;
+            background: #1e293b;
+            border: 2px solid #475569;
+            border-radius: 20px;
+            padding: 12px 10px;
+            box-shadow: 0 22px 44px rgba(10, 31, 68, 0.24);
+        }
+        .bezel-tablet img { aspect-ratio: 3 / 3.55; }
+
+        .bezel-phone-wrap {
+            display: flex;
+            justify-content: center;
+        }
+        .bezel-phone {
+            width: 44%;
+            min-width: 196px;
+            max-width: 235px;
+            background: #0f172a;
+            border: 3px solid #334155;
+            border-radius: 28px;
+            padding: 11px 8px;
+            box-shadow: 0 24px 48px rgba(7, 25, 54, 0.32);
+        }
+        .phone-notch {
+            width: 48px;
+            height: 5px;
+            border-radius: 999px;
+            background: #475569;
+            margin: 0 auto 7px;
+        }
+        .bezel-phone img { aspect-ratio: 9 / 18.4; border-radius: 18px; }
+
+        .dev3d-foot {
+            font-size: 12.5px;
+            color: var(--slate);
+            line-height: 1.45;
+        }
+
+        /* Single device spotlight */
+        .stage-single {
+            max-width: 1020px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 26px;
+            box-shadow: var(--shadow-md);
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 26px;
+            align-items: center;
+        }
+        .single-img-wrap {
+            background: #f1f5f9;
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+            cursor: zoom-in;
+        }
+        .single-img-wrap img {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+            display: block;
+        }
+        .single-info h3 { font-size: 22px; font-weight: 900; color: var(--navy); margin: 8px 0; }
+        .single-info p { font-size: 14px; color: var(--slate); margin-bottom: 14px; }
+        .single-info ul { list-style: none; display: grid; gap: 7px; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 18px; }
+        .single-info ul li { display: flex; align-items: center; gap: 7px; }
+        .single-info ul li i { width: 15px; height: 15px; color: var(--emerald); }
+
+        /* Ambassadors Section (clean photorealistic framing, zero text over faces) */
+        .ambassadors-section { background: #ffffff; }
+        .amb-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+        .amb-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            border: 1px solid #cbd5e1;
+            border-radius: 24px;
+            padding: 22px;
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 20px;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+        .amb-photo {
+            width: 180px;
+            height: 228px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 30%, #f1f5f9 0%, #dbeafe 100%);
+            border: 2px solid #ffffff;
+            box-shadow: 0 14px 30px rgba(10, 31, 68, 0.12);
+        }
+        .amb-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            filter: contrast(1.04) saturate(1.03) brightness(0.98);
+            display: block;
+        }
+        .amb-body h3 { font-size: 18px; font-weight: 900; color: var(--navy); margin-bottom: 6px; }
+        .amb-body p { font-size: 13.5px; color: var(--slate); margin-bottom: 12px; }
+        .amb-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .amb-tags span {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: var(--navy);
+        }
+
+        /* CANONICAL 8-CATEGORY MODULES SECTION (Exact App Hierarchy + Real Icons) */
+        .modules-section { background: var(--soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .modules-hierarchy {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+        .mod-group-card {
+            background: #ffffff;
+            border: 1.5px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+        }
+        .mg-head {
+            padding: 18px 20px;
+            background: linear-gradient(135deg, #0b2d48 0%, #0f4466 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .mg-ico {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .mg-ico svg { width: 24px; height: 24px; display: block; }
+        .mg-head-text { min-width: 0; }
+        .mg-order {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #fde68a;
+            margin-bottom: 2px;
+        }
+        .mg-head h3 { font-size: 18px; font-weight: 900; line-height: 1.2; margin-bottom: 4px; }
+        .mg-head p { font-size: 12.5px; color: #dbeafe; line-height: 1.4; }
+        .mg-options {
+            padding: 16px 18px 18px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            flex: 1;
+            align-content: start;
+        }
+        .mg-opt {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 11px;
+            border-radius: 13px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--navy);
+        }
+        .mg-opt-ico {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .mg-opt-ico i, .mg-opt-ico svg { width: 16px; height: 16px; display: block; }
+        .mg-opt small {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--muted);
+            line-height: 1.2;
+        }
+
+        /* 3D COPILOT SHOWCASE BANNER */
+        .copilot-banner {
+            background: radial-gradient(circle at 28% 50%, #0d3349 0%, #092233 70%);
+            color: #ffffff;
+            padding: 36px 0;
+            overflow: hidden;
+        }
+        .cb-wrap {
+            display: grid;
+            grid-template-columns: 0.85fr 1.15fr;
+            gap: 28px;
+            align-items: center;
+        }
+        .cb-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .cb-visual img {
+            width: 100%;
+            max-width: 350px;
+            -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 58%, transparent 96%);
+            mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 58%, transparent 96%);
+            display: block;
+        }
+        .cb-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 900;
+            color: #e0f2fe;
+            margin-bottom: 10px;
+        }
+        .cb-brand img { width: 32px; height: 32px; border-radius: 9px; }
+        .cb-copy h2 {
+            font-size: clamp(26px, 3.3vw, 40px);
+            font-weight: 900;
+            line-height: 1.12;
+            margin-bottom: 10px;
+        }
+        .cb-copy p {
+            font-size: 15.5px;
+            color: #cbd5e1;
+            margin-bottom: 22px;
+            max-width: 560px;
+        }
+        .cb-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+        /* Calculator */
+        .calc-band {
+            background: linear-gradient(135deg, var(--navy) 0%, #0b4fa3 65%, #007994 100%);
+            color: #ffffff;
+        }
+        .calc-wrap {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 28px;
+            align-items: center;
+        }
+        .calc-copy h2 { font-size: clamp(25px, 3vw, 35px); font-weight: 900; line-height: 1.15; margin-bottom: 12px; }
+        .calc-copy p { color: #dbeafe; font-size: 15px; margin-bottom: 18px; }
+        .calc-panel {
+            background: #ffffff;
+            color: var(--ink);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+        }
+        .slider-group { margin-bottom: 16px; }
+        .slider-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13.5px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--navy);
+        }
+        .slider-head span.val { color: var(--primary); }
+        input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+        .calc-result {
+            background: #eff6ff;
+            border: 1.5px solid #bfdbfe;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .calc-result strong { display: block; font-size: 28px; font-weight: 900; color: var(--primary); line-height: 1.05; }
+        .calc-result small { font-size: 12px; font-weight: 700; color: var(--slate); }
+
+        /* Pricing */
+        .pricing { background: var(--soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .plan-card {
+            background: #ffffff;
+            border: 1.5px solid var(--border);
+            border-radius: 22px;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+        .plan-card.popular {
+            border-color: var(--primary);
+            box-shadow: 0 18px 40px rgba(0, 51, 153, 0.14);
+            transform: translateY(-4px);
+        }
+        .plan-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: var(--primary-2);
+            margin-bottom: 10px;
+        }
+        .plan-card.popular .plan-tag { background: var(--amber); color: #ffffff; }
+        .plan-card h3 { font-size: 18px; font-weight: 900; color: var(--navy); }
+        .plan-price { font-size: 32px; font-weight: 900; color: var(--ink); margin: 8px 0 4px; letter-spacing: -0.02em; }
+        .plan-price small { font-size: 13px; font-weight: 700; color: var(--muted); }
+        .plan-note { font-size: 13px; color: var(--slate); }
+        .trial-callout {
+            margin: 22px auto 0;
+            max-width: 780px;
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
+            border-radius: 16px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13.5px;
+        }
+
+        /* FAQ */
+        .faq-list { max-width: 820px; margin: 0 auto; display: grid; gap: 10px; }
+        .faq-item {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: #ffffff;
+            padding: 15px 18px;
+        }
+        .faq-item summary {
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--navy);
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .faq-item p { margin-top: 10px; font-size: 13.5px; color: var(--slate); line-height: 1.55; }
+
+        /* Footer */
+        footer {
+            padding: 40px 0 32px;
+            background: var(--navy);
+            color: #cbd5e1;
+            font-size: 13.5px;
+            text-align: center;
+        }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 14px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .footer-links a:hover { color: #93c5fd; }
+
+        /* Demo Transition Notification Modal + HD Lightbox */
+        .demo-modal-backdrop, .lightbox-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(7, 25, 54, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .demo-modal-backdrop.open, .lightbox-backdrop.open { display: flex; }
+        .demo-modal-card {
+            background: #ffffff;
+            color: var(--ink);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 28px 64px rgba(0, 0, 0, 0.35);
+            border: 1px solid #cbd5e1;
+        }
+        .dm-head {
+            background: linear-gradient(135deg, #0b2d48 0%, #0b4fa3 60%, #008ca8 100%);
+            color: #ffffff;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .dm-head-left { display: flex; align-items: center; gap: 12px; }
+        .dm-head-left img { width: 44px; height: 44px; border-radius: 50%; background: #ffffff; padding: 2px; }
+        .dm-head h3 { font-size: 17px; font-weight: 900; line-height: 1.2; }
+        .dm-head span { font-size: 11.5px; color: #bae6fd; font-weight: 700; }
+        .dm-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .dm-body { padding: 20px 22px; display: grid; gap: 14px; }
+        .dm-alert {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+        .dm-goal {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px 15px;
+            font-size: 13px;
+            color: var(--slate);
+        }
+        .dm-goal strong { display: block; color: var(--navy); font-size: 13.5px; margin-bottom: 5px; }
+        .dm-goal ul { margin-left: 16px; display: grid; gap: 4px; }
+        .dm-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+
+        .lightbox-card {
+            position: relative;
+            max-width: 1060px;
+            max-height: 92vh;
+            background: #0f172a;
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .lightbox-card img {
+            max-width: 100%;
+            max-height: calc(92vh - 68px);
+            border-radius: 10px;
+            object-fit: contain;
+        }
+        .lb-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 800;
+            padding: 0 4px;
+        }
+
+        /* Reveal + Ambient Motion Animations */
+        .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.45s ease; }
+        .reveal.in { opacity: 1; transform: none; }
+
+        @keyframes pulseBeacon {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2); transform: scale(1); }
+            50% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0.05); transform: scale(1.12); }
+        }
+        .hero-pill .dot { animation: pulseBeacon 2.4s ease-in-out infinite; }
+
+        @keyframes floatCopilot {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1.2deg); }
+        }
+        .cb-visual img { animation: floatCopilot 4.2s ease-in-out infinite; will-change: transform; }
+
+        @keyframes ringRotateSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .hero::before { animation: ringRotateSlow 48s linear infinite; }
+
+        @keyframes previewEnter {
+            from { opacity: 0; transform: translateY(8px) scale(0.99); }
+            to { opacity: 1; transform: none; }
+        }
+        .mod-preview-stage.anim { animation: previewEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .hero-pill .dot, .cb-visual img, .hero::before, .mod-preview-stage.anim { animation: none !important; }
+        }
+
+        /* Interactive Module Preview Panel */
+        .mod-preview-panel {
+            background: #ffffff;
+            border: 1.5px solid #bfdbfe;
+            border-radius: 22px;
+            padding: 20px 22px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-md);
+        }
+        .mod-preview-stage {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 22px;
+            align-items: center;
+        }
+        .mp-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--primary-2);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+        .mp-left h3 { font-size: 21px; font-weight: 900; color: var(--navy); margin-bottom: 6px; }
+        .mp-left p { font-size: 14px; color: var(--slate); margin-bottom: 12px; }
+        .mp-points {
+            list-style: none;
+            display: grid;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 14px;
+        }
+        .mp-points li { display: flex; align-items: center; gap: 7px; }
+        .mp-points li i { width: 15px; height: 15px; color: var(--emerald); flex-shrink: 0; }
+        .mp-right {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 10px;
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .mp-right:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+        .mp-right img {
+            width: 100%;
+            max-height: 210px;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: 10px;
+            display: block;
+        }
+        .mp-right-cap {
+            margin-top: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--primary-2);
+        }
+        button.mg-opt {
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+        }
+        button.mg-opt:hover {
+            transform: translateY(-2px);
+            border-color: #93c5fd;
+            background: #f0f9ff;
+            box-shadow: 0 6px 16px rgba(11, 79, 163, 0.08);
+        }
+        button.mg-opt.active {
+            border-color: var(--primary-2);
+            background: #eff6ff;
+            box-shadow: 0 0 0 2px rgba(11, 79, 163, 0.14);
+        }
+
+        @media (max-width: 1060px) {
+            .mod-preview-stage { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 1060px) {
+            .hero-grid { grid-template-columns: 1fr; text-align: left; }
+            .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stage-grid-3d, .modules-hierarchy, .amb-grid, .calc-wrap, .cb-wrap, .stage-single { grid-template-columns: 1fr; }
+            .frame-3d.tilt-left, .frame-3d.tilt-right { transform: none; }
+        }
+        @media (max-width: 720px) {
+            .nav-links, .nav-actions { display: none; }
+            .mobile-menu-btn { display: inline-flex; }
+            .plans-grid, .metrics-grid, .mg-options, .dm-actions { grid-template-columns: 1fr; }
+            .amb-card { grid-template-columns: 1fr; text-align: center; }
+            .amb-photo { margin: 0 auto; }
+            .amb-tags { justify-content: center; }
+            .plan-card.popular { transform: none; }
+            section { padding: 52px 0; }
+            .hero { padding: 34px 0 46px; }
+            .brand-tag { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="promo-strip">
+        Prueba <strong>Aula 360 HN</strong> 14 días gratis sin tarjeta · Funciona sin internet en teléfono, tablet y PC
+    </div>
+
+    <header class="nav">
+        <div class="container nav-inner">
+            <a href="#inicio" class="brand">
+                <img src="logo-192.png" alt="Aula 360 HN">
+                <span>Aula 360 HN</span>
+                <span class="brand-tag">Honduras</span>
+            </a>
+            <nav class="nav-links" aria-label="Navegación principal">
+                <a href="#vistas-reales">En acción</a>
+                <a href="#modulos">Módulos</a>
+                <a href="#ahorro">Tiempo ahorrado</a>
+                <a href="#planes">Planes</a>
+                <a href="#preguntas">Preguntas</a>
+            </nav>
+            <div class="nav-actions">
+                <button type="button" class="btn btn-outline js-open-demo">Probar Demo</button>
+                <a href="aula360.html" class="btn btn-primary">Abrir App</a>
+            </div>
+            <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú" aria-expanded="false">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+        <div class="mobile-drawer" id="mobile-drawer">
+            <a href="#vistas-reales" class="m-link">En acción</a>
+            <a href="#modulos" class="m-link">Módulos</a>
+            <a href="#ahorro" class="m-link">Tiempo ahorrado</a>
+            <a href="#planes" class="m-link">Planes</a>
+            <a href="#preguntas" class="m-link">Preguntas frecuentes</a>
+            <div class="m-ctas">
+                <button type="button" class="btn btn-outline js-open-demo">Probar Demo</button>
+                <a href="aula360.html" class="btn btn-primary">Abrir App</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO WITH UNOBSTRUCTED AMBASSADOR + PILLS BELOW + CTA CARD -->
+    <section class="hero" id="inicio">
+        <div class="container hero-grid">
+            <div>
+                <div class="hero-pill">
+                    <span class="dot"></span>
+                    <span>Hecho para cualquier docente en Honduras</span>
+                </div>
+                <h1>Tu Cuaderno Docente completo: <span class="accent">personalidad, evaluación, aula y reportes</span> en un solo lugar.</h1>
+                <p class="hero-sub">
+                    Administra asistencia, conducta, Cuadro Controlador SACE, pruebas, gestión de clase, cursos y matrícula, reportes oficiales, alertas SART, bitácoras y herramientas sin depender de internet.
+                </p>
+                <div class="hero-meta">
+                    <span><i data-lucide="check-circle-2"></i> Cualquier nivel y modalidad</span>
+                    <span><i data-lucide="wifi-off"></i> Funciona Offline</span>
+                    <span><i data-lucide="smartphone"></i> Teléfono, Tablet y PC</span>
+                </div>
+            </div>
+
+            <div class="hero-ambassador" id="hero-ambassador">
+                <div class="amb-frame" id="hero-amb-frame">
+                    <img class="amb-model" src="assets/landing/avatar-docente-f.jpg" alt="Docente representante de Aula 360 HN">
+                    <!-- 3D Hologram projecting directly over her outstretched palm -->
+                    <div class="palm-hologram" id="palm-hologram" aria-hidden="true">
+                        <div class="holo-orb">
+                            <svg class="holo-ring" viewBox="0 0 80 80" fill="none">
+                                <circle cx="40" cy="40" r="35" stroke="#38bdf8" stroke-width="2" stroke-dasharray="28 12" stroke-linecap="round"/>
+                                <circle cx="40" cy="40" r="28" stroke="#ff7a00" stroke-width="1.6" stroke-dasharray="16 14" stroke-linecap="round"/>
+                            </svg>
+                            <img src="assets/landing/copilot-holo.png" alt="Copiloto 3D Aula 360 HN">
+                        </div>
+                        <div class="holo-beam"></div>
+                    </div>
+                </div>
+                <div class="hero-module-bar">
+                    <a href="#vistas-reales" class="hm-pill" data-jump-device="laptop"><i data-lucide="table-2"></i><span>Evaluación SACE</span></a>
+                    <a href="#vistas-reales" class="hm-pill" data-jump-device="tablet"><i data-lucide="file-text"></i><span>Reportes y SART</span></a>
+                    <a href="#vistas-reales" class="hm-pill" data-jump-device="phone"><i data-lucide="smartphone"></i><span>Aula Móvil</span></a>
+                </div>
+            </div>
+
+            <div class="hero-cta-card">
+                <div class="hcc-top">
+                    <span class="hcc-badge">Acceso inmediato</span>
+                </div>
+                <h2>Comienza en Aula 360 HN hoy mismo</h2>
+                <ul class="hcc-list">
+                    <li><i data-lucide="check"></i> <span>14 días de prueba gratis sin tarjeta</span></li>
+                    <li><i data-lucide="check"></i> <span>Hasta 2 cursos y 1 centro para probar</span></li>
+                    <li><i data-lucide="check"></i> <span>Exportación oficial a PDF, Word y Excel</span></li>
+                    <li><i data-lucide="check"></i> <span>Respaldo seguro local y en Google Drive</span></li>
+                </ul>
+                <div class="hcc-actions">
+                    <button type="button" class="btn btn-amber btn-lg js-open-demo">
+                        <i data-lucide="play-circle" style="width:18px;height:18px;"></i>
+                        <span>Explorar Demo en Vivo</span>
+                    </button>
+                    <a href="aula360.html" class="btn btn-outline">Crear cuenta / Abrir App →</a>
+                </div>
+                <div class="hcc-foot">Con aviso previo y guía automática de Tutor 360</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="metrics-strip">
+        <div class="container metrics-grid">
+            <div class="metric-box">
+                <div class="metric-ico"><i data-lucide="layers"></i></div>
+                <div><strong data-count="8" data-suffix=" áreas">8 áreas</strong><span>De Personalidad a Herramientas</span></div>
+            </div>
+            <div class="metric-box">
+                <div class="metric-ico"><i data-lucide="wifi-off"></i></div>
+                <div><strong data-count="100" data-suffix="% Offline">100% Offline</strong><span>Ideal para zonas sin conexión</span></div>
+            </div>
+            <div class="metric-box">
+                <div class="metric-ico"><i data-lucide="award"></i></div>
+                <div><strong data-count="280" data-suffix=" pts SACE">280 pts SACE</strong><span>Dimensiones, tope 70% y E·A·B·I</span></div>
+            </div>
+            <div class="metric-box">
+                <div class="metric-ico"><i data-lucide="monitor-smartphone"></i></div>
+                <div><strong data-count="14" data-suffix="+ reportes">14+ reportes</strong><span>Listos para PC, Tablet y Móvil</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CRISP 3D PERSPECTIVE MULTI-DEVICE REAL CAPTURES -->
+    <section class="devices-section" id="vistas-reales">
+        <div class="container">
+            <div class="section-head reveal">
+                <div class="eyebrow">Aula 360 HN en cada pantalla</div>
+                <h2>Trabaja con comodidad desde tu computadora, tablet o celular</h2>
+                <p>La misma interfaz clara te acompaña al planificar en casa o al pasar lista dentro del aula. Toca cualquier pantalla para verla de cerca.</p>
+            </div>
+
+            <div class="device-tabs" role="tablist">
+                <button type="button" class="dev-btn active" data-dev="combined"><i data-lucide="layout"></i><span>Todas las pantallas</span></button>
+                <button type="button" class="dev-btn" data-dev="pc"><i data-lucide="monitor"></i><span>PC Escritorio</span></button>
+                <button type="button" class="dev-btn" data-dev="laptop"><i data-lucide="laptop"></i><span>Laptop</span></button>
+                <button type="button" class="dev-btn" data-dev="tablet"><i data-lucide="tablet"></i><span>Tablet</span></button>
+                <button type="button" class="dev-btn" data-dev="phone"><i data-lucide="smartphone"></i><span>Teléfono</span></button>
+            </div>
+
+            <!-- 2x2 High-Resolution 3D Perspective Grid (fully legible!) -->
+            <div class="stage-grid-3d reveal" id="stage-combined">
+                <article class="dev3d-card">
+                    <div class="dev3d-head">
+                        <strong>1. PC Escritorio · Centro de Control</strong>
+                        <button type="button" class="dev3d-zoom-btn js-zoom" data-img="assets/landing/view-pc.png" data-caption="PC Escritorio — Centro de Control con todos los módulos"><i data-lucide="maximize-2" style="width:12px;height:12px;"></i><span>Ampliar HD</span></button>
+                    </div>
+                    <div class="frame-3d tilt-left js-zoom" data-img="assets/landing/view-pc.png" data-caption="PC Escritorio — Centro de Control con todos los módulos">
+                        <div class="bezel-pc"><img src="assets/landing/view-pc.png" alt="Captura real en PC de Aula 360 HN"></div>
+                        <div class="pc-foot"></div>
+                        <div class="pc-base"></div>
+                    </div>
+                    <div class="dev3d-foot">Barra lateral completa, selector de curso activo arriba y tablero directo hacia los módulos académicos.</div>
+                </article>
+
+                <article class="dev3d-card">
+                    <div class="dev3d-head">
+                        <strong>2. Laptop · Cuadro Controlador SACE</strong>
+                        <button type="button" class="dev3d-zoom-btn js-zoom" data-img="assets/landing/view-laptop.png" data-caption="Laptop — Cuadro Controlador SACE en tiempo real"><i data-lucide="maximize-2" style="width:12px;height:12px;"></i><span>Ampliar HD</span></button>
+                    </div>
+                    <div class="frame-3d tilt-right js-zoom" data-img="assets/landing/view-laptop.png" data-caption="Laptop — Cuadro Controlador SACE en tiempo real">
+                        <div class="bezel-laptop"><img src="assets/landing/view-laptop.png" alt="Captura real en Laptop del Cuadro Controlador"></div>
+                        <div class="laptop-base"></div>
+                    </div>
+                    <div class="dev3d-foot">Desglose de Extra-Aula, Aula, Valores, Expresiones, Exámenes, Nota Reportable, Nivel y meta de 280 pts.</div>
+                </article>
+
+                <article class="dev3d-card">
+                    <div class="dev3d-head">
+                        <strong>3. Tablet · Reportes Oficiales SEDUC</strong>
+                        <button type="button" class="dev3d-zoom-btn js-zoom" data-img="assets/landing/view-tablet.png" data-caption="Tablet — Reportes y Estadísticas SEDUC HN"><i data-lucide="maximize-2" style="width:12px;height:12px;"></i><span>Ampliar HD</span></button>
+                    </div>
+                    <div class="frame-3d tilt-left js-zoom" data-img="assets/landing/view-tablet.png" data-caption="Tablet — Reportes y Estadísticas SEDUC HN">
+                        <div class="bezel-tablet-wrap">
+                            <div class="bezel-tablet"><img src="assets/landing/view-tablet.png" alt="Captura real en Tablet de Reportes Oficiales"></div>
+                        </div>
+                    </div>
+                    <div class="dev3d-foot">Vista previa oficial de Registro de Asistencia, Cuadro #1 y partes mensuales listos para PDF, Word o WhatsApp.</div>
+                </article>
+
+                <article class="dev3d-card">
+                    <div class="dev3d-head">
+                        <strong>4. Teléfono · Cuaderno Móvil Offline</strong>
+                        <button type="button" class="dev3d-zoom-btn js-zoom" data-img="assets/landing/view-phone.png" data-caption="Teléfono — App móvil Aula 360 HN en el aula"><i data-lucide="maximize-2" style="width:12px;height:12px;"></i><span>Ampliar HD</span></button>
+                    </div>
+                    <div class="frame-3d tilt-right js-zoom" data-img="assets/landing/view-phone.png" data-caption="Teléfono — App móvil Aula 360 HN en el aula">
+                        <div class="bezel-phone-wrap">
+                            <div class="bezel-phone">
+                                <div class="phone-notch"></div>
+                                <img src="assets/landing/view-phone.png" alt="Captura real en Teléfono móvil de Aula 360 HN">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dev3d-foot">Interfaz táctil rápida con navegación inferior por áreas para usar en clase incluso sin señal móvil.</div>
+                </article>
+            </div>
+
+            <!-- Single-device magnified showcase -->
+            <div class="stage-single is-hidden" id="stage-single">
+                <div class="single-img-wrap js-zoom" id="single-zoom-box" data-img="assets/landing/view-pc.png" data-caption="Captura real de Aula 360 HN">
+                    <img id="single-img" src="assets/landing/view-pc.png" alt="Captura real de Aula 360 HN">
+                </div>
+                <div class="single-info">
+                    <span class="eyebrow" id="single-kicker">PC Escritorio</span>
+                    <h3 id="single-title">Centro de Control con todos los módulos</h3>
+                    <p id="single-desc"></p>
+                    <ul id="single-bullets"></ul>
+                    <button type="button" class="btn btn-amber js-open-demo">Probar esta vista en Demo →</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AMBASSADORS SECTION -->
+    <section class="ambassadors-section">
+        <div class="container">
+            <div class="section-head reveal">
+                <div class="eyebrow">Acompañamiento Real</div>
+                <h2>Pensada para la labor diaria del docente en Honduras</h2>
+                <p>Cada pantalla conecta lo que registras cada día en clase con tus evaluaciones y cuadros finales oficiales.</p>
+            </div>
+            <div class="amb-grid">
+                <article class="amb-card reveal js-tilt-card">
+                    <div class="amb-photo">
+                        <img src="assets/landing/avatar-docente-m.jpg" alt="Docente representante de Aula 360 HN">
+                    </div>
+                    <div class="amb-body">
+                        <h3>Evaluación SACE, Recuperación y Reportes</h3>
+                        <p>Controla dimensiones, Cuadro #1, pruebas formativas y diagnósticas, detecta recuperación bajo 280 puntos y exporta estadísticas oficiales con respaldo seguro.</p>
+                        <div class="amb-tags">
+                            <span>Cuadro Controlador</span>
+                            <span>Cuadro #1</span>
+                            <span>Módulo SACE</span>
+                            <span>Reportes Oficiales</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="amb-card reveal js-tilt-card">
+                    <div class="amb-photo crop-close">
+                        <img src="assets/landing/avatar-docente-f.jpg" alt="Docente representante de Aula 360 HN">
+                    </div>
+                    <div class="amb-body">
+                        <h3>Personalidad, Gestión de Clase y Alertas SART</h3>
+                        <p>Lleva asistencia, conducta, agenda escolar, equipos de trabajo, rol de aseo, organización de grado, librería, pizarra, planificación y bitácoras en orden.</p>
+                        <div class="amb-tags">
+                            <span>Asistencia y Conducta</span>
+                            <span>Gestión de Clase</span>
+                            <span>Alertas SART</span>
+                            <span>Bitácoras</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- CANONICAL 8-CATEGORY HIERARCHY MATCHING THE EXACT SIDEBAR ORDER + REAL ICONS -->
+    <section class="modules-section" id="modulos">
+        <div class="container">
+            <div class="section-head reveal">
+                <div class="eyebrow">Arquitectura Interactiva de la App</div>
+                <h2>Explora cada módulo en su orden real y haz clic en cualquier opción</h2>
+                <p>Toca cualquier submódulo para previsualizar en vivo qué hace dentro de Aula 360 HN.</p>
+            </div>
+
+            <!-- Interactive Live Preview Box for clicked module options -->
+            <div class="mod-preview-panel reveal" id="mod-preview-panel" aria-live="polite">
+                <div class="mod-preview-stage" id="mod-preview-stage">
+                    <div class="mp-left">
+                        <span class="mp-badge" id="mp-badge">1 · Personalidad · Haz clic en una opción abajo</span>
+                        <h3 id="mp-title">Asistencia diaria e historial mensual</h3>
+                        <p id="mp-desc">Registra presentes, inasistencias, excusas y tardanzas por sección sin conexión a internet, alimentando al instante reportes mensuales y alertas tempranas.</p>
+                        <ul class="mp-points" id="mp-points">
+                            <li><i data-lucide="check-circle-2"></i><span>Cálculo automático de porcentajes de asistencia por estudiante</span></li>
+                            <li><i data-lucide="check-circle-2"></i><span>Conexión directa con Alertas SART y Registro Oficial SEDUC</span></li>
+                            <li><i data-lucide="check-circle-2"></i><span>Exportación inmediata a PDF y Word para dirección</span></li>
+                        </ul>
+                        <button type="button" class="btn btn-amber js-open-demo">Probar este módulo en Demo →</button>
+                    </div>
+                    <div class="mp-right js-zoom" id="mp-zoom-card" data-img="assets/landing/view-tablet.png" data-caption="Vista Real · Reporte Oficial de Asistencia">
+                        <img id="mp-img" src="assets/landing/view-tablet.png" alt="Previsualización interactiva de módulo Aula 360 HN">
+                        <div class="mp-right-cap">
+                            <span id="mp-img-lbl">Captura real de la interfaz</span>
+                            <span>Ampliar HD ↗</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modules-hierarchy">
+                <!-- 1. PERSONALIDAD -->
+                <article class="mod-group-card reveal">
+                    <div class="mg-head">
+                        <div class="mg-ico" style="color:#34d399;">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M12 20.2C12 20.2 3.5 14.8 3.5 8.6C3.5 5.8 5.7 3.8 8.3 3.8C10 3.8 11.3 4.7 12 5.9C12.7 4.7 14 3.8 15.7 3.8C18.3 3.8 20.5 5.8 20.5 8.6C20.5 14.8 12 20.2 12 20.2Z" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 11.5L11 14L15.8 9.2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="mg-head-text">
+                            <span class="mg-order">Módulo 1 · Núcleo Operativo</span>
+                            <h3>Personalidad</h3>
+                            <p>Seguimiento diario de presencia en el aula y rasgos conductuales conforme a la normativa formativa.</p>
+                        </div>
+                    </div>
+                    <div class="mg-options">
+                        <button type="button" class="mg-opt active" data-mod-opt="asistencia"><span class="mg-opt-ico" style="color:#10b981;"><i data-lucide="user-check"></i></span><div>Asistencia<small>Pase de lista, excusas y tardanzas</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="conducta"><span class="mg-opt-ico" style="color:#f59e0b;"><i data-lucide="gavel"></i></span><div>Conducta<small>Méritos, faltas y escala SACE</small></div></button>
+                    </div>
+                </article>
+
+                <!-- 2. EVALUACIÓN -->
+                <article class="mod-group-card reveal">
+                    <div class="mg-head">
+                        <div class="mg-ico">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8L19.5 6V11.8C19.5 16.6 16.3 20.3 12 21.5C7.7 20.3 4.5 16.6 4.5 11.8V6L12 2.8Z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/><path d="M8.8 12.2L11.1 14.5L15.6 9.8" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="mg-head-text">
+                            <span class="mg-order">Módulo 2 · Núcleo Operativo</span>
+                            <h3>Evaluación</h3>
+                            <p>Control integral de notas, dimensiones acumulativas, cuadros oficiales SACE y seguimiento de pruebas.</p>
+                        </div>
+                    </div>
+                    <div class="mg-options">
+                        <button type="button" class="mg-opt" data-mod-opt="cuadro"><span class="mg-opt-ico" style="color:#06b6d4;"><i data-lucide="sheet"></i></span><div>Cuadro Controlador<small>Notas por actividad y parcial</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="dimensiones"><span class="mg-opt-ico" style="color:#a855f7;"><i data-lucide="pie-chart"></i></span><div>Dimensiones<small>Aula, Extra-Aula, Valores, Exp. y Ex.</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="cuadro1"><span class="mg-opt-ico" style="color:#10b981;"><i data-lucide="table"></i></span><div>Cuadro #1<small>Consolidado oficial de rendimiento</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="sace"><span class="mg-opt-ico" style="color:#0ea5e9;"><i data-lucide="server"></i></span><div>Módulo SACE<small>Regla 280 pts y recuperación 70%</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="formativas"><span class="mg-opt-ico" style="color:#3b82f6;"><i data-lucide="file-text"></i></span><div>Pruebas Formativas<small>Seguimiento mensual por tema</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="diagnosticas"><span class="mg-opt-ico" style="color:#ec4899;"><i data-lucide="microscope"></i></span><div>Pruebas Diagnósticas<small>Evaluación inicial por grado</small></div></button>
+                    </div>
+                </article>
+
+                <!-- 3. GESTIÓN DE CLASE -->
+                <article class="mod-group-card reveal">
+                    <div class="mg-head">
+                        <div class="mg-ico">
+                            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3.5" width="18" height="12" rx="2" stroke="#ffffff" stroke-width="2"/><line x1="7" y1="8" x2="13" y2="8" stroke="#fb923c" stroke-width="2" stroke-linecap="round"/><line x1="7" y1="11.5" x2="17" y2="11.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 15.5L6 21M15.5 15.5L18 21M12 15.5V20" stroke="#fb923c" stroke-width="2" stroke-linecap="round"/></svg>
+                        </div>
+                        <div class="mg-head-text">
+                            <span class="mg-order">Módulo 3 · Núcleo Operativo</span>
+                            <h3>Gestión de Clase</h3>
+                            <p>Organización del aula, agenda escolar, trabajo cooperativo, recursos didácticos, pizarra y planificación.</p>
+                        </div>
+                    </div>
+                    <div class="mg-options">
+                        <button type="button" class="mg-opt" data-mod-opt="agenda"><span class="mg-opt-ico" style="color:#0284c7;"><i data-lucide="calendar"></i></span><div>Agenda Escolar<small>Actividades y recordatorios</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="equipos"><span class="mg-opt-ico" style="color:#14b8a6;"><i data-lucide="users"></i></span><div>Equipos de Trabajo<small>Plano de aula y grupos</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="aseo"><span class="mg-opt-ico" style="color:#06b6d4;"><i data-lucide="calendar-check"></i></span><div>Rol de Aseo<small>Turnos rotativos de limpieza</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="orggrado"><span class="mg-opt-ico" style="color:#8b5cf6;"><i data-lucide="shield-check"></i></span><div>Organización de Grado<small>Directiva y comités de aula</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="libreria"><span class="mg-opt-ico" style="color:#8b5cf6;"><i data-lucide="book-open"></i></span><div>Librería Digital<small>Recursos y guías curriculares</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="pizarra"><span class="mg-opt-ico" style="color:#008ca8;"><i data-lucide="pen-tool"></i></span><div>Pizarra Digital 360<small>Proyección viva del plan</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="jornalizacion"><span class="mg-opt-ico" style="color:#0284c7;"><i data-lucide="calendar-range"></i></span><div>Jornalización HN<small>Calendario 8+1 y ponderación</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="planificacion"><span class="mg-opt-ico" style="color:#0b4fa3;"><i data-lucide="sparkles"></i></span><div>Planificación HN<small>Planes DCNB diario y semanal</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="evaluacionhn"><span class="mg-opt-ico" style="color:#0f766e;"><i data-lucide="clipboard-check"></i></span><div>Evaluación HN<small>Instrumentos y recuperación</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="enlace"><span class="mg-opt-ico" style="color:#10b981;"><i data-lucide="message-square-heart"></i></span><div>Enlace Familiar<small>Comunicados a padres</small></div></button>
+                    </div>
+                </article>
+
+                <!-- 4. CURSOS Y MATRÍCULA -->
+                <article class="mod-group-card reveal">
+                    <div class="mg-head">
+                        <div class="mg-ico">
+                            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M8.5 7V5C8.5 4.2 9.2 3.5 10 3.5H14C14.8 3.5 15.5 4.2 15.5 5V7" stroke="#a5b4fc" stroke-width="2"/><line x1="3" y1="12.5" x2="21" y2="12.5" stroke="#38bdf8" stroke-width="1.8"/><rect x="10.5" y="11" width="3" height="3" rx="0.6" fill="#a5b4fc"/></svg>
+                        </div>
+                        <div class="mg-head-text">
+                            <span class="mg-order">Módulo 4 · Gestión Académica</span>
+                            <h3>Cursos y Matrícula</h3>
+                            <p>Administración multi-centro de grados, secciones, fichas de estudiantes y horarios lectivos.</p>
+                        </div>
+                    </div>
+                    <div class="mg-options">
+                        <button type="button" class="mg-opt" data-mod-opt="cursos"><span class="mg-opt-ico" style="color:#818cf8;"><i data-lucide="book-open"></i></span><div>Mis Cursos<small>Centros, grados y secciones</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="matricula"><span class="mg-opt-ico" style="color:#38bdf8;"><i data-lucide="users"></i></span><div>Control de Matrícula<small>Nómina, edades e importación</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="horario"><span class="mg-opt-ico" style="color:#fb923c;"><i data-lucide="clock"></i></span><div>Horario<small>Jornada semanal sincronizada</small></div></button>
+                    </div>
+                </article>
+
+                <!-- 5. REPORTES Y ESTADÍSTICAS -->
+                <article class="mod-group-card reveal">
+                    <div class="mg-head">
+                        <div class="mg-ico" style="color:#fb7185;">
+                            <i data-lucide="file-bar-chart" style="color:#fda4af;"></i>
+                        </div>
+                        <div class="mg-head-text">
+                            <span class="mg-order">Módulo 5 · Gestión Académica</span>
+                            <h3>Reportes y Estadísticas</h3>
+                            <p>Emisión automática de cuadros oficiales de la Secretaría de Educación listos para entregar o imprimir.</p>
+                        </div>
+                    </div>
+                    <div class="mg-options">
+                        <button type="button" class="mg-opt" data-mod-opt="reportes"><span class="mg-opt-ico" style="color:#f43f5e;"><i data-lucide="file-bar-chart"></i></span><div>14 Formatos Oficiales<small>Asistencia, Actas y Cuadro #1</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="exportacion"><span class="mg-opt-ico" style="color:#0b4fa3;"><i data-lucide="file-down"></i></span><div>PDF, Word y Excel<small>Carta, Oficio y envío WhatsApp</small></div></button>
+                    </div>
+                </article>
+
+                <!-- 6. ALERTAS SART -->
+                <article class="mod-group-card reveal">
+                    <div class="mg-head">
+                        <div class="mg-ico" style="color:#f87171;">
+                            <i data-lucide="alert-triangle" style="color:#fca5a5;"></i>
+                        </div>
+                        <div class="mg-head-text">
+                            <span class="mg-order">Módulo 6 · Gestión Académica</span>
+                            <h3>Alertas SART</h3>
+                            <p>Sistema de Alerta y Respuesta Temprana para identificar riesgo académico y ausentismo escolar.</p>
+                        </div>
+                    </div>
+                    <div class="mg-options">
+                        <button type="button" class="mg-opt" data-mod-opt="sart"><span class="mg-opt-ico" style="color:#ef4444;"><i data-lucide="alert-triangle"></i></span><div>Panel de Alertas SART<small>Ausentismo y baja calificación</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="sart-inf"><span class="mg-opt-ico" style="color:#f97316;"><i data-lucide="activity"></i></span><div>Seguimiento Preventivo<small>Informes SART listos para dirección</small></div></button>
+                    </div>
+                </article>
+
+                <!-- 7. BITÁCORAS -->
+                <article class="mod-group-card reveal">
+                    <div class="mg-head">
+                        <div class="mg-ico" style="color:#34d399;">
+                            <i data-lucide="book" style="color:#6ee7b7;"></i>
+                        </div>
+                        <div class="mg-head-text">
+                            <span class="mg-order">Módulo 7 · Gestión Académica</span>
+                            <h3>Bitácoras</h3>
+                            <p>Registro cronológico confidencial de observaciones individuales, entrevistas y acuerdos escolares.</p>
+                        </div>
+                    </div>
+                    <div class="mg-options">
+                        <button type="button" class="mg-opt" data-mod-opt="bitacora"><span class="mg-opt-ico" style="color:#10b981;"><i data-lucide="book"></i></span><div>Bitácora del Estudiante<small>Historial fechado por alumno</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="bitacora-ev"><span class="mg-opt-ico" style="color:#059669;"><i data-lucide="file-check-2"></i></span><div>Evidencia Documentada<small>Respaldo ante dirección y familia</small></div></button>
+                    </div>
+                </article>
+
+                <!-- 8. SISTEMA Y HERRAMIENTAS -->
+                <article class="mod-group-card reveal">
+                    <div class="mg-head">
+                        <div class="mg-ico">
+                            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#ffffff" stroke-width="2"/><polygon points="16,8 13.5,13.5 8,16 10.5,10.5" fill="#34d399"/></svg>
+                        </div>
+                        <div class="mg-head-text">
+                            <span class="mg-order">Módulo 8 · Sistema y Herramientas</span>
+                            <h3>Sistema y Herramientas</h3>
+                            <p>Asistente inteligente Tutor 360, banco de rúbricas reutilizable, copias de seguridad y ajustes globales.</p>
+                        </div>
+                    </div>
+                    <div class="mg-options">
+                        <button type="button" class="mg-opt" data-mod-opt="asistente"><span class="mg-opt-ico" style="color:#10b981;"><i data-lucide="compass"></i></span><div>Asistente de Inicio<small>Orientación rápida con Tutor 360</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="rubricas"><span class="mg-opt-ico" style="color:#06b6d4;"><i data-lucide="folder-check"></i></span><div>Banco de Rúbricas<small>Plantillas reutilizables DCNB</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="respaldo"><span class="mg-opt-ico" style="color:#c084fc;"><i data-lucide="cloud-upload"></i></span><div>Respaldo de Datos<small>Archivo JSON local y Google Drive</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="redes"><span class="mg-opt-ico" style="color:#ec4899;"><i data-lucide="share-2"></i></span><div>Redes Sociales<small>Soporte y comunidad docente</small></div></button>
+                        <button type="button" class="mg-opt" data-mod-opt="ajustes"><span class="mg-opt-ico" style="color:#64748b;"><i data-lucide="settings"></i></span><div>Ajustes Generales<small>Preferencias, centro y visibilidad</small></div></button>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D COPILOT ROBOT BANNER -->
+    <section class="copilot-banner">
+        <div class="container cb-wrap">
+            <div class="cb-visual reveal">
+                <img src="assets/landing/copilot-banner.jpg" alt="Copiloto 3D Aula 360 HN">
+            </div>
+            <div class="cb-copy reveal">
+                <div class="cb-brand">
+                    <img src="logo-192.png" alt="Aula 360 HN">
+                    <span>Tutor 360 · Copiloto 3D del Aula</span>
+                </div>
+                <h2>Estás a un clic de recorrer Aula 360 HN por dentro</h2>
+                <p>
+                    Entra a nuestro simulador interactivo sin registro: al ingresar desde esta página, <strong>Tutor 360 (el Asistente de Inicio)</strong> se abre automáticamente para guiarte por Personalidad, Evaluación, Gestión de Clase, Reportes, SART y todo el sistema.
+                </p>
+                <div class="cb-actions">
+                    <button type="button" class="btn btn-amber btn-lg js-open-demo">Recibe tu Demo Gratis →</button>
+                    <a href="aula360.html" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.1);color:#ffffff;border-color:rgba(255,255,255,0.35);">Crear cuenta (14 días)</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="calc-band" id="ahorro">
+        <div class="container calc-wrap">
+            <div class="calc-copy reveal">
+                <div class="eyebrow" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#e0f2fe;">Calculadora Docente</div>
+                <h2>¿Cuántas horas de escritorio recuperas cada parcial?</h2>
+                <p>Ajusta tu carga académica para estimar el tiempo que ahorras al centralizar asistencia, cuadros SACE, reportes, planificaciones e instrumentos en un solo sistema.</p>
+                <button type="button" class="btn btn-amber js-open-demo">Probar con mi propia carga →</button>
+            </div>
+            <div class="calc-panel reveal">
+                <div class="slider-group">
+                    <div class="slider-head">
+                        <span>Secciones o cursos asignados</span>
+                        <span class="val" id="val-courses">4 cursos</span>
+                    </div>
+                    <input type="range" id="range-courses" min="1" max="12" value="4">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-head">
+                        <span>Estudiantes promedio por sección</span>
+                        <span class="val" id="val-students">32 estudiantes</span>
+                    </div>
+                    <input type="range" id="range-students" min="10" max="55" value="32">
+                </div>
+                <div class="calc-result">
+                    <div>
+                        <small>Tiempo estimado ahorrado por parcial</small>
+                        <strong id="calc-hours">~18 horas</strong>
+                        <small id="calc-note">Equivale a ~2 días completos de trabajo recuperados por parcial</small>
+                    </div>
+                    <i data-lucide="clock" style="width:36px;height:36px;color:#0b4fa3;flex-shrink:0;"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing" id="planes">
+        <div class="container">
+            <div class="section-head reveal">
+                <div class="eyebrow">Licencias Flexibles</div>
+                <h2>Comienza gratis y elige tu plan cuando lo necesites</h2>
+                <p>Sin pagos sorpresa ni tarjetas obligatorias al registrarte. Activa Pro directamente por WhatsApp.</p>
+            </div>
+            <div class="plans-grid">
+                <div class="plan-card reveal">
+                    <div>
+                        <span class="plan-tag">Flexible</span>
+                        <h3>Mensual</h3>
+                        <div class="plan-price">L 120 <small>/ mes</small></div>
+                        <p class="plan-note">Flexible mes a mes, con todos los módulos activos.</p>
+                    </div>
+                    <a href="https://wa.me/50433398700?text=Hola,%20me%20interesa%20el%20Plan%20Mensual%20de%20Aula%20360%20HN" target="_blank" rel="noopener" class="btn btn-outline">Solicitar Mensual</a>
+                </div>
+                <div class="plan-card reveal">
+                    <div>
+                        <span class="plan-tag">Ahorra 17%</span>
+                        <h3>Trimestral</h3>
+                        <div class="plan-price">L 300 <small>/ 3 meses</small></div>
+                        <p class="plan-note">Ideal para cubrir un parcial o trimestre completo.</p>
+                    </div>
+                    <a href="https://wa.me/50433398700?text=Hola,%20me%20interesa%20el%20Plan%20Trimestral%20de%20Aula%20360%20HN" target="_blank" rel="noopener" class="btn btn-outline">Solicitar Trimestral</a>
+                </div>
+                <div class="plan-card popular reveal">
+                    <div>
+                        <span class="plan-tag">Más popular</span>
+                        <h3>Anual</h3>
+                        <div class="plan-price">L 990 <small>/ año</small></div>
+                        <p class="plan-note">Equivale a L 82.50 al mes durante todo el año lectivo.</p>
+                    </div>
+                    <a href="https://wa.me/50433398700?text=Hola,%20me%20interesa%20el%20Plan%20Anual%20de%20Aula%20360%20HN" target="_blank" rel="noopener" class="btn btn-amber">Activar Plan Anual</a>
+                </div>
+                <div class="plan-card reveal">
+                    <div>
+                        <span class="plan-tag">Mejor valor</span>
+                        <h3>Para siempre</h3>
+                        <div class="plan-price">L 1,990 <small>pago único</small></div>
+                        <p class="plan-note">Acceso permanente sin renovaciones anuales.</p>
+                    </div>
+                    <a href="https://wa.me/50433398700?text=Hola,%20me%20interesa%20el%20Plan%20Para%20siempre%20de%20Aula%20360%20HN" target="_blank" rel="noopener" class="btn btn-outline">Solicitar Vitalicio</a>
+                </div>
+            </div>
+            <div class="trial-callout reveal">
+                <div><strong>Prueba gratuita de 14 días:</strong> incluye hasta 2 cursos y 1 centro educativo para probar todo el flujo real antes de decidir.</div>
+                <a href="aula360.html" class="btn btn-primary">Probar 14 días gratis</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="preguntas">
+        <div class="container">
+            <div class="section-head reveal">
+                <div class="eyebrow">Dudas Frecuentes</div>
+                <h2>Preguntas clave de docentes en Honduras</h2>
+            </div>
+            <div class="faq-list">
+                <details class="faq-item reveal" open>
+                    <summary>¿Está limitada solo a ciertos grados o ciclos? <i data-lucide="chevron-down" style="width:18px;height:18px;"></i></summary>
+                    <p>No. Aula 360 HN está pensada para cualquier docente en Honduras, permitiéndote configurar varios centros educativos, grados, secciones y asignaturas a la medida de tu carga real.</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>¿Funciona en escuelas rurales o aulas sin internet? <i data-lucide="chevron-down" style="width:18px;height:18px;"></i></summary>
+                    <p>Sí. Funciona offline tanto en navegador (PWA) como en Android: puedes pasar asistencia, planificar, proyectar en Pizarra 360 y registrar notas sin señal, y respaldar tus datos cuando vuelvas a conectarte.</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>¿Los documentos y cuadros se pueden editar e imprimir? <i data-lucide="chevron-down" style="width:18px;height:18px;"></i></summary>
+                    <p>Sí. Puedes exportar Cuadros Oficiales, Reportes de Asistencia, Jornalizaciones, Planes de Clase, Instrumentos y Actas en PDF listos para entregar o en Word y Excel editables.</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>¿Respeta la normativa SACE, los 280 puntos y la recuperación del 70%? <i data-lucide="chevron-down" style="width:18px;height:18px;"></i></summary>
+                    <p>Sí. Calcula las dimensiones oficiales por parcial, detecta automáticamente qué estudiantes quedaron debajo de 280 puntos acumulados al cierre y aplica la fórmula de recuperación (40% acumulativos + 60% examen con tope de 70%).</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>¿Cómo protejo mi información si cambio de teléfono o computadora? <i data-lucide="chevron-down" style="width:18px;height:18px;"></i></summary>
+                    <p>Puedes crear una copia de respaldo en Google Drive o descargar un archivo local con un toque y restaurarlo completo en cualquier dispositivo.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOBRE EL CREADOR -->
+    <section class="creator-section" id="creador">
+        <div class="container">
+            <div class="creator-card reveal">
+                <div class="creator-avatar-wrap">
+                    <img src="assets/landing/creador-alexis.jpg" alt="Lic. Alexis Raúl Hernández Mejía · Creador de Aula 360 HN">
+                </div>
+                <div class="creator-body">
+                    <div class="eyebrow" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#fde68a;">Creado desde la experiencia real en el aula</div>
+                    <h2>Sobre el creador: Lic. Alexis Raúl Hernández Mejía</h2>
+                    <p>
+                        Aula 360 HN nace directamente desde la práctica de un docente de Español en servicio en Honduras, comprometido con simplificar asistencias, dimensiones SACE, planificaciones, evaluaciones y reportes oficiales sin depender de internet ni sacrificar tiempo personal.
+                    </p>
+                    <div class="creator-facts">
+                        <span>Docente de Español en servicio</span>
+                        <span>Creador de Aula 360 HN</span>
+                        <span>Soporte humano directo vía WhatsApp</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                        <a href="https://wa.me/50433398700?text=Hola%20Lic.%20Alexis,%20me%20interesa%20conocer%20más%20de%20Aula%20360%20HN" target="_blank" rel="noopener" class="btn btn-amber">Escribir al creador por WhatsApp</a>
+                        <a href="https://www.facebook.com/profile.php?id=61596617130853" target="_blank" rel="noopener" class="btn btn-outline" style="background:rgba(255,255,255,0.12);color:#ffffff;border-color:rgba(255,255,255,0.3);">Ver página oficial</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contacto">
+        <div class="container">
+            <div class="footer-links">
+                <a href="https://www.facebook.com/profile.php?id=61596617130853" target="_blank" rel="noopener">Facebook</a>
+                <a href="https://www.tiktok.com/@aula360.hn" target="_blank" rel="noopener">TikTok</a>
+                <a href="https://wa.me/50433398700" target="_blank" rel="noopener">WhatsApp (+504 3339-8700)</a>
+                <a href="mailto:aula360.hn@gmail.com">aula360.hn@gmail.com</a>
+            </div>
+            <p>© 2026 Aula 360 HN · Tu aula. Tu gestión. Todo en 360°.</p>
+        </div>
+    </footer>
+
+    <!-- FLOATING INTERACTIVE COPILOT DOCK -->
+    <div class="copilot-dock" id="copilot-dock">
+        <div class="copilot-bubble" id="copilot-bubble">
+            <div class="cb-b-top">
+                <strong>Tutor 360 · Guía en línea</strong>
+                <button type="button" class="cb-b-close" id="cb-b-close" aria-label="Minimizar guía">✕</button>
+            </div>
+            <div id="cb-b-msg">¡Hola docente! Puedo mostrarte la app en acción, explicar cualquiera de los 8 módulos o llevarte al simulador Demo guiado.</div>
+            <div class="cb-b-actions">
+                <a href="#vistas-reales" class="cb-chip-btn">En acción</a>
+                <a href="#modulos" class="cb-chip-btn">8 Módulos</a>
+                <button type="button" class="cb-chip-btn primary js-open-demo">Probar Demo</button>
+            </div>
+        </div>
+        <button type="button" class="copilot-fab" id="copilot-fab" title="Hablar con Tutor 360" aria-label="Abrir guía de Tutor 360">
+            <img src="assets/landing/copilot-banner.jpg" alt="Tutor 360">
+        </button>
+    </div>
+
+    <!-- MOBILE STICKY QUICK CTA BAR -->
+    <div class="mobile-sticky-cta">
+        <button type="button" class="btn btn-amber js-open-demo">Demo con Tutor 360</button>
+        <a href="aula360.html" class="btn btn-primary">14 días gratis</a>
+    </div>
+
+    <!-- MODAL DE NOTIFICACIÓN AL ENTRAR A DEMO EN VIVO -->
+    <div class="demo-modal-backdrop" id="demo-exit-modal" role="dialog" aria-modal="true" aria-labelledby="dm-title">
+        <div class="demo-modal-card">
+            <div class="dm-head">
+                <div class="dm-head-left">
+                    <img src="assets/landing/copilot-banner.jpg" alt="Copiloto Tutor 360">
+                    <div>
+                        <h3 id="dm-title">Ingresando al Simulador Demo</h3>
+                        <span>Salida controlada desde la Landing Page</span>
+                    </div>
+                </div>
+                <button type="button" class="dm-close" id="dm-close-btn" aria-label="Cerrar aviso">✕</button>
+            </div>
+            <div class="dm-body">
+                <div class="dm-alert">
+                    Estás saliendo de la página informativa para entrar directamente al simulador interactivo de Aula 360 HN.
+                </div>
+                <div class="dm-goal">
+                    <strong>¿Cuál es el objetivo de esta demostración?</strong>
+                    <ul>
+                        <li>Explorar sin registro los 28 módulos reales paso a paso con ejemplos listos.</li>
+                        <li>Probar Personalidad, Evaluación SACE, Gestión de Clase, Reportes, SART, Bitácoras y Herramientas.</li>
+                        <li>Al cargar, nuestro asistente <b>Tutor 360</b> se abrirá automáticamente para orientarte paso a paso (exclusivo para visitantes desde esta página).</li>
+                    </ul>
+                </div>
+                <div class="dm-actions">
+                    <a href="aula360.html?demo=1&tour=landing#tour=landing" id="demo-proceed-btn" class="btn btn-amber">Entrar al Simulador con Tutor 360 →</a>
+                    <button type="button" class="btn btn-outline" id="dm-stay-btn">Quedarme aquí</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX HD PARA AMPLIAR CAPTURAS REALES -->
+    <div class="lightbox-backdrop" id="hd-lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-caption">
+        <div class="lightbox-card">
+            <div class="lb-bar">
+                <span id="lb-caption">Captura Real · Aula 360 HN</span>
+                <button type="button" class="dm-close" id="lb-close-btn" aria-label="Cerrar captura">✕</button>
+            </div>
+            <img id="lb-img" src="assets/landing/view-pc.png" alt="Captura ampliada de Aula 360 HN">
+        </div>
+    </div>
+
+    <!-- Especificación JSON oficial del Copiloto 3D -->
+    <script type="application/json" id="aula360-hn-copilot-3d">
+    {
+      "copilot_avatar": {
+        "id": "aula360-hn-copilot-3d",
+        "name": "Copiloto Aula360 HN",
+        "asset": "assets/landing/copilot-banner.jpg",
+        "style": "3D friendly robot character",
+        "pose": {
+          "right_hand": "waving",
+          "left_hand": "thumbs_up",
+          "expression": "happy_smiling_teal_eyes"
+        },
+        "chest_branding": {
+          "center_badge": "gradient_A_icon_only",
+          "right_wordmark": "Aula360 HN"
+        }
+      }
+    }
+    </script>
+
+    <script>
+        (function () {
+            const DEVICE_DETAILS = {
+                pc: {
+                    kicker: 'En PC de Escritorio',
+                    title: 'Centro de Control con todos los módulos académicos',
+                    desc: 'Pensada para pantallas amplias: barra lateral completa, selector superior de curso activo y tarjetas claras para abrir Personalidad, Evaluación, Gestión de Clase, Cursos y Reportes.',
+                    img: 'assets/landing/view-pc.png',
+                    bullets: [
+                        'Menú lateral organizado de Personalidad a Herramientas',
+                        'Indicadores rápidos por módulo en tiempo real',
+                        'Gráficas y análisis del parcial al alcance de un clic'
+                    ]
+                },
+                laptop: {
+                    kicker: 'En Laptop',
+                    title: 'Cuadro Controlador SACE y recordatorios en vivo',
+                    desc: 'Lleva el control completo de Actividades Extra-Aula, Aula, Valores, Expresiones Artísticas y Exámenes con cálculo instantáneo de Nota Reportable, Nivel y meta anual de 280 puntos.',
+                    img: 'assets/landing/view-laptop.png',
+                    bullets: [
+                        'Recordatorios inteligentes de actividades pendientes por calificar',
+                        'Desglose claro por dimensión oficial y actividades extraordinarias',
+                        'Cálculo en vivo de nivel y puntos faltantes para 280'
+                    ]
+                },
+                tablet: {
+                    kicker: 'En Tablet',
+                    title: 'Reportes Oficiales y Estadísticas listos para imprimir',
+                    desc: 'Filtra por centro educativo, curso, mes, parcial o año y previsualiza en tiempo real el Registro de Asistencia, Cuadro #1, Matrícula por Edades, Actas y Exportación a Word, PDF o WhatsApp.',
+                    img: 'assets/landing/view-tablet.png',
+                    bullets: [
+                        '14 formatos oficiales con membrete de la Secretaría de Educación',
+                        'Zoom interactivo, cambio Carta/Oficio y vista previa real',
+                        'Descarga inmediata en PDF o Word editable'
+                    ]
+                },
+                phone: {
+                    kicker: 'En Teléfono Móvil',
+                    title: 'Tu cuaderno docente completo en el bolsillo (Offline)',
+                    desc: 'Diseñada mobile-first para usar dentro del aula incluso sin internet: pasa lista, registra conducta, consulta horarios y organiza equipos con una interfaz limpia y rápida.',
+                    img: 'assets/landing/view-phone.png',
+                    bullets: [
+                        'Botones táctiles cómodos y barra inferior fija por áreas',
+                        'Cambia entre cursos y centros educativos con un toque',
+                        'Funciona 100% sin señal móvil en zonas rurales'
+                    ]
+                }
+            };
+
+            const devBtns = document.querySelectorAll('.dev-btn');
+            const stageCombined = document.getElementById('stage-combined');
+            const stageSingle = document.getElementById('stage-single');
+            const singleImg = document.getElementById('single-img');
+            const singleZoomBox = document.getElementById('single-zoom-box');
+            const singleKicker = document.getElementById('single-kicker');
+            const singleTitle = document.getElementById('single-title');
+            const singleDesc = document.getElementById('single-desc');
+            const singleBullets = document.getElementById('single-bullets');
+
+            function selectDeviceView(key) {
+                devBtns.forEach(b => b.classList.toggle('active', b.dataset.dev === key));
+                if (key === 'combined' || !DEVICE_DETAILS[key]) {
+                    stageCombined.classList.remove('is-hidden');
+                    stageSingle.classList.add('is-hidden');
+                } else {
+                    const info = DEVICE_DETAILS[key];
+                    stageCombined.classList.add('is-hidden');
+                    stageSingle.classList.remove('is-hidden');
+                    singleImg.src = info.img;
+                    singleImg.alt = info.title;
+                    if (singleZoomBox) {
+                        singleZoomBox.dataset.img = info.img;
+                        singleZoomBox.dataset.caption = info.kicker + ' — ' + info.title;
+                    }
+                    singleKicker.textContent = info.kicker;
+                    singleTitle.textContent = info.title;
+                    singleDesc.textContent = info.desc;
+                    singleBullets.innerHTML = info.bullets.map(b => `<li><i data-lucide="check-circle-2"></i><span>${b}</span></li>`).join('');
+                    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                        window.lucide.createIcons();
+                    }
+                }
+            }
+
+            devBtns.forEach(btn => btn.addEventListener('click', () => selectDeviceView(btn.dataset.dev)));
+            document.querySelectorAll('[data-jump-device]').forEach(el => {
+                el.addEventListener('click', () => {
+                    selectDeviceView(el.dataset.jumpDevice);
+                    const sec = document.getElementById('vistas-reales');
+                    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+
+            // HD Lightbox Zoom (using event delegation so dynamically updated preview cards zoom too)
+            const lb = document.getElementById('hd-lightbox');
+            const lbImg = document.getElementById('lb-img');
+            const lbCaption = document.getElementById('lb-caption');
+            const lbClose = document.getElementById('lb-close-btn');
+            document.addEventListener('click', (e) => {
+                const zoomTarget = e.target.closest('.js-zoom');
+                if (!zoomTarget || !lb || !lbImg) return;
+                lbImg.src = zoomTarget.dataset.img || 'assets/landing/view-pc.png';
+                lbCaption.textContent = zoomTarget.dataset.caption || 'Captura Real · Aula 360 HN';
+                lb.classList.add('open');
+            });
+            if (lbClose && lb) {
+                lbClose.addEventListener('click', () => lb.classList.remove('open'));
+                lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('open'); });
+            }
+
+            // Interactive Module Option Previewer (navegación por módulos interactivos)
+            const MOD_PREVIEWS = {
+                asistencia: { badge: '1 · Personalidad', title: 'Asistencia diaria e historial mensual', desc: 'Registra presentes, inasistencias, excusas y tardanzas sin internet, alimentando reportes mensuales y alertas tempranas.', points: ['Porcentaje automático de asistencia por alumno', 'Integrado con Alertas SART y Registro Oficial SEDUC', 'Descarga en PDF y Word en 1 clic'], img: 'assets/landing/view-tablet.png', lbl: 'Registro oficial de asistencia' },
+                conducta: { badge: '1 · Personalidad', title: 'Conducta y personalidad SACE', desc: 'Registra méritos, incidencias y la escala oficial 2–4 de Personalidad con historial fechado por estudiante.', points: ['Registro rápido de reconocimientos y faltas', 'Calcula automáticamente la calificación de conducta', 'Sincronizado con bitácoras y enlace familiar'], img: 'assets/landing/view-phone.png', lbl: 'Vista móvil de acceso rápido' },
+                cuadro: { badge: '2 · Evaluación', title: 'Cuadro Controlador SACE en tiempo real', desc: 'Visualiza actividades, subtotales, nota reportable, nivel SEDUC y puntos restantes para la meta de 280.', points: ['Recordatorios automáticos de notas pendientes', 'Validación estricta de ponderaciones oficiales', 'Soporte para actividades extraordinarias'], img: 'assets/landing/view-laptop.png', lbl: 'Cuadro Controlador real' },
+                dimensiones: { badge: '2 · Evaluación', title: 'Dimensiones acumulativas del parcial', desc: 'Organiza Extra-Aula, Aula, Valores, Expresiones Artísticas y Exámenes sin fórmulas rotas de hoja de cálculo.', points: ['Desglose claro por ciclo y asignatura', 'Suma verificada al 100% sin errores', 'Conexión directa con instrumentos evaluativos'], img: 'assets/landing/view-laptop.png', lbl: 'Dimensiones por columna' },
+                cuadro1: { badge: '2 · Evaluación', title: 'Cuadro #1 de calificaciones oficiales', desc: 'Consolida el rendimiento de cada asignatura por parcial y al cierre anual para entrega inmediata a dirección.', points: ['Calcula aprobados, reprobados y promedios', 'Formato oficial listo para imprimir o compartir', 'Exportación editable en Excel y Word'], img: 'assets/landing/view-tablet.png', lbl: 'Cuadro oficial descargable' },
+                sace: { badge: '2 · Evaluación', title: 'Módulo SACE y Recuperación Anual (Tope 70%)', desc: 'Identifica automáticamente estudiantes bajo 280 puntos y aplica la fórmula oficial 40% acumulativos + 60% examen.', points: ['Tope normativo del 70% aplicado en automático', 'Actualiza cuadros estadísticos al instante', 'Reduce a segundos el cierre de recuperación'], img: 'assets/landing/view-laptop.png', lbl: 'Meta anual de 280 pts' },
+                formativas: { badge: '2 · Evaluación', title: 'Pruebas Formativas mensuales', desc: 'Registra y tabula los niveles de logro mensuales de Pruebas Formativas oficializadas por la SEDUC.', points: ['Registro ágil por bloque y mes', 'Resumen estadístico inmediato por nivel', 'Comparativa mensual del grupo'], img: 'assets/landing/view-pc.png', lbl: 'Acceso desde Inicio' },
+                diagnosticas: { badge: '2 · Evaluación', title: 'Pruebas Diagnósticas de inicio', desc: 'Documenta resultados diagnósticos iniciales para identificar debilidades por competencia desde la primera semana.', points: ['Clasificación automática por desempeño', 'Base directa para planes remediales y nivelación', 'Exportación limpia para expediente docente'], img: 'assets/landing/view-pc.png', lbl: 'Panel de módulos académicos' },
+                agenda: { badge: '3 · Gestión de Clase', title: 'Agenda Escolar y recordatorios del día', desc: 'Organiza evaluaciones, entregas, reuniones y eventos escolares conectados con Tutor 360 al iniciar la app.', points: ['Alertas visibles en el Asistente de Inicio', 'Clasificación por curso y prioridad', 'Cero fechas importantes olvidadas'], img: 'assets/landing/view-pc.png', lbl: 'Panel integrado en Inicio' },
+                equipos: { badge: '3 · Gestión de Clase', title: 'Equipos de Trabajo y plano de aula', desc: 'Forma grupos equilibrados o rotativos y visualiza la distribución del salón de clases de manera interactiva.', points: ['Asignación rápida de roles por equipo', 'Soporte visual en plano de aula', 'Ideal para trabajo colaborativo diario'], img: 'assets/landing/view-phone.png', lbl: 'Acceso táctil en aula' },
+                aseo: { badge: '3 · Gestión de Clase', title: 'Rol de Aseo rotativo automático', desc: 'Distribuye turnos diarios y semanales de limpieza entre tus estudiantes de forma equitativa e imprimible.', points: ['Generación en segundos con tu matrícula', 'Evita repeticiones injustas entre equipos', 'Listo para imprimir y pegar en el aula'], img: 'assets/landing/view-pc.png', lbl: 'Integrado en Gestión de Clase' },
+                orggrado: { badge: '3 · Gestión de Clase', title: 'Organización de Grado y directiva', desc: 'Registra directiva estudiantil, comités de padres y responsables de grado para tu archivo oficial.', points: ['Cargos y responsables siempre a mano', 'Actas listas para documentación escolar', 'Compatible con varios grados y secciones'], img: 'assets/landing/view-pc.png', lbl: 'Gestión de Grado' },
+                libreria: { badge: '3 · Gestión de Clase', title: 'Librería Digital curricular', desc: 'Consulta textos, estándares y recursos de apoyo organizados sin buscar archivos regados en carpetas.', points: ['Acceso rápido por grado y asignatura', 'Compatible con trabajo offline', 'Conectado directo con tu planificación'], img: 'assets/landing/view-pc.png', lbl: 'Recursos curriculares' },
+                pizarra: { badge: '3 · Gestión de Clase', title: 'Pizarra Digital 360 en clase', desc: 'Proyecta tu Plan de Clases en tarjetas deslizables de Introducción, Desarrollo y Conclusión con herramientas contextuales.', points: ['Cambio fluido por toque o flechas', 'Lienzo interactivo para anotar en vivo', 'Tablas y lecturas adaptadas al tema'], img: 'assets/landing/view-pc.png', lbl: 'Proyección interactiva' },
+                jornalizacion: { badge: '3 · Gestión de Clase', title: 'Jornalización HN (8 semanas + cierre)', desc: 'Distribuye contenidos por semanas reales, horas clase, feriados y ponderación exacta validada al 100%.', points: ['Conexión automática con Planificación HN', 'Cero descuadres porcentuales por ciclo', 'Exportable a PDF y Word con un toque'], img: 'assets/landing/view-pc.png', lbl: 'Jornalización HN' },
+                planificacion: { badge: '3 · Gestión de Clase', title: 'Planificación HN alineada al DCNB', desc: 'Genera planes diarios y semanales con estándares nacionales, secuencia didáctica, evaluación y guía docente.', points: ['Temas simplificados por sesión o capítulo', 'Adaptación rural y ejes transversales incluidos', 'Descarga en Word editable y PDF oficial'], img: 'assets/landing/view-pc.png', lbl: 'Planificación HN' },
+                evaluacionhn: { badge: '3 · Gestión de Clase', title: 'Evaluación HN y Planes de Recuperación', desc: 'Diseña rúbricas, listas de cotejo, pruebas y planes Remedial, Reforzamiento, Nivelación o Tutorial.', points: ['Selector dual de instrumentos y planes', 'Niveles SEDUC E · A · B · I con leyenda', 'Alineado al tema y puntaje de tu parcial'], img: 'assets/landing/view-pc.png', lbl: 'Evaluación HN' },
+                enlace: { badge: '3 · Gestión de Clase', title: 'Enlace Familiar y citaciones', desc: 'Genera comunicados formales y citaciones a padres con datos del estudiante listos para imprimir o enviar.', points: ['Plantillas profesionales listas en segundos', 'Vinculado al expediente de conducta y asistencia', 'Envío rápido por WhatsApp o PDF'], img: 'assets/landing/view-tablet.png', lbl: 'Exportación a WhatsApp/PDF' },
+                cursos: { badge: '4 · Cursos y Matrícula', title: 'Mis Cursos multi-centro', desc: 'Administra múltiples centros educativos, jornadas, grados y asignaturas cambiando de contexto en un clic.', points: ['Orden claro por grado y estado activo/finalizado', 'Cambios instantáneos desde el encabezado', 'Soporta carga docente completa'], img: 'assets/landing/view-phone.png', lbl: 'Selector de cursos' },
+                matricula: { badge: '4 · Cursos y Matrícula', title: 'Control de Matrícula e importación', desc: 'Gestiona altas, bajas, fichas estudiantiles e importa listados completos para poblar toda la plataforma.', points: ['Clasificación automática por sexo y edades', 'Importación rápida desde archivos existentes', 'Base única para reportes y asistencia'], img: 'assets/landing/view-pc.png', lbl: 'Matrícula integrada' },
+                horario: { badge: '4 · Cursos y Matrícula', title: 'Horario lectivo sincronizado', desc: 'Configura tus horas clase semanales para que Jornalización y Tutor 360 reconozcan tu jornada real.', points: ['Define días y bloques horarios por curso', 'Sincronizado con recordatorios del Copiloto', 'Visible desde cualquier dispositivo'], img: 'assets/landing/view-pc.png', lbl: 'Horario semanal' },
+                reportes: { badge: '5 · Reportes y Estadísticas', title: '14 Formatos Oficiales listos', desc: 'Asistencia, Cuadro #1, Matrícula por Edades, Partes Mensuales, Condensados y Actas con membrete SEDUC.', points: ['Filtros por centro, curso, mes, parcial o año', 'Vista previa en vivo con zoom y orientación', 'Cero trabajo repetitivo fin de mes o parcial'], img: 'assets/landing/view-tablet.png', lbl: '14 formatos oficiales' },
+                exportacion: { badge: '5 · Reportes y Estadísticas', title: 'Exportación a PDF, Word y Excel', desc: 'Descarga cualquier reporte listo para firma o en documento editable para ajustes finales en computadora.', points: ['Tamaño Carta u Oficio configurable', 'Vertical u Horizontal según cuadro', 'Envío directo para compartir con dirección'], img: 'assets/landing/view-tablet.png', lbl: 'Exportación múltiple' },
+                sart: { badge: '6 · Alertas SART', title: 'Panel de Alertas Tempranas SART', desc: 'Detecta automáticamente a los estudiantes en riesgo por ausentismo reiterado o bajo rendimiento acumulado.', points: ['Semaforización clara para intervención oportuna', 'Cruza datos reales de asistencia y cuadro', 'Facilita seguimiento temprano con familias'], img: 'assets/landing/view-tablet.png', lbl: 'Seguimiento preventivo' },
+                'sart-inf': { badge: '6 · Alertas SART', title: 'Informes SART listos para dirección', desc: 'Genera informes preventivos ordenados con el historial del estudiante para respaldar tus acciones.', points: ['Resumen claro de faltas y compromisos', 'Documentación lista para autoridades', 'Ahorra horas de redacción manual'], img: 'assets/landing/view-tablet.png', lbl: 'Informe SART oficial' },
+                bitacora: { badge: '7 · Bitácoras', title: 'Bitácora cronológica por estudiante', desc: 'Conserva un registro fechado y ordenado de entrevistas, acuerdos, logros y seguimientos individuales.', points: ['Búsqueda instantánea por estudiante', 'Historial organizado cronológicamente', 'Respaldo privado en tu equipo y Drive'], img: 'assets/landing/view-pc.png', lbl: 'Historial ordenado' },
+                'bitacora-ev': { badge: '7 · Bitácoras', title: 'Evidencia documentada y respaldo', desc: 'Ten a mano cada anotación respaldada para reuniones de consejo de maestros o padres de familia.', points: ['Datos siempre accesibles incluso offline', 'Listo para consultar o imprimir por caso', 'Vinculado a conducta y enlace familiar'], img: 'assets/landing/view-pc.png', lbl: 'Evidencia escolar' },
+                asistente: { badge: '8 · Sistema y Herramientas', title: 'Asistente de Inicio · Tutor 360', desc: 'Tu copiloto diario que resume tu horario, recordatorios de agenda y accesos directos de un clic al abrir la app.', points: ['Presente también al entrar desde esta Demo', 'Atajos a Asistencia, Conducta y Cuadro', 'Integrado con centro de tutorías y guías'], img: 'assets/landing/copilot-banner.jpg', lbl: 'Copiloto 3D Tutor 360' },
+                rubricas: { badge: '8 · Sistema y Herramientas', title: 'Banco de Rúbricas reutilizable', desc: 'Guarda, edita y reutiliza tus mejores rúbricas y criterios de evaluación entre cursos y parciales.', points: ['Niveles de desempeño listos para imprimir', 'Alineado a la evaluación formativa y sumativa', 'Ahorra tiempo en cada nuevo parcial'], img: 'assets/landing/view-pc.png', lbl: 'Banco reutilizable' },
+                respaldo: { badge: '8 · Sistema y Herramientas', title: 'Respaldo de Datos local y Google Drive', desc: 'Protege toda tu información escolar con copias automáticas en tu nube de Google Drive o archivo JSON.', points: ['Restauración completa al cambiar de dispositivo', 'Funciona sin perder datos offline', 'Control total en manos del docente'], img: 'assets/landing/view-pc.png', lbl: 'Copia segura' },
+                redes: { badge: '8 · Sistema y Herramientas', title: 'Redes Sociales y soporte directo', desc: 'Accede a tutoriales rápidos, novedades y soporte humano directo en WhatsApp, Facebook y TikTok.', points: ['Comunidad activa de docentes en Honduras', 'Atención directa por WhatsApp (+504 3339-8700)', 'Actualizaciones continuas del sistema'], img: 'assets/landing/view-phone.png', lbl: 'Comunidad Aula 360 HN' },
+                ajustes: { badge: '8 · Sistema y Herramientas', title: 'Ajustes Generales y visibilidad', desc: 'Personaliza datos del centro educativo, firma docente, preferencias de módulos visibles y licencia Pro.', points: ['Activa u oculta módulos según tu necesidad', 'Configura firma y membretes oficiales', 'Funciona igual en Web, PWA y Android'], img: 'assets/landing/view-pc.png', lbl: 'Configuración flexible' }
+            };
+
+            const mpStage = document.getElementById('mod-preview-stage');
+            const mpBadge = document.getElementById('mp-badge');
+            const mpTitle = document.getElementById('mp-title');
+            const mpDesc = document.getElementById('mp-desc');
+            const mpPoints = document.getElementById('mp-points');
+            const mpImg = document.getElementById('mp-img');
+            const mpImgLbl = document.getElementById('mp-img-lbl');
+            const mpZoomCard = document.getElementById('mp-zoom-card');
+            const modOptBtns = document.querySelectorAll('button.mg-opt[data-mod-opt]');
+
+            modOptBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const data = MOD_PREVIEWS[btn.dataset.modOpt];
+                    if (!data || !mpStage) return;
+                    modOptBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    mpBadge.textContent = data.badge;
+                    mpTitle.textContent = data.title;
+                    mpDesc.textContent = data.desc;
+                    mpPoints.innerHTML = data.points.map(p => `<li><i data-lucide="check-circle-2"></i><span>${p}</span></li>`).join('');
+                    mpImg.src = data.img;
+                    mpImgLbl.textContent = data.lbl;
+                    if (mpZoomCard) {
+                        mpZoomCard.dataset.img = data.img;
+                        mpZoomCard.dataset.caption = data.title + ' · ' + data.lbl;
+                    }
+                    mpStage.classList.remove('anim');
+                    void mpStage.offsetWidth;
+                    mpStage.classList.add('anim');
+                    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                        window.lucide.createIcons();
+                    }
+                    if (window.innerWidth <= 900) {
+                        document.getElementById('mod-preview-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                });
+            });
+
+            // Mobile drawer
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const drawer = document.getElementById('mobile-drawer');
+            if (menuBtn && drawer) {
+                menuBtn.addEventListener('click', () => {
+                    const isOpen = drawer.classList.toggle('open');
+                    menuBtn.setAttribute('aria-expanded', String(isOpen));
+                });
+                drawer.querySelectorAll('a, button').forEach(el => {
+                    el.addEventListener('click', () => {
+                        drawer.classList.remove('open');
+                        menuBtn.setAttribute('aria-expanded', 'false');
+                    });
+                });
+            }
+
+            // Demo Transition Modal
+            const demoModal = document.getElementById('demo-exit-modal');
+            const dmCloseBtn = document.getElementById('dm-close-btn');
+            const dmStayBtn = document.getElementById('dm-stay-btn');
+            const demoProceedBtn = document.getElementById('demo-proceed-btn');
+            const openDemoModal = () => { if (demoModal) demoModal.classList.add('open'); };
+            const closeDemoModal = () => { if (demoModal) demoModal.classList.remove('open'); };
+            document.querySelectorAll('.js-open-demo').forEach(btn => btn.addEventListener('click', openDemoModal));
+            if (dmCloseBtn) dmCloseBtn.addEventListener('click', closeDemoModal);
+            if (dmStayBtn) dmStayBtn.addEventListener('click', closeDemoModal);
+            if (demoProceedBtn) {
+                demoProceedBtn.addEventListener('click', () => {
+                    try { sessionStorage.setItem('a360_landing_tour', '1'); } catch (_) {}
+                });
+            }
+            if (demoModal) {
+                demoModal.addEventListener('click', (e) => { if (e.target === demoModal) closeDemoModal(); });
+            }
+
+            // Savings calculator
+            const rCourses = document.getElementById('range-courses');
+            const rStudents = document.getElementById('range-students');
+            const vCourses = document.getElementById('val-courses');
+            const vStudents = document.getElementById('val-students');
+            const cHours = document.getElementById('calc-hours');
+            const cNote = document.getElementById('calc-note');
+            function updateCalc() {
+                const c = parseInt(rCourses.value, 10) || 4;
+                const s = parseInt(rStudents.value, 10) || 32;
+                vCourses.textContent = `${c} ${c === 1 ? 'curso' : 'cursos'}`;
+                vStudents.textContent = `${s} estudiantes`;
+                const hrs = Math.round(c * (2.8 + (s * 0.055)));
+                cHours.textContent = `~${hrs} horas`;
+                const days = Math.max(1, Math.round(hrs / 8));
+                cNote.textContent = days === 1
+                    ? 'Equivale a una jornada completa recuperada cada parcial'
+                    : `Equivale a ~${days} días completos de trabajo recuperados por parcial`;
+            }
+            if (rCourses && rStudents) {
+                rCourses.addEventListener('input', updateCalc);
+                rStudents.addEventListener('input', updateCalc);
+                updateCalc();
+            }
+
+            // Reveal on scroll + Animated Counters
+            const animateNum = (el) => {
+                const target = parseInt(el.dataset.count, 10);
+                const suffix = el.dataset.suffix || '';
+                if (!target || el.dataset.done) return;
+                el.dataset.done = '1';
+                const start = performance.now();
+                const dur = 950;
+                const step = (ts) => {
+                    const p = Math.min(1, (ts - start) / dur);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    el.textContent = Math.round(target * eased) + suffix;
+                    if (p < 1) requestAnimationFrame(step);
+                };
+                requestAnimationFrame(step);
+            };
+
+            const reveals = document.querySelectorAll('.reveal');
+            const counters = document.querySelectorAll('[data-count]');
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach(e => {
+                        if (e.isIntersecting) {
+                            e.target.classList.add('in');
+                            io.unobserve(e.target);
+                        }
+                    });
+                }, { threshold: 0.08 });
+                reveals.forEach(el => io.observe(el));
+
+                const cio = new IntersectionObserver((entries) => {
+                    entries.forEach(e => {
+                        if (e.isIntersecting) {
+                            animateNum(e.target);
+                            cio.unobserve(e.target);
+                        }
+                    });
+                }, { threshold: 0.2 });
+                counters.forEach(c => cio.observe(c));
+            } else {
+                reveals.forEach(el => el.classList.add('in'));
+            }
+
+            // Reactive 3D Cursor Tracking for Hero Ambassador + Palm Hologram & Avatar Cards
+            const heroSection = document.getElementById('inicio');
+            const heroFrame = document.getElementById('hero-amb-frame');
+            const palmHolo = document.getElementById('palm-hologram');
+            if (heroSection && heroFrame) {
+                heroSection.addEventListener('mousemove', (e) => {
+                    const r = heroSection.getBoundingClientRect();
+                    const nx = ((e.clientX - r.left) / r.width) - 0.5;
+                    const ny = ((e.clientY - r.top) / r.height) - 0.5;
+                    heroFrame.style.transform = `rotateY(${(nx * 10).toFixed(2)}deg) rotateX(${(-ny * 8).toFixed(2)}deg)`;
+                    if (palmHolo) {
+                        palmHolo.style.transform = `translate3d(${(nx * 18).toFixed(1)}px, ${(ny * 12).toFixed(1)}px, 32px)`;
+                    }
+                });
+                heroSection.addEventListener('mouseleave', () => {
+                    heroFrame.style.transform = '';
+                    if (palmHolo) palmHolo.style.transform = 'translateZ(28px)';
+                });
+            }
+
+            document.querySelectorAll('.js-tilt-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const r = card.getBoundingClientRect();
+                    const nx = ((e.clientX - r.left) / r.width) - 0.5;
+                    const ny = ((e.clientY - r.top) / r.height) - 0.5;
+                    card.style.transform = `perspective(1000px) rotateY(${(nx * 7).toFixed(2)}deg) rotateX(${(-ny * 6).toFixed(2)}deg)`;
+                });
+                card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+            });
+
+            // Floating Copilot Dock contextual scroll messages
+            const cpBubble = document.getElementById('copilot-bubble');
+            const cpFab = document.getElementById('copilot-fab');
+            const cpClose = document.getElementById('cb-b-close');
+            const cpMsg = document.getElementById('cb-b-msg');
+            let cpDismissed = false;
+            if (cpFab && cpBubble) {
+                cpFab.addEventListener('click', () => {
+                    cpDismissed = false;
+                    cpBubble.classList.toggle('open');
+                });
+            }
+            if (cpClose && cpBubble) {
+                cpClose.addEventListener('click', () => {
+                    cpDismissed = true;
+                    cpBubble.classList.remove('open');
+                });
+            }
+            const SECTION_TIPS = [
+                { id: 'creador', msg: 'Conoce al docente creador de Aula 360 HN o escríbele directo si tienes dudas.' },
+                { id: 'planes', msg: 'Empieza 14 días gratis sin tarjeta y elige el plan que mejor te convenga después.' },
+                { id: 'ahorro', msg: 'Mueve los deslizadores para calcular cuántas horas recuperas en cada parcial.' },
+                { id: 'modulos', msg: 'Haz clic en cualquiera de las opciones de los 8 módulos para previsualizar qué hace.' },
+                { id: 'vistas-reales', msg: 'Toca cualquier pantalla (PC, Laptop, Tablet o Teléfono) para ver cada detalle de cerca.' }
+            ];
+            let tipShownOnce = false;
+            window.addEventListener('scroll', () => {
+                if (cpDismissed || !cpBubble || !cpMsg) return;
+                if (!tipShownOnce && window.scrollY > 360) {
+                    tipShownOnce = true;
+                    cpBubble.classList.add('open');
+                }
+                const mid = window.innerHeight * 0.45;
+                for (let i = 0; i < SECTION_TIPS.length; i++) {
+                    const sec = document.getElementById(SECTION_TIPS[i].id);
+                    if (sec) {
+                        const rect = sec.getBoundingClientRect();
+                        if (rect.top <= mid && rect.bottom >= 120) {
+                            cpMsg.textContent = SECTION_TIPS[i].msg;
+                            break;
+                        }
+                    }
+                }
+            }, { passive: true });
+
+            window.addEventListener('DOMContentLoaded', () => {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
