@@ -291,12 +291,16 @@ Views.Bitacora = {
                 <p class="a360-header-subtitle">Seguimiento de Incidencias y Observaciones</p>
             </div>
         </div>
-        <div style="display: flex; gap: 12px; align-items: center;">
-            <button onclick="Views.Bitacora.toggleMetrics()" class="a360-toggle-pill ${Store.data.uiState.metricsOpen.bitacora ? 'active' : ''}" title="Mostrar/Ocultar Resumen">
-                <i data-lucide="${Store.data.uiState.metricsOpen.bitacora ? 'layout-dashboard' : 'layout-grid'}"></i>
-                <span>Panel</span>
-            </button>
-            <button class="btn btn-primary" onclick="Views.Bitacora.openForm()" style="padding: 8px 18px; font-size: 0.85rem; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-weight: 800; background: #f97316; border-color: #f97316; color: #fff; box-shadow: 0 4px 12px rgba(249,115,22,0.2);">
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <div class="a360-icon-dock">
+                <button type="button" class="a360-icon-btn ${Store.data.uiState.metricsOpen.bitacora ? 'is-accent' : ''}" data-tip="Mostrar/Ocultar Panel" aria-label="Mostrar/Ocultar Panel" onclick="Views.Bitacora.toggleMetrics()">
+                    <i data-lucide="${Store.data.uiState.metricsOpen.bitacora ? 'layout-dashboard' : 'layout-grid'}"></i>
+                </button>
+                <button type="button" class="a360-icon-btn" data-tip="Exportar a PDF" aria-label="Exportar a PDF" onclick="Views.Bitacora._exportarPDF()">
+                    <i data-lucide="file-text"></i>
+                </button>
+            </div>
+            <button class="btn btn-primary" onclick="Views.Bitacora.openForm()" style="height: 38px; padding: 0 14px; font-size: 0.85rem; border-radius: 10px; display: flex; align-items: center; gap: 6px; font-weight: 800; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border-color: #0b4fa3; color: #fff; box-shadow: 0 2px 8px rgba(0, 140, 168,0.28); white-space: nowrap;">
                 <i data-lucide="plus" style="width:16px;"></i>
                 <span>Nueva Entrada</span>
             </button>
@@ -329,9 +333,6 @@ Views.Bitacora = {
             ${this._severidades.map(s => `<option value="${s.key}">${s.label}</option>`).join('')}
         </select>
         ${typeof UI !== 'undefined' && UI.renderReportZoomControls ? UI.renderReportZoomControls('bita-entries-list', 'bita-zoom-label') : ''}
-        <button class="btn btn-outline btn-sm" onclick="Views.Bitacora._exportarPDF()" title="Exportar a PDF">
-            <i data-lucide="file-text" style="width:14px;height:14px;"></i> PDF
-        </button>
     </div>
 
     <!-- Lista de entradas -->

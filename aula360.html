@@ -14,22 +14,7 @@
             document.head.appendChild(m_link);
         }
     </script>
-    <!-- Service Worker Updates Handling -->
-    <script>
-        (function() {
-            if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-                if (window.caches) {
-                    caches.keys().then(function(keys) {
-                        keys.forEach(function(key) {
-                            if (key.startsWith('aula360-') && key !== 'aula360-v106') {
-                                caches.delete(key);
-                            }
-                        });
-                    });
-                }
-            }
-        })();
-    </script>
+    <!-- Service Worker cache cleanup is handled exclusively by sw.js activate -->
     <script>
         window.openAssistant = function(mod, tab) {
             try {
@@ -50,7 +35,7 @@
             }
         };
     </script>
-    <meta name="theme-color" content="#10B981">
+    <meta name="theme-color" content="#0b4fa3">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -61,13 +46,13 @@
 
     <!-- Fonts: Outfit (Local Offline Bundle) -->
     <link rel="stylesheet" href="assets/fonts/outfit.css">
-    <!-- Icons: Lucide (Local Offline Bundle) -->
-    <script src="lucide.min.js"></script>
-    <script src="chart.min.js"></script>
-    <!-- Core UI Libraries (100% Local Offline) -->
-    <script src="sweetalert2.all.min.js"></script>
-    <script src="html2canvas.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261114115000">
+    <link rel="stylesheet" href="style.css?v=20261215215500">
+    <!-- Critical Splash CSS so the branded splash paints immediately before heavy scripts/CSS finish -->
+    <style>
+        #gdhn-splash{position:fixed;inset:0;z-index:999999;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
+        .splash-sub{font-size:13px;font-weight:700;color:#475569;text-align:center;}
+        .splash-pct{font-size:12px;font-weight:800;color:#0b4fa3;font-variant-numeric:tabular-nums;}
+    </style>
 
 <!-- Google Identity Services (OAuth 2.0) -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -76,65 +61,72 @@
 </head>
 <body>
     <div id="gdhn-splash">
-
-        <!-- Logo oficial animado - CSS Spin + Easing -->
-        <div class="splash-logo">
-            <svg class="splash-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="grad360splash" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <stop offset="0%"   stop-color="#FF7A00" />
-                        <stop offset="25%"  stop-color="#FFC300" />
-                        <stop offset="45%"  stop-color="#10B981" />
-                        <stop offset="75%"  stop-color="#2979FF" />
-                        <stop offset="100%" stop-color="#7B1FA2" />
-                    </linearGradient>
-                </defs>
-                <!-- Anillo giratorio + punto -->
-                <g class="splash-ring-anim">
-                    <circle cx="100" cy="100" r="76" fill="none" stroke="url(#grad360splash)" stroke-width="18" stroke-linecap="round" stroke-dasharray="385 100" />
-                    <circle cx="158.2" cy="51.2" r="14" fill="#FF7A00" />
-                </g>
-                <!-- A geométrica estática oficial Aula 360 (trazo oscuro sobre fondo blanco) -->
-                <path d="M 55 145 L 100 55 L 145 145" fill="none" stroke="#1A1D27" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M 70 112 L 130 112" fill="none" stroke="url(#grad360splash)" stroke-width="24" stroke-linecap="round" />
-            </svg>
+        <!-- Logo Oficial Completo Aula 360 HN -->
+        <div class="splash-logo-full-wrap" style="width:185px; height:185px; display:flex; align-items:center; justify-content:center;">
+            <img src="logo-splash-full.png" alt="Aula 360 HN" style="width:100%; height:100%; object-fit:contain; display:block;" />
         </div>
-        <div class="splash-info">
-            <div class="splash-title">Aula 360 HN</div>
+        <div class="splash-info" style="margin-top:-10px; display:flex; flex-direction:column; align-items:center; width:220px;">
             <div class="splash-sub">Tu aula. Tu gestión. Todo en 360°.</div>
-            <div class="splash-pct" id="splash-pct">0%</div>
+            <div style="width:100%; height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:14px; box-shadow:inset 0 1px 2px rgba(15,23,42,0.08);">
+                <div id="splash-bar-fill" style="width:0%; height:100%; border-radius:999px; background:linear-gradient(90deg, #FF7A00 0%, #00b49c 50%, #0b4fa3 100%); transition:width 0.12s ease-out;"></div>
+            </div>
+            <div class="splash-pct" id="splash-pct" style="margin-top:8px;">0%</div>
         </div>
     </div>
 
-    <!-- EARLY SPLASH KILLER: runs immediately, no external dependencies -->
+    <!-- UNIFIED STARTUP SPLASH CONTROLLER: holds splash until initial route renders -->
     <script>
         (function() {
+            var finished = false;
+            var pct = 0;
             var pctEl = document.getElementById('splash-pct');
+            var barEl = document.getElementById('splash-bar-fill');
+            var splashEl = document.getElementById('gdhn-splash');
+
+            function setPct(v) {
+                pct = Math.max(pct, Math.min(100, v));
+                var rounded = Math.round(pct);
+                if (pctEl) pctEl.textContent = rounded + '%';
+                if (barEl) barEl.style.width = rounded + '%';
+            }
+
+            // Smooth asymptotic progress up to 92% while scripts & IndexedDB initialize
             var start = null;
             function tick(ts) {
+                if (finished) return;
                 if (!start) start = ts;
-                var p = Math.min(100, ((ts - start) / 1000) * 100);
-                if (pctEl) pctEl.textContent = Math.round(p) + '%';
-                if (p < 100) {
-                    requestAnimationFrame(tick);
-                } else {
-                    var s = document.getElementById('gdhn-splash');
-                    if (s) {
-                        s.style.transition = 'opacity 0.4s ease';
-                        s.style.opacity = '0';
-                        setTimeout(function() { s.style.display = 'none'; }, 400);
-                    }
-                }
+                var elapsed = ts - start;
+                var target = 92 * (1 - Math.exp(-elapsed / 420));
+                setPct(target);
+                requestAnimationFrame(tick);
             }
             requestAnimationFrame(tick);
+
+            window.__a360FinishSplash = function() {
+                if (finished) return;
+                finished = true;
+                setPct(100);
+                if (!splashEl) splashEl = document.getElementById('gdhn-splash');
+                if (!splashEl || splashEl.style.display === 'none') return;
+                // Wait one paint frame so the rendered Inicio view is already committed behind the splash
+                requestAnimationFrame(function() {
+                    splashEl.classList.add('splash-hide');
+                    splashEl.style.transition = 'opacity 0.18s ease, transform 0.18s ease';
+                    splashEl.style.opacity = '0';
+                    splashEl.style.pointerEvents = 'none';
+                    try { window.dispatchEvent(new Event('a360:ready')); } catch (_) {}
+                    setTimeout(function() {
+                        if (splashEl) splashEl.style.display = 'none';
+                    }, 190);
+                });
+            };
+
+            // Absolute safety net: never stay stuck if an error happens before first render
             setTimeout(function() {
-                var s = document.getElementById('gdhn-splash');
-                if (s && s.style.display !== 'none') {
-                    s.style.transition = 'opacity 0.3s ease';
-                    s.style.opacity = '0';
-                    setTimeout(function() { s.style.display = 'none'; }, 300);
+                if (!finished && typeof window.__a360FinishSplash === 'function') {
+                    window.__a360FinishSplash();
                 }
-            }, 2000);
+            }, 18000);
         })();
     </script>
 
@@ -143,22 +135,8 @@
             <div class="gdhn-brand" onclick="window.toggleSidebar(event)" style="cursor: pointer;" title="Mostrar / Ocultar Menú Lateral" role="button" tabindex="0">
                 <!-- Contenedor con data-tooltip para evitar conflictos con ::after del boton -->
                 <div style="display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    <!-- Ícono SVG oficial -->
-                    <svg viewBox="0 0 200 200" style="width:42px;height:42px;flex-shrink:0;">
-                        <defs>
-                            <linearGradient id="grad360sidebar" x1="0%" y1="100%" x2="100%" y2="0%">
-                                <stop offset="0%"   stop-color="#FF7A00" />
-                                <stop offset="25%"  stop-color="#FFC300" />
-                                <stop offset="45%"  stop-color="#10B981" />
-                                <stop offset="75%"  stop-color="#2979FF" />
-                                <stop offset="100%" stop-color="#7B1FA2" />
-                            </linearGradient>
-                        </defs>
-                        <circle cx="100" cy="100" r="76" fill="none" stroke="url(#grad360sidebar)" stroke-width="20" stroke-linecap="round" stroke-dasharray="385 100" />
-                        <circle cx="158.2" cy="51.2" r="16" fill="#FF7A00" />
-                        <path d="M 55 145 L 100 55 L 145 145" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="M 70 112 L 130 112" fill="none" stroke="url(#grad360sidebar)" stroke-width="24" stroke-linecap="round" />
-                    </svg>
+                    <!-- Ícono oficial Aula 360 HN -->
+                    <img src="logo-192.png" alt="Aula 360 HN" style="width:40px; height:40px; border-radius:11px; background:#ffffff; object-fit:contain; flex-shrink:0; box-shadow:0 2px 8px rgba(0,0,0,0.22);" />
                 </div>
                 <!-- Logotipo horizontal texto -->
                 <div class="brand-text">
@@ -166,6 +144,9 @@
                         <span class="brand-hl-aula">Aula</span><span class="brand-hl-360">360</span><span class="brand-hl-hn">HN</span>
                     </div>
                 </div>
+                <button type="button" class="sidebar-close-btn" onclick="event.stopPropagation(); window.autoCloseSidebar();" aria-label="Cerrar menú lateral" title="Cerrar menú">
+                    <i data-lucide="x"></i>
+                </button>
             </div>
             <nav class="gdhn-menu" id="side-menu">
                 <!-- Injected via JS -->
@@ -184,33 +165,138 @@
         <!-- Main -->
         <main class="gdhn-main" id="main">
             <header class="gdhn-header">
-                <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Mostrar/Ocultar Menú Lateral" aria-label="Mostrar u ocultar menú lateral" style="margin-right:-6px !important;">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0;">
+                <!-- Fondo curvo + aros 360° aislados para no recortar menús desplegables ni modales -->
+                <div class="a360-shell-backdrop" aria-hidden="true">
+                    <svg class="a360-shell-bg-rings" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                        <circle cx="118" cy="92" r="68" stroke="rgba(255,255,255,0.16)" stroke-width="15" stroke-dasharray="310 120" stroke-linecap="round"/>
+                        <circle cx="118" cy="92" r="44" stroke="rgba(255,255,255,0.10)" stroke-width="9" stroke-dasharray="210 80" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Mostrar/Ocultar Menú Lateral" aria-label="Mostrar u ocultar menú lateral">
+                    <svg class="a360-desktop-sidebar-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
                         <rect width="18" height="18" x="3" y="3" rx="2"></rect>
                         <path d="M9 3v18"></path>
                     </svg>
+                    <img class="a360-mobile-brand-svg" src="logo-192.png" alt="Aula 360 HN" style="display:none; width:30px; height:30px; border-radius:8px; background:#ffffff; object-fit:contain; flex-shrink:0;" />
                 </button>
-                <button id="header-settings-btn" class="sidebar-toggle-btn" onclick="Router.navigate('config')" title="Ajustes Generales y Configuración" aria-label="Ajustes Generales" style="margin-right:4px !important;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0; transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);" onmouseover="this.style.transform='rotate(45deg)'; this.style.stroke='#059669';" onmouseout="this.style.transform='none'; this.style.stroke=(window.Router&&Router.current==='config')?'#059669':'#1e293b';"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button><div style="min-width: 0; flex: 1; flex-shrink: 1; display: none;">
-                    <div id="page-title" class="h-title">Cargando...</div>
-                    <div id="page-subtitle" class="h-sub" style="display: block;">Gestión Académica Profesional</div>
+                <button id="header-settings-btn" class="sidebar-toggle-btn" onclick="Router.navigate('config')" title="Ajustes Generales y Configuración" aria-label="Ajustes Generales" style="margin-right:4px !important;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0; transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);" onmouseover="this.style.transform='rotate(45deg)'; this.style.stroke='#059669';" onmouseout="this.style.transform='none'; this.style.stroke=(window.Router&&Router.current==='config')?'#059669':'#1e293b';"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>                </button>
+                <div class="a360-header-module-wrap">
+                    <div id="page-title" class="h-title">Inicio</div>
+                    <div id="page-subtitle" class="h-sub">Gestión Académica Profesional</div>
                 </div>
-                <div class="spacer"></div>
 
-                <div class="header-actions" style="display:flex; align-items:center; gap:10px;">
+                <div class="header-actions" style="display:flex; align-items:center; gap:8px;">
                     <div class="course-selector" style="flex-shrink: 1; min-width: 0;">
                     <!-- <div class="text-sm text-light hidden md:block">Curso Activo:</div> -->
                     <button id="active-course-btn" class="gdhn-pill" onclick="openCourseSelector()" style="min-width: 0;">
                         Seleccionar Curso
                     </button>
                 </div>
+                    <div class="a360-header-tools-wrap" id="header-tools-wrap">
+                        <button id="header-tools-menu-btn" type="button" class="a360-header-dots-btn" onclick="window.toggleHeaderToolsMenu(event)" title="Sistema y Herramientas" aria-label="Sistema y Herramientas" aria-haspopup="true" aria-expanded="false">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="5" r="1.5" fill="currentColor"></circle>
+                                <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+                                <circle cx="12" cy="19" r="1.5" fill="currentColor"></circle>
+                            </svg>
+                        </button>
+                        <div id="header-tools-dropdown" class="a360-tools-dropdown" role="menu" aria-label="Sistema y Herramientas">
+                            <div class="a360-tools-dropdown-hdr">SISTEMA Y HERRAMIENTAS</div>
+                            <button type="button" class="a360-tools-item" data-tool-route="onboarding" role="menuitem" onclick="window.navigateHeaderTool('onboarding')">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" stroke="#f59e0b" fill="#f59e0b" fill-opacity="0.2"></polygon></svg>
+                                <span>Asistente de Inicio</span>
+                            </button>
+                            <button type="button" class="a360-tools-item" data-tool-route="banco-rubricas" role="menuitem" onclick="window.navigateHeaderTool('banco-rubricas')">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path><path d="m9 13 2 2 4-4" stroke="#f59e0b"></path></svg>
+                                <span>Banco de Rúbricas</span>
+                            </button>
+                            <button type="button" class="a360-tools-item" data-tool-route="respaldo" role="menuitem" onclick="window.navigateHeaderTool('respaldo')">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9" stroke="#f59e0b"></path><path d="m16 16-4-4-4 4" stroke="#f59e0b"></path></svg>
+                                <span>Respaldo de Datos</span>
+                            </button>
+                            <button type="button" class="a360-tools-item" data-tool-route="redes-sociales" role="menuitem" onclick="window.navigateHeaderTool('redes-sociales')">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3" stroke="#f59e0b"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                                <span>Redes Sociales</span>
+                            </button>
+                            <button type="button" class="a360-tools-item" data-tool-route="config" role="menuitem" onclick="window.navigateHeaderTool('config')">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="4" x2="14" y2="4"></line><line x1="10" y1="4" x2="3" y2="4"></line><line x1="21" y1="12" x2="12" y2="12"></line><line x1="8" y1="12" x2="3" y2="12"></line><line x1="21" y1="20" x2="16" y2="20"></line><line x1="12" y1="20" x2="3" y2="20"></line><circle cx="12" cy="4" r="2" stroke="#f59e0b"></circle><circle cx="10" cy="12" r="2" stroke="#f59e0b"></circle><circle cx="14" cy="20" r="2" stroke="#f59e0b"></circle></svg>
+                                <span>Ajustes Generales</span>
+                            </button>
+                            <button type="button" class="a360-tools-item" role="menuitem" onclick="document.getElementById('header-tools-dropdown')?.classList.remove('is-open'); document.getElementById('header-tools-menu-btn')?.classList.remove('is-open'); window.AuthService && AuthService.openLegalModal('terminos');">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4" stroke="#f59e0b"></path></svg>
+                                <span>Legal, Privacidad e IA</span>
+                            </button>
+                        </div>
+                    </div>
                 </div><!-- /header-actions -->
+                <!-- Persistent Mobile App Shell Hero (visible solo en Inicio móvil <= 640px) -->
+                <div id="a360-shell-hero" class="a360-shell-hero">
+                    <div class="a360-shell-hero-text" onclick="if(window.AppGreeting) AppGreeting.showGreetingModal(true)" role="button" tabindex="0">
+                        <div id="a360-shell-date" class="a360-shell-date"></div>
+                        <div id="a360-shell-greeting" class="a360-shell-greeting">¡Hola!</div>
+                    </div>
+                    <div class="a360-shell-avatar-wrap">
+                        <svg class="a360-shell-orbit-svg" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+                            <circle cx="30" cy="30" r="26.5" stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-dasharray="134 34" stroke-dashoffset="-14" stroke-linecap="round"/>
+                            <circle cx="49" cy="11.5" r="4.6" fill="url(#a360OrbGrad)" stroke="rgba(255,255,255,0.65)" stroke-width="1"/>
+                            <defs>
+                                <linearGradient id="a360OrbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FFB020"/>
+                                    <stop offset="100%" stop-color="#F04E23"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <button type="button" id="a360-shell-avatar" class="a360-shell-avatar" onclick="if(window.Views&&Views.Config){Views.Config.activeTab='general';} Router.navigate('config'); setTimeout(function(){var el=document.getElementById('perfil-docente-card')||document.getElementById('card-config-general'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});},140);" title="Mi Perfil" aria-label="Mi Perfil">A3</button>
+                    </div>
+                </div>
             </header>
+
+            <div id="a360-shell-cont-rings" class="a360-shell-cont-rings" aria-hidden="true">
+                <svg viewBox="0 0 180 180" fill="none" aria-hidden="true" style="width:100%;height:100%;display:block;">
+                    <circle cx="118" cy="92" r="68" stroke="rgba(0,140,168,0.13)" stroke-width="15" stroke-dasharray="310 120" stroke-linecap="round"/>
+                    <circle cx="118" cy="92" r="44" stroke="rgba(11,79,163,0.09)" stroke-width="9" stroke-dasharray="210 80" stroke-linecap="round"/>
+                </svg>
+            </div>
 
             <div class="gdhn-content" id="content">
                 <!-- Dynamic Content -->
             </div>
         </main>
     </div>
+
+    <!-- Barra de Navegación Inferior Móvil por Áreas (5 Grupos del Menú Lateral) -->
+    <nav class="mobile-bottom-nav" id="a360-mobile-bottom-nav" aria-label="Navegación por áreas">
+        <button type="button" class="bottom-nav-item" data-bnav-cat="personalidad" onclick="Views.Panel.setCategory('personalidad')" aria-label="Personalidad">
+            <span class="bnav-icon">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2C12 20.2 3.5 14.8 3.5 8.6C3.5 5.8 5.7 3.8 8.3 3.8C10 3.8 11.3 4.7 12 5.9C12.7 4.7 14 3.8 15.7 3.8C18.3 3.8 20.5 5.8 20.5 8.6C20.5 14.8 12 20.2 12 20.2Z"/><path d="M8.5 11.5L11 14L15.8 9.2"/></svg>
+            </span>
+            <span class="bnav-label">Personalidad</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-bnav-cat="evaluacion" onclick="Views.Panel.setCategory('evaluacion')" aria-label="Evaluación">
+            <span class="bnav-icon">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8L19.5 6V11.8C19.5 16.6 16.3 20.3 12 21.5C7.7 20.3 4.5 16.6 4.5 11.8V6L12 2.8Z"/><path d="M8.8 12.2L11.1 14.5L15.6 9.8" stroke-width="2.3"/></svg>
+            </span>
+            <span class="bnav-label">Evaluación</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-bnav-cat="gestion" onclick="Views.Panel.setCategory('gestion')" aria-label="Gestión de Clase">
+            <span class="bnav-icon">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="12" rx="2"/><line x1="7" y1="8" x2="13" y2="8"/><line x1="7" y1="11.5" x2="17" y2="11.5" stroke-width="1.8"/><path d="M8.5 15.5L6 21M15.5 15.5L18 21M12 15.5V20"/></svg>
+            </span>
+            <span class="bnav-label">Gestión</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-bnav-cat="cursos" onclick="Views.Panel.setCategory('cursos')" aria-label="Cursos y Matrícula">
+            <span class="bnav-icon">
+                <svg viewBox="0 0 48 48" width="22" height="22" fill="none"><circle cx="11.5" cy="19" r="5" stroke="currentColor" stroke-width="2.4"/><circle cx="19.5" cy="10" r="5" stroke="currentColor" stroke-width="2.4"/><circle cx="29" cy="10" r="5" stroke="currentColor" stroke-width="2.4"/><circle cx="36.5" cy="19" r="5" stroke="currentColor" stroke-width="2.4"/><path d="M8 38.5 L24 41.5 L40 38.5 L42 35.5 L24 38 L6 35.5 Z" fill="currentColor"/><path d="M10 34.5 C15 32.5 20 33.5 24 36.5 C28 33.5 33 32.5 38 34.5 L36.5 38.5 C32 37 27.5 37.5 24 39.5 C20.5 37.5 16 37 11.5 38.5 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="bnav-label">Cursos</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-bnav-cat="herramientas" onclick="Views.Panel.setCategory('herramientas')" aria-label="Reportes y Herramientas">
+            <span class="bnav-icon">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            </span>
+            <span class="bnav-label">Herram.</span>
+        </button>
+    </nav>
 
     <!-- Modals & Overlays -->
     <div id="modal-overlay" class="modal-overlay">
@@ -219,127 +305,202 @@
 
     <div id="toast-container" class="toast-container"></div>
 
-    <!-- GDHN Route Spinner Overlay -->
+    <!-- GDHN Route Spinner Overlay (Official Aula 360 HN Logo) -->
     <div id="gdhn-route-spinner" aria-hidden="true">
-        <div class="gdhn-spinner-ring">
-            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="gdhn-spin-svg">
-                <!-- Gradient ring arc -->
-                <defs>
-                    <linearGradient id="sp-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%"   stop-color="#FF6B35"/>
-                        <stop offset="25%"  stop-color="#FFCC02"/>
-                        <stop offset="50%"  stop-color="#4CAF50"/>
-                        <stop offset="75%"  stop-color="#2196F3"/>
-                        <stop offset="100%" stop-color="#9C27B0"/>
-                    </linearGradient>
-                </defs>
-                <circle cx="60" cy="60" r="46"
-                    fill="none"
-                    stroke="url(#sp-grad)"
-                    stroke-width="7"
-                    stroke-linecap="round"
-                    stroke-dasharray="240 50"
-                />
-                <!-- Geometric A -->
-                <path d="M60 24 L82 80 H38 Z" fill="#111827" stroke="none"/>
-                <line x1="47" y1="66" x2="73" y2="66" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
-                <!-- Dot accent -->
-                <circle cx="88" cy="30" r="5.5" fill="#FFCC02"/>
-            </svg>
+        <div class="gdhn-spinner-ring" style="width:68px;height:68px;border-radius:18px;background:#FFFFFF;padding:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,51,153,0.18),0 0 0 1px rgba(0,51,153,0.08);">
+            <img src="logo-192.png" alt="Aula 360 HN" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:10px;" />
         </div>
     </div>
 
 
+    <!-- Core UI Libraries (moved out of head so splash paints immediately) -->
+    <script src="lucide.min.js"></script>
+    <script src="chart.min.js"></script>
+    <script src="sweetalert2.all.min.js"></script>
+    <script src="html2canvas.min.js"></script>
     <!-- Librería de Seguridad -->
     <script src="crypto-js.min.js"></script>
     <script src="honduras_geo.js"></script>
     <script src="normativas_sace.js"></script>
     <script src="auto_backup.js"></script>
-    <script src="store.js?v=1794492357736"></script>
-    <script src="auth.js?v=2026.11.14.01"></script>
+    <script src="store.js?v=20261203213800"></script>
+    <script src="auth.js?v=20261204233300"></script>
     <script src="google_sheets_sync.js?v=2026.08.23.01"></script>
-    <script src="ui.js?v=20261111202708"></script>
+    <script src="ui.js?v=20261215215500"></script>
     <script src="ai.js?v=2026.09.29.01"></script>
-    <script src="conducta.js?v=2026.11.09.1794207352"></script>
-    <script src="sace_logic.js?v=1794462013209"></script>
+    <script src="conducta.js?v=20261130296"></script>
+    <script src="sace_logic.js?v=2026112702"></script>
     <script src="student_avatars.js"></script>
-    <script src="app_greeting.js"></script>
+    <script src="app_greeting.js?v=20261217132500"></script>
+    <script src="demo_copilot.js?v=20261217132500"></script>
     <script src="diagnosticas_catalog.js"></script>
-    <script src="app.js?v=1794492357736"></script>
-    <script src="reportes.js?v=1794462013209"></script>
-    <script src="router.js?v=1794463133160"></script>
-    <script src="cuadro_sace.js?v=1794462013209"></script>
-    <script src="sace.js?v=2026.11.09.1794207352"></script>
+    <script src="app.js?v=20261218204000"></script>
+    <script src="reportes.js?v=20261130296"></script>
+    <script src="router.js?v=20261215220000"></script>
+    <script src="cuadro_sace.js?v=20261130296"></script>
+    <script src="sace.js?v=20261130296"></script>
     <script src="pruebas_diagnosticas.js?v=2026.09.29.01"></script>
-    <script src="pruebas_formativas.js?v=2026.10.05.03"></script>
-    <script src="bitacora.js?v=2026.09.29.01"></script>
-        <script src="banco_rubricas.js?v=2026.09.29.01"></script>
-    <script src="evaluacion_v2.js?v=2026.11.09.1794207352"></script>
+    <script src="pruebas_formativas.js?v=20261130296"></script>
+    <script src="bitacora.js?v=20261130296"></script>
+    <script src="banco_rubricas.js?v=2026.09.29.01"></script>
+    <script src="evaluacion_v2.js?v=20261130296"></script>
     <script src="rid.js?v=2026.09.29.01"></script>
-    <script src="libreria.js?v=2026.09.29.01"></script>
-    <script src="equipos_trabajo.js?v=2026.10.31.08"></script>
+    <script src="libreria.js?v=20261207095200"></script>
+    <script src="pizarra_studio.js?v=20261213210000"></script>
+    <script src="pizarra360.js?v=20261202210300"></script>
+    <script src="curriculo_hn.js?v=20261203120000"></script>
+    <script src="jornalizacion.js?v=202612190305"></script>
+    <script src="planificacion.js?v=202612190305"></script>
+    <script src="comunicados_padres.js?v=20261203213800"></script>
+    <script src="equipos_trabajo.js?v=20261130300"></script>
     <script src="organizacion_grado.js?v=2026.10.31.08"></script>
-    <script src="reporte_parcial.js?v=2026.10.02.05"></script>
+    <script src="reporte_parcial.js?v=20261130296"></script>
 
-    <!-- SPLASH KILLER: Runs independently of any other JS errors -->
+    <!-- PWA Service Worker Registration -->
     <script>
-        (function () {
-            function hideSplash() {
-                var s = document.getElementById('gdhn-splash');
-                if (!s) return;
-                s.style.transition = 'opacity 0.5s';
-                s.style.opacity = '0';
-                setTimeout(function () { s.style.display = 'none'; }, 500);
+        // Register Service Worker for PWA only (skip on file:// and native Capacitor APK where assets are local)
+        var __isNativeCapacitor = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+        if (__isNativeCapacitor) {
+            // Limpiar cualquier Service Worker / caché residual en Android WebView
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(function(regs) {
+                    regs.forEach(function(r) { r.unregister().catch(function() {}); });
+                }).catch(function() {});
             }
-            // Animate the progress bar independently
-            var pct = 0;
-            var arc = null, pctEl = null;
-            var CIRCUM = 2 * Math.PI * 54;
-            function getEls() {
-                arc = document.getElementById('splash-arc');
-                pctEl = document.getElementById('splash-pct');
+            if ('caches' in window) {
+                caches.keys().then(function(keys) {
+                    keys.forEach(function(k) { caches.delete(k).catch(function() {}); });
+                }).catch(function() {});
             }
-            var start = null;
-            function animFrame(ts) {
-                if (!start) start = ts;
-                if (!arc) getEls();
-                var elapsed = ts - start;
-                var p = Math.min(100, (elapsed / 1200) * 100);
-                if (pctEl) pctEl.textContent = Math.round(p) + '%';
-                if (arc) arc.style.strokeDashoffset = CIRCUM - (p / 100) * CIRCUM;
-                if (p <100) {
-                    requestAnimationFrame(animFrame);
-                } else {
-                    setTimeout(hideSplash, 300);
+        } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+            window.Aula360PWA = {
+                _deferredPrompt: null,
+                _reloadingForUpdate: false,
+                isInstalled: function() {
+                    return !!(
+                        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                        window.navigator.standalone === true ||
+                        localStorage.getItem('a360_pwa_installed') === '1'
+                    );
+                },
+                promptInstall: function() {
+                    if (!this._deferredPrompt) return Promise.resolve(false);
+                    var p = this._deferredPrompt;
+                    this._deferredPrompt = null;
+                    p.prompt();
+                    return p.userChoice.then(function(choice) {
+                        return choice && choice.outcome === 'accepted';
+                    }).catch(function() { return false; });
+                },
+                applyUpdateNow: function() {
+                    var b = document.getElementById('pwa-update-banner');
+                    if (b) b.remove();
+                    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+                        navigator.serviceWorker.getRegistration().then(function(reg) {
+                            if (reg && reg.waiting) {
+                                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                            }
+                            setTimeout(function() { window.location.reload(); }, 180);
+                        }).catch(function() { window.location.reload(); });
+                    } else {
+                        window.location.reload();
+                    }
+                },
+                showInstalledModal: function() {
+                    if (document.getElementById('a360-pwa-installed-modal')) return;
+                    var overlay = document.createElement('div');
+                    overlay.id = 'a360-pwa-installed-modal';
+                    overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,0.48);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;';
+                    overlay.innerHTML = ''
+                        + '<div style="width:100%;max-width:360px;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.28);border:1px solid #e2e8f0;font-family:inherit;">'
+                        + '  <div style="background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%);color:#ffffff;padding:18px 20px;display:flex;align-items:center;gap:12px;">'
+                        + '    <div style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">✓</div>'
+                        + '    <div>'
+                        + '      <div style="font-size:16px;font-weight:800;line-height:1.2;">Aplicación instalada</div>'
+                        + '      <div style="font-size:12px;opacity:0.92;margin-top:2px;">Aula 360 HN lista en tu dispositivo</div>'
+                        + '    </div>'
+                        + '  </div>'
+                        + '  <div style="padding:18px 20px;color:#334155;font-size:13.5px;line-height:1.5;">'
+                        + '    Tu aplicación quedó instalada correctamente. Las futuras mejoras se descargarán en segundo plano y te avisaremos cuando haya una nueva versión lista.'
+                        + '  </div>'
+                        + '  <div style="padding:0 20px 18px;display:flex;justify-content:flex-end;">'
+                        + '    <button type="button" onclick="var m=document.getElementById(\'a360-pwa-installed-modal\');if(m)m.remove();" style="background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 100%);color:#ffffff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;">Entendido</button>'
+                        + '  </div>'
+                        + '</div>';
+                    document.body.appendChild(overlay);
+                },
+                showUpdateModal: function() {
+                    if (document.getElementById('pwa-update-banner')) return;
+                    var overlay = document.createElement('div');
+                    overlay.id = 'pwa-update-banner';
+                    overlay.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,0.48);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;';
+                    overlay.innerHTML = ''
+                        + '<div style="width:100%;max-width:360px;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.28);border:1px solid #e2e8f0;font-family:inherit;">'
+                        + '  <div style="background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%);color:#ffffff;padding:16px 20px;">'
+                        + '    <div style="font-size:16px;font-weight:800;">Nueva actualización disponible</div>'
+                        + '    <div style="font-size:12px;opacity:0.92;margin-top:2px;">Aula 360 HN descargó mejoras en segundo plano</div>'
+                        + '  </div>'
+                        + '  <div style="padding:16px 20px;color:#334155;font-size:13.5px;line-height:1.5;">'
+                        + '    Toca <strong>Actualizar ahora</strong> para aplicar la última versión sin perder tus datos guardados.'
+                        + '  </div>'
+                        + '  <div style="padding:0 20px 18px;display:flex;justify-content:flex-end;gap:8px;">'
+                        + '    <button type="button" onclick="var b=document.getElementById(\'pwa-update-banner\');if(b)b.remove();" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">Más tarde</button>'
+                        + '    <button type="button" onclick="window.Aula360PWA.applyUpdateNow()" style="background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 100%);color:#ffffff;border:none;padding:9px 16px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">Actualizar ahora</button>'
+                        + '  </div>'
+                        + '</div>';
+                    document.body.appendChild(overlay);
                 }
-            }
-            // Start as soon as DOM is ready
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', function () {
-                    requestAnimationFrame(animFrame);
-                });
-            } else {
-                requestAnimationFrame(animFrame);
-            }
-            // ABSOLUTE emergency: force hide after 4 seconds no matter what
-            setTimeout(hideSplash, 4000);
-        })();
+            };
 
-        // Register Service Worker for PWA (skip if running as local file to prevent console spam)
-        if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+            window.addEventListener('beforeinstallprompt', function(e) {
+                e.preventDefault();
+                window.Aula360PWA._deferredPrompt = e;
+            });
+
+            window.addEventListener('appinstalled', function() {
+                window.Aula360PWA._deferredPrompt = null;
+                try {
+                    localStorage.setItem('a360_pwa_installed', '1');
+                    localStorage.setItem('a360_pwa_installed_notified', '1');
+                } catch (_) {}
+                window.Aula360PWA.showInstalledModal();
+            });
+
+            navigator.serviceWorker.addEventListener('controllerchange', function() {
+                if (window.Aula360PWA._reloadingForUpdate) return;
+                window.Aula360PWA._reloadingForUpdate = true;
+                window.Aula360PWA.showUpdateModal();
+            });
+
             window.addEventListener('load', function() {
-                navigator.serviceWorker.register('sw.js').then(function(registration) {
+                var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+                if (isStandalone) {
+                    try {
+                        localStorage.setItem('a360_pwa_installed', '1');
+                        if (localStorage.getItem('a360_pwa_installed_notified') !== '1') {
+                            localStorage.setItem('a360_pwa_installed_notified', '1');
+                            setTimeout(function() { window.Aula360PWA.showInstalledModal(); }, 900);
+                        }
+                    } catch (_) {}
+                }
+
+                navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(registration) {
+                    if (registration.waiting && navigator.serviceWorker.controller) {
+                        window.Aula360PWA.showUpdateModal();
+                    }
+                    // Verificar actualizaciones al volver a la app, al reconectar internet y cada 15 min
+                    var checkUpdate = function() { registration.update().catch(function() {}); };
+                    document.addEventListener('visibilitychange', function() {
+                        if (document.visibilityState === 'visible') checkUpdate();
+                    });
+                    window.addEventListener('online', checkUpdate);
+                    setInterval(checkUpdate, 15 * 60 * 1000);
                     registration.addEventListener('updatefound', function() {
                         var newWorker = registration.installing;
                         if (!newWorker) return;
                         newWorker.addEventListener('statechange', function() {
                             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                if (document.getElementById('pwa-update-banner')) return;
-                                var banner = document.createElement('div');
-                                banner.id = 'pwa-update-banner';
-                                banner.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:99999;background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.28);display:flex;align-items:center;gap:12px;font-size:13px;';
-                                banner.innerHTML = '<span>🚀 Nueva versión de Aula 360 lista</span><button type="button" onclick="window.location.reload()" style="background:#10b981;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;">Actualizar</button>';
-                                document.body.appendChild(banner);
+                                window.Aula360PWA.showUpdateModal();
                             }
                         });
                     });
@@ -449,13 +610,15 @@
                 ensure: function(key) { return LIBS[key] ? loadScript(key) : Promise.resolve(false); },
                 preloadAll: function() { return Promise.all(['xlsx', 'html2pdf', 'pdfjs'].map(loadScript)); }
             };
-            window.addEventListener('load', function() {
-                if (typeof requestIdleCallback === 'function') {
-                    requestIdleCallback(function() { window.Aula360Libs.preloadAll(); }, { timeout: 500 });
-                } else {
-                    setTimeout(function() { window.Aula360Libs.preloadAll(); }, 250);
-                }
-            });
+            window.addEventListener('a360:ready', function() {
+                setTimeout(function() {
+                    if (typeof requestIdleCallback === 'function') {
+                        requestIdleCallback(function() { window.Aula360Libs.preloadAll(); }, { timeout: 2500 });
+                    } else {
+                        window.Aula360Libs.preloadAll();
+                    }
+                }, 3000);
+            }, { once: true });
         })();
     </script>
 </body>

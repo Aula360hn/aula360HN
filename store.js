@@ -342,6 +342,7 @@ const Store = {
         activeCourseId: null
     },
     async init() {
+        if (typeof window !== 'undefined' && !window.Store) window.Store = Store;
         const lsSaved = localStorage.getItem(APP_KEY);
         let idbSaved = await StorageAPI.get(APP_KEY);
 
@@ -364,6 +365,7 @@ const Store = {
                     const recovered = await AutoBackup.recoverLatest();
                     if (recovered) {
                         idbSaved = recovered;
+                        this.restoreExternalLocalStorage(idbSaved);
                         await StorageAPI.set(APP_KEY, idbSaved);
                         try { localStorage.setItem(APP_KEY, JSON.stringify(idbSaved)); } catch(q) {}
                         console.log("[Store.init] ¡Datos recuperados exitosamente desde AutoBackup!");
@@ -384,6 +386,7 @@ const Store = {
                 if (result && result.data) {
                     console.log("¡Respaldo nativo encontrado! Restaurando datos...");
                     idbSaved = JSON.parse(result.data);
+                    this.restoreExternalLocalStorage(idbSaved);
                     await StorageAPI.set(APP_KEY, idbSaved);
                     try { localStorage.setItem(APP_KEY, result.data); } catch(quotaErr) { console.warn('[Aula 360] localStorage quota exceeded on native restore:', quotaErr); }
                 }
@@ -659,6 +662,7 @@ const Store = {
                 }
 
                 if (triggerBackup) {
+                    this.packExternalLocalStorage(this.data);
                     if (typeof AutoBackup !== 'undefined' && typeof AutoBackup.saveDailySnapshot === 'function') {
                         AutoBackup.saveDailySnapshot(this.data);
                     }
@@ -720,6 +724,9 @@ const Store = {
             this._saveTimeout = null;
         }
         this._hasPendingSave = false;
+
+        // Empaquetar módulos en localStorage (Cuadro #1, recuperaciones, pruebas, rúbricas, etc.)
+        this.packExternalLocalStorage(this.data);
 
         // 1. Guardado asíncrono no-bloqueante en IndexedDB
         StorageAPI.set(APP_KEY, this.data).catch(e => console.error('[Store.saveNow] Error IndexedDB:', e));
@@ -1672,7 +1679,7 @@ const Store = {
                 { id: 'pos_10', nombre: 'Respeta el turno de palabra', icono: 'message-square', categoria: 'positiva', puntos: 1, aspectos: ['sociabilidad', 'moralidad', 'orden_presentacion'] },
                 { id: 'pos_11', nombre: 'Actitud ejemplar', icono: 'medal', categoria: 'positiva', puntos: 1, aspectos: ['moralidad', 'sociabilidad', 'orden_presentacion'] },
                 { id: 'pos_12', nombre: 'Llega puntual y preparado a la clase', icono: 'clock', categoria: 'positiva', puntos: 1, aspectos: ['puntualidad', 'orden_presentacion'] },
-                { id: 'pos_13', nombre: 'Excelente orden, aseo y presentación personal', icono: 'sparkles', categoria: 'positiva', puntos: 1, aspectos: ['orden_presentacion'] }
+                { id: 'pos_13', nombre: 'Excelente orden, aseo y presentación personal', icono: 'check-circle', categoria: 'positiva', puntos: 1, aspectos: ['orden_presentacion'] }
             ],
             incidencias: [
                 // LEVE (8 tipos) - Olvidos y conductas que no impiden la clase
@@ -1952,6 +1959,86 @@ const Store = {
             incidenciasCount: inc,
             records: records
         };
+    },
+
+    /**
+     * Empaqueta datos de módulos que persisten en localStorage fuera de Store.data
+     * (Cuadro #1 / recuperaciones, pruebas formativas, rúbricas aplicadas, etc.)
+     * para asegurar que tanto respaldos manuales como automáticos los incluyan.
+     */
+    packExternalLocalStorage(targetData = this.data) {
+        if (!targetData || typeof localStorage === 'undefined') return targetData;
+
+        if (!targetData.pruebasFormativas || Array.isArray(targetData.pruebasFormativas)) {
+            targetData.pruebasFormativas = {};
+        }
+        if (!targetData.externalModules || typeof targetData.externalModules !== 'object') {
+            targetData.externalModules = {};
+        }
+
+        const legacyPrefixes = ['pruebas_formativas_', 'cuadro1_', 'escritura_'];
+        const extraPrefixes = [
+            'rubapp_',
+            'sace_personality_v2_',
+            'gdhn_organizacion_grado_',
+            'FORM_',
+            'p360_libreta_',
+            'aseo_semanal_'
+        ];
+        const exactKeys = new Set([
+            'aula360_banco_personalizado',
+            'sace_export_history',
+            'gdhn_libreria',
+            'gdhn_libreria_folders',
+            'gdhn_attendance_config',
+            'conducta_mostrar_en_tabla'
+        ]);
+
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (!k) continue;
+
+                const isLegacy = legacyPrefixes.some(p => k.startsWith(p));
+                const isExtra = exactKeys.has(k) || extraPrefixes.some(p => k.startsWith(p));
+                if (!isLegacy && !isExtra) continue;
+
+                const raw = localStorage.getItem(k);
+                if (raw === null || raw === undefined) continue;
+
+                let parsed = raw;
+                try { parsed = JSON.parse(raw); } catch (e) {}
+
+                if (isLegacy) {
+                    targetData.pruebasFormativas[k] = parsed;
+                } else {
+                    targetData.externalModules[k] = parsed;
+                }
+            }
+        } catch (e) {
+            console.warn('[Store.packExternalLocalStorage] Error empaquetando localStorage:', e);
+        }
+
+        return targetData;
+    },
+
+    /**
+     * Re-inyecta en localStorage los módulos empaquetados al restaurar un respaldo.
+     */
+    restoreExternalLocalStorage(sourceData) {
+        if (!sourceData || typeof localStorage === 'undefined') return;
+
+        const buckets = [sourceData.pruebasFormativas, sourceData.externalModules];
+        buckets.forEach(bucket => {
+            if (bucket && typeof bucket === 'object' && !Array.isArray(bucket)) {
+                Object.keys(bucket).forEach(k => {
+                    try {
+                        const val = bucket[k];
+                        localStorage.setItem(k, typeof val === 'string' ? val : JSON.stringify(val));
+                    } catch (e) {}
+                });
+            }
+        });
     }
 };
 

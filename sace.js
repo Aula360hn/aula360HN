@@ -34,6 +34,7 @@ Views.Sace = {
     init() {
         this.activeStep = 1;
         this.selectedFile = null;
+        this.rawFileBytes = null;
         this.workbook = null;
         this.sheetName = null;
         this.fileType = null;
@@ -200,7 +201,8 @@ Views.Sace = {
                 }
             });
 
-            dropzone.addEventListener('click', () => {
+            dropzone.addEventListener('click', (e) => {
+                if (e.target && e.target.closest && e.target.closest('button')) return;
                 fileInput.click();
             });
 
@@ -369,17 +371,7 @@ Views.Sace = {
             const typeSlug = macroType === 'personalidad' ? 'PERSONALIDAD' : (macroType === 'notas_solas' ? 'NOTAS_SOLAS' : 'NOTAS_INASISTENCIAS');
             const filename = `SACE_${typeSlug}_${(course.grado || 'Grado').replace(/\s+/g, '_')}_SEC_${course.seccion}_${parcialId.toUpperCase()}.xls`;
 
-            if (typeof document !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-                const blob = new Blob([outBuffer], { type: 'application/vnd.ms-excel' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            }
+            this.saveOrShareExcelBuffer(outBuffer, filename);
 
             this.saveHistory({
                 fecha: new Date().toISOString(),
@@ -623,9 +615,10 @@ Views.Sace = {
     renderStep1() {
         const courses = Store.get('cursos') || [];
         
-        if (!this.selectedCourseId && Store.data.activeCourseId) {
+        if (Store.data.activeCourseId && this.selectedCourseId !== Store.data.activeCourseId) {
             this.selectedCourseId = Store.data.activeCourseId;
             this.loadPersonalityData();
+            if (this.workbook) this.recalculateMatches();
         } else if (!this.selectedCourseId && courses.length > 0) {
             this.selectedCourseId = courses[0].id;
             this.loadPersonalityData();
@@ -760,50 +753,84 @@ Views.Sace = {
                 `;
             } else if (this.subjectMismatch) {
                 fileStatusCard = `
-                    <div style="background: rgba(220, 38, 38, 0.05); border: 1.5px solid rgba(220, 38, 38, 0.35); border-radius: var(--radius-md); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
-                        <div style="display: flex; align-items: flex-start; gap: 14px;">
-                            <div style="width: 42px; height: 42px; border-radius: 50%; background: rgba(220, 38, 38, 0.1); color: #dc2626; display: grid; place-items: center; flex-shrink: 0;">
-                                <i data-lucide="shield-alert" style="width: 22px; height: 22px;"></i>
+                    <div id="sace-mismatch-card" style="background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: 100%;">
+                        <div style="display: flex; align-items: flex-start; gap: 10px;">
+                            <div style="width: 36px; height: 36px; border-radius: 50%; background: #fee2e2; color: #dc2626; display: grid; place-items: center; flex-shrink: 0;">
+                                <i data-lucide="shield-alert" style="width: 20px; height: 20px;"></i>
                             </div>
-                            <div>
-                                <h4 style="margin: 0; font-size: 14px; font-weight: 800; color: #dc2626;">BLOQUEO DE SEGURIDAD SACE: ASIGNATURA INCOMPATIBLE</h4>
-                                <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--text-main); line-height: 1.5;">
+                            <div style="min-width: 0; flex: 1;">
+                                <h4 style="margin: 0; font-size: 13px; font-weight: 900; color: #dc2626; line-height: 1.25;">Macro incompatible con el curso activo</h4>
+                                <p style="margin: 5px 0 0; font-size: 12px; color: #1e293b; line-height: 1.45;">
                                     ${this.subjectMismatchError}
                                 </p>
-                                <p style="margin: 8px 0 0; font-size: 11.5px; font-weight: 700; color: #b91c1c;">
-                                    Sugerencia: Seleccione arriba el curso correspondiente a <strong>${this.detectedSubject}</strong> o suba la plantilla descargada para <strong>${activeCourse ? activeCourse.asignatura : ''}</strong>.
+                                <p style="margin: 6px 0 0; font-size: 11.5px; font-weight: 700; color: #b91c1c; line-height: 1.4;">
+                                    Por favor, cambia al curso correspondiente o sube la macro correcta para <strong>${activeCourse ? `${activeCourse.asignatura} · ${activeCourse.grado} "${activeCourse.seccion || ''}"` : 'el curso activo'}</strong>.
                                 </p>
                             </div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" onclick="Views.Sace.triggerMacroUpload(Views.Sace.fileType || 'notas')" class="btn btn-secondary" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px; font-weight: 800; font-size: 12px; border-radius: 9px; border-color: #fca5a5; color: #b91c1c; background: #ffffff;">
+                                <i data-lucide="upload" style="width: 14px; height: 14px;"></i> Subir la macro correcta
+                            </button>
                         </div>
                     </div>
                 `;
             } else {
-                const typeLabel = this.fileType === 'notas' ? 'Plantilla SACE: Notas e Inasistencias' : 'Plantilla SACE: Conducta / Personalidad';
-                const typeBadgeBg = this.fileType === 'notas' ? 'rgba(0, 200, 83, 0.1)' : 'rgba(123, 31, 162, 0.1)';
-                const typeBadgeColor = this.fileType === 'notas' ? 'var(--primary)' : '#7b1fa2';
+                const typeLabel = this.fileType === 'notas' ? 'Macro de Notas e Inasistencias' : 'Macro de Personalidad';
+                const typeBadgeBg = this.fileType === 'notas' ? '#eff6ff' : '#f5f3ff';
+                const typeBadgeColor = this.fileType === 'notas' ? '#008ca8' : '#7c3aed';
+                const parcialOpts = this.fileType === 'notas'
+                    ? `
+                        <option value="all" ${this.selectedParcialId === 'all' ? 'selected' : ''}>Todos los parciales (I – IV + Rec.)</option>
+                        <option value="p1" ${this.selectedParcialId === 'p1' ? 'selected' : ''}>Solo I Parcial</option>
+                        <option value="p2" ${this.selectedParcialId === 'p2' ? 'selected' : ''}>Solo II Parcial</option>
+                        <option value="p3" ${this.selectedParcialId === 'p3' ? 'selected' : ''}>Solo III Parcial</option>
+                        <option value="p4" ${this.selectedParcialId === 'p4' ? 'selected' : ''}>Solo IV Parcial + Rec.</option>
+                    `
+                    : `
+                        <option value="p1" ${this.selectedParcialId === 'p1' || this.selectedParcialId === 'all' ? 'selected' : ''}>I Parcial</option>
+                        <option value="p2" ${this.selectedParcialId === 'p2' ? 'selected' : ''}>II Parcial</option>
+                        <option value="p3" ${this.selectedParcialId === 'p3' ? 'selected' : ''}>III Parcial</option>
+                        <option value="p4" ${this.selectedParcialId === 'p4' ? 'selected' : ''}>IV Parcial</option>
+                    `;
 
                 fileStatusCard = `
-                    <div style="background: rgba(0, 200, 83, 0.04); border: 1.5px solid rgba(0, 200, 83, 0.3); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; gap: 14px;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
-                            <div>
-                                <span style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing:0.04em;">Plantilla Cargada y Sincronizada</span>
-                                <div style="font-size: 13.5px; font-weight: 800; color: var(--text-main); font-family: monospace; margin-top: 2px;">
-                                    ${this.selectedFile.name}
-                                </div>
+                    <div id="sace-loaded-card" style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: 100%;">
+                        <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; min-width: 0;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; flex-wrap: wrap;">
+                                <span style="font-size: 10px; font-weight: 900; text-transform: uppercase; color: #15803d; letter-spacing: 0.04em;">Macro SACE Lista</span>
+                                <span style="font-size: 10.5px; padding: 3px 9px; background: ${typeBadgeBg}; border: 1px solid ${typeBadgeColor}; border-radius: 99px; color: ${typeBadgeColor}; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; max-width: 100%;">
+                                    <i data-lucide="${this.fileType === 'notas' ? 'file-spreadsheet' : 'heart-handshake'}" style="width: 12px; height: 12px; flex-shrink: 0;"></i>
+                                    <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${typeLabel}</span>
+                                </span>
                             </div>
-                            <span style="font-size: 11px; padding: 4px 12px; background: ${typeBadgeBg}; border: 1px solid ${typeBadgeColor}; border-radius: 99px; color: ${typeBadgeColor}; font-weight: 800; display: inline-flex; align-items: center; gap: 5px;">
-                                <i data-lucide="${this.fileType === 'notas' ? 'file-spreadsheet' : 'heart-handshake'}" style="width: 13px; height: 13px;"></i> ${typeLabel}
-                            </span>
+                            <div style="font-size: 12px; font-weight: 800; color: #0f172a; font-family: monospace; width: 100%; overflow-wrap: anywhere; line-height: 1.3;">
+                                ${this.selectedFile.name}
+                            </div>
+                            ${this.sheetName ? `<div style="font-size: 10.5px; color: #475569; width: 100%;">Hoja oficial preservada: <strong>${this.sheetName}</strong></div>` : ''}
                         </div>
 
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; background: #ffffff; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-soft); font-size: 12px;">
-                            <div style="display:flex; align-items:center; gap:6px;"><i data-lucide="users" style="width:14px; height:14px; color:var(--primary);"></i> <strong>Orden de Lista:</strong> <span style="color: var(--primary); font-weight: 800;">${matchedCount} / ${totalLocalStudents} alumnos en orden exacto</span></div>
-                            <div style="display:flex; align-items:center; gap:6px;"><i data-lucide="award" style="width:14px; height:14px; color:var(--primary);"></i> <strong>Calificaciones:</strong> <span style="color: var(--text-main); font-weight: 700;">Vinculadas por DNI y Nombre</span></div>
+                        <div style="display: flex; flex-direction: column; gap: 8px; background: #ffffff; padding: 9px 10px; border-radius: 9px; border: 1px solid #dcfce7; font-size: 11.5px; width: 100%; box-sizing: border-box;">
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <i data-lucide="users" style="width:14px; height:14px; color:#15803d; flex-shrink:0;"></i>
+                                <span><strong style="color:#15803d;">${matchedCount} / ${totalLocalStudents}</strong> alumnos vinculados</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:6px; width: 100%;">
+                                <label for="sace-inject-parcial" style="font-size:11px; font-weight:800; color:#475569; white-space:nowrap;">Parcial:</label>
+                                <select id="sace-inject-parcial" aria-label="Parcial a inyectar en Macro SACE" class="a360-input" style="height:34px; font-size:12px; font-weight:700; padding:2px 8px; border-radius:8px; flex:1; min-width:0; width:100%;" onchange="Views.Sace.selectedParcialId = this.value;">
+                                    ${parcialOpts}
+                                </select>
+                            </div>
                         </div>
 
-                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                            <button onclick="Views.Sace.generateFilledFile()" class="btn btn-primary" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; font-weight: 800; font-size: 13px;">
-                                <i data-lucide="download" style="width: 16px; height: 16px;"></i> Descargar Plantilla SACE Inyectada (.xls)
+                        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: 100%;">
+                            <button type="button" onclick="Views.Sace.generateFilledFile()" class="btn btn-primary" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; font-weight: 800; font-size: 12px; border-radius: 10px; min-width: 0;">
+                                <i data-lucide="download" style="width: 15px; height: 15px; flex-shrink: 0;"></i>
+                                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Llenar y Descargar (.xls)</span>
+                            </button>
+                            <button type="button" onclick="Views.Sace.triggerMacroUpload(Views.Sace.fileType || 'notas')" class="btn btn-secondary" title="Cambiar archivo" aria-label="Cambiar archivo" style="display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 10px 11px; font-weight: 700; font-size: 12px; border-radius: 10px; white-space: nowrap;">
+                                <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
+                                <span>Cambiar</span>
                             </button>
                         </div>
                     </div>
@@ -812,58 +839,85 @@ Views.Sace = {
         }
 
         return `
-            <div class="card" style="border-radius: var(--radius-md); background: var(--bg-card); border: 1px solid var(--border-soft); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box;">
-                <!-- Barra Superior Ejecutiva Unificada (Cero Espacio Desperdiciado) -->
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #ffffff; border: 1px solid var(--border-soft); border-radius: 10px; padding: 6px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div class="card sace-main-card" style="border-radius: var(--radius-md); background: var(--bg-card); border: 1px solid var(--border-soft); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box;">
+                <!-- Barra Superior Ejecutiva Unificada con Estética SACE -->
+                <div class="sace-exec-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #ffffff; border: 1px solid #dcdfe4; border-top: 3.5px solid #008ca8; border-radius: 10px; padding: 8px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
                     <!-- Título y Selección de Curso -->
-                    <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 270px;">
-                        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(0, 200, 83, 0.1); color: var(--primary); display: grid; place-items: center; flex-shrink: 0;">
-                            <i data-lucide="shield-check" style="width: 18px; height: 18px;"></i>
+                    <div class="sace-exec-title-group" style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 270px;">
+                        <div style="width: 38px; height: 38px; border-radius: 8px; background: #f5f6f7; border: 1px solid #dcdfe4; display: grid; place-items: center; flex-shrink: 0;">
+                            ${typeof UI !== 'undefined' && UI.getSaceIconSvg ? UI.getSaceIconSvg('sace_macro', 34) : '<i data-lucide="shield-check" style="width: 18px; height: 18px;"></i>'}
                         </div>
                         <div style="min-width: 0;">
-                            <h2 style="font-size: 13.5px; font-weight: 800; color: var(--text-main); margin: 0; line-height: 1.2;">
+                            <h2 style="font-size: 13.5px; font-weight: 800; color: #1e293b; margin: 0; line-height: 1.2;">
                                 Integración SACE
                             </h2>
-                            <span style="font-size: 9.5px; font-weight: 700; color: var(--text-muted);">
+                            <span style="font-size: 9.5px; font-weight: 700; color: #7F8C8D;">
                                 Orden Femenino (A-Z) → Masculino (A-Z)
                             </span>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 6px; margin-left: 6px;">
-                            <select id="sace-active-course" class="a360-input" style="font-size: 11.5px; height: 30px; font-weight: 700; padding: 2px 8px; border-radius: 6px;" onchange="Views.Sace.selectedCourseId = this.value; Views.Sace.loadPersonalityData(); if (Views.Sace.workbook) Views.Sace.recalculateMatches(); Router.render();">
+                        <div class="sace-exec-course-wrap" style="display: flex; align-items: center; gap: 6px; margin-left: 6px;">
+                            <select id="sace-active-course" class="a360-input" style="font-size: 11.5px; height: 30px; font-weight: 700; padding: 2px 8px; border-radius: 6px; border-color: #dcdfe4;" onchange="Views.Sace.selectedCourseId = this.value; Store.data.activeCourseId = this.value; if (typeof UI !== 'undefined' && UI.updateCourseSelector) UI.updateCourseSelector(); Views.Sace.loadPersonalityData(); if (Views.Sace.workbook) Views.Sace.recalculateMatches(); Router.render();">
                                 ${courseOptionsHtml}
                             </select>
                         </div>
                     </div>
 
                     <!-- Botones de Acción de Copiado Rápido -->
-                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        <button onclick="Views.Sace.copyAllParciales()" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 11px; padding: 5px 10px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,200,83,0.25);">
+                    <div class="sace-exec-actions" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <button onclick="Views.Sace.copyAllParciales()" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 11px; padding: 5px 10px; border-radius: 6px; background: #008ca8; border-color: #1c5f6f; box-shadow: 0 1px 4px rgba(0, 140, 168,0.25);">
                             <i data-lucide="copy" style="width: 13px; height: 13px;"></i> Copiar Año (D9:K9)
                         </button>
-                        <button onclick="Views.Sace.copyPersonalityTraits()" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 11px; padding: 5px 9px; border-radius: 6px; background: #fff; border: 1px solid rgba(123, 31, 162, 0.3); color: #7b1fa2;">
-                            <i data-lucide="heart-handshake" style="width: 13px; height: 13px; color: #7b1fa2;"></i> Copiar Conducta (E9)
+                        <button onclick="Views.Sace.copyPersonalityTraits()" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 11px; padding: 5px 9px; border-radius: 6px; background: #fffbf2; border: 1px solid #F39C12; color: #b45309;">
+                            <i data-lucide="heart-handshake" style="width: 13px; height: 13px; color: #F39C12;"></i> Copiar Conducta (E9)
                         </button>
-                        <span style="font-size: 10px; font-weight: 800; color: var(--primary); background: rgba(0, 200, 83, 0.1); border: 1px solid rgba(0, 200, 83, 0.3); padding: 2px 6px; border-radius: 6px;">
+                        <span class="sace-student-count-badge" style="font-size: 10px; font-weight: 800; color: #008ca8; background: #eff6ff; border: 1px solid #b8dce4; padding: 2px 8px; border-radius: 6px;">
                             ${totalStudents} alumnos
                         </span>
                     </div>
                 </div>
 
-                <!-- Tira de Instrucciones Compacta -->
-                <div style="background: rgba(0, 200, 83, 0.03); border: 1px solid rgba(0, 200, 83, 0.18); border-radius: 6px; padding: 4px 10px; font-size: 10.5px; color: var(--text-soft); display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                    <div style="display: flex; align-items: center; gap: 5px;">
-                        <i data-lucide="info" style="width: 13px; height: 13px; color: var(--primary); flex-shrink: 0;"></i>
-                        <span>Clic en el botón de copiar (ej. <strong>D9</strong>, <strong>F9</strong>, <strong>H9</strong>, <strong>J9</strong>), abre el Excel SACE en la primera celda del estudiante y presiona <strong>Ctrl + V</strong>.</span>
-                    </div>
-                    <span style="font-size: 10px; font-weight: 700; color: #0284c7; white-space: nowrap;">
+                <!-- Botones Independientes para Subir Macros Oficiales de SACE (.xls) -->
+                <input type="file" id="sace-file-input" accept=".xls,.xlsx" style="display: none;" />
+                <div class="sace-quick-cards-grid" id="sace-dropzone" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%;">
+                    <button type="button" id="sace-upload-notas-btn" onclick="Views.Sace.triggerMacroUpload('notas')" style="background: #ffffff; border: 1.5px solid #008ca8; border-radius: 10px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; text-align: center; box-shadow: 0 2px 6px rgba(0, 140, 168,0.08); transition: all 0.15s;">
+                        <div style="width: 34px; height: 34px; border-radius: 9px; background: #eff6ff; color: #008ca8; display: grid; place-items: center;">
+                            <i data-lucide="file-spreadsheet" style="width: 18px; height: 18px;"></i>
+                        </div>
+                        <span style="font-size: 11.5px; font-weight: 800; color: #0f172a; line-height: 1.15;">Subir Macro de Notas</span>
+                        <span style="font-size: 9.5px; font-weight: 600; color: #64748b;">Inyecta notas y faltas (.xls)</span>
+                    </button>
+                    <button type="button" id="sace-upload-personalidad-btn" onclick="Views.Sace.triggerMacroUpload('personalidad')" style="background: #ffffff; border: 1.5px solid #7c3aed; border-radius: 10px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; text-align: center; box-shadow: 0 2px 6px rgba(124,58,237,0.08); transition: all 0.15s;">
+                        <div style="width: 34px; height: 34px; border-radius: 9px; background: #f5f3ff; color: #7c3aed; display: grid; place-items: center;">
+                            <i data-lucide="heart-handshake" style="width: 18px; height: 18px;"></i>
+                        </div>
+                        <span style="font-size: 11.5px; font-weight: 800; color: #0f172a; line-height: 1.15;">Subir Macro Personalidad</span>
+                        <span style="font-size: 9.5px; font-weight: 600; color: #64748b;">Inyecta 5 rasgos SACE (.xls)</span>
+                    </button>
+                </div>
+
+                <!-- Tarjeta inmediata de estado y descarga cuando hay una Macro SACE cargada -->
+                ${fileStatusCard}
+
+                <!-- Tira de Resumen Compacta -->
+                <div class="sace-info-banner" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; font-size: 11px; color: var(--text-soft); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-weight: 600;">
+                        <i data-lucide="check-circle-2" style="width: 13px; height: 13px; color: #16a34a; flex-shrink: 0;"></i>
+                        Sube tu archivo <strong>.xls</strong> de SACE arriba para llenarlo automáticamente.
+                    </span>
+                    <span style="font-size: 10.5px; font-weight: 800; color: #0284c7; white-space: nowrap;">
                         ${studentsWithGrades} con notas
                     </span>
                 </div>
 
+                <!-- Aviso de desplazamiento horizontal solo en móvil -->
+                <div class="sace-mobile-scroll-hint">
+                    <span>↔ Desliza la tabla horizontalmente para ver los 4 parciales</span>
+                </div>
+
                 <!-- Tabla de los 4 Parciales con Máximo Aprovechamiento de Pantalla -->
                 <div style="width: 100%; box-sizing: border-box;">
-                    <div style="overflow-x: auto; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: 8px; max-height: calc(100vh - 195px); min-height: 480px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); background: #ffffff;">
-                        <table style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; min-width: 820px;">
+                    <div class="sace-table-scroll" style="overflow-x: auto; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: 8px; max-height: calc(100vh - 195px); min-height: 480px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); background: #ffffff;">
+                        <table class="sace-main-table" style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; min-width: 820px;">
                             <thead style="background: var(--bg-muted); border-bottom: 2px solid var(--border-soft); position: sticky; top: 0; z-index: 10;">
                                 <!-- Fila 1 de Encabezados -->
                                 <tr>
@@ -983,35 +1037,8 @@ Views.Sace = {
                     </div>
                 </div>
 
-                <!-- Sección Opcional: Cargar Macro Excel SACE (.xls) -->
-                <div style="background: var(--bg-muted); border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; gap: 12px;">
-                    <div style="font-weight: 700; font-size: 12.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;">
-                        <span style="display: inline-flex; align-items: center; gap: 6px;">
-                            <i data-lucide="file-up" style="width: 15px; height: 15px;"></i> Opción Avanzada: Sincronizar archivo .xls descargado de SACE
-                        </span>
-                        <span style="font-size: 10.5px; font-weight: 600; color: var(--text-muted);">
-                            Permite ordenar alumnos idéntico a tu archivo y llenar automáticamente
-                        </span>
-                    </div>
-
-                    <div style="border: 2px dashed #cbd5e1; border-radius: var(--radius-md); padding: 18px 16px; text-align: center; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 8px; background: ${isFileLoaded ? 'rgba(0, 200, 83, 0.02)' : '#ffffff'};" id="sace-dropzone">
-                        <input type="file" id="sace-file-input" accept=".xls,.xlsx" style="display: none;" />
-                        <div style="width: 38px; height: 38px; border-radius: 50%; background: #f8fafc; border: 1px solid #e2e8f0; display: grid; place-items: center; color: var(--primary);">
-                            <i data-lucide="upload-cloud" style="width: 20px; height: 20px;"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-xs" style="margin: 0; color: var(--text-main);">
-                                ${isFileLoaded ? 'Cambiar archivo Excel cargado' : 'Arrastre aquí la macro Excel (.xls) descargada de SACE'}
-                            </h4>
-                            <p class="text-xs text-muted" style="margin: 2px 0 0; font-size: 11px;">O haga clic para seleccionarla desde su computadora</p>
-                        </div>
-                    </div>
-
-                    ${fileStatusCard}
-                </div>
-
                 <!-- Enlace al portal SACE -->
-                <div style="border-top: 1px solid var(--border-soft); padding-top: 14px; text-align: right;">
+                <div style="border-top: 1px solid var(--border-soft); padding-top: 12px; display: flex; justify-content: flex-end;">
                     <a href="https://sace.se.gob.hn" target="_blank" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px;">
                         Abrir Portal SACE (sace.se.gob.hn) <i data-lucide="external-link" style="width: 13px;"></i>
                     </a>
@@ -1075,7 +1102,7 @@ Views.Sace = {
                                 <label class="font-bold text-xs uppercase tracking-wider text-muted" style="margin: 0;">Curso Equivalente en Aula 360 HN:</label>
                                 ${this.autoMatchedCourse ? `
                                     <span style="font-size: 10px; font-weight: 800; color: var(--primary); background: rgba(0, 200, 83, 0.08); padding: 2px 8px; border-radius: 99px; border: 1px solid rgba(0, 200, 83, 0.2); display: inline-flex; align-items: center; gap: 4px;">
-                                        <i data-lucide="sparkles" style="width: 12px;"></i> Auto-detectado
+                                        <i data-lucide="compass" style="width: 12px;"></i> Auto-detectado
                                     </span>
                                 ` : ''}
                             </div>
@@ -1199,7 +1226,7 @@ Views.Sace = {
                 <!-- Mensaje aclaratorio de migración automática -->
                 ${totalNameMatches > 0 ? `
                     <div style="background: rgba(123, 31, 162, 0.04); border: 1px solid rgba(123, 31, 162, 0.15); border-radius: var(--radius-md); padding: 12px 16px; font-size: 12px; color: #7b1fa2; display: flex; align-items: center; gap: 8px;">
-                        <i data-lucide="sparkles" style="width: 16px; flex-shrink: 0; color: #7b1fa2;"></i>
+                        <i data-lucide="compass" style="width: 16px; flex-shrink: 0; color: #7b1fa2;"></i>
                         <span>Se han auto-vinculado <strong>${totalNameMatches} alumnos por coincidencia de nombre</strong>. Aula 360 HN ha guardado sus números de identidad (DNI) para futuras exportaciones automáticas.</span>
                     </div>
                 ` : ''}
@@ -1720,6 +1747,17 @@ Views.Sace = {
         Router.render();
     },
 
+    triggerMacroUpload(expectedType) {
+        this._expectedUploadType = expectedType || null;
+        const input = document.getElementById('sace-file-input');
+        if (input) {
+            input.value = '';
+            input.click();
+        } else {
+            UI.toast('No se encontró el selector de archivos.', 'error');
+        }
+    },
+
     handleFileSelection(file) {
         this.selectedFile = file;
         this.manualLinks = {};
@@ -1730,6 +1768,7 @@ Views.Sace = {
         reader.onload = (e) => {
             try {
                 const data = new Uint8Array(e.target.result);
+                this.rawFileBytes = data;
                 if (typeof XLSX === 'undefined') {
                     throw new Error('La librería SheetJS/XLSX no se encuentra cargada en la aplicación.');
                 }
@@ -1739,6 +1778,12 @@ Views.Sace = {
                 
                 this.identifyTemplateAndHeaders();
 
+                if (this.fileType === 'notas') {
+                    this.selectedParcialId = 'all';
+                } else if (this.fileType === 'personalidad' && this.selectedParcialId === 'all') {
+                    this.selectedParcialId = 'p1';
+                }
+
                 if (this.selectedCourseId && this.fileType !== 'unknown') {
                     this.recalculateMatches();
                 }
@@ -1746,10 +1791,16 @@ Views.Sace = {
                 Router.render();
                 
                 if (this.fileType === 'unknown') {
-                    UI.toast('El archivo subido no se pudo reconocer.', 'warning');
+                    UI.toast('El archivo subido no se pudo reconocer como macro oficial de SACE.', 'warning');
+                } else if (this.subjectMismatch) {
+                    UI.toast('La macro subida no corresponde al curso activo. Cambia de curso o sube la macro correcta.', 'error');
+                } else if (this._expectedUploadType && this._expectedUploadType !== this.fileType) {
+                    const realLabel = this.fileType === 'notas' ? 'Notas e Inasistencias' : 'Personalidad';
+                    UI.toast(`Detectada automáticamente como Macro de ${realLabel} (${this.matchedStudents.length} alumnos vinculados).`, 'info');
                 } else {
-                    UI.toast(`Plantilla de SACE leída exitosamente. ${this.matchedStudents.length} alumnos vinculados.`, 'success');
+                    UI.toast(`Macro de SACE leída exitosamente. ${this.matchedStudents.length} alumnos vinculados.`, 'success');
                 }
+                this._expectedUploadType = null;
             } catch (err) {
                 console.error(err);
                 UI.toast('Error al leer el archivo: ' + err.message, 'error');
@@ -1816,6 +1867,14 @@ Views.Sace = {
     identifyTemplateAndHeaders() {
         if (!this.workbook || !this.sheetName) return;
         const sheet = this.workbook.Sheets[this.sheetName];
+        this.detectedGrade = '';
+        this.detectedSection = '';
+        this.detectedSubject = '';
+        this.detectedCenter = '';
+        this.autoMatchedCourse = false;
+        if (Store.data.activeCourseId) {
+            this.selectedCourseId = Store.data.activeCourseId;
+        }
         
         const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1:O50');
         const metadataRows = [];
@@ -1926,27 +1985,54 @@ Views.Sace = {
                 }
             }
 
-            if (rowStr.toUpperCase().includes('GRADO') || rowStr.toUpperCase().includes('SECCIÓN') || rowStr.toUpperCase().includes('SECCION')) {
-                const gradeMatch = rowStr.match(/([a-zA-Z\x00-\xff\s]+GRADO)(?:\s+SECCI[ÓO]N\s+(\d+))?/i);
-                if (gradeMatch) {
-                    this.detectedGrade = gradeMatch[1].trim();
-                    if (gradeMatch[2]) this.detectedSection = gradeMatch[2].trim();
+            const rowUpper = rowStr.toUpperCase();
+            if (rowUpper.includes('GRADO') || rowUpper.includes('SECCIÓN') || rowUpper.includes('SECCION') || rowUpper.includes('CURSO:')) {
+                const gradeMatch = rowStr.match(/([a-zA-Z0-9°ºáéíóúÁÉÍÓÚñÑ\s]+?GRADO)(?:\s+SECCI[ÓO]N\s+([A-Z0-9]+))?/i);
+                if (gradeMatch && !this.detectedGrade) {
+                    this.detectedGrade = gradeMatch[1].replace(/\|/g, '').trim();
+                    if (gradeMatch[2] && !this.detectedSection) this.detectedSection = gradeMatch[2].trim();
                 }
-                
+
+                const secMatch = rowStr.match(/SECCI[ÓO]N\s*:?\s*([A-Z0-9]+)/i);
+                if (secMatch && !this.detectedSection) {
+                    this.detectedSection = secMatch[1].trim();
+                }
+
                 metadataRows[r].forEach(c => {
-                    if (c.toUpperCase().includes('SECCIÓN:') || c.toUpperCase().includes('SECCION:')) {
+                    const cu = String(c || '').toUpperCase();
+                    if (cu.includes('SECCIÓN:') || cu.includes('SECCION:')) {
                         const secParts = c.split(':');
-                        if (secParts[1]) this.detectedSection = secParts[1].trim();
+                        if (secParts[1] && secParts[1].trim()) this.detectedSection = secParts[1].trim();
                     }
-                    if (c.toUpperCase().includes('CURSO:')) {
+                    if (cu.includes('CURSO:')) {
                         const grParts = c.split(':');
-                        if (grParts[1]) this.detectedGrade = grParts[1].trim();
+                        if (grParts[1] && grParts[1].trim()) this.detectedGrade = grParts[1].trim();
                     }
                 });
             }
 
+            if (!this.detectedGrade && r <= 6) {
+                const ordMatch = rowStr.match(/\b(PRIMER[OA]?|SEGUND[OA]|TERCER[OA]?|CUART[OA]|QUINT[OA]|SEXT[OA]|S[ÉE]PTIM[OA]|OCTAV[OA]|NOVEN[OA]|D[ÉE]CIM[OA]|UND[ÉE]CIM[OA]|DUOD[ÉE]CIM[OA]|1RO|2DO|3RO|4TO|5TO|6TO|7MO|8VO|9NO|10MO|11MO|12MO|\d{1,2}\s*[°º])\b/i);
+                if (ordMatch) {
+                    this.detectedGrade = ordMatch[1].trim();
+                }
+            }
+
             if (this.fileType === 'notas' && r === 4) {
                 this.detectedSubject = (metadataRows[r][0] || '').trim();
+            }
+        }
+
+        // Respaldo: intentar extraer grado/sección del nombre del archivo si la cabecera no los trajo
+        if (this.selectedFile && this.selectedFile.name) {
+            const fname = this.selectedFile.name;
+            if (!this.detectedGrade) {
+                const fGrade = fname.match(/(PRIMER[OA]?|SEGUND[OA]|TERCER[OA]?|CUART[OA]|QUINT[OA]|SEXT[OA]|S[ÉE]PTIM[OA]|OCTAV[OA]|NOVEN[OA]|D[ÉE]CIM[OA]|UND[ÉE]CIM[OA]|DUOD[ÉE]CIM[OA]|1RO|2DO|3RO|4TO|5TO|6TO|7MO|8VO|9NO|10MO|11MO|12MO)/i);
+                if (fGrade) this.detectedGrade = fGrade[1].trim();
+            }
+            if (!this.detectedSection) {
+                const fSec = fname.match(/(?:SECCI[ÓO]N|SEC)[_\s-]*([A-Z0-9]+)/i);
+                if (fSec) this.detectedSection = fSec[1].trim();
             }
         }
         
@@ -1974,50 +2060,7 @@ Views.Sace = {
             this.selectedParcialId = detectedParcialId;
         }
 
-        // Buscar coincidencia entre los cursos registrados
-        const courses = Store.get('cursos') || [];
-        this.autoMatchedCourse = false;
-
-        const cleanNormalize = str => String(str || '').toLowerCase().replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u').replace(/ñ/g,'n').replace(/[^a-z0-9]/g, '');
-
-        const normCenter = cleanNormalize(this.detectedCenter);
-        const normGradeNum = this.normalizeGradeNumber(this.detectedGrade);
-        const normSecNum = this.normalizeSection(this.detectedSection);
-
-        let bestCourse = null;
-        let bestScore = 0;
-
-        courses.forEach(c => {
-            let score = 0;
-            const cCenter = cleanNormalize(c.centroEducativo || '');
-            const cGradeNum = this.normalizeGradeNumber(c.grado || '');
-            const cSecNum = this.normalizeSection(c.seccion || '');
-
-            if (normCenter && cCenter && (normCenter.includes(cCenter) || cCenter.includes(normCenter))) {
-                score += 3;
-            }
-            if (normGradeNum && cGradeNum && normGradeNum === cGradeNum) {
-                score += 4;
-            }
-            if (normSecNum && cSecNum && normSecNum === cSecNum) {
-                score += 3;
-            }
-            if (this.fileType === 'notas' && this.isSubjectMatching(this.detectedSubject, c.asignatura)) {
-                score += 4;
-            }
-
-            if (score > bestScore) {
-                bestScore = score;
-                bestCourse = c;
-            }
-        });
-
-        if (bestCourse && bestScore >= 4) {
-            this.selectedCourseId = bestCourse.id;
-            this.autoMatchedCourse = true;
-            this.loadPersonalityData();
-        }
-
+        // Validar estrictamente contra el curso activo (nunca cambiar de curso silenciosamente)
         this.validateTemplateCompatibility();
     },
 
@@ -2026,28 +2069,45 @@ Views.Sace = {
         this.subjectMismatchError = '';
         this.gradeMismatchWarning = '';
 
+        if (Store.data.activeCourseId && !this.selectedCourseId) {
+            this.selectedCourseId = Store.data.activeCourseId;
+        }
         if (!this.selectedCourseId) return;
         const course = Store.get('cursos').find(c => c.id === this.selectedCourseId);
         if (!course) return;
 
+        const reasons = [];
+
         // 1. Validar Asignatura (solo para plantillas de notas)
         if (this.fileType === 'notas' && this.detectedSubject) {
             const isMatch = this.isSubjectMatching(this.detectedSubject, course.asignatura);
-
             if (!isMatch) {
-                this.subjectMismatch = true;
-                this.subjectMismatchError = `La plantilla SACE subida pertenece a "${this.detectedSubject.toUpperCase()}", pero el curso seleccionado es "${course.asignatura.toUpperCase()}". Para evitar alterar notas de otra materia, el sistema requiere seleccionar el curso correspondiente.`;
+                reasons.push(`asignatura (la macro es de "${this.detectedSubject}", curso activo: "${course.asignatura}")`);
             }
         }
 
-        // 2. Validar Grado y Sección
-        if (this.detectedGrade || this.detectedSection) {
+        // 2. Validar Grado (bloqueo estricto tanto para Notas como para Personalidad)
+        if (this.detectedGrade) {
             const normDetGrade = this.normalizeGradeNumber(this.detectedGrade);
             const normCourseGrade = this.normalizeGradeNumber(course.grado);
-            
             if (normDetGrade && normCourseGrade && normDetGrade !== normCourseGrade) {
-                this.gradeMismatchWarning = `Advertencia de Grado: La plantilla indica "${this.detectedGrade}", mientras que el curso seleccionado en la app es "${course.grado}".`;
+                reasons.push(`grado (la macro es de "${this.detectedGrade}", curso activo: "${course.grado}")`);
+                this.gradeMismatchWarning = `La macro indica "${this.detectedGrade}" y el curso activo es "${course.grado}".`;
             }
+        }
+
+        // 3. Validar Sección (bloqueo estricto si ambas están presentes y no coinciden)
+        if (this.detectedSection && course.seccion) {
+            const normDetSec = this.normalizeSection(this.detectedSection);
+            const normCourseSec = this.normalizeSection(course.seccion);
+            if (normDetSec && normCourseSec && normDetSec !== normCourseSec) {
+                reasons.push(`sección (la macro es Sección "${this.detectedSection}", curso activo: Sección "${course.seccion}")`);
+            }
+        }
+
+        if (reasons.length > 0) {
+            this.subjectMismatch = true;
+            this.subjectMismatchError = `La macro subida no corresponde al curso activo por diferencia de ${reasons.join(' y ')}.`;
         }
     },
 
@@ -2080,6 +2140,15 @@ Views.Sace = {
         const localStudents = Store.getStudentsByCourse(course ? course.id : '') || [];
 
         if (!this.workbook || !this.sheetName) return;
+
+        if (this.subjectMismatch) {
+            this.matchedStudents = [];
+            this.unmatchedSaceStudents = [];
+            this.unmatchedLocalStudents = localStudents;
+            this.duplicateSaceStudents = [];
+            this.emptyIdentitySaceStudents = [];
+            return;
+        }
 
         const sheet = this.workbook.Sheets[this.sheetName];
         const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1:O50');
@@ -2281,7 +2350,19 @@ Views.Sace = {
             }
         });
 
-        if (dbUpdated) {
+        // Verificación de coincidencia real de matrícula (red de seguridad contra macros de otro grado/sección)
+        if (!this.subjectMismatch && localStudents.length > 0 && saceRows.length > 0) {
+            const minBase = Math.min(localStudents.length, saceRows.length);
+            const overlapRatio = minBase > 0 ? (this.matchedStudents.length / minBase) : 0;
+            if (this.matchedStudents.length === 0 || (saceRows.length >= 4 && overlapRatio < 0.25)) {
+                this.subjectMismatch = true;
+                this.subjectMismatchError = `La macro subida no corresponde al curso activo: solo coincidieron ${this.matchedStudents.length} de ${saceRows.length} estudiantes con la matrícula de ${course.asignatura} · ${course.grado} "${course.seccion || ''}".`;
+                this.matchedStudents = [];
+                dbUpdated = false;
+            }
+        }
+
+        if (dbUpdated && !this.subjectMismatch) {
             Store.save();
             if (typeof UI !== 'undefined' && UI.toast) {
                 UI.toast(`Identidad (DNI) auto-completada para ${updatedDniCount} alumnos en la matrícula de Aula 360 HN.`, 'success');
@@ -2445,8 +2526,9 @@ Views.Sace = {
     },
 
     generateFilledFile() {
+        this.validateTemplateCompatibility();
         if (this.subjectMismatch) {
-            UI.toast(this.subjectMismatchError, 'error');
+            UI.toast(this.subjectMismatchError || 'La macro subida no corresponde al curso activo.', 'error');
             return;
         }
 
@@ -2459,6 +2541,7 @@ Views.Sace = {
         
         try {
             const sheet = this.workbook.Sheets[this.sheetName];
+            const cellPatches = [];
             
             if (this.fileType === 'notas') {
                 const cmap = this.columnMap || {
@@ -2476,11 +2559,13 @@ Views.Sace = {
                     const writeCell = (colIdx, val) => {
                         if (colIdx === null || colIdx === undefined) return;
                         const cellRef = XLSX.utils.encode_cell({ r, c: colIdx });
-                        if (val !== undefined && val !== null && val !== '') {
+                        if (val !== undefined && val !== null && val !== '' && !isNaN(Number(val))) {
+                            const numVal = Number(val);
+                            cellPatches.push({ r, c: colIdx, v: numVal });
                             if (!sheet[cellRef]) {
-                                sheet[cellRef] = { t: 'n', v: Number(val), ixfe: 25, s: { patternType: 'none' } };
+                                sheet[cellRef] = { t: 'n', v: numVal, ixfe: 25, s: { patternType: 'none' } };
                             } else {
-                                sheet[cellRef].v = Number(val);
+                                sheet[cellRef].v = numVal;
                                 sheet[cellRef].t = 'n';
                                 if (!sheet[cellRef].ixfe) sheet[cellRef].ixfe = 25;
                                 delete sheet[cellRef].w;
@@ -2523,13 +2608,16 @@ Views.Sace = {
                     const p = this.getPersonalityTraits(m.localId, this.selectedParcialId);
                     
                     const writeCell = (colIdx, val) => {
+                        if (val === undefined || val === null || val === '' || isNaN(Number(val))) return;
+                        const numVal = Number(val);
+                        cellPatches.push({ r, c: colIdx, v: numVal });
                         const cellRef = XLSX.utils.encode_cell({ r, c: colIdx });
                         if (!sheet[cellRef]) {
-                            sheet[cellRef] = { t: 'n', v: Number(val), ixfe: 25, s: { patternType: 'none' } };
+                            sheet[cellRef] = { t: 'n', v: numVal, ixfe: 19, s: { patternType: 'none' } };
                         } else {
-                            sheet[cellRef].v = Number(val);
+                            sheet[cellRef].v = numVal;
                             sheet[cellRef].t = 'n';
-                            if (!sheet[cellRef].ixfe) sheet[cellRef].ixfe = 25;
+                            if (!sheet[cellRef].ixfe) sheet[cellRef].ixfe = 19;
                             delete sheet[cellRef].w;
                         }
                     };
@@ -2542,39 +2630,118 @@ Views.Sace = {
                 });
             }
 
-            // Detectar el formato original para mantener la misma extensión y compatibilidad
-            const isXlsx = this.selectedFile.name.endsWith('.xlsx');
-            const bookType = isXlsx ? 'xlsx' : 'biff8';
-            const outBuffer = XLSX.write(this.workbook, { bookType: bookType, type: 'array', cellStyles: true, cellFormulas: true, keepVBA: true });
+            // Parcheo quirúrgico BIFF8 (.xls) para preservar 100% de los atributos originales de SACE
+            const isXlsx = this.selectedFile && this.selectedFile.name.toLowerCase().endsWith('.xlsx');
+            let outBuffer;
+            let usedSurgicalPatch = false;
+            if (!isXlsx && this.rawFileBytes && typeof SACELogic !== 'undefined' && typeof SACELogic.patchBiff8Xls === 'function') {
+                outBuffer = SACELogic.patchBiff8Xls(this.rawFileBytes, cellPatches, XLSX.CFB);
+                usedSurgicalPatch = true;
+            } else {
+                const bookType = isXlsx ? 'xlsx' : 'biff8';
+                outBuffer = XLSX.write(this.workbook, { bookType: bookType, type: 'array', cellStyles: true, cellFormulas: true, keepVBA: true });
+            }
             this.outputBuffer = outBuffer;
 
             const course = Store.get('cursos').find(c => c.id === this.selectedCourseId);
-            const grado = (course.grado || 'Grado').replace(/\s+/g, '_');
-            const seccion = String(course.seccion || '1');
+            const grado = ((course && course.grado) || 'Grado').replace(/\s+/g, '_');
+            const seccion = String((course && course.seccion) || '1');
             const pUpper = this.selectedParcialId.toUpperCase();
             
             const ext = isXlsx ? 'xlsx' : 'xls';
-            if (this.fileType === 'notas') {
-                this.outputFilename = `SACE_NOTAS_INASISTENCIAS_${grado}_SEC_${seccion}_P${pUpper}.${ext}`;
-            } else {
-                this.outputFilename = `SACE_PERSONALIDAD_${grado}_SEC_${seccion}_P${pUpper}.${ext}`;
-            }
+            const origBase = (this.selectedFile && this.selectedFile.name)
+                ? this.selectedFile.name.replace(/\.(xls|xlsx)$/i, '')
+                : (this.fileType === 'notas' ? `SACE_NOTAS_${grado}_SEC_${seccion}` : `SACE_PERSONALIDAD_${grado}_SEC_${seccion}`);
+            this.outputFilename = `${origBase}_LLENO_${pUpper}.${ext}`;
 
             this.saveHistory({
                 fecha: new Date().toISOString(),
                 tipo: this.fileType,
-                curso: `${course.grado}° - Sec. ${course.seccion}`,
+                curso: `${(course && course.grado) || ''} - Sección ${seccion}`,
                 parcial: this.selectedParcialId,
                 alumnosProcesados: this.matchedStudents.length,
                 nombreArchivo: this.outputFilename
             });
 
             this.triggerDownload();
-            UI.toast('¡Plantilla SACE llenada y descargada exitosamente en 1 Clic!', 'success');
+            UI.toast(
+                usedSurgicalPatch
+                    ? `¡Macro SACE parcheada quirúrgicamente (${cellPatches.length} celdas) manteniendo intactos todos los atributos oficiales!`
+                    : '¡Plantilla SACE llenada y descargada exitosamente!',
+                'success'
+            );
         } catch (err) {
             console.error(err);
             UI.toast('No se pudo inyectar la información: ' + err.message, 'error');
         }
+    },
+
+    async saveOrShareExcelBuffer(buffer, filename) {
+        const mimeType = filename.endsWith('.xlsx')
+            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            : 'application/vnd.ms-excel';
+        const blob = new Blob([buffer], { type: mimeType });
+
+        // En Android / iOS nativo (Capacitor APK): escribir con Filesystem y abrir hoja nativa de compartir/guardar
+        const isNativeCap = typeof window !== 'undefined' &&
+            window.Capacitor &&
+            typeof window.Capacitor.isNativePlatform === 'function' &&
+            window.Capacitor.isNativePlatform();
+
+        if (isNativeCap && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+            try {
+                const base64Data = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        const res = String(reader.result || '');
+                        const idx = res.indexOf(',');
+                        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+
+                let fileResult;
+                try {
+                    fileResult = await window.Capacitor.Plugins.Filesystem.writeFile({
+                        path: filename,
+                        data: base64Data,
+                        directory: 'CACHE'
+                    });
+                } catch (_) {
+                    fileResult = await window.Capacitor.Plugins.Filesystem.writeFile({
+                        path: filename,
+                        data: base64Data,
+                        directory: 'DOCUMENTS'
+                    });
+                }
+
+                if (window.Capacitor.Plugins.Share && fileResult && fileResult.uri) {
+                    await window.Capacitor.Plugins.Share.share({
+                        title: filename,
+                        text: 'Macro SACE llena lista para subir a la plataforma (Aula 360 HN)',
+                        url: fileResult.uri,
+                        dialogTitle: 'Guardar o compartir Macro SACE'
+                    });
+                    return;
+                }
+                UI.toast(`Archivo guardado en el dispositivo: ${filename}`, 'success');
+                return;
+            } catch (capErr) {
+                console.warn('[SACE Capacitor Share] Fallback a descarga web:', capErr);
+            }
+        }
+
+        // Descarga estándar en navegador Web / PC / Móvil
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        UI.toast('Descarga iniciada.', 'success');
     },
 
     triggerDownload() {
@@ -2582,22 +2749,8 @@ Views.Sace = {
             UI.toast('No hay archivo generado para descargar.', 'warning');
             return;
         }
-        
         try {
-            const mimeType = this.outputFilename.endsWith('.xlsx') ? 
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 
-                'application/vnd.ms-excel';
-                
-            const blob = new Blob([this.outputBuffer], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = this.outputFilename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            UI.toast('Descarga iniciada.', 'success');
+            this.saveOrShareExcelBuffer(this.outputBuffer, this.outputFilename);
         } catch (err) {
             UI.toast('Error al descargar archivo: ' + err.message, 'error');
         }

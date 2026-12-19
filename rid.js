@@ -665,7 +665,13 @@ window.RID = (function () {
             </div>
         </div>
 
-        <div class="rid-filters">${filterBtns}</div>
+        <div class="rid-filters a360-desktop-pills">${filterBtns}</div>
+        <div class="a360-mobile-select-wrap" style="margin-bottom: 16px;">
+            <select class="a360-mobile-select" aria-label="Filtrar formatos por categoría"
+                onchange="RID.ridFilterSet(this.value)">
+                ${CATEGORIES.map(cat => `<option value="${cat.id}" ${f === cat.id ? 'selected' : ''}>Categoría: ${cat.label}</option>`).join('')}
+            </select>
+        </div>
 
         <div class="rid-section-label"><i data-lucide="layout-grid" style="width:13px;height:13px;"></i> Catálogo de Formatos (${filtered.length})</div>
         <div class="rid-catalog">${cards}${emptyState}</div>

@@ -116,6 +116,9 @@ const ReportesModule = {
             `<option value="${cr.id}" ${c && cr.id === c.id ? 'selected' : ''}>${cr.grado} "${cr.seccion}" — ${cr.asignatura}</option>`
         ).join('');
 
+        const isPhone = typeof window !== 'undefined' && window.innerWidth <= 640;
+        const shortRomans = ['I', 'II', 'III', 'IV'];
+
         // Construir Opciones del Reporte según el reporte seleccionado
         let reportOptionsHTML = '';
         if (sel === 'asistencia_mensual') {
@@ -131,31 +134,79 @@ const ReportesModule = {
 
             let modeSpecificInputs = '';
             if (asisModo === 'mensual') {
-                modeSpecificInputs = `
-                <div class="config-field-group" style="min-width:140px;">
-                    <label class="config-field-label">Mes</label>
-                    <select class="config-select" id="rpt-mes" onchange="Views.Reportes.updatePreview()">${monthOpts}</select>
-                </div>
-                <div class="config-field-group" style="width:95px;">
-                    <label class="config-field-label">Año</label>
-                    <input class="config-input" id="rpt-anio" type="number" value="${cfg.anio}" min="2020" max="2035" oninput="Views.Reportes.updatePreview()">
-                </div>`;
+                if (isPhone) {
+                    const curMonthName = monthNames[cfg.mes] || 'Enero';
+                    modeSpecificInputs = `
+                    <div class="config-field-group" style="flex:1 1 160px; min-width:0;">
+                        <label class="config-field-label">Mes</label>
+                        <input type="hidden" id="rpt-mes" value="${cfg.mes}">
+                        <button type="button" class="rpt-mob-picker-btn" onclick="Views.Reportes.openOptionPicker('mes')">
+                            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
+                                <i data-lucide="calendar" style="width:15px; height:15px; color:#059669; flex-shrink:0;"></i>
+                                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${curMonthName}</span>
+                            </span>
+                            <i data-lucide="chevron-down" style="width:15px; height:15px; color:#64748b; flex-shrink:0;"></i>
+                        </button>
+                    </div>
+                    <div class="config-field-group" style="flex:0 0 104px; width:104px;">
+                        <label class="config-field-label">Año</label>
+                        <input type="hidden" id="rpt-anio" value="${cfg.anio}">
+                        <button type="button" class="rpt-mob-picker-btn" onclick="Views.Reportes.openOptionPicker('anio')">
+                            <span>${cfg.anio}</span>
+                            <i data-lucide="chevron-down" style="width:15px; height:15px; color:#64748b; flex-shrink:0;"></i>
+                        </button>
+                    </div>`;
+                } else {
+                    modeSpecificInputs = `
+                    <div class="config-field-group" style="min-width:140px;">
+                        <label class="config-field-label">Mes</label>
+                        <select class="config-select" id="rpt-mes" onchange="Views.Reportes.updatePreview()">${monthOpts}</select>
+                    </div>
+                    <div class="config-field-group" style="width:95px;">
+                        <label class="config-field-label">Año</label>
+                        <input class="config-input" id="rpt-anio" type="number" value="${cfg.anio}" min="2020" max="2035" oninput="Views.Reportes.updatePreview()">
+                    </div>`;
+                }
             } else if (asisModo === 'parcial') {
-                modeSpecificInputs = `
-                <div class="config-field-group" style="min-width:210px;">
-                    <label class="config-field-label">Parcial</label>
-                    <select class="config-select" id="rpt-asis-parcial" onchange="Views.Reportes.onAsisParcialChange(this.value)">${asisParcialOpts}</select>
-                </div>
-                <div class="config-field-group" style="min-width:130px;">
-                    <label class="config-field-label">Inicio Parcial</label>
-                    <input class="config-input" id="rpt-asis-ini" type="date" value="${cfg.asisFechaInicio || activeParcialObj.fechaInicio}" onchange="Views.Reportes.onAsisDateChange()">
-                </div>
-                <div class="config-field-group" style="min-width:130px;">
-                    <label class="config-field-label">Cierre Parcial</label>
-                    <input class="config-input" id="rpt-asis-fin" type="date" value="${cfg.asisFechaFin || activeParcialObj.fechaFin}" onchange="Views.Reportes.onAsisDateChange()">
-                </div>`;
+                const pStartVal = activeParcialObj.fechaInicio || cfg.asisFechaInicio || '';
+                const pEndVal = activeParcialObj.fechaFin || cfg.asisFechaFin || '';
+                if (isPhone) {
+                    const asisPills = pWithDates.slice(0, 4).map((p, idx) => {
+                        const isAct = String(activeParcialObj.id) === String(p.id);
+                        return `<button type="button" class="rpt-mob-pill ${isAct ? 'active' : ''}" onclick="Views.Reportes.onAsisParcialChange('${p.id}')">${shortRomans[idx] || (idx + 1)}</button>`;
+                    }).join('');
+                    modeSpecificInputs = `
+                    <div class="config-field-group" style="flex:1 1 100%; width:100%;">
+                        <label class="config-field-label">Parcial</label>
+                        <input type="hidden" id="rpt-asis-parcial" value="${activeParcialObj.id}">
+                        <input type="hidden" id="rpt-asis-ini" value="${pStartVal}">
+                        <input type="hidden" id="rpt-asis-fin" value="${pEndVal}">
+                        <div class="rpt-mob-pill-row" style="grid-template-columns:repeat(${Math.max(1, Math.min(4, pWithDates.length))}, 1fr);">
+                            ${asisPills}
+                        </div>
+                    </div>`;
+                } else {
+                    modeSpecificInputs = `
+                    <div class="config-field-group" style="min-width:210px;">
+                        <label class="config-field-label">Parcial</label>
+                        <select class="config-select" id="rpt-asis-parcial" onchange="Views.Reportes.onAsisParcialChange(this.value)">${asisParcialOpts}</select>
+                        <input type="hidden" id="rpt-asis-ini" value="${pStartVal}">
+                        <input type="hidden" id="rpt-asis-fin" value="${pEndVal}">
+                    </div>`;
+                }
             } else {
-                modeSpecificInputs = `
+                modeSpecificInputs = isPhone ? `
+                <div class="config-field-group" style="flex:1 1 100%; width:100%;">
+                    <label class="config-field-label">Año</label>
+                    <input type="hidden" id="rpt-anio" value="${cfg.anio}">
+                    <button type="button" class="rpt-mob-picker-btn" onclick="Views.Reportes.openOptionPicker('anio')">
+                        <span style="display:inline-flex; align-items:center; gap:7px;">
+                            <i data-lucide="calendar" style="width:15px; height:15px; color:#7C3AED; flex-shrink:0;"></i>
+                            <span>${cfg.anio}</span>
+                        </span>
+                        <i data-lucide="chevron-down" style="width:15px; height:15px; color:#64748b; flex-shrink:0;"></i>
+                    </button>
+                </div>` : `
                 <div class="config-field-group" style="width:105px;">
                     <label class="config-field-label">Año</label>
                     <input class="config-input" id="rpt-anio" type="number" value="${cfg.anio}" min="2020" max="2035" oninput="Views.Reportes.updatePreview()">
@@ -163,81 +214,237 @@ const ReportesModule = {
             }
 
             reportOptionsHTML = `
-                <div class="config-field-group" style="min-width:230px;">
+                <div class="config-field-group" style="${isPhone ? 'flex:1 1 100%; width:100%;' : 'min-width:230px;'}">
                     <label class="config-field-label">Opciones del Reporte</label>
-                    <div style="display:inline-flex; background:#F1F5F9; padding:3px; border-radius:10px; border:1px solid #CBD5E1; gap:3px; height:38px; box-sizing:border-box; align-items:center;">
-                        <button type="button" onclick="Views.Reportes.onAsisModoChange('mensual')" style="flex:1; height:30px; padding:0 12px; border-radius:7px; border:none; background:${asisModo === 'mensual' ? '#059669' : 'transparent'}; color:${asisModo === 'mensual' ? '#FFFFFF' : '#334155'}; font-weight:800; font-size:12px; cursor:pointer; transition:all 0.15s;">Mes</button>
-                        <button type="button" onclick="Views.Reportes.onAsisModoChange('parcial')" style="flex:1; height:30px; padding:0 12px; border-radius:7px; border:none; background:${asisModo === 'parcial' ? '#2563EB' : 'transparent'}; color:${asisModo === 'parcial' ? '#FFFFFF' : '#334155'}; font-weight:800; font-size:12px; cursor:pointer; transition:all 0.15s;">Parcial</button>
-                        <button type="button" onclick="Views.Reportes.onAsisModoChange('anual')" style="flex:1; height:30px; padding:0 12px; border-radius:7px; border:none; background:${asisModo === 'anual' ? '#7C3AED' : 'transparent'}; color:${asisModo === 'anual' ? '#FFFFFF' : '#334155'}; font-weight:800; font-size:12px; cursor:pointer; transition:all 0.15s;">Anual</button>
+                    <div style="display:flex; width:100%; background:#F1F5F9; padding:3px; border-radius:10px; border:1px solid #CBD5E1; gap:3px; height:38px; box-sizing:border-box; align-items:center;">
+                        <button type="button" onclick="Views.Reportes.onAsisModoChange('mensual')" style="flex:1; height:30px; padding:0 8px; border-radius:7px; border:none; background:${asisModo === 'mensual' ? '#059669' : 'transparent'}; color:${asisModo === 'mensual' ? '#FFFFFF' : '#334155'}; font-weight:800; font-size:12px; cursor:pointer; transition:all 0.15s;">Mes</button>
+                        <button type="button" onclick="Views.Reportes.onAsisModoChange('parcial')" style="flex:1; height:30px; padding:0 8px; border-radius:7px; border:none; background:${asisModo === 'parcial' ? '#2563EB' : 'transparent'}; color:${asisModo === 'parcial' ? '#FFFFFF' : '#334155'}; font-weight:800; font-size:12px; cursor:pointer; transition:all 0.15s;">Parcial</button>
+                        <button type="button" onclick="Views.Reportes.onAsisModoChange('anual')" style="flex:1; height:30px; padding:0 8px; border-radius:7px; border:none; background:${asisModo === 'anual' ? '#7C3AED' : 'transparent'}; color:${asisModo === 'anual' ? '#FFFFFF' : '#334155'}; font-weight:800; font-size:12px; cursor:pointer; transition:all 0.15s;">Anual</button>
                     </div>
                     <input type="hidden" id="rpt-asis-modo" value="${asisModo}">
                 </div>
                 ${modeSpecificInputs}
             `;
         } else if (['parte_mensual','tabulacion_mensual'].includes(sel)) {
-            reportOptionsHTML = `
-                <div class="config-field-group">
-                    <label class="config-field-label">Mes</label>
-                    <select class="config-select" id="rpt-mes" onchange="Views.Reportes.updatePreview()">${monthOpts}</select>
-                </div>
-                <div class="config-field-group" style="width:95px;">
-                    <label class="config-field-label">Año</label>
-                    <input class="config-input" id="rpt-anio" type="number" value="${cfg.anio}" min="2020" max="2035" oninput="Views.Reportes.updatePreview()">
-                </div>`;
+            if (isPhone) {
+                const curMonthName = monthNames[cfg.mes] || 'Enero';
+                reportOptionsHTML = `
+                    <div class="config-field-group" style="flex:1 1 160px; min-width:0;">
+                        <label class="config-field-label">Mes</label>
+                        <input type="hidden" id="rpt-mes" value="${cfg.mes}">
+                        <button type="button" class="rpt-mob-picker-btn" onclick="Views.Reportes.openOptionPicker('mes')">
+                            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
+                                <i data-lucide="calendar" style="width:15px; height:15px; color:#2563EB; flex-shrink:0;"></i>
+                                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${curMonthName}</span>
+                            </span>
+                            <i data-lucide="chevron-down" style="width:15px; height:15px; color:#64748b; flex-shrink:0;"></i>
+                        </button>
+                    </div>
+                    <div class="config-field-group" style="flex:0 0 104px; width:104px;">
+                        <label class="config-field-label">Año</label>
+                        <input type="hidden" id="rpt-anio" value="${cfg.anio}">
+                        <button type="button" class="rpt-mob-picker-btn" onclick="Views.Reportes.openOptionPicker('anio')">
+                            <span>${cfg.anio}</span>
+                            <i data-lucide="chevron-down" style="width:15px; height:15px; color:#64748b; flex-shrink:0;"></i>
+                        </button>
+                    </div>`;
+            } else {
+                reportOptionsHTML = `
+                    <div class="config-field-group">
+                        <label class="config-field-label">Mes</label>
+                        <select class="config-select" id="rpt-mes" onchange="Views.Reportes.updatePreview()">${monthOpts}</select>
+                    </div>
+                    <div class="config-field-group" style="width:95px;">
+                        <label class="config-field-label">Año</label>
+                        <input class="config-input" id="rpt-anio" type="number" value="${cfg.anio}" min="2020" max="2035" oninput="Views.Reportes.updatePreview()">
+                    </div>`;
+            }
         } else if (sel === 'cuadro_controlador' || sel === 'reporte_parcial_detallado' || sel === 'reporte_conducta' || sel === 'estadistica_condensado') {
-            const allLabel = sel === 'estadistica_condensado' ? 'Consolidado Anual (Promedios + Recuperación)' : 'Todos los parciales';
-            const pOpts = (sel === 'reporte_conducta' ? '' : `<option value="">${allLabel}</option>`) + parciales.map(p => '<option value="' + p.id + '"' + (String(cfg.parcialId) === String(p.id) ? ' selected' : '') + '>' + p.nombre + '</option>').join('');
-            reportOptionsHTML = `
-                <div class="config-field-group">
-                    <label class="config-field-label">Parcial</label>
-                    <select class="config-select" id="rpt-parcial" onchange="Views.Reportes.updatePreview()">${pOpts}</select>
-                </div>`;
+            const estCuadroVal = cfg.estCuadro || 'todos';
+            const estCuadroMap = {
+                todos: 'Todos los 6 Cuadros Oficiales',
+                c1_eval_final: '1. Resultados de Evaluación Final',
+                c2_edades: '2. Matrícula Final por Edades',
+                c3_aprobados_area: '3. Aprobados y No Aprobados por Área',
+                c4_areas_egresados: '4. Evaluación por Áreas + Egresados',
+                c5_movimientos: '5. Reporte de Movimientos SACE',
+                c6_denominacion: '6. Resumen por Asignatura (I / B / A / E)'
+            };
+            if (isPhone) {
+                const allowTodos = sel !== 'reporte_conducta';
+                const pPills = parciales.slice(0, 4).map((p, idx) => {
+                    const isAct = String(cfg.parcialId) === String(p.id);
+                    return `<button type="button" class="rpt-mob-pill ${isAct ? 'active' : ''}" onclick="Views.Reportes.applyOptionPick('rpt-parcial', '${p.id}')">${shortRomans[idx] || (idx + 1)}</button>`;
+                }).join('') + (allowTodos ? `<button type="button" class="rpt-mob-pill ${!cfg.parcialId ? 'active' : ''}" onclick="Views.Reportes.applyOptionPick('rpt-parcial', '')">Todos</button>` : '');
+
+                const estCuadroMobHTML = sel === 'estadistica_condensado' ? `
+                    <div class="config-field-group" style="flex:1 1 100%; width:100%;">
+                        <label class="config-field-label">Cuadro Oficial SEDUC</label>
+                        <input type="hidden" id="rpt-est-cuadro" value="${estCuadroVal}">
+                        <button type="button" class="rpt-mob-picker-btn" onclick="Views.Reportes.openOptionPicker('est_cuadro')">
+                            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
+                                <i data-lucide="pie-chart" style="width:15px; height:15px; color:#7C3AED; flex-shrink:0;"></i>
+                                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${estCuadroMap[estCuadroVal] || estCuadroMap.todos}</span>
+                            </span>
+                            <i data-lucide="chevron-down" style="width:15px; height:15px; color:#64748b; flex-shrink:0;"></i>
+                        </button>
+                    </div>` : '';
+
+                reportOptionsHTML = `
+                    <div class="config-field-group" style="flex:1 1 100%; width:100%;">
+                        <label class="config-field-label">Parcial</label>
+                        <input type="hidden" id="rpt-parcial" value="${cfg.parcialId || ''}">
+                        <div class="rpt-mob-pill-row" style="grid-template-columns:${allowTodos ? 'repeat(4, 1fr) 1.35fr' : 'repeat(4, 1fr)'};">
+                            ${pPills}
+                        </div>
+                    </div>${estCuadroMobHTML}`;
+            } else {
+                const pOpts = (sel === 'reporte_conducta' ? '' : '<option value="">Todos los parciales</option>') + parciales.map(p => '<option value="' + p.id + '"' + (String(cfg.parcialId) === String(p.id) ? ' selected' : '') + '>' + p.nombre + '</option>').join('');
+                const estCuadroHTML = sel === 'estadistica_condensado' ? `
+                    <div class="config-field-group" style="min-width:220px;">
+                        <label class="config-field-label">Cuadro Oficial SEDUC</label>
+                        <select class="config-select" id="rpt-est-cuadro" onchange="Views.Reportes.updatePreview()">
+                            <option value="todos" ${estCuadroVal === 'todos' ? 'selected' : ''}>Todos los 6 Cuadros Oficiales</option>
+                            <option value="c1_eval_final" ${estCuadroVal === 'c1_eval_final' ? 'selected' : ''}>1. Resultados de Evaluación Final</option>
+                            <option value="c2_edades" ${estCuadroVal === 'c2_edades' ? 'selected' : ''}>2. Matrícula Final por Edades</option>
+                            <option value="c3_aprobados_area" ${estCuadroVal === 'c3_aprobados_area' ? 'selected' : ''}>3. Aprobados y No Aprobados por Área</option>
+                            <option value="c4_areas_egresados" ${estCuadroVal === 'c4_areas_egresados' ? 'selected' : ''}>4. Evaluación por Áreas + Egresados</option>
+                            <option value="c5_movimientos" ${estCuadroVal === 'c5_movimientos' ? 'selected' : ''}>5. Reporte de Movimientos SACE</option>
+                            <option value="c6_denominacion" ${estCuadroVal === 'c6_denominacion' ? 'selected' : ''}>6. Resumen por Asignatura (I / B / A / E)</option>
+                        </select>
+                    </div>` : '';
+                reportOptionsHTML = `
+                    <div class="config-field-group">
+                        <label class="config-field-label">Parcial</label>
+                        <select class="config-select" id="rpt-parcial" onchange="Views.Reportes.updatePreview()">${pOpts}</select>
+                    </div>${estCuadroHTML}`;
+            }
         } else if (sel === 'tabulacion_formativas') {
             const pfMonths = ['Febrero/Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre/Noviembre'];
             const selectedMes = cfg.mesPF || 'Febrero/Marzo';
-            const mesOpts = pfMonths.map(m => `<option value="${m}" ${selectedMes === m ? 'selected' : ''}>${m}</option>`).join('');
-            reportOptionsHTML = `
-                <div class="config-field-group">
-                    <label class="config-field-label">Mes</label>
-                    <select class="config-select" id="rpt-mes-pf" onchange="Views.Reportes.updatePreview()">${mesOpts}</select>
-                </div>`;
+            if (isPhone) {
+                reportOptionsHTML = `
+                    <div class="config-field-group" style="flex:1 1 100%; width:100%;">
+                        <label class="config-field-label">Mes de Prueba Formativa</label>
+                        <input type="hidden" id="rpt-mes-pf" value="${selectedMes}">
+                        <button type="button" class="rpt-mob-picker-btn" onclick="Views.Reportes.openOptionPicker('mes_pf')">
+                            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
+                                <i data-lucide="calendar-range" style="width:15px; height:15px; color:#7C3AED; flex-shrink:0;"></i>
+                                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${selectedMes}</span>
+                            </span>
+                            <i data-lucide="chevron-down" style="width:15px; height:15px; color:#64748b; flex-shrink:0;"></i>
+                        </button>
+                    </div>`;
+            } else {
+                const mesOpts = pfMonths.map(m => `<option value="${m}" ${selectedMes === m ? 'selected' : ''}>${m}</option>`).join('');
+                reportOptionsHTML = `
+                    <div class="config-field-group">
+                        <label class="config-field-label">Mes</label>
+                        <select class="config-select" id="rpt-mes-pf" onchange="Views.Reportes.updatePreview()">${mesOpts}</select>
+                    </div>`;
+            }
         } else if (sel === 'ficha_estudiante') {
             const students = c ? Store.getStudentsByCourse(c.id).filter(s => s.estadoMatricula !== 'Traslado') : [];
             const selectedStudentId = cfg.estudianteId || (students.length > 0 ? students[0].id : '');
-            const sOpts = students.map(s => '<option value="' + s.id + '"' + (selectedStudentId === s.id ? ' selected' : '') + '>' + s.nombreCompleto + '</option>').join('');
-            reportOptionsHTML = `
-                <div class="config-field-group" style="min-width:220px;">
-                    <label class="config-field-label">Estudiante</label>
-                    <select class="config-select" id="rpt-estudiante" onchange="Views.Reportes.updatePreview()">${sOpts}</select>
-                </div>`;
+            const selStudentObj = students.find(s => String(s.id) === String(selectedStudentId)) || students[0];
+            if (isPhone) {
+                reportOptionsHTML = `
+                    <div class="config-field-group" style="flex:1 1 100%; width:100%;">
+                        <label class="config-field-label">Estudiante</label>
+                        <input type="hidden" id="rpt-estudiante" value="${selectedStudentId}">
+                        <button type="button" class="rpt-mob-picker-btn" onclick="Views.Reportes.openOptionPicker('estudiante')">
+                            <span style="display:inline-flex; align-items:center; gap:7px; min-width:0;">
+                                <i data-lucide="user" style="width:15px; height:15px; color:#D97706; flex-shrink:0;"></i>
+                                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${selStudentObj ? selStudentObj.nombreCompleto : 'Seleccionar estudiante'}</span>
+                            </span>
+                            <i data-lucide="chevron-down" style="width:15px; height:15px; color:#64748b; flex-shrink:0;"></i>
+                        </button>
+                    </div>`;
+            } else {
+                const sOpts = students.map(s => '<option value="' + s.id + '"' + (selectedStudentId === s.id ? ' selected' : '') + '>' + s.nombreCompleto + '</option>').join('');
+                reportOptionsHTML = `
+                    <div class="config-field-group" style="min-width:220px;">
+                        <label class="config-field-label">Estudiante</label>
+                        <select class="config-select" id="rpt-estudiante" onchange="Views.Reportes.updatePreview()">${sOpts}</select>
+                    </div>`;
+            }
         } else if (sel === 'informe_sart') {
             const selectedEstado = cfg.sartEstado || 'Todas';
             const estados = ['Todas', 'Abiertas', 'En seguimiento', 'Cerradas'];
-            const estOpts = estados.map(e => `<option value="${e}" ${selectedEstado === e ? 'selected' : ''}>${e}</option>`).join('');
-            reportOptionsHTML = `
-                <div class="config-field-group">
-                    <label class="config-field-label">Estado de Alerta</label>
-                    <select class="config-select" id="rpt-sart-estado" onchange="Views.Reportes.updatePreview()">${estOpts}</select>
-                </div>`;
+            if (isPhone) {
+                const estPills = estados.map(e => `<button type="button" class="rpt-mob-pill ${selectedEstado === e ? 'active' : ''}" onclick="Views.Reportes.applyOptionPick('rpt-sart-estado', '${e}')" style="font-size:11.5px; padding:7px 4px;">${e}</button>`).join('');
+                reportOptionsHTML = `
+                    <div class="config-field-group" style="flex:1 1 100%; width:100%;">
+                        <label class="config-field-label">Estado de Alerta</label>
+                        <input type="hidden" id="rpt-sart-estado" value="${selectedEstado}">
+                        <div class="rpt-mob-pill-row" style="grid-template-columns:repeat(2, 1fr);">
+                            ${estPills}
+                        </div>
+                    </div>`;
+            } else {
+                const estOpts = estados.map(e => `<option value="${e}" ${selectedEstado === e ? 'selected' : ''}>${e}</option>`).join('');
+                reportOptionsHTML = `
+                    <div class="config-field-group">
+                        <label class="config-field-label">Estado de Alerta</label>
+                        <select class="config-select" id="rpt-sart-estado" onchange="Views.Reportes.updatePreview()">${estOpts}</select>
+                    </div>`;
+            }
         }
 
+        const isLegalPaper = cfg.paperSize === 'legal';
+        const paperW = cfg.orientation === 'landscape' ? (isLegalPaper ? 1344 : 1056) : 816;
+        const mobileFitPct = isPhone ? Math.max(26, Math.min(100, Math.floor(((window.innerWidth - 42) / paperW) * 100))) : 100;
+        const activeZoomPct = (typeof UI !== 'undefined' && UI._reportZoomMap && UI._reportZoomMap['rpt-doc-content']) || mobileFitPct;
+
+        const zoomControlsHTML = (typeof UI !== 'undefined' && UI.renderReportZoomControls)
+            ? UI.renderReportZoomControls('rpt-doc-content', 'rpt-zoom-label', activeZoomPct)
+            : '';
+
         const configPanelHTML = `
-        <div class="reportes-config-panel" id="rpt-config-panel" style="margin-top:0; margin-bottom:14px; padding:14px 18px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #E2E8F0;">
-                <div class="config-panel-title" style="margin:0; font-size:14px;"><i data-lucide="${selInfo.icon || 'file-text'}"></i> ${selInfo.name}</div>
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    ${typeof UI !== 'undefined' && UI.renderReportZoomControls ? UI.renderReportZoomControls('rpt-doc-content', 'rpt-zoom-label') : ''}
-                    <button class="btn-dl-word" onclick="Views.Reportes.downloadWord()" style="padding:6px 12px; font-size:12px;"><i data-lucide="file-type-2"></i> Word</button>
-                    <button class="btn-dl-pdf" onclick="Views.Reportes.generateReport()" style="padding:6px 12px; font-size:12px;"><i data-lucide="printer"></i> Imprimir / PDF</button>
+        <div class="reportes-config-panel" id="rpt-config-panel" style="margin-top:0; margin-bottom:${isPhone ? '6px' : '12px'}; padding:${isPhone ? '8px 10px' : '12px 16px'}; border:1.5px solid #cbd5e1; border-radius:14px;">
+            <div class="rpt-panel-hdr" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:${isPhone ? '6px' : '10px'}; padding-bottom:${isPhone ? '0' : '8px'}; border-bottom:${isPhone ? 'none' : '1px solid #E2E8F0'};">
+                <div style="position:relative; ${isPhone ? 'width:100%; flex:none;' : 'flex:1 1 240px; max-width:380px;'} min-width:0;">
+                    <input type="hidden" id="rpt-tipo-reporte" value="${sel}">
+                    <button type="button" id="rpt-tipo-reporte-btn" onclick="Views.Reportes.openReportPickerModal()" title="Cambiar tipo de reporte (${selInfo.name})" aria-label="Seleccionar tipo de reporte"
+                        style="width:100%; height:42px; padding:4px 10px 4px 6px; background:#ffffff; border:1.8px solid ${selInfo.color || '#2563EB'}55; border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; box-sizing:border-box; box-shadow:0 2px 8px rgba(15,23,42,0.04); transition:all 0.15s ease;">
+                        <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+                            <span style="width:30px; height:30px; border-radius:9px; background:${selInfo.bg || '#EFF6FF'}; color:${selInfo.color || '#2563EB'}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                <i data-lucide="${selInfo.icon || 'file-text'}" style="width:16px; height:16px; stroke-width:2.3;"></i>
+                            </span>
+                            <div style="min-width:0; text-align:left;">
+                                <div style="font-size:13px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15;">${selInfo.name}</div>
+                                <div style="font-size:10px; font-weight:700; color:${selInfo.color || '#2563EB'}; line-height:1.15;">${selInfo.catLabel || 'Reporte Oficial'}</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" style="width:16px; height:16px; color:#64748b; flex-shrink:0;"></i>
+                    </button>
+                </div>
+                <div class="rpt-panel-actions" style="display:flex; align-items:center; gap:8px; flex-shrink:0; ${isPhone ? 'width:100%; justify-content:space-between;' : ''}">
+                    ${zoomControlsHTML}
+                    <div class="a360-icon-dock">
+                        <button type="button" class="a360-icon-btn" data-tip="Orientación: ${cfg.orientation === 'landscape' ? 'Horizontal' : 'Vertical'}" aria-label="Cambiar Orientación" onclick="Views.Reportes.toggleOrientation()">
+                            <i data-lucide="${cfg.orientation === 'landscape' ? 'rectangle-horizontal' : 'rectangle-vertical'}"></i>
+                        </button>
+                        <button type="button" class="a360-icon-btn is-success" data-tip="Compartir PDF por WhatsApp" aria-label="Compartir PDF por WhatsApp" onclick="Views.Reportes.shareReport()">
+                            <i data-lucide="share-2"></i>
+                        </button>
+                        <button type="button" class="a360-icon-btn is-accent" data-tip="Descargar Word" aria-label="Descargar en Word" onclick="Views.Reportes.downloadWord()">
+                            <i data-lucide="file-type-2"></i>
+                        </button>
+                        <button type="button" class="a360-icon-btn is-danger" data-tip="Imprimir / Guardar PDF" aria-label="Imprimir o Guardar PDF" onclick="Views.Reportes.generateReport()">
+                            <i data-lucide="printer"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
-            <div class="config-fields-grid" style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
-                <div class="config-field-group" style="flex:1.2; min-width:240px;">
-                    <label class="config-field-label">Tipo de Reporte</label>
-                    <select class="config-select" id="rpt-tipo-reporte" onchange="Views.Reportes.selectReport(this.value)" style="font-weight:700;">
-                        ${reportTypes.map(r => `<option value="${r.id}" ${sel === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}
-                    </select>
-                </div>
+            ${isPhone && reportOptionsHTML ? `
+            <div class="rpt-mobile-quick-options" style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; padding-top:8px; margin-top:4px; border-top:1px solid #e2e8f0;">
+                ${reportOptionsHTML}
+            </div>` : ''}
+            ${isPhone ? `<details class="rpt-mobile-filters" id="rpt-mobile-filters-det">
+                <summary style="display:none;"></summary>
+                <div style="padding-top:8px; border-top:1px solid #e2e8f0; margin-top:6px;">` : ''}
+            <div class="config-fields-grid" style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; margin-bottom:0;">
                 <div class="config-field-group" style="flex:1; min-width:210px;">
                     <label class="config-field-label">Centro Educativo</label>
                     <select class="config-select" id="rpt-centro" onchange="Views.Reportes.onCentroChange(this.value)">${centroOpts}</select>
@@ -246,15 +453,23 @@ const ReportesModule = {
                     <label class="config-field-label">Curso</label>
                     <select class="config-select" id="rpt-curso" onchange="Views.Reportes.onCursoChange(this.value)">${cursoOpts}</select>
                 </div>
-                ${reportOptionsHTML}
-                <div class="config-field-group" style="flex:0 0 auto; min-width:182px;">
+                ${isPhone ? '' : reportOptionsHTML}
+                <div class="config-field-group" style="flex:0 0 auto; min-width:168px;">
+                    <label class="config-field-label">Tamaño de Papel</label>
+                    <select class="config-select" id="rpt-paper-size" onchange="Views.Reportes.saveConfig(); Router._skipHistory=true; Router.navigate('reportes');">
+                        <option value="letter" ${cfg.paperSize !== 'legal' ? 'selected' : ''}>Carta (8.5" × 11")</option>
+                        <option value="legal" ${cfg.paperSize === 'legal' ? 'selected' : ''}>Oficio / Legal (8.5" × 14")</option>
+                    </select>
+                </div>
+                <div class="config-field-group" style="flex:0 0 auto; min-width:168px;">
                     <label class="config-field-label">Orientación</label>
-                    <select class="config-select" id="rpt-orient" onchange="Views.Reportes.updatePreview()">
-                        <option value="portrait" ${cfg.orientation === 'portrait' ? 'selected' : ''}>Vertical (Carta)</option>
-                        <option value="landscape" ${cfg.orientation === 'landscape' ? 'selected' : ''}>Horizontal (Carta)</option>
+                    <select class="config-select" id="rpt-orient" onchange="Views.Reportes.saveConfig(); Router._skipHistory=true; Router.navigate('reportes');">
+                        <option value="portrait" ${cfg.orientation === 'portrait' ? 'selected' : ''}>Vertical</option>
+                        <option value="landscape" ${cfg.orientation === 'landscape' ? 'selected' : ''}>Horizontal</option>
                     </select>
                 </div>
             </div>
+            ${isPhone ? `</div></details>` : ''}
         </div>`;
 
         // Build preview section (siempre visible inmediatamente debajo de las opciones)
@@ -262,8 +477,8 @@ const ReportesModule = {
         if (sel && c) {
             const previewContent = this._buildPreviewContent(sel, c);
             previewHTML = `
-            <div class="reportes-preview-section" id="rpt-preview-area" style="margin-top:0;">
-                <div class="doc-paper ${cfg.orientation === 'landscape' ? 'landscape' : ''}" id="rpt-doc-content" style="zoom: ${((typeof UI !== 'undefined' && UI._reportZoomMap && UI._reportZoomMap['rpt-doc-content']) || 100) / 100};">
+            <div class="reportes-preview-section report-touch-pan-surface" id="rpt-preview-area" style="margin-top:0;">
+                <div class="doc-paper ${cfg.orientation === 'landscape' ? 'landscape' : ''}" id="rpt-doc-content" style="${isPhone ? `width:${paperW}px; max-width:none; ` : ''}zoom: ${activeZoomPct / 100};">
                     ${previewContent}
                     ${this._docWatermark()}
                 </div>
@@ -276,8 +491,313 @@ const ReportesModule = {
 </div>`;
     },
 
+    toggleOrientation() {
+        const sel = document.getElementById('rpt-orient');
+        if (sel) {
+            sel.value = sel.value === 'landscape' ? 'portrait' : 'landscape';
+            this.saveConfig();
+            Router._skipHistory = true;
+            Router.navigate('reportes');
+        }
+    },
+
+    openReportPickerModal() {
+        const reportTypes = this._getReportTypes();
+        const currentId = this._state.selectedReport || 'asistencia_mensual';
+
+        const groups = [
+            { key: 'evaluacion', title: 'Evaluación y Calificaciones', color: '#2563EB', bg: '#EFF6FF' },
+            { key: 'asistencia', title: 'Asistencia y Control Mensual', color: '#059669', bg: '#ECFDF5' },
+            { key: 'conducta', title: 'Conducta y Seguimiento SART', color: '#D97706', bg: '#FFFBEB' },
+            { key: 'estadistica', title: 'Estadística Oficial', color: '#7C3AED', bg: '#F5F3FF' }
+        ];
+
+        const groupsHtml = groups.map(g => {
+            const items = reportTypes.filter(r => r.cat === g.key);
+            if (!items.length) return '';
+            const itemsHtml = items.map(r => {
+                const isSel = r.id === currentId;
+                return `
+                    <button type="button" onclick="UI.closeModal(); Views.Reportes.selectReport('${r.id}');"
+                        style="width:100%; text-align:left; display:flex; align-items:center; gap:11px; padding:10px 11px; border-radius:13px; border:${isSel ? `1.8px solid ${r.color}` : '1px solid #e2e8f0'}; background:${isSel ? r.bg : '#ffffff'}; cursor:pointer; transition:all 0.14s ease; box-shadow:${isSel ? `0 3px 10px ${r.color}22` : '0 1px 3px rgba(15,23,42,0.03)'};">
+                        <span style="width:38px; height:38px; border-radius:11px; background:${isSel ? r.color : r.bg}; color:${isSel ? '#ffffff' : r.color}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i data-lucide="${r.icon || 'file-text'}" style="width:19px; height:19px; stroke-width:2.2;"></i>
+                        </span>
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.2;">${r.name}</div>
+                            <div style="font-size:11px; font-weight:600; color:#64748b; line-height:1.3; margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${r.desc || ''}</div>
+                        </div>
+                        ${isSel ? `<span style="width:22px; height:22px; border-radius:50%; background:${r.color}; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="check" style="width:13px; height:13px; stroke-width:3;"></i></span>` : `<i data-lucide="chevron-right" style="width:16px; height:16px; color:#cbd5e1; flex-shrink:0;"></i>`}
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div style="display:flex; flex-direction:column; gap:7px;">
+                    <div style="display:flex; align-items:center; gap:7px; padding:2px 2px 0;">
+                        <span style="width:8px; height:8px; border-radius:50%; background:${g.color}; flex-shrink:0;"></span>
+                        <span style="font-size:11px; font-weight:900; color:${g.color}; text-transform:uppercase; letter-spacing:0.6px;">${g.title}</span>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:7px;">
+                        ${itemsHtml}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const headerHtml = `
+            <div style="min-width:0;">
+                <div style="font-size:15px; font-weight:900; color:#0f172a; line-height:1.15;">Seleccionar Reporte</div>
+                <div style="font-size:11px; font-weight:700; color:#64748b; line-height:1.2;">Elige el documento oficial que deseas generar</div>
+            </div>
+        `;
+
+        const bodyHtml = `
+            <div style="display:flex; flex-direction:column; gap:14px; padding-bottom:10px; font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;">
+                ${groupsHtml}
+            </div>
+        `;
+
+        UI.modal(headerHtml, bodyHtml, '');
+        setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 40);
+    },
+
+    applyOptionPick(inputId, value) {
+        const el = document.getElementById(inputId);
+        if (el) el.value = value;
+        this.saveConfig();
+        Router._skipHistory = true;
+        Router.navigate('reportes');
+    },
+
+    openOptionPicker(kind) {
+        const cfg = this._getConfig();
+        let title = 'Seleccionar';
+        let subtitle = '';
+        let bodyHtml = '';
+
+        if (kind === 'mes') {
+            title = 'Seleccionar Mes';
+            subtitle = 'Elige el mes del reporte';
+            const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+            const cards = monthNames.map((m, idx) => {
+                const isAct = Number(cfg.mes) === idx;
+                return `<button type="button" onclick="UI.closeModal(); Views.Reportes.applyOptionPick('rpt-mes', '${idx}');"
+                    style="padding:12px 6px; border-radius:12px; border:${isAct ? 'none' : '1.5px solid #e2e8f0'}; background:${isAct ? 'linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%)' : '#ffffff'}; color:${isAct ? '#ffffff' : '#1e293b'}; font-size:13px; font-weight:800; cursor:pointer; box-shadow:${isAct ? '0 4px 12px rgba(0, 140, 168,0.28)' : '0 1px 3px rgba(15,23,42,0.04)'};">${m}</button>`;
+            }).join('');
+            bodyHtml = `<div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; padding:4px 0 10px;">${cards}</div>`;
+        } else if (kind === 'anio') {
+            title = 'Seleccionar Año';
+            subtitle = 'Años lectivos disponibles (actualización automática)';
+            const LAUNCH_YEAR = 2026;
+            const nowYear = new Date().getFullYear();
+            const cfgYear = Number(cfg.anio) || LAUNCH_YEAR;
+            const storeYear = Number(Store?.data?.configAcademica?.anioLectivo) || LAUNCH_YEAR;
+            let maxYear = Math.max(LAUNCH_YEAR, nowYear, cfgYear, storeYear);
+            const allCourses = (typeof Store !== 'undefined' && Store.get) ? (Store.get('cursos') || []) : [];
+            allCourses.forEach(cr => {
+                const cy = Number(cr && (cr.anio || cr.anioLectivo));
+                if (cy >= LAUNCH_YEAR && cy > maxYear) maxYear = cy;
+            });
+            const years = [];
+            for (let y = LAUNCH_YEAR; y <= maxYear; y++) years.push(y);
+            const cols = Math.min(3, Math.max(1, years.length));
+            const cards = years.map(y => {
+                const isAct = cfgYear === y;
+                return `<button type="button" onclick="UI.closeModal(); Views.Reportes.applyOptionPick('rpt-anio', '${y}');"
+                    style="padding:14px 10px; border-radius:12px; border:${isAct ? 'none' : '1.5px solid #e2e8f0'}; background:${isAct ? 'linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%)' : '#ffffff'}; color:${isAct ? '#ffffff' : '#1e293b'}; font-size:15px; font-weight:800; cursor:pointer; box-shadow:${isAct ? '0 4px 12px rgba(0, 140, 168,0.28)' : '0 1px 3px rgba(15,23,42,0.04)'};">${y}</button>`;
+            }).join('');
+            bodyHtml = `
+                <div style="display:flex; flex-direction:column; gap:10px; padding:4px 0 10px;">
+                    <div style="display:grid; grid-template-columns:repeat(${cols}, minmax(0, 1fr)); gap:8px;">${cards}</div>
+                    <div style="font-size:11.5px; color:#64748b; text-align:center; font-weight:600; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px;">
+                        Los próximos años lectivos se agregarán automáticamente al iniciar cada año.
+                    </div>
+                </div>`;
+        } else if (kind === 'mes_pf') {
+            title = 'Mes de Prueba Formativa';
+            subtitle = 'Selecciona el período a tabular';
+            const pfMonths = ['Febrero/Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre/Noviembre'];
+            const cur = cfg.mesPF || 'Febrero/Marzo';
+            const cards = pfMonths.map(m => {
+                const isAct = cur === m;
+                return `<button type="button" onclick="UI.closeModal(); Views.Reportes.applyOptionPick('rpt-mes-pf', '${m}');"
+                    style="padding:12px 8px; border-radius:12px; border:${isAct ? 'none' : '1.5px solid #e2e8f0'}; background:${isAct ? 'linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%)' : '#ffffff'}; color:${isAct ? '#ffffff' : '#1e293b'}; font-size:12.5px; font-weight:800; cursor:pointer; box-shadow:${isAct ? '0 4px 12px rgba(0, 140, 168,0.28)' : '0 1px 3px rgba(15,23,42,0.04)'};">${m}</button>`;
+            }).join('');
+            bodyHtml = `<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; padding:4px 0 10px;">${cards}</div>`;
+        } else if (kind === 'est_cuadro') {
+            title = 'Cuadro Oficial SEDUC';
+            subtitle = 'Elige el cuadro estadístico';
+            const cur = cfg.estCuadro || 'todos';
+            const opts = [
+                { id: 'todos', label: 'Todos los 6 Cuadros Oficiales' },
+                { id: 'c1_eval_final', label: '1. Resultados de Evaluación Final' },
+                { id: 'c2_edades', label: '2. Matrícula Final por Edades' },
+                { id: 'c3_aprobados_area', label: '3. Aprobados y No Aprobados por Área' },
+                { id: 'c4_areas_egresados', label: '4. Evaluación por Áreas + Egresados' },
+                { id: 'c5_movimientos', label: '5. Reporte de Movimientos SACE' },
+                { id: 'c6_denominacion', label: '6. Resumen por Asignatura (I / B / A / E)' }
+            ];
+            bodyHtml = `<div style="display:flex; flex-direction:column; gap:7px; padding-bottom:10px;">${opts.map(o => {
+                const isAct = cur === o.id;
+                return `<button type="button" onclick="UI.closeModal(); Views.Reportes.applyOptionPick('rpt-est-cuadro', '${o.id}');"
+                    style="width:100%; text-align:left; padding:11px 13px; border-radius:12px; border:${isAct ? '1.8px solid #7C3AED' : '1px solid #e2e8f0'}; background:${isAct ? '#F5F3FF' : '#ffffff'}; color:${isAct ? '#5B21B6' : '#0f172a'}; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span>${o.label}</span>
+                    ${isAct ? '<i data-lucide="check" style="width:16px; height:16px; color:#7C3AED; flex-shrink:0;"></i>' : ''}
+                </button>`;
+            }).join('')}</div>`;
+        } else if (kind === 'estudiante') {
+            title = 'Seleccionar Estudiante';
+            subtitle = 'Elige el estudiante para la Ficha Individual';
+            const c = Store.getActiveCourse();
+            const students = c ? Store.getStudentsByCourse(c.id).filter(s => s.estadoMatricula !== 'Traslado') : [];
+            const cur = String(cfg.estudianteId || (students[0] ? students[0].id : ''));
+            const rows = students.map((s, idx) => {
+                const isAct = String(s.id) === cur;
+                return `<button type="button" class="rpt-st-pick-row" data-st-name="${(s.nombreCompleto || '').toLowerCase()}" onclick="UI.closeModal(); Views.Reportes.applyOptionPick('rpt-estudiante', '${s.id}');"
+                    style="width:100%; text-align:left; padding:10px 12px; border-radius:12px; border:${isAct ? '1.8px solid #008ca8' : '1px solid #e2e8f0'}; background:${isAct ? '#EFF6FF' : '#ffffff'}; color:#0f172a; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:9px;">
+                    <span style="width:24px; height:24px; border-radius:7px; background:${isAct ? '#008ca8' : '#f1f5f9'}; color:${isAct ? '#ffffff' : '#64748b'}; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">${idx + 1}</span>
+                    <span style="flex:1; min-width:0; word-break:break-word;">${s.nombreCompleto}</span>
+                    ${isAct ? '<i data-lucide="check" style="width:16px; height:16px; color:#008ca8; flex-shrink:0;"></i>' : ''}
+                </button>`;
+            }).join('');
+            bodyHtml = `
+                <div style="display:flex; flex-direction:column; gap:8px; padding-bottom:10px;">
+                    <input type="search" placeholder="Buscar estudiante..." oninput="const q=this.value.trim().toLowerCase(); document.querySelectorAll('.rpt-st-pick-row').forEach(b=>{b.style.display=(!q||b.dataset.stName.includes(q))?'flex':'none';});"
+                        style="width:100%; height:38px; padding:0 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13px; font-weight:600; box-sizing:border-box; outline:none;">
+                    <div style="display:flex; flex-direction:column; gap:6px;">${rows}</div>
+                </div>`;
+        }
+
+        const hdr = `<div style="min-width:0;"><div style="font-size:15px; font-weight:900; color:#0f172a; line-height:1.15;">${title}</div><div style="font-size:11px; font-weight:700; color:#64748b; line-height:1.2;">${subtitle}</div></div>`;
+        UI.modal(hdr, bodyHtml, '');
+        setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 40);
+    },
+
+    async shareReport() {
+        const c = Store.getActiveCourse();
+        if (!c) { UI.toast('Sin curso activo', 'warning'); return; }
+
+        const docEl = document.getElementById('rpt-doc-content');
+        if (!docEl) { UI.toast('No hay documento visible para compartir', 'warning'); return; }
+
+        const sel = this._state.selectedReport || 'asistencia_mensual';
+        const info = this._getReportTypes().find(r => r.id === sel);
+        const cfg = this._getConfig();
+        const isLandscape = cfg.orientation === 'landscape';
+        const paperSize = cfg.paperSize === 'legal' ? 'legal' : 'letter';
+        const reportName = info ? info.name : 'Reporte Oficial';
+        const title = `${reportName} — ${c.grado} "${c.seccion}" (${c.asignatura})`;
+        const safeBase = `${reportName}_${c.grado}_${c.seccion}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+        const fileName = `${safeBase || 'Reporte_Aula360'}.pdf`;
+
+        UI.toast('Generando PDF para compartir por WhatsApp...', 'info');
+
+        let tempWrap = null;
+        try {
+            if (typeof html2pdf === 'undefined' && window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
+                await window.Aula360Libs.ensure('html2pdf');
+            }
+            if (typeof html2pdf === 'undefined') {
+                throw new Error('Motor PDF no disponible');
+            }
+
+            const baseW = isLandscape ? (paperSize === 'legal' ? 1344 : 1056) : 816;
+            tempWrap = document.createElement('div');
+            tempWrap.style.cssText = `position:fixed; left:0; top:0; width:${baseW}px; background:#ffffff; z-index:-9999; opacity:0.01; pointer-events:none; box-sizing:border-box;`;
+            const clone = docEl.cloneNode(true);
+            clone.style.zoom = '1';
+            clone.style.transform = 'none';
+            clone.style.width = `${baseW}px`;
+            clone.style.minWidth = `${baseW}px`;
+            clone.style.maxWidth = 'none';
+            clone.style.margin = '0';
+            clone.style.padding = '18px 20px';
+            clone.style.boxSizing = 'border-box';
+            clone.style.boxShadow = 'none';
+            clone.style.border = 'none';
+            clone.style.borderRadius = '0';
+            clone.style.overflow = 'visible';
+            tempWrap.appendChild(clone);
+            document.body.appendChild(tempWrap);
+
+            // Medir el ancho real completo del contenido (incluyendo tablas anchas) para evitar recortes laterales
+            const captureW = Math.max(baseW, clone.scrollWidth, tempWrap.scrollWidth);
+            if (captureW > baseW) {
+                tempWrap.style.width = `${captureW}px`;
+                clone.style.width = `${captureW}px`;
+            }
+
+            const opt = {
+                margin: [8, 6, 12, 6],
+                filename: fileName,
+                image: { type: 'jpeg', quality: 0.96 },
+                pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.doc-footer-sign', '.sign-block'] },
+                html2canvas: {
+                    scale: 2,
+                    width: captureW,
+                    windowWidth: captureW,
+                    scrollX: 0,
+                    scrollY: 0,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff'
+                },
+                jsPDF: { unit: 'mm', format: paperSize, orientation: isLandscape ? 'landscape' : 'portrait' }
+            };
+
+            const pdfWorker = html2pdf().set(opt).from(clone).toPdf();
+            const pdf = await pdfWorker.get('pdf');
+            const totalPages = pdf.internal.getNumberOfPages();
+            const pageW = pdf.internal.pageSize.getWidth();
+            const pageH = pdf.internal.pageSize.getHeight();
+            for (let p = 1; p <= totalPages; p++) {
+                pdf.setPage(p);
+                pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(8.5);
+                pdf.setTextColor(100, 116, 139);
+                pdf.text('Aula 360 HN · Documento Oficial', 8, pageH - 5);
+                pdf.setFont('helvetica', 'bold');
+                pdf.text(`Página ${p} de ${totalPages}`, pageW - 8, pageH - 5, { align: 'right' });
+            }
+            const blob = pdf.output('blob');
+
+            if (typeof UI !== 'undefined' && typeof UI.shareData === 'function') {
+                const shared = await UI.shareData({
+                    title: title,
+                    text: `${title} · Generado en Aula 360 HN`,
+                    blob: blob,
+                    fileName: fileName
+                });
+                if (shared && shared !== 'modal_opened') {
+                    UI.toast('Documento PDF listo para compartir', 'success');
+                } else if (!shared && typeof UI.showShareModal === 'function') {
+                    UI.showShareModal({
+                        title: title,
+                        text: `${title} · Generado en Aula 360 HN`,
+                        blob: blob,
+                        fileName: fileName
+                    });
+                }
+            } else if (typeof UI !== 'undefined' && typeof UI.showShareModal === 'function') {
+                UI.showShareModal({
+                    title: title,
+                    text: `${title} · Generado en Aula 360 HN`,
+                    blob: blob,
+                    fileName: fileName
+                });
+            }
+        } catch (err) {
+            console.error('[Reportes] Error generando PDF para WhatsApp:', err);
+            UI.toast('No se pudo generar el PDF automáticamente; abriendo vista de impresión', 'warning');
+            if (typeof this.generateReport === 'function') this.generateReport();
+        } finally {
+            if (tempWrap && tempWrap.parentNode) tempWrap.parentNode.removeChild(tempWrap);
+        }
+    },
+
     onCentroChange(centroKey) {
-        const allCourses = (Store.get('cursos') || []).filter(cr => cr.estado !== 'FINALIZADO' && cr.estado !== 'ARCHIVADO');
+        const allCourses = Store.get('cursos') || [];
         const normCE = (s) => String(s || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const match = allCourses.find(cr => normCE(cr.centroEducativo || 'Centro Educativo Principal') === centroKey);
         if (match) {
@@ -291,6 +811,7 @@ const ReportesModule = {
                 delete this._state.lastConfig.estudianteId;
             }
         }
+        Router._skipHistory = true;
         Router.navigate('reportes');
     },
 
@@ -305,6 +826,7 @@ const ReportesModule = {
             delete this._state.lastConfig.asisParcialId;
             delete this._state.lastConfig.estudianteId;
         }
+        Router._skipHistory = true;
         Router.navigate('reportes');
     },
 
@@ -312,9 +834,6 @@ const ReportesModule = {
         if (!reportId) return;
         this._state.selectedReport = reportId;
         this._state.previewVisible = true;
-        if (reportId === 'estadistica_condensado' && this._state.lastConfig) {
-            this._state.lastConfig.parcialId = '';
-        }
         if (category) {
             this._state.categoryFilter = category;
         } else {
@@ -340,10 +859,13 @@ const ReportesModule = {
         if (this._state.lastConfig) {
             delete this._state.lastConfig.parcialId;
             delete this._state.lastConfig.estudianteId;
-            if (id === 'estadistica_condensado') {
-                this._state.lastConfig.parcialId = '';
-            }
+            delete this._state.lastConfig.orientation;
+            delete this._state.lastConfig.paperSize;
         }
+        if (typeof UI !== 'undefined' && UI._reportZoomMap) {
+            delete UI._reportZoomMap['rpt-doc-content'];
+        }
+        Router._skipHistory = true;
         Router.navigate('reportes');
     },
 
@@ -374,12 +896,23 @@ const ReportesModule = {
             const previewContent = this._buildPreviewContent(sel, c);
             docContent.innerHTML = previewContent + this._docWatermark();
             
-            // Update orientation class
+            // Update orientation class & mobile fit-to-screen scaling
             const cfg = this._getConfig();
             if (cfg.orientation === 'landscape') {
                 docContent.classList.add('landscape');
             } else {
                 docContent.classList.remove('landscape');
+            }
+            if (typeof window !== 'undefined' && window.innerWidth <= 640) {
+                const paperW = cfg.orientation === 'landscape' ? 1056 : 820;
+                const mobileFitPct = Math.max(25, Math.min(100, Math.floor(((window.innerWidth - 34) / paperW) * 100)));
+                docContent.style.width = paperW + 'px';
+                docContent.style.maxWidth = 'none';
+                if (!UI._reportZoomMap || !UI._reportZoomMap['rpt-doc-content']) {
+                    docContent.style.zoom = (mobileFitPct / 100);
+                    const lbl = document.getElementById('rpt-zoom-label');
+                    if (lbl) lbl.textContent = mobileFitPct + '%';
+                }
             }
             
             // Re-render lucide icons
@@ -482,11 +1015,21 @@ const ReportesModule = {
         const c = Store.getActiveCourse();
         const pList = this._getCourseParcialesWithDates(c);
         const pObj = pList.find(p => String(p.id) === String(parcialId)) || pList[0];
+        const pSel = document.getElementById('rpt-asis-parcial');
+        if (pSel && pObj) pSel.value = pObj.id;
         const iniEl = document.getElementById('rpt-asis-ini');
         const finEl = document.getElementById('rpt-asis-fin');
         if (pObj) {
             if (iniEl) iniEl.value = pObj.fechaInicio || '';
             if (finEl) finEl.value = pObj.fechaFin || '';
+        }
+        // Actualizar estado visual de los pills en móvil
+        if (pSel && pSel.parentElement) {
+            const pills = pSel.parentElement.querySelectorAll('.rpt-mob-pill');
+            pills.forEach(btn => {
+                const oc = btn.getAttribute('onclick') || '';
+                btn.classList.toggle('active', oc.includes(`'${pObj ? pObj.id : parcialId}'`));
+            });
         }
         this.updatePreview();
     },
@@ -520,6 +1063,8 @@ const ReportesModule = {
         const anio = document.getElementById('rpt-anio');
         const parcial = document.getElementById('rpt-parcial');
         const orient = document.getElementById('rpt-orient');
+        const paperSizeEl = document.getElementById('rpt-paper-size');
+        const estCuadroEl = document.getElementById('rpt-est-cuadro');
         const curso = document.getElementById('rpt-curso');
         const estudiante = document.getElementById('rpt-estudiante');
         const sartEstado = document.getElementById('rpt-sart-estado');
@@ -541,7 +1086,8 @@ const ReportesModule = {
             ? (parciales.find(p => String(p.id) === String(currentParcialObj.id) || (p.numero && p.numero === currentParcialObj.numero)) || currentParcialObj)
             : null;
         const defaultParcialId = matchedCurrentParcial ? matchedCurrentParcial.id : (parciales.length > 0 ? parciales[0].id : '');
-        const defaultOrient = ['parte_mensual', 'ficha_estudiante', 'informe_sart', 'estudiantes_riesgo'].includes(sel) ? 'portrait' : 'landscape';
+        const defaultOrient = ['ficha_estudiante', 'informe_sart', 'estudiantes_riesgo'].includes(sel) ? 'portrait' : 'landscape';
+        const defaultPaperSize = ['parte_mensual', 'estadistica_condensado'].includes(sel) ? 'legal' : 'letter';
 
         const curMonthVal = mes ? parseInt(mes.value) : (last.mes !== undefined ? last.mes : new Date().getMonth());
         const curYearVal = anio ? parseInt(anio.value) : (last.anio || new Date().getFullYear());
@@ -553,19 +1099,19 @@ const ReportesModule = {
         const students = c ? Store.getStudentsByCourse(c.id).filter(s => s.estadoMatricula !== 'Traslado') : [];
         const defaultStudentId = students.length > 0 ? students[0].id : '';
 
-        const fallbackParcialId = (sel === 'estadistica_condensado') ? '' : defaultParcialId;
-
         return {
             cursoId: curso ? curso.value : (last.cursoId || (c ? c.id : null)),
             mes: curMonthVal,
             mesPF: mesPF ? mesPF.value : (last.mesPF || 'Febrero/Marzo'),
             anio: curYearVal,
-            parcialId: parcial ? parcial.value : (last.parcialId !== undefined ? last.parcialId : fallbackParcialId),
+            parcialId: parcial ? parcial.value : (last.parcialId !== undefined ? last.parcialId : defaultParcialId),
             asisModo: asisModoEl ? asisModoEl.value : (last.asisModo || 'mensual'),
             asisParcialId: chosenAsisParcialId,
             asisFechaInicio: asisIniEl ? asisIniEl.value : (last.asisParcialId === chosenAsisParcialId && last.asisFechaInicio ? last.asisFechaInicio : chosenParcialObj.fechaInicio),
             asisFechaFin: asisFinEl ? asisFinEl.value : (last.asisParcialId === chosenAsisParcialId && last.asisFechaFin ? last.asisFechaFin : chosenParcialObj.fechaFin),
             orientation: orient ? orient.value : (last.orientation || defaultOrient),
+            paperSize: paperSizeEl ? paperSizeEl.value : (last.paperSize || defaultPaperSize),
+            estCuadro: estCuadroEl ? estCuadroEl.value : (last.estCuadro || 'todos'),
             estudianteId: estudiante ? estudiante.value : (last.estudianteId || defaultStudentId),
             sartEstado: sartEstado ? sartEstado.value : (last.sartEstado || 'Todas')
         };
@@ -770,7 +1316,7 @@ const ReportesModule = {
                     pm.totalI += mI;
                     stJ += mJ;
                     stI += mI;
-                    return `<td style="${bdr} text-align:center; padding:4px 3px; font-weight:${mJ > 0 ? '700' : '400'}; color:${mJ > 0 ? '#1D4ED8' : '#64748B'};">${mJ}</td>
+                    return `<td style="${bdr} text-align:center; padding:4px 3px; font-weight:${mJ > 0 ? '700' : '400'}; color:${mJ > 0 ? '#008ca8' : '#64748B'};">${mJ}</td>
                             <td style="${bdr} text-align:center; padding:4px 3px; font-weight:${mI > 0 ? '800' : '400'}; color:${mI > 0 ? '#DC2626' : '#64748B'};">${mI}</td>
                             <td style="${bdr} text-align:center; padding:4px 3px; font-weight:700; background:#F8FAFC; color:#0F172A;">${mTot}</td>`;
                 }).join('');
@@ -783,7 +1329,7 @@ const ReportesModule = {
                     <td style="${bdr} text-align:center; width:30px; font-weight:700; padding:4px 2px;">${idx + 1}</td>
                     <td style="${bdr} text-align:left; padding:4px 8px; font-weight:600; white-space:nowrap;">${s.nombreCompleto}</td>
                     ${monthCells}
-                    <td style="${bdr} text-align:center; width:34px; font-weight:700; color:#1D4ED8;">${stJ}</td>
+                    <td style="${bdr} text-align:center; width:34px; font-weight:700; color:#008ca8;">${stJ}</td>
                     <td style="${bdr} text-align:center; width:34px; font-weight:800; color:${stI > 0 ? '#DC2626' : '#0F172A'};">${stI}</td>
                     <td style="${bdr} text-align:center; width:44px; font-weight:900; background:#FFF1F2; color:#9F1239;">${stTotal}</td>
                 </tr>`;
@@ -880,7 +1426,7 @@ const ReportesModule = {
                     <td style="${bdr} text-align:center; width:30px; font-weight:700; padding:4px 2px;">${idx + 1}</td>
                     <td style="${bdr} text-align:left; padding:4px 8px; font-weight:600; white-space:nowrap;">${s.nombreCompleto}</td>
                     ${monthCells}
-                    <td style="${bdr} text-align:center; width:34px; font-weight:700; color:#1D4ED8;">${stJ}</td>
+                    <td style="${bdr} text-align:center; width:34px; font-weight:700; color:#008ca8;">${stJ}</td>
                     <td style="${bdr} text-align:center; width:34px; font-weight:800; color:${stI > 0 ? '#DC2626' : '#0F172A'};">${stI}</td>
                     <td style="${bdr} text-align:center; width:44px; font-weight:900; background:#FFF1F2; color:#9F1239;">${stTot}</td>
                 </tr>`;
@@ -994,7 +1540,7 @@ const ReportesModule = {
                     } else if (rawSt === 'J' || rawSt === 'E' || rawSt === 'PM') {
                         countJ++;
                         disp = 'J';
-                        color = '#1D4ED8';
+                        color = '#008ca8';
                     } else if (rawSt === 'P') {
                         color = '#15803D';
                     } else if (rawSt === 'T') {
@@ -1008,7 +1554,7 @@ const ReportesModule = {
                 <td style="${bdr} text-align:center; width:28px; font-weight:700; padding:3px 2px;">${idx + 1}</td>
                 <td style="${bdr} text-align:left; padding:3px 8px; font-weight:600; white-space:nowrap;">${s.nombreCompleto}</td>
                 ${cells}
-                <td style="${bdr} text-align:center; width:26px; font-weight:700; color:${countJ > 0 ? '#1D4ED8' : '#64748B'}; padding:3px 2px;">${countJ || ''}</td>
+                <td style="${bdr} text-align:center; width:26px; font-weight:700; color:${countJ > 0 ? '#008ca8' : '#64748B'}; padding:3px 2px;">${countJ || ''}</td>
                 <td style="${bdr} text-align:center; width:26px; font-weight:800; color:${countI > 0 ? '#DC2626' : '#64748B'}; padding:3px 2px;">${countI || ''}</td>
             </tr>`;
         }).join('');
@@ -1896,639 +2442,695 @@ const ReportesModule = {
 
     _buildEstadisticaCondensado(c) {
         const cfg = this._getConfig();
-        const selParcialId = cfg.parcialId || null;
+        const estCuadro = cfg.estCuadro || 'todos';
+        const anio = cfg.anio || new Date().getFullYear();
         const parciales = Store.getParcialByCourse(c.id) || [];
         const selectedParcialObj = cfg.parcialId ? parciales.find(p => String(p.id) === String(cfg.parcialId)) : null;
         const selectedParcialIdx = selectedParcialObj ? parciales.indexOf(selectedParcialObj) : -1;
         const selectedParcialNum = selectedParcialObj ? (selectedParcialObj.numero || (selectedParcialIdx + 1)) : null;
-        const periodoLabel = selectedParcialObj ? (selectedParcialObj.nombre || `Parcial ${selectedParcialNum}`) : 'Consolidado Anual (Todos los Parciales)';
+        const periodoLabel = selectedParcialObj ? (selectedParcialObj.nombre || `Parcial ${selectedParcialNum}`) : `Básica ${anio}`;
 
-        const countGender = (arr) => {
-            const list = Array.isArray(arr) ? arr : [];
-            const n = list.filter(s => (s.genero === 'F' || s.sexo === 'F' || s.sexo === 'f')).length;
-            const v = list.filter(s => (s.genero === 'M' || s.sexo === 'M' || s.sexo === 'm' || (s.genero !== 'F' && s.sexo !== 'F'))).length;
-            return { N: n, V: v, T: n + v };
+        const normStr = (s) => String(s || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const centerKey = normStr(c.centroEducativo || 'Centro Educativo Principal');
+        const allCourses = (Store.get('cursos') || []).filter(cr =>
+            cr.estado !== 'FINALIZADO' && cr.estado !== 'ARCHIVADO' &&
+            normStr(cr.centroEducativo || 'Centro Educativo Principal') === centerKey
+        );
+        const targetCourses = allCourses.length > 0 ? allCourses : [c];
+
+        const centerName = (c.centroEducativo || Store.data.configCentro?.nombre || 'Centro Educativo').trim();
+        const centerObj = (Store.data.centrosEducativos || []).find(ce => normStr(ce.nombre) === centerKey) || Store.data.configCentro || {};
+        const codigoSace = c.codigoCentro || centerObj.codigo || Store.data.configCentro?.codigo || '';
+        const distrito = centerObj.distrito || Store.data.configCentro?.distrito || '';
+        const municipio = centerObj.municipio || Store.data.configCentro?.municipio || '';
+
+        const GRADES = [
+            { num: 1, name: 'Primero', short: '1°' },
+            { num: 2, name: 'Segundo', short: '2°' },
+            { num: 3, name: 'Tercero', short: '3°' },
+            { num: 4, name: 'Cuarto', short: '4°' },
+            { num: 5, name: 'Quinto', short: '5°' },
+            { num: 6, name: 'Sexto', short: '6°' },
+            { num: 7, name: 'Séptimo', short: '7°' },
+            { num: 8, name: 'Octavo', short: '8°' },
+            { num: 9, name: 'Noveno', short: '9°' }
+        ];
+
+        const AREAS_APROB = [
+            { key: 'cn',  label: 'Ciencias Naturales' },
+            { key: 'art', label: 'Educación Artística' },
+            { key: 'civ', label: 'Educación Cívica' },
+            { key: 'fis', label: 'Educación Física' },
+            { key: 'esp', label: 'Español' },
+            { key: 'soc', label: 'Estudios Sociales' },
+            { key: 'ing', label: 'Inglés' },
+            { key: 'mat', label: 'Matemáticas' },
+            { key: 'tec', label: 'Tecnología' }
+        ];
+
+        const AREAS_DENOM = [
+            { key: 'mat', label: 'Matemáticas' },
+            { key: 'cn',  label: 'Ciencias Naturales' },
+            { key: 'fis', label: 'Educación Física' },
+            { key: 'tec', label: 'Tecnología' },
+            { key: 'esp', label: 'Español' },
+            { key: 'ing', label: 'Inglés' },
+            { key: 'art', label: 'Educación Artística' },
+            { key: 'soc', label: 'Estudios Sociales' },
+            { key: 'civ', label: 'Educación Cívica' }
+        ];
+
+        const parseGradeNum = (gStr) => {
+            const g = normStr(gStr);
+            if (/\b1\b|1RO|1°|PRIM/.test(g)) return 1;
+            if (/\b2\b|2DO|2°|SEG/.test(g)) return 2;
+            if (/\b3\b|3RO|3°|TERC/.test(g)) return 3;
+            if (/\b4\b|4TO|4°|CUART/.test(g)) return 4;
+            if (/\b5\b|5TO|5°|QUINT/.test(g)) return 5;
+            if (/\b6\b|6TO|6°|SEXT/.test(g)) return 6;
+            if (/\b7\b|7MO|7°|SEPT/.test(g)) return 7;
+            if (/\b8\b|8VO|8°|OCT/.test(g)) return 8;
+            if (/\b9\b|9NO|9°|NOV/.test(g)) return 9;
+            return null;
         };
 
-        // Helper para calcular estadísticas completas de cualquier curso (N, V, T)
-        const computeCourseCondensado = (courseObj) => {
-            const allSt = Store.getStudentsByCourse(courseObj.id) || [];
-            const initSt = allSt.filter(s => s.estadoMatricula !== 'Ingreso');
-            const finalSt = allSt.filter(s => s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Desertor');
+        const matchAreaKey = (asig) => {
+            const a = normStr(asig);
+            if (/NATURAL|CC\.?\s*NN|BIOLOG|CIENCIA/.test(a)) return 'cn';
+            if (/ARTIST|MUSIC|DIBUJ|PLASTIC/.test(a)) return 'art';
+            if (/CIVIC|ETICA|CIUDADAN/.test(a)) return 'civ';
+            if (/FISIC|DEPORT/.test(a)) return 'fis';
+            if (/ESPANOL|LENGUA|LITERAT|COMUNIC/.test(a)) return 'esp';
+            if (/SOCIAL|CC\.?\s*SS|HISTOR|GEOGRAF/.test(a)) return 'soc';
+            if (/INGLES|ENGLISH/.test(a)) return 'ing';
+            if (/MATEMAT|ALGEBR|ARITMET/.test(a)) return 'mat';
+            if (/TECNOLOG|INFORMAT|COMPUT|TALLER/.test(a)) return 'tec';
+            return null;
+        };
 
-            const matIni = countGender(initSt.length > 0 ? initSt : allSt);
-            const matFin = countGender(finalSt);
+        const isFemale = (s) => {
+            const g = normStr(s.genero || s.sexo || '');
+            return g === 'F' || g.startsWith('FEM') || g === 'N' || g === 'NINA';
+        };
 
-            const cParciales = (typeof Views.CuadroSACE !== 'undefined' && Views.CuadroSACE.getCourseParciales)
-                ? Views.CuadroSACE.getCourseParciales(courseObj.id)
+        const getAge = (s) => {
+            if (s.fechaNacimiento) {
+                const raw = String(s.fechaNacimiento).trim();
+                let dob = null;
+                const dmy = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+                if (dmy) {
+                    dob = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+                } else {
+                    const ymd = raw.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+                    if (ymd) dob = new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+                    else dob = new Date(raw);
+                }
+                if (dob && !isNaN(dob.getTime())) {
+                    const ref = new Date(anio, 10, 30);
+                    let age = ref.getFullYear() - dob.getFullYear();
+                    const m = ref.getMonth() - dob.getMonth();
+                    if (m < 0 || (m === 0 && ref.getDate() < dob.getDate())) age--;
+                    if (age >= 4 && age <= 60) return age;
+                }
+            }
+            if (s.edad && !isNaN(Number(s.edad))) return Math.floor(Number(s.edad));
+            return null;
+        };
+
+        const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+        const getMesFromFecha = (s) => {
+            if (s.mesMovimiento) return s.mesMovimiento;
+            const f = String(s.fechaMovimiento || '').trim();
+            if (!f) return '';
+            const ymd = f.match(/^(\d{4})[\/\-](\d{1,2})/);
+            if (ymd) {
+                const mIdx = Number(ymd[2]) - 1;
+                return MONTH_NAMES[mIdx] || f;
+            }
+            const dmy = f.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+            if (dmy) {
+                const mIdx = Number(dmy[2]) - 1;
+                return MONTH_NAMES[mIdx] || f;
+            }
+            return f;
+        };
+
+        // Pre-cargar datos de Cuadro #1 por curso para paridad exacta y velocidad O(1)
+        const c1DataCache = new Map();
+        const getC1Data = (courseId) => {
+            if (!c1DataCache.has(courseId)) {
+                const d = (typeof Views.Cuadro1 !== 'undefined' && Views.Cuadro1.getData)
+                    ? (Views.Cuadro1.getData(courseId) || Views.Cuadro1.buildDefault(courseId))
+                    : null;
+                c1DataCache.set(courseId, d);
+            }
+            return c1DataCache.get(courseId);
+        };
+
+        const getCourseScore = (studentId, courseObj) => {
+            const c1Engine = (typeof Views.Cuadro1 !== 'undefined') ? Views.Cuadro1 : (typeof Views.CuadroSACE !== 'undefined' ? Views.CuadroSACE : null);
+            const cParciales = (c1Engine && c1Engine.getCourseParciales)
+                ? c1Engine.getCourseParciales(courseObj.id)
                 : (Store.getParcialByCourse(courseObj.id) || []);
 
-            const evalStudents = [];
-            const inicialArr = [];   // 0 - 69%
-            const basicoArr = [];    // 70 - 79%
-            const avanzadoArr = [];  // 80 - 90%
-            const excelenteArr = []; // 91 - 100%
+            if (selectedParcialNum) {
+                const targetP = cParciales.find((p, idx) => (p.numero || (idx + 1)) === selectedParcialNum) || cParciales[selectedParcialNum - 1];
+                const targetIdx = targetP ? cParciales.indexOf(targetP) : (selectedParcialNum - 1);
+                if (targetP && c1Engine && c1Engine.computeStudentGrade) {
+                    const raw = c1Engine.computeStudentGrade(studentId, courseObj.id, targetP, targetIdx);
+                    if (raw !== '' && raw !== null && raw !== undefined && !isNaN(Number(raw))) return Math.round(Number(raw));
+                }
+                const c1Data = getC1Data(courseObj.id);
+                const row = c1Data && Array.isArray(c1Data.filas) ? c1Data.filas.find(f => f.estudianteId === studentId) : null;
+                if (row && row.parciales && targetP) {
+                    const pd = row.parciales[targetP.id] || row.parciales[String(targetP.numero)] || row.parciales['p' + targetP.numero];
+                    if (pd && pd.nf !== '' && pd.nf !== undefined && !isNaN(Number(pd.nf))) return Math.round(Number(pd.nf));
+                }
+                return null;
+            }
 
-            // También contabilizar Examen Escrito/Práctico específicamente (para cuadros de Exámenes Ordinarios)
-            let examA = 0, examNA = 0, examT = 0;
-            const allActs = (Store.get('actividades') || []).filter(a => a.cursoId === courseObj.id && !a.esExtra);
-            const allCalifs = Store.get('calificaciones') || [];
+            // Consolidado Anual: usar fuente única de verdad Views.Cuadro1.getStudentAnnualAnalysis
+            if (c1Engine && typeof c1Engine.getStudentAnnualAnalysis === 'function') {
+                const c1Data = getC1Data(courseObj.id);
+                const an = c1Engine.getStudentAnnualAnalysis(studentId, courseObj.id, c1Data, true);
+                if (an && an.countGraded > 0) {
+                    if (an.recuperacion !== '' && an.recuperacion !== null && an.recuperacion !== undefined && !isNaN(Number(an.recuperacion))) {
+                        return Math.round(Number(an.recuperacion));
+                    }
+                    return Math.round(Number(an.promedioAnual));
+                }
+            }
+            return null;
+        };
 
-            finalSt.forEach(s => {
-                let score = null;
-                if (selectedParcialNum) {
-                    const targetP = cParciales.find((p, idx) => (p.numero || (idx + 1)) === selectedParcialNum) || cParciales[selectedParcialNum - 1];
-                    const targetIdx = targetP ? cParciales.indexOf(targetP) : (selectedParcialNum - 1);
-                    if (targetP && typeof Views.CuadroSACE !== 'undefined' && Views.CuadroSACE.computeStudentGrade) {
-                        const raw = Views.CuadroSACE.computeStudentGrade(s.id, courseObj.id, targetP, targetIdx);
-                        if (raw !== '' && raw !== null && raw !== undefined && !isNaN(Number(raw))) {
-                            score = Math.round(Number(raw));
-                        }
+        const blankNVT = () => ({ N: 0, V: 0, T: 0 });
+        const addNVT = (dst, fem) => { if (fem) dst.N++; else dst.V++; dst.T++; };
+        const sumNVT = (arr) => arr.reduce((a, b) => ({ N: a.N + b.N, V: a.V + b.V, T: a.T + b.T }), blankNVT());
+
+        const coursesByGrade = {};
+        GRADES.forEach(g => { coursesByGrade[g.num] = []; });
+        targetCourses.forEach(cr => {
+            const gn = parseGradeNum(cr.grado);
+            if (gn && coursesByGrade[gn]) coursesByGrade[gn].push(cr);
+        });
+
+        const c1ByGrade = {};
+        const c2ByGrade = {};
+        const areaGradeStats = {};
+        AREAS_APROB.forEach(ar => {
+            areaGradeStats[ar.key] = {};
+            GRADES.forEach(g => {
+                areaGradeStats[ar.key][g.num] = { ev: blankNVT(), ap: blankNVT(), rep: blankNVT(), I: 0, B: 0, A: 0, E: 0, T: 0 };
+            });
+        });
+
+        const egresadosByAge = {
+            '10': blankNVT(), '11': blankNVT(), '12': blankNVT(), '13': blankNVT(), '14': blankNVT(),
+            '15': blankNVT(), '16': blankNVT(), '17': blankNVT(), '18': blankNVT(),
+            '19_24': blankNVT(), '25_29': blankNVT(), '30_34': blankNVT(), '35_mas': blankNVT()
+        };
+        const movimientos = { ingresos: [], traslados: [], desertores: [] };
+        const seenMov = new Set();
+        let sinEdadCount = 0;
+
+        GRADES.forEach(g => {
+            const gCourses = coursesByGrade[g.num] || [];
+            const uniqStudents = new Map();
+            gCourses.forEach(cr => {
+                (Store.getStudentsByCourse(cr.id) || []).forEach(s => {
+                    if (!uniqStudents.has(s.id)) uniqStudents.set(s.id, { student: s, course: cr });
+                });
+            });
+
+            const c1 = {
+                matIni: blankNVT(), matFin: blankNVT(), ingresos: blankNVT(),
+                desertores: blankNVT(), traslados: blankNVT(), evaluados: blankNVT(),
+                inicial: blankNVT(), basico: blankNVT(), avanzado: blankNVT(),
+                excelente: blankNVT(), repitentes: blankNVT()
+            };
+            const c2 = { total: blankNVT() };
+            for (let age = 5; age <= 16; age++) c2[age] = blankNVT();
+
+            uniqStudents.forEach(({ student: s, course: cr }) => {
+                const fem = isFemale(s);
+                const est = s.estadoMatricula || 'Activo';
+                const isIngreso = est === 'Ingreso';
+                const isTraslado = est === 'Traslado';
+                const isDesertor = est === 'Desertor';
+                const isFinal = !isTraslado && !isDesertor && est !== 'Inactivo';
+
+                if (!isIngreso) addNVT(c1.matIni, fem);
+                if (isFinal) addNVT(c1.matFin, fem);
+                if (isIngreso) addNVT(c1.ingresos, fem);
+                if (isDesertor) addNVT(c1.desertores, fem);
+                if (isTraslado) addNVT(c1.traslados, fem);
+
+                const movKey = `${est}_${s.id}`;
+                if ((isIngreso || isTraslado || isDesertor) && !seenMov.has(movKey)) {
+                    seenMov.add(movKey);
+                    const rec = {
+                        rne: s.identidad || s.rne || '',
+                        nombre: s.nombreCompleto || '',
+                        sexo: fem ? 'F' : 'M',
+                        accion: est,
+                        gradoSeccion: `${cr.grado || g.name} "${cr.seccion || '1'}"`,
+                        mes: getMesFromFecha(s)
+                    };
+                    if (isIngreso) movimientos.ingresos.push(rec);
+                    else if (isTraslado) movimientos.traslados.push(rec);
+                    else if (isDesertor) movimientos.desertores.push(rec);
+                }
+
+                if (isFinal) {
+                    const age = getAge(s);
+                    if (age !== null) {
+                        const bucket = age <= 5 ? 5 : (age >= 16 ? 16 : age);
+                        addNVT(c2[bucket], fem);
+                        addNVT(c2.total, fem);
+                    } else {
+                        sinEdadCount++;
                     }
-                    // Examen del parcial seleccionado
-                    if (targetP) {
-                        const examActs = allActs.filter(a => String(a.parcialId) === String(targetP.id) && (a.categoria === 'examen' || /examen/i.test(a.nombre || '')));
-                        if (examActs.length > 0) {
-                            let obt = 0, max = 0, hasEx = false;
-                            examActs.forEach(ea => {
-                                max += Number(ea.puntajeMax) || 0;
-                                const sc = allCalifs.find(cal => cal.estudianteId === s.id && cal.actividadId === ea.id);
-                                if (sc && sc.puntajeObtenido !== '' && sc.puntajeObtenido !== null && sc.puntajeObtenido !== undefined) {
-                                    obt += Number(sc.puntajeObtenido) || 0;
-                                    hasEx = true;
-                                }
-                            });
-                            if (hasEx && max > 0) {
-                                examT++;
-                                const exPct = (obt / max) * 100;
-                                if (exPct >= 70) examA++; else examNA++;
-                            }
-                        }
-                    }
-                } else {
-                    // Consolidado Anual Oficial SACE: Promedio estricto de los 4 parciales (Sumatoria / 4) y regla de 280 puntos
-                    let sum = 0, cnt = 0;
-                    cParciales.forEach((p, idx) => {
-                        if (typeof Views.CuadroSACE !== 'undefined' && Views.CuadroSACE.computeStudentGrade) {
-                            const raw = Views.CuadroSACE.computeStudentGrade(s.id, courseObj.id, p, idx);
-                            if (raw !== '' && raw !== null && raw !== undefined && !isNaN(Number(raw))) {
-                                sum += Number(raw);
-                                cnt++;
-                            }
+                }
+
+                if (isFinal) {
+                    let sumSc = 0, cntSc = 0, hasReprob = false;
+                    gCourses.forEach(cObj => {
+                        const sc = getCourseScore(s.id, cObj);
+                        if (sc !== null) {
+                            sumSc += sc;
+                            cntSc++;
+                            if (sc < 70) hasReprob = true;
                         }
                     });
-                    if (cnt > 0) {
-                        const totalParcialesOficial = Math.max(cParciales.length, 4);
-                        score = Math.round(sum / totalParcialesOficial);
-                        // Si el estudiante pasó a recuperación y tiene nota de recuperación, esta sustituye al promedio ordinario en estadísticas
-                        const recHelper = (typeof Views.CuadroSACE !== 'undefined' && Views.CuadroSACE.getEffectiveRecoveryGrade)
-                            ? Views.CuadroSACE
-                            : ((typeof Views.Cuadro1 !== 'undefined' && Views.Cuadro1.getEffectiveRecoveryGrade) ? Views.Cuadro1 : null);
-                        if (recHelper) {
-                            const recGrade = recHelper.getEffectiveRecoveryGrade(s.id, courseObj.id);
-                            if (recGrade !== null && recGrade !== undefined && !isNaN(recGrade)) {
-                                score = Math.min(70, Math.round(Number(recGrade)));
+                    if (cntSc > 0) {
+                        const avg = Math.round(sumSc / cntSc);
+                        addNVT(c1.evaluados, fem);
+                        if (avg < 70) addNVT(c1.inicial, fem);
+                        else if (avg <= 79) addNVT(c1.basico, fem);
+                        else if (avg <= 90) addNVT(c1.avanzado, fem);
+                        else addNVT(c1.excelente, fem);
+                        if (s.repitente === true || s.esRepitente === true) addNVT(c1.repitentes, fem);
+
+                        if ((g.num === 6 || g.num === 9) && avg >= 70 && !hasReprob) {
+                            const age = getAge(s);
+                            if (age !== null) {
+                                let ek = '10';
+                                if (age <= 10) ek = '10';
+                                else if (age <= 18) ek = String(age);
+                                else if (age <= 24) ek = '19_24';
+                                else if (age <= 29) ek = '25_29';
+                                else if (age <= 34) ek = '30_34';
+                                else ek = '35_mas';
+                                addNVT(egresadosByAge[ek], fem);
                             }
                         }
                     }
                 }
-
-                if (score !== null && !isNaN(score)) {
-                    evalStudents.push(s);
-                    if (score < 70) inicialArr.push(s);
-                    else if (score <= 79) basicoArr.push(s);
-                    else if (score <= 90) avanzadoArr.push(s);
-                    else excelenteArr.push(s);
-                }
             });
 
-            const evaluados = countGender(evalStudents);
-            const inicial = countGender(inicialArr);
-            const basico = countGender(basicoArr);
-            const avanzado = countGender(avanzadoArr);
-            const excelente = countGender(excelenteArr);
-            const aprobados = {
-                N: basico.N + avanzado.N + excelente.N,
-                V: basico.V + avanzado.V + excelente.V,
-                T: basico.T + avanzado.T + excelente.T
-            };
-            const reprobados = { ...inicial };
+            c1ByGrade[g.num] = c1;
+            c2ByGrade[g.num] = c2;
 
-            // Si no hubo actividad de categoría examen por separado (ej. nota de emergencia), usar Aprobados/Reprobados de la nota del curso
-            const ordA = examT > 0 ? examA : aprobados.T;
-            const ordNA = examT > 0 ? examNA : reprobados.T;
-            const ordT = examT > 0 ? examT : evaluados.T;
-
-            return {
-                course: courseObj,
-                matIni, matFin, evaluados,
-                inicial, basico, avanzado, excelente,
-                aprobados, reprobados,
-                ordA, ordNA, ordT,
-                hasSpecificExam: examT > 0
-            };
-        };
-
-        const activeStats = computeCourseCondensado(c);
-
-        // Cursos del mismo Centro Educativo para consolidar por grado y materia
-        const normCE = (s) => String(s || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/CENTRO DE EDUCACION BASICA GUBERNAMENTAL|CENTRO DE EDUCACION BASICA|ESCUELA DE EDUCACION BASICA|CENTRO ESCOLAR|ESCUELA|INSTITUTO|C\.E\.B\.G\.|C\.E\.B\.G|CEBG|C\.E\.B\.|C\.E\.B|CEB/g, '').replace(/[^A-Z0-9]/g, '');
-        const activeCenterNorm = normCE(c.centroEducativo);
-        const sameCenterCourses = (Store.get('cursos') || []).filter(cr => {
-            if (cr.estado === 'FINALIZADO' || cr.estado === 'ARCHIVADO') return false;
-            if (cr.id === c.id) return true;
-            if (c.centroId && cr.centroId === c.centroId) return true;
-            return activeCenterNorm && normCE(cr.centroEducativo) === activeCenterNorm;
-        });
-
-        const allCenterStats = sameCenterCourses.map(cr => cr.id === c.id ? activeStats : computeCourseCondensado(cr));
-
-        const tdNum = (val, bold = false, bg = '') => `<td style="border:1px solid #94a3b8; padding:4px 3px; text-align:center; font-size:10px; ${bold ? 'font-weight:800;' : ''} ${bg ? 'background:' + bg + ';' : ''}">${val}</td>`;
-        const thSubNVT = () => `
-            <th style="border:1px solid #94a3b8; padding:3px 2px; text-align:center; font-size:8.5px; background:#e2e8f0; width:22px;">N</th>
-            <th style="border:1px solid #94a3b8; padding:3px 2px; text-align:center; font-size:8.5px; background:#e2e8f0; width:22px;">V</th>
-            <th style="border:1px solid #94a3b8; padding:3px 2px; text-align:center; font-size:8.5px; background:#cbd5e1; font-weight:900; width:24px;">T</th>`;
-
-        const thSubNVTTable2 = () => `
-            <th style="border:1px solid #94a3b8; padding:4px 3px; text-align:center; font-size:9.5px; background:#e2e8f0; width:6%;">N</th>
-            <th style="border:1px solid #94a3b8; padding:4px 3px; text-align:center; font-size:9.5px; background:#e2e8f0; width:6%;">V</th>
-            <th style="border:1px solid #94a3b8; padding:4px 3px; text-align:center; font-size:9.5px; background:#cbd5e1; font-weight:900; width:7%;">T</th>`;
-
-        // 1. Filas para CUADRO 1: INFORMACIÓN ESTADÍSTICA (Formato Imagen 1)
-        const sumStatsList = (list) => {
-            const zeroNVT = () => ({ N: 0, V: 0, T: 0 });
-            const acc = { 
-                matIni: zeroNVT(), 
-                matFin: zeroNVT(), 
-                evaluados: zeroNVT(), 
-                inicial: zeroNVT(), 
-                basico: zeroNVT(), 
-                avanzado: zeroNVT(), 
-                excelente: zeroNVT(), 
-                aprobados: zeroNVT(), 
-                reprobados: zeroNVT(),
-                ordA: 0,
-                ordNA: 0,
-                ordT: 0
-            };
-            list.forEach(st => {
-                ['matIni', 'matFin', 'evaluados', 'inicial', 'basico', 'avanzado', 'excelente', 'aprobados', 'reprobados'].forEach(k => {
-                    if (st[k]) {
-                        acc[k].N += (st[k].N || 0);
-                        acc[k].V += (st[k].V || 0);
-                        acc[k].T += (st[k].T || 0);
-                    }
-                });
-                acc.ordA += (st.ordA !== undefined ? st.ordA : (st.aprobados ? st.aprobados.T : 0));
-                acc.ordNA += (st.ordNA !== undefined ? st.ordNA : (st.reprobados ? st.reprobados.T : 0));
-                acc.ordT += (st.ordT !== undefined ? st.ordT : (st.evaluados ? st.evaluados.T : 0));
-            });
-            return acc;
-        };
-
-        const renderInfoEstadisticaRow = (gradeLabel, subjectLabel, st, isHighlight = false, isTotal = false, gradeRowspan = 1, showGradeCell = true) => {
-            const bg = isTotal ? '#e2e8f0' : (isHighlight ? '#ecfdf5' : '#ffffff');
-            const fw = (isTotal || isHighlight) ? 'font-weight:800;' : 'font-weight:700;';
-            return `<tr>
-                ${isTotal 
-                    ? `<td colspan="2" style="border:1px solid #94a3b8; padding:5px 8px; text-align:left; font-size:10px; font-weight:900; background:${bg}; white-space:nowrap;">${gradeLabel}</td>`
-                    : (showGradeCell 
-                        ? `<td rowspan="${gradeRowspan}" style="border:1px solid #94a3b8; padding:5px 6px; text-align:center; font-size:10px; font-weight:900; background:#f8fafc; vertical-align:middle; width:75px; min-width:75px; white-space:nowrap;">${gradeLabel}</td>`
-                        : '') +
-                      `<td style="border:1px solid #94a3b8; padding:4px 8px; text-align:left; font-size:9.5px; ${fw} background:${bg}; white-space:nowrap; width:220px; min-width:210px;">${subjectLabel}</td>`
-                }
-                ${tdNum(st.matIni.N, isTotal, bg)}${tdNum(st.matIni.V, isTotal, bg)}${tdNum(st.matIni.T, true, bg)}
-                ${tdNum(st.matFin.N, isTotal, bg)}${tdNum(st.matFin.V, isTotal, bg)}${tdNum(st.matFin.T, true, bg)}
-                ${tdNum(st.evaluados.N, isTotal, bg)}${tdNum(st.evaluados.V, isTotal, bg)}${tdNum(st.evaluados.T, true, bg)}
-                ${tdNum(st.inicial.N, isTotal, bg)}${tdNum(st.inicial.V, isTotal, bg)}${tdNum(st.inicial.T, true, bg)}
-                ${tdNum(st.basico.N, isTotal, bg)}${tdNum(st.basico.V, isTotal, bg)}${tdNum(st.basico.T, true, bg)}
-                ${tdNum(st.avanzado.N, isTotal, bg)}${tdNum(st.avanzado.V, isTotal, bg)}${tdNum(st.avanzado.T, true, bg)}
-                ${tdNum(st.excelente.N, isTotal, bg)}${tdNum(st.excelente.V, isTotal, bg)}${tdNum(st.excelente.T, true, bg)}
-                ${tdNum(st.evaluados.N, isTotal, bg)}${tdNum(st.evaluados.V, isTotal, bg)}${tdNum(st.evaluados.T, true, bg)}
-            </tr>`;
-        };
-
-        // Normalización canónica de Grado y Sección para agrupar coherentemente cursos del mismo grado real
-        const normalizeGradeSec = (course) => {
-            let rawG = String(course.grado || '').trim();
-            let rawS = String(course.seccion !== undefined && course.seccion !== null ? course.seccion : '').trim();
-
-            // Limpieza de caracteres invisibles, saltos y espacios no separables
-            rawG = rawG.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\u00A0/g, ' ').trim();
-            rawS = rawS.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\u00A0/g, ' ').replace(/["'”]/g, '').trim();
-
-            // Quitar comillas y palabra "GRADO"
-            let cleanG = rawG.replace(/["'”]/g, '').replace(/\bGRADO\b/gi, '').trim();
-
-            // Detectar si la sección vino pegada al grado (ej. "8VO 1", "8VO-1", "8VO_1", "8VO \"1\"")
-            const mSec = cleanG.match(/^(.*?)[-_/\s]+([0-9]+|[A-Za-z])$/);
-            if (mSec) {
-                const potentialG = mSec[1].trim();
-                const potentialS = mSec[2].trim();
-                if (!rawS || rawS === potentialS || rawS === '1') {
-                    cleanG = potentialG;
-                    rawS = potentialS;
-                }
-            }
-            if (!rawS) rawS = '1';
-
-            const up = cleanG.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-            let baseGrade = up || 'GENERAL';
-            let order = 99;
-
-            if (/^(1|1RO|1ER|PRIMER|PRIMERO|1[°º]?)$/.test(up)) { baseGrade = '1RO'; order = 1; }
-            else if (/^(2|2DO|SEGUNDO|2[°º]?)$/.test(up)) { baseGrade = '2DO'; order = 2; }
-            else if (/^(3|3RO|3ER|TERCER|TERCERO|3[°º]?)$/.test(up)) { baseGrade = '3RO'; order = 3; }
-            else if (/^(4|4TO|CUARTO|4[°º]?)$/.test(up)) { baseGrade = '4TO'; order = 4; }
-            else if (/^(5|5TO|QUINTO|5[°º]?)$/.test(up)) { baseGrade = '5TO'; order = 5; }
-            else if (/^(6|6TO|SEXTO|6[°º]?)$/.test(up)) { baseGrade = '6TO'; order = 6; }
-            else if (/^(7|7MO|SEPTIMO|7[°º]?)$/.test(up)) { baseGrade = '7MO'; order = 7; }
-            else if (/^(8|8VO|OCTAVO|8[°º]?)$/.test(up)) { baseGrade = '8VO'; order = 8; }
-            else if (/^(9|9NO|NOVENO|9[°º]?)$/.test(up)) { baseGrade = '9NO'; order = 9; }
-            else if (/^(10|10MO|DECIMO|10[°º]?)$/.test(up)) { baseGrade = '10MO'; order = 10; }
-            else if (/^(11|11VO|UNDECIMO|ONCEAVO|11[°º]?)$/.test(up)) { baseGrade = '11VO'; order = 11; }
-            else if (/^(12|12VO|DUODECIMO|DOCEAVO|12[°º]?)$/.test(up)) { baseGrade = '12VO'; order = 12; }
-
-            const padOrder = String(order).padStart(2, '0');
-            const groupKey = `${padOrder}_${baseGrade}_SEC_${rawS.toUpperCase()}`;
-            const displayLabel = `${baseGrade} "${rawS}"`;
-
-            return {
-                groupKey,
-                order,
-                baseGrade,
-                seccion: rawS,
-                displayLabel
-            };
-        };
-
-        // Agrupar cursos por Grado canónico y Sección para combinar la celda de Grado en una sola (rowspan)
-        const groupsByGrade = {};
-        allCenterStats.forEach(st => {
-            const norm = normalizeGradeSec(st.course);
-            st._norm = norm;
-            if (!groupsByGrade[norm.groupKey]) {
-                groupsByGrade[norm.groupKey] = {
-                    key: norm.groupKey,
-                    order: norm.order,
-                    displayLabel: norm.displayLabel,
-                    list: []
-                };
-            }
-            groupsByGrade[norm.groupKey].list.push(st);
-        });
-
-        // Orden natural de grados (1ro -> 2do ... -> 7mo -> 8vo -> 9no)
-        const sortedGradeKeys = Object.keys(groupsByGrade).sort((a, b) => {
-            return groupsByGrade[a].order - groupsByGrade[b].order || a.localeCompare(b);
-        });
-
-        // Resumen institucional por Grado (sin duplicar matrícula por materias del mismo grado)
-        // El total del centro es estrictamente la suma de los grados reales, nunca de cursos repetidos
-        const gradeSummaries = {};
-        sortedGradeKeys.forEach(gKey => {
-            const grp = groupsByGrade[gKey];
-            const list = grp.list;
-
-            // Unificar estudiantes del grado evitando duplicados entre materias
-            const studentsMap = new Map();
-            list.forEach(st => {
-                const cStudents = Store.getStudentsByCourse(st.course.id) || [];
-                cStudents.forEach(s => {
-                    const sKey = String(s.identidad || s.id || (s.nombre + '_' + (s.apellidos || ''))).trim();
-                    if (!studentsMap.has(sKey)) {
-                        studentsMap.set(sKey, s);
-                    }
+            gCourses.forEach(cr => {
+                const aKey = matchAreaKey(cr.asignatura);
+                if (!aKey || !areaGradeStats[aKey]) return;
+                const bucket = areaGradeStats[aKey][g.num];
+                const finalSt = (Store.getStudentsByCourse(cr.id) || []).filter(s => s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Desertor');
+                finalSt.forEach(s => {
+                    const sc = getCourseScore(s.id, cr);
+                    if (sc === null) return;
+                    const fem = isFemale(s);
+                    addNVT(bucket.ev, fem);
+                    if (sc >= 70) addNVT(bucket.ap, fem);
+                    else addNVT(bucket.rep, fem);
+                    if (sc < 70) bucket.I++;
+                    else if (sc <= 79) bucket.B++;
+                    else if (sc <= 90) bucket.A++;
+                    else bucket.E++;
+                    bucket.T++;
                 });
             });
-            const allGradeStudents = Array.from(studentsMap.values());
-            const initSt = allGradeStudents.filter(s => s.estadoMatricula !== 'Ingreso');
-            const finalSt = allGradeStudents.filter(s => s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Desertor');
+        });
 
-            const matIni = countGender(initSt.length > 0 ? initSt : allGradeStudents);
-            const matFin = countGender(finalSt);
+        const seducHdr = (titleText) => `
+            <div style="text-align:center; margin-bottom:8px; font-family:Arial,sans-serif; color:#0f172a;">
+                <div style="font-size:10px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#334155;">GOBIERNO DE LA REPÚBLICA DE HONDURAS &bull; SECRETARÍA DE EDUCACIÓN</div>
+                ${distrito || municipio ? `<div style="font-size:10px; font-weight:800; text-transform:uppercase;">${distrito ? `DISTRITO EDUCATIVO ${distrito}` : ''}${distrito && municipio ? ' · ' : ''}${municipio}</div>` : ''}
+                <div style="font-size:12.5px; font-weight:900; text-transform:uppercase; margin-top:2px; color:#0f172a;">${titleText} &mdash; ${periodoLabel.toUpperCase()}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:6px; font-size:10px; font-weight:700; border:1px solid #94a3b8; background:#f8fafc; padding:4px 10px;">
+                    <span>Centro Educativo: <strong style="color:#0f172a;">${centerName.toUpperCase()}</strong></span>
+                    <span>Código SACE: <strong style="color:#0f172a;">${codigoSace || '—'}</strong></span>
+                </div>
+            </div>`;
 
-            const evalStudents = [];
-            const inicialArr = [], basicoArr = [], avanzadoArr = [], excelenteArr = [];
-            const aprobadosArr = [], reprobadosArr = [];
+        const signFooter = `
+            <div class="doc-footer-sign" style="margin-top:20px; display:flex; justify-content:space-around;">
+                <div class="sign-block">
+                    <div style="font-weight:700; font-size:10.5px; color:#1e293b; margin-bottom:3px; min-height:14px;">${this._getDocente(c)}</div>
+                    <div class="sign-line">Lugar, Fecha y Firma del Docente</div>
+                </div>
+                <div class="sign-block">
+                    <div style="font-weight:700; font-size:10.5px; color:#1e293b; margin-bottom:3px; min-height:14px;">${this._getDirector(c)}</div>
+                    <div class="sign-line">Director(a) del Centro Educativo / Sello</div>
+                </div>
+            </div>`;
 
-            const ageBuckets = ['5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16+'];
-            const edades = {};
-            ageBuckets.forEach(b => { edades[b] = { N: 0, V: 0, T: 0 }; });
-            const edadesTotal = { N: 0, V: 0, T: 0 };
+        const nz = (v) => (v > 0 ? v : '');
+        const bdr = 'border:1px solid #64748b;';
 
-            finalSt.forEach(s => {
-                let ageVal = null;
-                if (s.fechaNacimiento) {
-                    if (typeof Logic !== 'undefined' && typeof Logic.calculateAge === 'function') {
-                        ageVal = Logic.calculateAge(s.fechaNacimiento);
-                    } else if (typeof Logic !== 'undefined' && typeof Logic.calcAge === 'function') {
-                        ageVal = Logic.calcAge(s.fechaNacimiento);
-                    } else {
-                        const dob = new Date(s.fechaNacimiento);
-                        if (!isNaN(dob.getTime())) {
-                            ageVal = (cfg.anio || new Date().getFullYear()) - dob.getFullYear();
-                        }
-                    }
-                } else if (s.edad !== undefined && s.edad !== null && s.edad !== '' && !isNaN(Number(s.edad))) {
-                    ageVal = parseInt(s.edad, 10);
-                }
-                if (ageVal !== null && !isNaN(ageVal)) {
-                    const bKey = ageVal >= 16 ? '16+' : (ageVal <= 5 ? '5' : String(ageVal));
-                    const isGirl = (s.genero === 'F' || s.sexo === 'F' || s.sexo === 'f');
-                    if (isGirl) {
-                        edades[bKey].N++;
-                        edadesTotal.N++;
-                    } else {
-                        edades[bKey].V++;
-                        edadesTotal.V++;
-                    }
-                    edades[bKey].T++;
-                    edadesTotal.T++;
-                }
-
-                let sumScores = 0, countScores = 0, hasReprobada = false;
-                list.forEach(st => {
-                    const cObj = st.course;
-                    const cParciales = (typeof Views.CuadroSACE !== 'undefined' && Views.CuadroSACE.getCourseParciales)
-                        ? Views.CuadroSACE.getCourseParciales(cObj.id)
-                        : (Store.getParcialByCourse(cObj.id) || []);
-                    let score = null;
-                    if (selectedParcialNum) {
-                        const targetP = cParciales.find((p, idx) => (p.numero || (idx + 1)) === selectedParcialNum) || cParciales[selectedParcialNum - 1];
-                        const targetIdx = targetP ? cParciales.indexOf(targetP) : (selectedParcialNum - 1);
-                        if (targetP && typeof Views.CuadroSACE !== 'undefined' && Views.CuadroSACE.computeStudentGrade) {
-                            const raw = Views.CuadroSACE.computeStudentGrade(s.id, cObj.id, targetP, targetIdx);
-                            if (raw !== '' && raw !== null && raw !== undefined && !isNaN(Number(raw))) {
-                                score = Math.round(Number(raw));
-                            }
-                        }
-                    } else {
-                        let pSum = 0, pCnt = 0;
-                        cParciales.forEach((p, idx) => {
-                            if (typeof Views.CuadroSACE !== 'undefined' && Views.CuadroSACE.computeStudentGrade) {
-                                const raw = Views.CuadroSACE.computeStudentGrade(s.id, cObj.id, p, idx);
-                                if (raw !== '' && raw !== null && raw !== undefined && !isNaN(Number(raw))) {
-                                    pSum += Number(raw);
-                                    pCnt++;
-                                }
-                            }
-                        });
-                        if (pCnt > 0) {
-                            score = Math.round(pSum / Math.max(cParciales.length, 4));
-                            // Si el estudiante tiene nota de recuperación, esta sustituye al promedio ordinario en estadísticas
-                            const recHelper = (typeof Views.CuadroSACE !== 'undefined' && Views.CuadroSACE.getEffectiveRecoveryGrade)
-                                ? Views.CuadroSACE
-                                : ((typeof Views.Cuadro1 !== 'undefined' && Views.Cuadro1.getEffectiveRecoveryGrade) ? Views.Cuadro1 : null);
-                            if (recHelper) {
-                                const recGrade = recHelper.getEffectiveRecoveryGrade(s.id, cObj.id);
-                                if (recGrade !== null && recGrade !== undefined && !isNaN(recGrade)) {
-                                    score = Math.min(70, Math.round(Number(recGrade)));
-                                }
-                            }
-                        }
-                    }
-                    if (score !== null && !isNaN(score)) {
-                        sumScores += score;
-                        countScores++;
-                        if (score < 70) hasReprobada = true;
-                    }
-                });
-
-                if (countScores > 0) {
-                    evalStudents.push(s);
-                    const avg = Math.round(sumScores / countScores);
-                    if (avg < 70) inicialArr.push(s);
-                    else if (avg <= 79) basicoArr.push(s);
-                    else if (avg <= 90) avanzadoArr.push(s);
-                    else excelenteArr.push(s);
-
-                    if (avg >= 70 && !hasReprobada) {
-                        aprobadosArr.push(s);
-                    } else {
-                        reprobadosArr.push(s);
-                    }
-                }
-            });
-
-            const evaluados = countGender(evalStudents);
-            const inicial = countGender(inicialArr);
-            const basico = countGender(basicoArr);
-            const avanzado = countGender(avanzadoArr);
-            const excelente = countGender(excelenteArr);
-            const aprobados = countGender(aprobadosArr);
-            const reprobados = countGender(reprobadosArr);
-
-            gradeSummaries[gKey] = {
-                matIni, matFin, evaluados,
-                inicial, basico, avanzado, excelente,
-                aprobados, reprobados,
-                edades, edadesTotal,
-                ordA: aprobados.T,
-                ordNA: reprobados.T,
-                ordT: evaluados.T
+        const buildC1 = () => {
+            const cols = ['matIni','matFin','ingresos','desertores','traslados','evaluados','inicial','basico','avanzado','excelente','repitentes'];
+            const labels = ['Matrícula Inicial','Matrícula Final','Ingresos','Desertores','Traslados','Evaluados','Inicial','Básico','Avanzado','Excelente','Repitentes Evaluados'];
+            const renderRow = (label, dataObj, isSub = false) => {
+                const bg = isSub ? '#fed7aa' : '#ffffff';
+                const fw = isSub ? '900' : '700';
+                return `<tr style="background:${bg}; font-weight:${fw};">
+                    <td style="${bdr} padding:3px 5px; text-align:left; font-size:9.5px; background:${isSub ? '#fed7aa' : '#dbeafe'}; font-weight:800;">${label}</td>
+                    ${cols.map(k => {
+                        const o = dataObj[k];
+                        return `<td style="${bdr} padding:2px; text-align:center; font-size:9px;">${isSub ? o.N : nz(o.N)}</td>
+                                <td style="${bdr} padding:2px; text-align:center; font-size:9px;">${isSub ? o.V : nz(o.V)}</td>
+                                <td style="${bdr} padding:2px; text-align:center; font-size:9px; font-weight:800; background:${isSub ? '#fdba74' : '#ffedd5'};">${o.T}</td>`;
+                    }).join('')}
+                </tr>`;
             };
-        });
-
-        // TOTAL GENERAL DEL CENTRO = SUMA DE TODOS LOS GRADOS (NUNCA DE CURSOS DUPLICADOS)
-        const totalCenterAcc = sumStatsList(Object.values(gradeSummaries));
-
-        let cuadro1Rows = '';
-        sortedGradeKeys.forEach(gKey => {
-            const grp = groupsByGrade[gKey];
-            const list = grp.list;
-            list.forEach((st, idx) => {
-                const cr = st.course;
-                const isAct = cr.id === c.id;
-                const gradeLabel = grp.displayLabel;
-                const subjectLabel = `${(cr.asignatura || '').toUpperCase()}${isAct ? ' ★' : ''}`;
-                cuadro1Rows += renderInfoEstadisticaRow(gradeLabel, subjectLabel, st, isAct, false, list.length, idx === 0);
-            });
-        });
-        if (allCenterStats.length > 1) {
-            cuadro1Rows += renderInfoEstadisticaRow('TOTAL GENERAL (SUMA DE GRADOS)', '', totalCenterAcc, false, true);
-        }
-
-        // 2. Filas para CUADRO 2: EVALUADOS, APROBADOS Y REPROBADOS POR ASIGNATURA (Formato Imagen 4)
-        const renderEvalAprobReprobRow = (gradeLabel, subjectLabel, st, isHighlight = false, isTotal = false, gradeRowspan = 1, showGradeCell = true) => {
-            const bg = isTotal ? '#e2e8f0' : (isHighlight ? '#ecfdf5' : '#ffffff');
-            return `<tr>
-                ${isTotal 
-                    ? `<td colspan="2" style="border:1px solid #94a3b8; padding:6px 10px; text-align:left; font-size:10.5px; font-weight:900; background:${bg}; white-space:nowrap;">${gradeLabel}</td>`
-                    : (showGradeCell 
-                        ? `<td rowspan="${gradeRowspan}" style="border:1px solid #94a3b8; padding:6px 6px; text-align:center; font-size:10px; font-weight:900; background:#f8fafc; vertical-align:middle; width:10%; min-width:75px; white-space:nowrap;">${gradeLabel}</td>`
-                        : '') +
-                      `<td style="border:1px solid #94a3b8; padding:6px 10px; text-align:left; font-size:10px; font-weight:800; background:${bg}; width:36%; min-width:230px; white-space:nowrap;">${subjectLabel}</td>`
-                }
-                ${tdNum(st.evaluados.N, isTotal, bg)}${tdNum(st.evaluados.V, isTotal, bg)}${tdNum(st.evaluados.T, true, bg)}
-                ${tdNum(st.aprobados.N, isTotal, bg)}${tdNum(st.aprobados.V, isTotal, bg)}${tdNum(st.aprobados.T, true, bg)}
-                ${tdNum(st.reprobados.N, isTotal, bg)}${tdNum(st.reprobados.V, isTotal, bg)}${tdNum(st.reprobados.T, true, bg)}
-            </tr>`;
+            const sumGrades = (nums) => {
+                const out = {};
+                cols.forEach(k => { out[k] = sumNVT(nums.map(n => c1ByGrade[n][k])); });
+                return out;
+            };
+            return `<div class="est-cuadro-block">
+                ${seducHdr('CUADRO 1: RESULTADOS DE EVALUACIÓN FINAL')}
+                <table class="doc-table" style="width:100%; border-collapse:collapse; table-layout:fixed; font-family:Arial,sans-serif;">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="${bdr} width:68px; padding:4px; font-size:9.5px; font-weight:900; background:#bfdbfe; color:#0f172a;">Grado</th>
+                            ${labels.map(l => `<th colspan="3" style="${bdr} padding:3px 1px; font-size:8.5px; font-weight:900; background:#ecfccb; color:#0f172a; line-height:1.1;">${l}</th>`).join('')}
+                        </tr>
+                        <tr>
+                            ${labels.map(() => `<th style="${bdr} padding:2px 1px; font-size:8px; background:#dbeafe; color:#0f172a;">N</th><th style="${bdr} padding:2px 1px; font-size:8px; background:#dbeafe; color:#0f172a;">V</th><th style="${bdr} padding:2px 1px; font-size:8px; background:#93c5fd; color:#0f172a;">T</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${GRADES.slice(0,6).map(g => renderRow(g.name, c1ByGrade[g.num])).join('')}
+                        ${renderRow('Subtotal (1°–6°)', sumGrades([1,2,3,4,5,6]), true)}
+                        ${GRADES.slice(6).map(g => renderRow(g.name, c1ByGrade[g.num])).join('')}
+                        ${renderRow('Subtotal (7°–9°)', sumGrades([7,8,9]), true)}
+                        ${renderRow('TOTAL GENERAL', sumGrades([1,2,3,4,5,6,7,8,9]), true)}
+                    </tbody>
+                </table>
+                ${signFooter}
+            </div>`;
         };
 
-        let cuadro4Rows = '';
-        sortedGradeKeys.forEach(gKey => {
-            const grp = groupsByGrade[gKey];
-            const list = grp.list;
-            list.forEach((st, idx) => {
-                const cr = st.course;
-                const isAct = cr.id === c.id;
-                const gradeLabel = grp.displayLabel;
-                const subjectLabel = `${(cr.asignatura || '').toUpperCase()}${isAct ? ' ★' : ''}`;
-                cuadro4Rows += renderEvalAprobReprobRow(gradeLabel, subjectLabel, st, isAct, false, list.length, idx === 0);
+        const buildC2 = () => {
+            const ages = [5,6,7,8,9,10,11,12,13,14,15,16];
+            const renderRow = (label, dataObj, isTot = false) => `<tr style="background:${isTot ? '#cbd5e1' : '#ffffff'}; font-weight:${isTot ? '900' : '700'};">
+                <td style="${bdr} padding:3px 5px; text-align:left; font-size:9px; font-weight:800; background:${isTot ? '#cbd5e1' : '#f1f5f9'};">${label.toUpperCase()}</td>
+                ${ages.map(a => {
+                    const o = dataObj[a];
+                    return `<td style="${bdr} padding:2px 1px; text-align:center; font-size:8.5px;">${isTot ? o.N : nz(o.N)}</td>
+                            <td style="${bdr} padding:2px 1px; text-align:center; font-size:8.5px;">${isTot ? o.V : nz(o.V)}</td>
+                            <td style="${bdr} padding:2px 1px; text-align:center; font-size:8.5px; font-weight:800; background:${isTot ? '#94a3b8' : '#e0f2fe'};">${o.T}</td>`;
+                }).join('')}
+                <td style="${bdr} padding:2px 1px; text-align:center; font-size:8.5px; background:#e2e8f0;">${isTot ? dataObj.total.N : nz(dataObj.total.N)}</td>
+                <td style="${bdr} padding:2px 1px; text-align:center; font-size:8.5px; background:#e2e8f0;">${isTot ? dataObj.total.V : nz(dataObj.total.V)}</td>
+                <td style="${bdr} padding:2px 1px; text-align:center; font-size:8.5px; font-weight:900; background:#cbd5e1;">${dataObj.total.T}</td>
+            </tr>`;
+            const totObj = { total: sumNVT(GRADES.map(g => c2ByGrade[g.num].total)) };
+            ages.forEach(a => { totObj[a] = sumNVT(GRADES.map(g => c2ByGrade[g.num][a])); });
+
+            return `<div class="est-cuadro-block">
+                ${seducHdr('CUADRO 2: MATRÍCULA FINAL POR EDADES')}
+                <table class="doc-table" style="width:100%; border-collapse:collapse; table-layout:fixed; font-family:Arial,sans-serif;">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="${bdr} width:64px; padding:4px; font-size:9px; background:#cbd5e1; color:#0f172a;">Grado</th>
+                            ${ages.map(a => `<th colspan="3" style="${bdr} padding:3px 1px; font-size:8px; background:#e2e8f0; color:#0f172a;">${a === 16 ? '16 y más' : `${a} años`}</th>`).join('')}
+                            <th colspan="3" style="${bdr} padding:3px 1px; font-size:8.5px; background:#cbd5e1; color:#0f172a;">TOTAL</th>
+                        </tr>
+                        <tr>
+                            ${[...ages, 'T'].map(() => `<th style="${bdr} padding:2px 0; font-size:7.5px; background:#f1f5f9; color:#0f172a;">N</th><th style="${bdr} padding:2px 0; font-size:7.5px; background:#f1f5f9; color:#0f172a;">V</th><th style="${bdr} padding:2px 0; font-size:7.5px; background:#bae6fd; color:#0f172a;">T</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${GRADES.map(g => renderRow(g.name, c2ByGrade[g.num])).join('')}
+                        ${renderRow('TOTAL', totObj, true)}
+                    </tbody>
+                </table>
+                ${sinEdadCount > 0 ? `<div style="margin-top:5px; font-size:8.5px; color:#b45309; font-weight:700; font-family:Arial,sans-serif;">Nota: ${sinEdadCount} estudiante(s) de matrícula final no tienen fecha de nacimiento registrada en su expediente.</div>` : ''}
+                ${signFooter}
+            </div>`;
+        };
+
+        const buildC3 = () => {
+            const getRowVals = (gradeNums) => AREAS_APROB.map(ar => {
+                let A = 0, NA = 0, T = 0;
+                gradeNums.forEach(gn => {
+                    const st = areaGradeStats[ar.key][gn];
+                    A += st.ap.T; NA += st.rep.T; T += st.ev.T;
+                });
+                return { A, NA, T };
             });
-        });
-        if (allCenterStats.length > 1) {
-            cuadro4Rows += renderEvalAprobReprobRow('TOTAL GENERAL (SUMA DE GRADOS)', '', totalCenterAcc, false, true);
+            const renderRow = (label, vals, isSub = false) => `<tr style="background:${isSub ? '#e2e8f0' : '#ffffff'}; font-weight:${isSub ? '900' : '700'};">
+                <td style="${bdr} padding:3px 5px; text-align:left; font-size:9.5px; font-weight:800; background:${isSub ? '#cbd5e1' : '#f1f5f9'};">${label}</td>
+                ${vals.map(v => `
+                    <td style="${bdr} padding:2px; text-align:center; font-size:9px; color:#15803d;">${isSub ? v.A : nz(v.A)}</td>
+                    <td style="${bdr} padding:2px; text-align:center; font-size:9px; color:#b91c1c;">${isSub ? v.NA : nz(v.NA)}</td>
+                    <td style="${bdr} padding:2px; text-align:center; font-size:9px; font-weight:800; background:${isSub ? '#cbd5e1' : '#e0f2fe'};">${v.T}</td>
+                `).join('')}
+            </tr>`;
+
+            return `<div class="est-cuadro-block">
+                ${seducHdr('CUADRO 3: REPORTE DE APROBADOS Y NO APROBADOS POR ÁREA DE RENDIMIENTO ACADÉMICO')}
+                <table class="doc-table" style="width:100%; border-collapse:collapse; table-layout:fixed; font-family:Arial,sans-serif;">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="${bdr} width:68px; padding:4px; font-size:9.5px; background:#bfdbfe; color:#0f172a;">Grado</th>
+                            ${AREAS_APROB.map(ar => `<th colspan="3" style="${bdr} padding:3px 2px; font-size:8.5px; background:#dbeafe; color:#0f172a; line-height:1.15;">${ar.label}</th>`).join('')}
+                        </tr>
+                        <tr>
+                            ${AREAS_APROB.map(() => `<th style="${bdr} padding:2px 1px; font-size:8px; background:#f1f5f9; color:#0f172a;">A</th><th style="${bdr} padding:2px 1px; font-size:8px; background:#f1f5f9; color:#0f172a;">NA</th><th style="${bdr} padding:2px 1px; font-size:8px; background:#bfdbfe; color:#0f172a;">T</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${GRADES.slice(0,6).map(g => renderRow(g.name, getRowVals([g.num]))).join('')}
+                        ${renderRow('Subtotal (1°–6°)', getRowVals([1,2,3,4,5,6]), true)}
+                        ${GRADES.slice(6).map(g => renderRow(g.name, getRowVals([g.num]))).join('')}
+                        ${renderRow('Subtotal (7°–9°)', getRowVals([7,8,9]), true)}
+                        ${renderRow('TOTAL', getRowVals([1,2,3,4,5,6,7,8,9]), true)}
+                    </tbody>
+                </table>
+                ${signFooter}
+            </div>`;
+        };
+
+        const buildC4 = () => {
+            const renderMiniArea = (ar) => {
+                const totEv = sumNVT(GRADES.map(g => areaGradeStats[ar.key][g.num].ev));
+                const totAp = sumNVT(GRADES.map(g => areaGradeStats[ar.key][g.num].ap));
+                const totRep = sumNVT(GRADES.map(g => areaGradeStats[ar.key][g.num].rep));
+                return `<table style="width:100%; table-layout:fixed; border-collapse:collapse; font-family:Arial,sans-serif; font-size:8.5px; margin-top:0;">
+                    <thead>
+                        <tr>
+                            <th rowspan="3" style="${bdr} width:14%; background:#fed7aa; color:#0f172a; font-size:8px; padding:2px;">GRADO</th>
+                            <th colspan="9" style="${bdr} background:#fdba74; color:#0f172a; padding:4px 3px; font-size:9px; font-weight:900; text-transform:uppercase;">${ar.label}</th>
+                        </tr>
+                        <tr style="background:#ffedd5; color:#0f172a; font-size:7.5px;">
+                            <th colspan="3" style="${bdr} padding:2px 1px;">EVALUADOS</th>
+                            <th colspan="3" style="${bdr} padding:2px 1px;">APROBADOS</th>
+                            <th colspan="3" style="${bdr} padding:2px 1px;">REPROBADOS</th>
+                        </tr>
+                        <tr style="background:#fef3c7; color:#0f172a; font-size:7.5px;">
+                            ${[1,2,3].map(() => `<th style="${bdr} padding:1.5px 1px;">F</th><th style="${bdr} padding:1.5px 1px;">M</th><th style="${bdr} padding:1.5px 1px; background:#fde68a;">T</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${GRADES.map(g => {
+                            const st = areaGradeStats[ar.key][g.num];
+                            return `<tr>
+                                <td style="${bdr} padding:1.5px; text-align:center; font-weight:800; background:#f8fafc;">${g.short}</td>
+                                <td style="${bdr} padding:1.5px; text-align:center;">${nz(st.ev.N)}</td>
+                                <td style="${bdr} padding:1.5px; text-align:center;">${nz(st.ev.V)}</td>
+                                <td style="${bdr} padding:1.5px; text-align:center; font-weight:800; background:#f8fafc;">${st.ev.T}</td>
+                                <td style="${bdr} padding:1.5px; text-align:center;">${nz(st.ap.N)}</td>
+                                <td style="${bdr} padding:1.5px; text-align:center;">${nz(st.ap.V)}</td>
+                                <td style="${bdr} padding:1.5px; text-align:center; font-weight:800; background:#f0fdf4;">${st.ap.T}</td>
+                                <td style="${bdr} padding:1.5px; text-align:center;">${nz(st.rep.N)}</td>
+                                <td style="${bdr} padding:1.5px; text-align:center;">${nz(st.rep.V)}</td>
+                                <td style="${bdr} padding:1.5px; text-align:center; font-weight:800; background:#fef2f2;">${st.rep.T}</td>
+                            </tr>`;
+                        }).join('')}
+                        <tr style="background:#e2e8f0; font-weight:900;">
+                            <td style="${bdr} padding:2px; text-align:center;">Total</td>
+                            <td style="${bdr} padding:2px; text-align:center;">${totEv.N}</td><td style="${bdr} padding:2px; text-align:center;">${totEv.V}</td><td style="${bdr} padding:2px; text-align:center;">${totEv.T}</td>
+                            <td style="${bdr} padding:2px; text-align:center;">${totAp.N}</td><td style="${bdr} padding:2px; text-align:center;">${totAp.V}</td><td style="${bdr} padding:2px; text-align:center;">${totAp.T}</td>
+                            <td style="${bdr} padding:2px; text-align:center;">${totRep.N}</td><td style="${bdr} padding:2px; text-align:center;">${totRep.V}</td><td style="${bdr} padding:2px; text-align:center;">${totRep.T}</td>
+                        </tr>
+                    </tbody>
+                </table>`;
+            };
+
+            const egRows = [
+                ['10', '10 años cumplidos'], ['11', '11 años cumplidos'], ['12', '12 años cumplidos'],
+                ['13', '13 años cumplidos'], ['14', '14 años cumplidos'], ['15', '15 años cumplidos'],
+                ['16', '16 años cumplidos'], ['17', '17 años cumplidos'], ['18', '18 años cumplidos'],
+                ['19_24', '19 a 24 años'], ['25_29', '25 a 29 años'], ['30_34', '30 a 34 años'], ['35_mas', '35 años y más']
+            ];
+            const egTot = sumNVT(egRows.map(([k]) => egresadosByAge[k]));
+
+            return `<div class="est-cuadro-block">
+                ${seducHdr('CUADRO 4: RESULTADOS DE EVALUACIÓN POR ÁREAS SEGÚN GRADOS Y EGRESADOS (6° / 9°)')}
+                <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; align-items:start;">
+                    ${AREAS_APROB.map(ar => renderMiniArea(ar)).join('')}
+                </div>
+                <div style="max-width:460px; margin:14px auto 0;">
+                    <div style="font-size:9.5px; color:#0f172a; font-weight:800; margin-bottom:5px; line-height:1.25; text-align:center;">
+                        Egresados (aprobados) de 6° o 9° grado según edad y sexo
+                    </div>
+                    <table style="width:100%; table-layout:fixed; border-collapse:collapse; font-family:Arial,sans-serif; font-size:9px; margin-top:0;">
+                        <thead>
+                            <tr style="background:#bfdbfe; color:#0f172a;">
+                                <th rowspan="2" style="${bdr} width:52%; padding:4px; text-align:center;">EDAD</th>
+                                <th colspan="3" style="${bdr} padding:4px; text-align:center;">SEXO</th>
+                            </tr>
+                            <tr style="background:#dbeafe; color:#0f172a;">
+                                <th style="${bdr} padding:3px;">F</th>
+                                <th style="${bdr} padding:3px;">M</th>
+                                <th style="${bdr} padding:3px;">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${egRows.map(([k, lbl]) => {
+                                const o = egresadosByAge[k];
+                                return `<tr>
+                                    <td style="${bdr} padding:3px 6px; text-align:left;">${lbl}</td>
+                                    <td style="${bdr} padding:3px; text-align:center;">${nz(o.N)}</td>
+                                    <td style="${bdr} padding:3px; text-align:center;">${nz(o.V)}</td>
+                                    <td style="${bdr} padding:3px; text-align:center; font-weight:800; background:#f8fafc;">${o.T}</td>
+                                </tr>`;
+                            }).join('')}
+                            <tr style="background:#bfdbfe; font-weight:900;">
+                                <td style="${bdr} padding:4px; text-align:center;">Total</td>
+                                <td style="${bdr} padding:4px; text-align:center;">${egTot.N}</td>
+                                <td style="${bdr} padding:4px; text-align:center;">${egTot.V}</td>
+                                <td style="${bdr} padding:4px; text-align:center;">${egTot.T}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                ${signFooter}
+            </div>`;
+        };
+
+        const buildC5 = () => {
+            const renderMovTable = (title, color, list, minRows) => {
+                const totalRows = Math.max(minRows, list.length);
+                const rowsHtml = Array.from({ length: totalRows }, (_, i) => {
+                    const item = list[i] || null;
+                    return `<tr>
+                        <td style="${bdr} padding:3px; text-align:center; font-weight:700; width:30px;">${i + 1}</td>
+                        <td style="${bdr} padding:3px 5px; text-align:center; width:130px;">${item ? item.rne : ''}</td>
+                        <td style="${bdr} padding:3px 6px; text-align:left; font-weight:700;">${item ? item.nombre : ''}</td>
+                        <td style="${bdr} padding:3px; text-align:center; width:50px;">${item ? item.sexo : ''}</td>
+                        <td style="${bdr} padding:3px 5px; text-align:center; width:95px;">${item ? item.accion : ''}</td>
+                        <td style="${bdr} padding:3px 5px; text-align:center; width:130px;">${item ? item.gradoSeccion : ''}</td>
+                        <td style="${bdr} padding:3px 5px; text-align:center; width:85px;">${item ? item.mes : ''}</td>
+                    </tr>`;
+                }).join('');
+                return `
+                    <div style="margin-bottom:12px;">
+                        <div style="text-align:center; font-size:11.5px; font-weight:900; color:${color}; letter-spacing:0.06em; margin-bottom:3px; text-transform:uppercase;">${title} (${list.length})</div>
+                        <table class="doc-table" style="width:100%; border-collapse:collapse; font-family:Arial,sans-serif; font-size:9.5px; margin-top:0;">
+                            <thead>
+                                <tr style="background:#dcfce7; color:#0f172a;">
+                                    <th style="${bdr} padding:4px; background:#dcfce7; color:#0f172a; width:30px;">N°</th>
+                                    <th style="${bdr} padding:4px; background:#dcfce7; color:#0f172a; width:130px;">RNE / IDENTIDAD</th>
+                                    <th style="${bdr} padding:4px; background:#dcfce7; color:#0f172a;">NOMBRE COMPLETO</th>
+                                    <th style="${bdr} padding:4px; background:#dcfce7; color:#0f172a; width:50px;">SEXO</th>
+                                    <th style="${bdr} padding:4px; background:#dcfce7; color:#0f172a; width:95px;">ACCIÓN</th>
+                                    <th style="${bdr} padding:4px; background:#dcfce7; color:#0f172a; width:130px;">GRADO Y SECCIÓN</th>
+                                    <th style="${bdr} padding:4px; background:#dcfce7; color:#0f172a; width:85px;">MES</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>`;
+            };
+
+            return `<div class="est-cuadro-block">
+                ${seducHdr('CUADRO 5: REPORTE DE MOVIMIENTOS SACE')}
+                ${renderMovTable('INGRESOS', '#16a34a', movimientos.ingresos, 6)}
+                ${renderMovTable('TRASLADOS', '#d97706', movimientos.traslados, 6)}
+                ${renderMovTable('DESERTORES', '#dc2626', movimientos.desertores, 8)}
+                ${signFooter}
+            </div>`;
+        };
+
+        const buildC6 = () => {
+            const getDenomVals = (gradeNums) => AREAS_DENOM.map(ar => {
+                let I = 0, B = 0, A = 0, E = 0, T = 0;
+                gradeNums.forEach(gn => {
+                    const st = areaGradeStats[ar.key][gn];
+                    I += st.I; B += st.B; A += st.A; E += st.E; T += st.T;
+                });
+                return { I, B, A, E, T };
+            });
+            const renderRow = (label, vals, isSub = false) => `<tr style="background:${isSub ? '#e2e8f0' : '#ffffff'}; font-weight:${isSub ? '900' : '700'};">
+                <td style="${bdr} padding:2.5px 4px; text-align:left; font-size:8.5px; font-weight:800; background:${isSub ? '#cbd5e1' : '#f1f5f9'};">${label}</td>
+                ${vals.map(v => `
+                    <td style="${bdr} padding:2px 0; text-align:center; font-size:8px;">${isSub ? v.I : nz(v.I)}</td>
+                    <td style="${bdr} padding:2px 0; text-align:center; font-size:8px;">${isSub ? v.B : nz(v.B)}</td>
+                    <td style="${bdr} padding:2px 0; text-align:center; font-size:8px;">${isSub ? v.A : nz(v.A)}</td>
+                    <td style="${bdr} padding:2px 0; text-align:center; font-size:8px;">${isSub ? v.E : nz(v.E)}</td>
+                    <td style="${bdr} padding:2px 0; text-align:center; font-size:8px; font-weight:800; background:${isSub ? '#93c5fd' : '#dbeafe'};">${v.T}</td>
+                `).join('')}
+            </tr>`;
+
+            return `<div class="est-cuadro-block">
+                ${seducHdr('CUADRO 6: CUADRO RESUMEN POR ASIGNATURA (POR DENOMINACIÓN DE NOTAS)')}
+                <table class="doc-table" style="width:100%; border-collapse:collapse; table-layout:fixed; font-family:Arial,sans-serif;">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="${bdr} width:56px; padding:3px; font-size:8.5px; background:#cbd5e1; color:#0f172a;">GRADO</th>
+                            ${AREAS_DENOM.map(ar => `<th colspan="5" style="${bdr} padding:3px 1px; font-size:7.5px; background:#e2e8f0; color:#0f172a; line-height:1.1;">${ar.label}</th>`).join('')}
+                        </tr>
+                        <tr>
+                            ${AREAS_DENOM.map(() => `<th style="${bdr} padding:1px 0; font-size:7.5px; background:#f8fafc; color:#0f172a;">I</th><th style="${bdr} padding:1px 0; font-size:7.5px; background:#f8fafc; color:#0f172a;">B</th><th style="${bdr} padding:1px 0; font-size:7.5px; background:#f8fafc; color:#0f172a;">A</th><th style="${bdr} padding:1px 0; font-size:7.5px; background:#f8fafc; color:#0f172a;">E</th><th style="${bdr} padding:1px 0; font-size:7.5px; background:#bfdbfe; color:#0f172a;">T</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${GRADES.slice(0,6).map(g => renderRow(g.name.toUpperCase(), getDenomVals([g.num]))).join('')}
+                        ${renderRow('SUB (1°–6°)', getDenomVals([1,2,3,4,5,6]), true)}
+                        ${GRADES.slice(6).map(g => renderRow(g.name.toUpperCase(), getDenomVals([g.num]))).join('')}
+                        ${renderRow('SUB (7°–9°)', getDenomVals([7,8,9]), true)}
+                        ${renderRow('TOTAL', getDenomVals([1,2,3,4,5,6,7,8,9]), true)}
+                    </tbody>
+                </table>
+                <div style="margin-top:5px; font-size:8.5px; color:#475569; font-family:Arial,sans-serif;">
+                    <b>Denominación Oficial SACE:</b> <b>I</b> = Inicial (0–69%) &bull; <b>B</b> = Básico (70–79%) &bull; <b>A</b> = Avanzado (80–90%) &bull; <b>E</b> = Excelente (91–100%) &bull; <b>T</b> = Total Evaluados.
+                </div>
+                ${signFooter}
+            </div>`;
+        };
+
+        const builders = {
+            c1_eval_final: buildC1,
+            c2_edades: buildC2,
+            c3_aprobados_area: buildC3,
+            c4_areas_egresados: buildC4,
+            c5_movimientos: buildC5,
+            c6_denominacion: buildC6
+        };
+
+        if (estCuadro !== 'todos' && builders[estCuadro]) {
+            return builders[estCuadro]();
         }
 
-        // 3. Filas para CUADRO 3: MATRÍCULA FINAL POR EDADES (5 a 16+ años, N / V / T + TOTALES)
-        const anioLectivoNum = parseInt((Store.data && Store.data.configAcademica && Store.data.configAcademica.anioLectivo) || cfg.anio || new Date().getFullYear(), 10) || new Date().getFullYear();
-        const ageCols = ['5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16+'];
-        const thSubNVTEdad = (isTotalCol = false) => `
-            <th style="border:1px solid #cbd5e1; padding:3px 1px; text-align:center; font-size:7.5px; font-weight:800; color:#475569; background:${isTotalCol ? '#f8fafc' : '#ffffff'};">N</th>
-            <th style="border:1px solid #cbd5e1; padding:3px 1px; text-align:center; font-size:7.5px; font-weight:800; color:#475569; background:${isTotalCol ? '#f8fafc' : '#ffffff'};">V</th>
-            <th style="border:1px solid #cbd5e1; padding:3px 1px; text-align:center; font-size:7.5px; font-weight:900; color:#0f172a; background:${isTotalCol ? '#e2e8f0' : '#f1f5f9'};">T</th>
-        `;
-        const tdEdad = (val, isBold, bg, color = '#0f172a') => `<td style="border:1px solid #cbd5e1; padding:5px 1px; text-align:center; font-size:8.5px; font-weight:${isBold ? '900' : '600'}; color:${color}; background:${bg};">${val}</td>`;
-
-        const edadTotalAcc = {};
-        ageCols.forEach(b => { edadTotalAcc[b] = { N: 0, V: 0, T: 0 }; });
-        const edadGrandTotal = { N: 0, V: 0, T: 0 };
-
-        let cuadroEdadesRows = '';
-        sortedGradeKeys.forEach(gKey => {
-            const grp = groupsByGrade[gKey];
-            const gs = gradeSummaries[gKey];
-            const isActGrade = grp.list.some(st => st.course.id === c.id);
-            const rowBg = isActGrade ? '#f0fdf4' : '#ffffff';
-            const tBg = isActGrade ? '#dcfce7' : '#f8fafc';
-
-            let ageCells = '';
-            ageCols.forEach(b => {
-                const cell = (gs.edades && gs.edades[b]) ? gs.edades[b] : { N: 0, V: 0, T: 0 };
-                edadTotalAcc[b].N += cell.N;
-                edadTotalAcc[b].V += cell.V;
-                edadTotalAcc[b].T += cell.T;
-                ageCells += tdEdad(cell.N, false, rowBg) + tdEdad(cell.V, false, rowBg) + tdEdad(cell.T, true, tBg);
-            });
-            const gTot = gs.edadesTotal || { N: 0, V: 0, T: 0 };
-            edadGrandTotal.N += gTot.N;
-            edadGrandTotal.V += gTot.V;
-            edadGrandTotal.T += gTot.T;
-
-            cuadroEdadesRows += `<tr style="background:${rowBg};">
-                <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:center; font-size:9px; font-weight:900; background:#f8fafc; color:#0f172a; white-space:nowrap;">${grp.displayLabel}</td>
-                ${ageCells}
-                ${tdEdad(gTot.N, true, rowBg, '#db2777')}${tdEdad(gTot.V, true, rowBg, '#2563eb')}${tdEdad(gTot.T, true, '#f1f5f9', '#0f172a')}
-            </tr>`;
-        });
-        if (sortedGradeKeys.length > 1) {
-            let totAgeCells = '';
-            ageCols.forEach(b => {
-                const cell = edadTotalAcc[b];
-                totAgeCells += tdEdad(cell.N, true, '#f8fafc') + tdEdad(cell.V, true, '#f8fafc') + tdEdad(cell.T, true, '#e2e8f0');
-            });
-            cuadroEdadesRows += `<tr style="background:#f1f5f9;">
-                <td style="border:1px solid #cbd5e1; padding:5px 6px; text-align:center; font-size:8.5px; font-weight:900; background:#e2e8f0; color:#0f172a; white-space:nowrap;">TOTAL</td>
-                ${totAgeCells}
-                ${tdEdad(edadGrandTotal.N, true, '#f1f5f9', '#db2777')}${tdEdad(edadGrandTotal.V, true, '#f1f5f9', '#2563eb')}${tdEdad(edadGrandTotal.T, true, '#cbd5e1', '#0f172a')}
-            </tr>`;
-        }
-
-        const docenteNombre = this._getDocente(c);
-        const directorNombre = this._getDirector(c);
-
-        return `${this._docHeader(c, 'Resultados de Evaluación Final', periodoLabel)}
-
-        <!-- 1. REPORTE SOBRE LOS RESULTADOS DE LA EVALUACIÓN POR ÁREAS DEL CONOCIMIENTO SEGÚN GRADOS -->
-        <div style="margin-top:12px; margin-bottom:18px;">
-            <div style="background:#fef3c7; border:1px solid #94a3b8; border-bottom:none; padding:5px 10px; text-align:center; font-family:Arial, sans-serif; font-weight:900; font-size:11px; color:#000; letter-spacing:0.04em;">
-                1. REPORTE SOBRE LOS RESULTADOS DE LA EVALUACIÓN POR ÁREAS DEL CONOCIMIENTO SEGÚN GRADOS (${periodoLabel.toUpperCase()})
-            </div>
-            <table class="doc-table" style="border-collapse:collapse; width:100%; font-family:Arial, sans-serif; color:#000;">
-                <thead>
-                    <tr style="background:#e2e8f0;">
-                        <th rowspan="2" style="border:1px solid #94a3b8; padding:5px 6px; text-align:center; font-size:9.5px; font-weight:900; width:75px; min-width:75px; white-space:nowrap;">GRADO</th>
-                        <th rowspan="2" style="border:1px solid #94a3b8; padding:5px 8px; text-align:left; font-size:9.5px; font-weight:900; width:220px; min-width:210px; white-space:nowrap;">CAMPO DEL CONOCIMIENTO</th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:4px 2px; text-align:center; font-size:8.5px; font-weight:900;">MATRÍCULA INICIAL</th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:4px 2px; text-align:center; font-size:8.5px; font-weight:900;">MATRÍCULA FINAL</th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:4px 2px; text-align:center; font-size:8.5px; font-weight:900;">EVALUADOS</th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:4px 2px; text-align:center; font-size:8.5px; font-weight:900;" title="0% - 69%">INICIAL<br><span style="font-size:7.5px; font-weight:700;">(0-69%)</span></th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:4px 2px; text-align:center; font-size:8.5px; font-weight:900;" title="70% - 79%">BÁSICO<br><span style="font-size:7.5px; font-weight:700;">(70-79%)</span></th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:4px 2px; text-align:center; font-size:8.5px; font-weight:900;" title="80% - 90%">AVANZADO<br><span style="font-size:7.5px; font-weight:700;">(80-90%)</span></th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:4px 2px; text-align:center; font-size:8.5px; font-weight:900;" title="91% - 100%">EXCELENTE<br><span style="font-size:7.5px; font-weight:700;">(91-100%)</span></th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:4px 2px; text-align:center; font-size:8.5px; font-weight:900;">TOTAL</th>
-                    </tr>
-                    <tr>
-                        ${thSubNVT()}${thSubNVT()}${thSubNVT()}${thSubNVT()}${thSubNVT()}${thSubNVT()}${thSubNVT()}${thSubNVT()}
-                    </tr>
-                </thead>
-                <tbody>
-                    ${cuadro1Rows}
-                </tbody>
-            </table>
-        </div>
-
-        <!-- 2. REPORTE DE APROBADOS Y NO APROBADOS POR ÁREA DE RENDIMIENTO ACADÉMICO -->
-        <div style="margin-bottom:18px;">
-            <div style="background:#fef3c7; border:1px solid #94a3b8; border-bottom:none; padding:5px 10px; text-align:center; font-family:Arial, sans-serif; font-weight:900; font-size:11px; color:#000; letter-spacing:0.04em;">
-                2. REPORTE DE APROBADOS Y NO APROBADOS POR ÁREA DE RENDIMIENTO ACADÉMICO
-            </div>
-            <table class="doc-table" style="border-collapse:collapse; width:100%; font-family:Arial, sans-serif; color:#000;">
-                <thead>
-                    <tr style="background:#e2e8f0;">
-                        <th rowspan="2" style="border:1px solid #94a3b8; padding:6px 6px; text-align:center; font-size:10px; font-weight:900; width:10%; min-width:75px; white-space:nowrap;">GRADO</th>
-                        <th rowspan="2" style="border:1px solid #94a3b8; padding:6px 10px; text-align:left; font-size:10px; font-weight:900; width:36%; min-width:230px; white-space:nowrap;">CAMPO DEL CONOCIMIENTO</th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:5px 6px; text-align:center; font-size:9.5px; font-weight:900; width:18%;">EVALUADOS</th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:5px 6px; text-align:center; font-size:9.5px; font-weight:900; background:#dcfce7; width:18%;">APROBADOS (≥ 70%)</th>
-                        <th colspan="3" style="border:1px solid #94a3b8; padding:5px 6px; text-align:center; font-size:9.5px; font-weight:900; background:#fee2e2; width:18%;">REPROBADOS (&lt; 70%)</th>
-                    </tr>
-                    <tr>
-                        ${thSubNVTTable2()}${thSubNVTTable2()}${thSubNVTTable2()}
-                    </tr>
-                </thead>
-                <tbody>
-                    ${cuadro4Rows}
-                </tbody>
-            </table>
-        </div>
-
-        <!-- 3. MATRÍCULA FINAL POR EDADES -->
-        <div style="margin-bottom:18px;">
-            <div style="background:#fef3c7; border:1px solid #cbd5e1; border-bottom:none; padding:5px 10px; text-align:center; font-family:Arial, sans-serif; font-weight:900; font-size:11px; color:#000; letter-spacing:0.04em;">
-                3. MATRÍCULA FINAL POR EDADES (${anioLectivoNum})
-            </div>
-            <table class="doc-table" style="border-collapse:collapse; width:100%; font-family:Arial, sans-serif; color:#000; table-layout:fixed;">
-                <thead>
-                    <tr style="background:#ffffff;">
-                        <th rowspan="2" style="border:1px solid #cbd5e1; padding:4px 4px; text-align:center; font-size:8px; font-weight:900; color:#334155; background:#f8fafc; width:64px;">GRADO</th>
-                        ${ageCols.map(b => `<th colspan="3" style="border:1px solid #cbd5e1; padding:4px 1px; text-align:center; font-size:7.5px; font-weight:800; color:#334155;">${b === '16+' ? '16+ AÑOS' : b + ' AÑOS'}</th>`).join('')}
-                        <th colspan="3" style="border:1px solid #cbd5e1; padding:4px 1px; text-align:center; font-size:8px; font-weight:900; color:#0f172a; background:#f1f5f9;">TOTALES</th>
-                    </tr>
-                    <tr>
-                        ${ageCols.map(() => thSubNVTEdad(false)).join('')}${thSubNVTEdad(true)}
-                    </tr>
-                </thead>
-                <tbody>
-                    ${cuadroEdadesRows}
-                </tbody>
-            </table>
-            <div style="margin-top:5px; font-size:9.5px; color:#475569; font-family:Arial, sans-serif;">
-                <b>Referencia Oficial SACE:</b> <b>N</b> = Niñas (Femenino) &bull; <b>V</b> = Varones (Masculino) &bull; <b>T</b> = Total.
-            </div>
-        </div>
-
-        <div class="doc-footer-sign" style="margin-top:34px;">
-            <div class="sign-block">
-                <div style="font-weight:700; font-size:11px; color:#1e293b; margin-bottom:4px; min-height:16px;">${docenteNombre}</div>
-                <div class="sign-line">Firma del Docente</div>
-            </div>
-            <div class="sign-block">
-                <div style="font-weight:700; font-size:11px; color:#1e293b; margin-bottom:4px; min-height:16px;">${directorNombre}</div>
-                <div class="sign-line">Firma del Director(a)</div>
-            </div>
-        </div>`;
+        const allKeys = ['c1_eval_final', 'c2_edades', 'c3_aprobados_area', 'c4_areas_egresados', 'c5_movimientos', 'c6_denominacion'];
+        return allKeys.map((k, idx) =>
+            `<div style="${idx > 0 ? 'page-break-before: always; margin-top: 26px; padding-top: 16px; border-top: 2px dashed #cbd5e1;' : ''}">${builders[k]()}</div>`
+        ).join('');
     },
 
     _buildConsolidadoAsistencia(c) {
@@ -3121,13 +3723,36 @@ const ReportesModule = {
             c = Store.get('cursos').find(x => x.id === cfg.cursoId) || c;
         }
         const orient = document.getElementById('rpt-orient');
-        const isLandscape = orient && orient.value === 'landscape';
+        const isLandscape = orient ? orient.value === 'landscape' : cfg.orientation === 'landscape';
+        const paperCss = cfg.paperSize === 'legal' ? 'legal' : 'letter';
         const content = this._buildPreviewContent(this._state.selectedReport, c) + this._docWatermark();
         const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
         <title>Reporte Académico</title>
         <style>
             body { font-family: 'Segoe UI', Arial, sans-serif; padding: 24px; margin: 0; }
-            @media print { @page { size: ${isLandscape?'landscape':'portrait'} letter; margin: 0.7in; } body { padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }
+            thead { display: table-header-group !important; }
+            tfoot { display: table-footer-group !important; }
+            tr, .doc-footer-sign, .sign-block { page-break-inside: avoid !important; break-inside: avoid !important; }
+            @media print {
+                @page {
+                    size: ${paperCss} ${isLandscape?'landscape':'portrait'};
+                    margin: 0.5in 0.45in 0.6in 0.45in;
+                    @bottom-left {
+                        content: "Aula 360 HN · Documento Oficial";
+                        font-family: 'Segoe UI', Arial, sans-serif;
+                        font-size: 8.5pt;
+                        color: #64748b;
+                    }
+                    @bottom-right {
+                        content: "Página " counter(page) " de " counter(pages);
+                        font-family: 'Segoe UI', Arial, sans-serif;
+                        font-size: 9pt;
+                        font-weight: 700;
+                        color: #334155;
+                    }
+                }
+                body { padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            }
             .doc-header-inst { text-align:center; padding-bottom:12px; border-bottom:2px solid #0F172A; margin-bottom:12px; }
             .doc-inst-name { font-size:15px; font-weight:700; text-transform:uppercase; font-family:Georgia,serif; margin:0 0 2px; }
             .doc-report-title { font-size:13px; font-weight:700; text-transform:uppercase; color:#065f46; font-family:Georgia,serif; }
@@ -3193,13 +3818,22 @@ const ReportesModule = {
             c = Store.get('cursos').find(x => x.id === cfg.cursoId) || c;
         }
         const orient = document.getElementById('rpt-orient');
-        const isLandscape = orient && orient.value === 'landscape';
+        const isLandscape = orient ? orient.value === 'landscape' : cfg.orientation === 'landscape';
+        const paperCss = cfg.paperSize === 'legal' ? 'legal' : 'letter';
         const content = this._buildPreviewContent(this._state.selectedReport, c) + this._docWatermark();
         const wordDoc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
         <head><meta charset='utf-8'><title>Reporte</title>
         <xml><w:WordDocument><w:View>Print</w:View><w:Zoom>90</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml>
         <style>
-            @page { size: letter ${isLandscape?'landscape':'portrait'}; margin: 0.8in; }
+            @page Section1 {
+                size: ${paperCss} ${isLandscape?'landscape':'portrait'};
+                margin: 0.55in 0.5in 0.65in 0.5in;
+                mso-footer: f1;
+            }
+            div.Section1 { page: Section1; }
+            p.MsoFooter { margin: 0; font-size: 9pt; color: #475569; font-family: Calibri, Arial, sans-serif; }
+            thead { display: table-header-group; }
+            tr { page-break-inside: avoid; }
             body { font-family: 'Calibri', Arial, sans-serif; font-size: 12px; }
             .doc-header-inst { text-align:center; padding-bottom:10px; border-bottom:2px solid #000; margin-bottom:10px; }
             .doc-inst-name { font-size:14px; font-weight:bold; text-transform:uppercase; }
@@ -3252,7 +3886,7 @@ const ReportesModule = {
                 text-overflow: ellipsis !important;
                 margin: 0 auto !important;
             }
-        </style></head><body>${content}</body></html>`;
+        </style></head><body><div class="Section1">${content}</div><div style="mso-element:footer;" id="f1"><p class="MsoFooter" align="right">Aula 360 HN · Página <span style="mso-field-code:' PAGE '"></span> de <span style="mso-field-code:' NUMPAGES '"></span></p></div></body></html>`;
         const blob = new Blob(['\ufeff', wordDoc], { type: 'application/msword' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);

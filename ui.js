@@ -1,5 +1,17 @@
 // --- 3. UI KERNEL ---
 const UI = {
+    getAiSparkleIconSvg(size = 18, onDark = false) {
+        const gid = 'a360AiGrad_' + (onDark ? 'w' : 'c');
+        const strokeVal = onDark ? '#ffffff' : `url(#${gid})`;
+        const fillVal = onDark ? '#ffffff' : `url(#${gid})`;
+        const defs = onDark ? '' : `<defs><linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#06b6d4"/><stop offset="50%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;vertical-align:middle;flex-shrink:0;">${defs}<path d="M11.5 4.5H7.2C5.43 4.5 4 5.93 4 7.7V16.8C4 18.57 5.43 20 7.2 20H16.3C18.07 20 19.5 18.57 19.5 16.8V13" stroke="${strokeVal}" stroke-width="2" stroke-linecap="round"/><path d="M11.5 7.8C11.8 10.6 13.4 12.2 16.2 12.5C13.4 12.8 11.8 14.4 11.5 17.2C11.2 14.4 9.6 12.8 6.8 12.5C9.6 12.2 11.2 10.6 11.5 7.8Z" fill="${fillVal}"/><path d="M19.2 5.8C19.38 7.35 20.15 8.12 21.7 8.3C20.15 8.48 19.38 9.25 19.2 10.8C19.02 9.25 18.25 8.48 16.7 8.3C18.25 8.12 19.02 7.35 19.2 5.8Z" fill="${fillVal}"/><path d="M16.5 2C16.62 3.05 17.15 3.58 18.2 3.7C17.15 3.82 16.62 4.35 16.5 5.4C16.38 4.35 15.85 3.82 14.8 3.7C15.85 3.58 16.38 3.05 16.5 2Z" fill="${fillVal}"/></svg>`;
+    },
+
+    getCheckIconSvg(size = 20, color = '#f97316') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>`;
+    },
+
     playSound(type = 'success') {
         if (typeof document !== 'undefined' && document.hidden) return;
         if (!Store.data.configPreferencias || !Store.data.configPreferencias.sonidosHabilitados) return;
@@ -266,7 +278,7 @@ const UI = {
 
                     ${hasBlob ? `
                     <!-- Opción 2: Descargar archivo localmente -->
-                    <button type="button" onclick="UI.downloadSharedFile()" style="background:linear-gradient(135deg, #1e40af, #2563eb); color:#ffffff; border:none; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:14px; cursor:pointer; text-align:left; box-shadow:0 3px 10px rgba(37,99,235,0.25); transition:all 0.15s;" onmouseover="this.style.boxShadow='0 6px 16px rgba(37,99,235,0.35)'" onmouseout="this.style.boxShadow='0 3px 10px rgba(37,99,235,0.25)'">
+                    <button type="button" onclick="UI.downloadSharedFile()" style="background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; border:none; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:14px; cursor:pointer; text-align:left; box-shadow:0 3px 10px rgba(37,99,235,0.25); transition:all 0.15s;" onmouseover="this.style.boxShadow='0 6px 16px rgba(37,99,235,0.35)'" onmouseout="this.style.boxShadow='0 3px 10px rgba(37,99,235,0.25)'">
                         <div style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.2); display:grid; place-items:center; flex-shrink:0;">
                             <i data-lucide="download" style="width:20px; height:20px;"></i>
                         </div>
@@ -344,18 +356,24 @@ const UI = {
         }
         const { blob, fileName } = this._currentShareData;
         const name = fileName || 'documento.pdf';
+        const safeBlob = (blob instanceof Blob && blob.type)
+            ? blob
+            : new Blob([blob], { type: name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream' });
 
         try {
-            const url = URL.createObjectURL(blob);
+            const url = URL.createObjectURL(safeBlob);
             const a = document.createElement('a');
             a.href = url;
             a.download = name;
+            a.rel = 'noopener';
             document.body.appendChild(a);
             a.click();
             setTimeout(() => {
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                if (a.parentNode) document.body.removeChild(a);
             }, 1500);
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 60000);
             this.toast('Archivo descargado correctamente ✅', 'success');
         } catch (e) {
             console.error('Error al descargar:', e);
@@ -381,21 +399,23 @@ const UI = {
         }
 
         if (target === 'app') {
-            // Disparar la aplicación de escritorio de WhatsApp instalada en Windows
+            // Disparar la aplicación de escritorio de WhatsApp instalada en Windows (con leve pausa para no cancelar la descarga del PDF)
             const waAppUri = shareMsg 
                 ? `whatsapp://send?text=${encodeURIComponent(shareMsg)}` 
                 : 'whatsapp://';
 
-            this.toast(blob ? 'PDF descargado. En WhatsApp, adjúntalo con el clip 📎 o arrastra el archivo' : 'Abriendo app de WhatsApp...', 'info');
+            this.toast(blob ? 'PDF descargado en Descargas. En WhatsApp, adjúntalo con el clip 📎 o arrástralo' : 'Abriendo app de WhatsApp...', 'info');
 
-            const a = document.createElement('a');
-            a.href = waAppUri;
-            a.style.display = 'none';
-            document.body.appendChild(a);
-            a.click();
             setTimeout(() => {
-                if (a.parentNode) a.parentNode.removeChild(a);
-            }, 600);
+                const a = document.createElement('a');
+                a.href = waAppUri;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    if (a.parentNode) a.parentNode.removeChild(a);
+                }, 600);
+            }, blob ? 500 : 50);
         } else {
             // Abrir WhatsApp Web en el navegador
             const waWebUrl = shareMsg 
@@ -465,6 +485,11 @@ const UI = {
         }
     },
     showSpinner() {
+        // Avoid double-loader flash while the initial startup splash is still covering the screen
+        const splash = document.getElementById('gdhn-splash');
+        if (splash && splash.style.display !== 'none' && !splash.classList.contains('splash-hide')) {
+            return;
+        }
         if (typeof Tutor360 !== 'undefined' && typeof Tutor360.setState === 'function') {
             Tutor360.setState('thinking');
         }
@@ -522,7 +547,7 @@ const UI = {
         if (isFullscreen) {
             overlay.classList.add('modal-overlay-fullscreen');
             overlay.classList.remove('modal-overlay-dialog');
-            overlay.style.cssText = 'position:fixed !important; inset:0 !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important; width:100% !important; height:100% !important; height:100dvh !important; padding:0 !important; margin:0 !important; background:#f8fafc !important; z-index:10001 !important; display:flex !important; flex-direction:column !important; align-items:stretch !important; justify-content:stretch !important; overflow:hidden !important; overflow-x:hidden !important;';
+            overlay.style.cssText = 'position:fixed !important; inset:0 !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important; width:100% !important; height:100% !important; height:100dvh !important; padding:0 !important; margin:0 !important; background:#f8fafc !important; z-index:100020 !important; display:flex !important; flex-direction:column !important; align-items:stretch !important; justify-content:stretch !important; overflow:hidden !important; overflow-x:hidden !important;';
             
             const isFullBleedContent = typeof contentHtml === 'string' && (contentHtml.includes('data-fullscreen="true"') || contentHtml.includes('-fullscreen'));
             const isMobileScreen = window.innerWidth <= 768;
@@ -531,9 +556,9 @@ const UI = {
             overlay.innerHTML = `
                 <div class="modal modal-fullscreen" style="position:fixed !important; inset:0 !important; top:0 !important; left:0 !important; width:100% !important; max-width:100% !important; min-width:100% !important; height:100% !important; height:100dvh !important; max-height:100% !important; max-height:100dvh !important; min-height:0 !important; margin:0 !important; padding:0 !important; border-radius:0 !important; border:none !important; box-shadow:none !important; background:#f8fafc !important; z-index:10002 !important; display:flex !important; flex-direction:column !important; overflow-x:hidden !important;">
                     ${hasHeader ? `
-                    <div class="modal-header" style="padding:${isMobileScreen ? '10px 14px' : '14px 28px'} !important; background:#ffffff !important; border-bottom:1.5px solid #e2e8f0 !important; display:flex !important; align-items:center !important; justify-content:space-between !important; flex-shrink:0 !important; box-shadow:0 1px 4px rgba(0,0,0,0.04) !important; width:100% !important; box-sizing:border-box !important; overflow-x:hidden !important;">
-                        <div class="text-xl font-bold" style="font-size:${isMobileScreen ? '15px' : '18px'} !important; font-weight:900 !important; color:#0f172a !important; display:flex !important; align-items:center !important; gap:8px !important; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${title}</div>
-                        <button class="modal-close" onclick="UI.closeModal()" title="Cerrar (Esc)">✕</button>
+                    <div class="modal-header" style="padding:${isMobileScreen ? '10px 14px' : '14px 28px'} !important; background:#ffffff !important; border-bottom:1.5px solid #e2e8f0 !important; display:flex !important; align-items:center !important; justify-content:space-between !important; gap:10px !important; flex-shrink:0 !important; box-shadow:0 1px 4px rgba(0,0,0,0.04) !important; width:100% !important; box-sizing:border-box !important; overflow-x:hidden !important;">
+                        <div class="text-xl font-bold" style="font-size:${isMobileScreen ? '15px' : '18px'} !important; font-weight:900 !important; color:#0f172a !important; display:block !important; flex:1 1 auto !important; min-width:0 !important; padding-right:4px !important; overflow:hidden !important; text-overflow:ellipsis !important; white-space:nowrap !important;">${title}</div>
+                        <button class="modal-close" onclick="UI.closeModal()" title="Cerrar (Esc)" style="flex-shrink:0;">✕</button>
                     </div>
                     ` : ''}
                     <div class="modal-body modal-body-fullscreen" style="flex:1 1 auto !important; min-height:0 !important; height:auto !important; max-height:100% !important; width:100% !important; max-width:100% !important; padding:${bodyPadding}; margin:0 auto !important; overflow-y:auto !important; overflow-x:hidden !important; -webkit-overflow-scrolling:touch !important; box-sizing:border-box !important; background:#f8fafc !important;">
@@ -551,25 +576,32 @@ const UI = {
                 </div>
             `;
         } else {
+            const isPhoneDialog = window.innerWidth <= 640;
             overlay.classList.remove('modal-overlay-fullscreen');
             overlay.classList.add('modal-overlay-dialog');
-            overlay.style.cssText = 'position:fixed !important; inset:0 !important; background:rgba(15,23,42,0.65) !important; backdrop-filter:blur(6px) !important; -webkit-backdrop-filter:blur(6px) !important; display:flex !important; align-items:center !important; justify-content:center !important; padding:16px !important; z-index:10001 !important;';
+            overlay.style.cssText = `position:fixed !important; inset:0 !important; background:rgba(15,23,42,0.65) !important; backdrop-filter:blur(5px) !important; -webkit-backdrop-filter:blur(5px) !important; display:flex !important; align-items:center !important; justify-content:center !important; padding:${isPhoneDialog ? '12px' : '16px'} !important; z-index:100020 !important; box-sizing:border-box !important;`;
             
-            const dialogMaxWidth = (options && options.maxWidth) || '480px';
-            const dialogBodyPadding = (options && options.bodyPadding !== undefined) ? options.bodyPadding : '16px 18px';
+            const dialogMaxWidth = (options && options.maxWidth) || '460px';
+            const dialogBodyPadding = (options && options.bodyPadding !== undefined) ? options.bodyPadding : (isPhoneDialog ? '18px 18px' : '20px 22px');
+            const isBleedBody = dialogBodyPadding === '0' || dialogBodyPadding === '0px' || dialogBodyPadding === 0;
+            const showTopBar = !(options && options.noTopBar);
+            const dialogBoxStyle = isPhoneDialog
+                ? `background:#ffffff; width:100%; max-width:${dialogMaxWidth}; max-height:88dvh; border-radius:22px; border:1px solid rgba(15,23,42,0.08); box-shadow:0 24px 60px rgba(15,23,42,0.18), 0 4px 14px rgba(15,23,42,0.06); display:flex; flex-direction:column; overflow:hidden; position:relative;`
+                : `background:#ffffff; width:95%; max-width:${dialogMaxWidth}; max-height:90dvh; border-radius:22px; border:1px solid rgba(15,23,42,0.08); box-shadow:0 24px 60px rgba(15,23,42,0.18), 0 4px 14px rgba(15,23,42,0.06); display:flex; flex-direction:column; overflow:hidden; position:relative;`;
 
             overlay.innerHTML = `
-                <div class="modal modal-dialog" style="background:#ffffff; width:95%; max-width:${dialogMaxWidth}; border-radius:20px; box-shadow:0 25px 60px rgba(0,0,0,0.3); display:flex; flex-direction:column; overflow:hidden;">
+                <div class="modal modal-dialog" style="${dialogBoxStyle}">
+                    ${showTopBar ? '<div style="height:3px; width:100%; background:linear-gradient(90deg, #0b4fa3 0%, #008ca8 54%, #00b49c 100%); flex-shrink:0;"></div>' : ''}
                     ${hasHeader ? `
-                    <div class="modal-header" style="padding:16px 20px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between;">
-                        <div class="text-xl font-bold" style="font-size:17px; font-weight:800; color:#0f172a;">${title}</div>
-                        <button class="modal-close" onclick="UI.closeModal()" title="Cerrar modal (Esc)">✕</button>
+                    <div class="modal-header" style="padding:16px 20px 14px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0; background:#ffffff;">
+                        <div class="text-xl font-bold" style="font-size:15.5px; font-weight:800; color:#0f172a; letter-spacing:-0.015em; flex:1 1 auto; min-width:0; padding-right:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${title}</div>
+                        <button class="modal-close" onclick="UI.closeModal()" title="Cerrar modal (Esc)" style="flex-shrink:0;">✕</button>
                     </div>
                     ` : ''}
-                    <div class="modal-body" style="padding:${dialogBodyPadding}; color:#475569; overflow-y:auto; overflow-x:hidden !important; box-sizing:border-box !important;">
+                    <div class="modal-body${isBleedBody ? ' modal-body-bleed' : ''}" style="flex:1 1 auto; min-height:0; padding:${dialogBodyPadding}; color:#475569; overflow-y:auto; overflow-x:hidden !important; -webkit-overflow-scrolling:touch; box-sizing:border-box !important;">
                         ${contentHtml}
                     </div>
-                    ${actualFooter ? `<div class="modal-footer" style="padding:12px 20px 16px; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end; gap:10px;">${actualFooter}</div>` : ''}
+                    ${actualFooter ? `<div class="modal-footer" style="flex-shrink:0; padding:14px 20px 16px; border-top:1px solid #f1f5f9; display:flex; justify-content:flex-end; gap:10px; background:#ffffff;">${actualFooter}</div>` : ''}
                 </div>
             `;
         }
@@ -707,10 +739,10 @@ const UI = {
 
         this.modal('Confirmar', messageHtml, `
             <div style="display: flex; gap: 10px; width: 100%;">
-                <button class="btn btn-secondary" onclick="UI.closeModal()" style="background:#64748b; color:white; border:none; flex: 1; border-radius: 12px; height: 48px; font-weight: 600;">Cancelar</button>
-                <button class="btn btn-primary" id="confirm-yes" style="flex: 1; border-radius: 12px; height: 48px; font-weight: 700;">Confirmar</button>
+                <button class="btn btn-secondary" onclick="UI.closeModal()" style="flex: 1; border-radius: 12px; height: 42px; font-weight: 700;">Cancelar</button>
+                <button class="btn btn-primary" id="confirm-yes" style="flex: 1.25; border-radius: 12px; height: 42px; font-weight: 700;">Confirmar</button>
             </div>
-        `);
+        `, { dialog: true, maxWidth: '420px' });
         setTimeout(() => {
             const btn = document.getElementById('confirm-yes');
             if (btn && onConfirm) {
@@ -856,7 +888,10 @@ const UI = {
                         otherItems.style.setProperty('display', 'none', 'important');
                     }
                     if (otherChevron) otherChevron.style.transform = 'rotate(0deg)';
-                    if (otherBtn) otherBtn.classList.remove('open');
+                    if (otherBtn) {
+                        otherBtn.classList.remove('open');
+                        otherBtn.setAttribute('aria-expanded', 'false');
+                    }
                 }
             });
         }
@@ -867,11 +902,13 @@ const UI = {
                 items.classList.remove('open');
                 items.style.setProperty('display', 'none', 'important');
                 btn.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
                 if (chevron) chevron.style.transform = 'rotate(0deg)';
             } else {
                 items.classList.add('open');
                 items.style.setProperty('display', 'flex', 'important');
                 btn.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
                 if (chevron) chevron.style.transform = 'rotate(180deg)';
             }
         }
@@ -896,22 +933,754 @@ const UI = {
             </svg>
         </span>`;
     },
+    getSaceIconSvg(type, size = 44) {
+        const s = size;
+        // Paleta viva de alto contraste (definición sólida + recortes blancos nítidos)
+        const blue = '#008ca8';
+        const deepBlue = '#0b4fa3';
+        const indigo = '#4338ca';
+        const green = '#16a34a';
+        const teal = '#0d9488';
+        const cyan = '#0284c7';
+        const violet = '#7c3aed';
+        const orange = '#ea580c';
+        const amber = '#d97706';
+        const coral = '#dc2626';
+        switch (type) {
+            case 'notas':
+            case 'cuadro':
+            case 'cuadro1':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="8" y="6" width="30" height="36" rx="5.5" fill="${deepBlue}"/>
+                    <rect x="13" y="13" width="6" height="6" rx="1.5" fill="#ffffff"/>
+                    <line x1="22.5" y1="16" x2="32.5" y2="16" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                    <rect x="13" y="23" width="6" height="6" rx="1.5" fill="#93c5fd"/>
+                    <line x1="22.5" y1="26" x2="31" y2="26" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                    <line x1="13" y1="34.5" x2="26" y2="34.5" stroke="#93c5fd" stroke-width="2.8" stroke-linecap="round"/>
+                    <circle cx="36" cy="35" r="7.5" fill="${green}" stroke="#dbeafe" stroke-width="2.2"/>
+                    <path d="M32.8 35 L35 37.3 L39.2 32.8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`;
+
+            case 'estadisticas':
+            case 'evaluacion':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="8" y="26" width="7.5" height="14" rx="2.5" fill="#60a5fa"/>
+                    <rect x="20" y="19" width="7.5" height="21" rx="2.5" fill="${blue}"/>
+                    <rect x="32" y="11" width="7.5" height="29" rx="2.5" fill="${deepBlue}"/>
+                    <path d="M9 19 L20 12 L27 15 L38 6.5" stroke="${amber}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M32.5 6.5 H38 V12" stroke="${amber}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`;
+
+            case 'perfil':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <circle cx="24" cy="4" r="0" fill="none"/>
+                    <!-- Silueta de estudiante en capas (Imagen 2) -->
+                    <path d="M9 39 C9 30.5, 16 26.5, 21 26.5 L21 39 Z" fill="#93c5fd"/>
+                    <path d="M39 39 C39 30.5, 32 26.5, 27 26.5 L27 39 Z" fill="#60a5fa"/>
+                    <circle cx="24" cy="16.5" r="6.5" fill="#0b4fa3"/>
+                    <path d="M14 40 C14 30, 34 30, 34 40 Z" fill="#0b4fa3"/>
+                </svg>`;
+
+            case 'conducta':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0; overflow:visible;">
+                    <!-- Silueta lineal de persona con corbata centrada al fondo -->
+                    <circle cx="32" cy="17" r="7.5" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+                    <path d="M18 45 C18 33, 24 27.5, 32 27.5 C40 27.5, 46 33, 46 45 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+                    <polygon points="30,28 34,28 35,38 32,42 29,38" fill="#1e3a8a" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+                    <!-- Estrella verde protagonista al frente izquierda (conducta positiva) -->
+                    <g transform="translate(1, 25) scale(1.22)">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#10b981" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M9.2 12.6 L11.1 14.5 L15.2 10.2" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                    <!-- Martillo y base equilibrados al frente derecha -->
+                    <polygon points="39,47 55,47 58,54 36,54" fill="#1e3a8a" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+                    <g transform="translate(47, 33) rotate(-30)">
+                        <rect x="-18" y="-3" width="18" height="6" rx="3" fill="#d97706" stroke="#1e293b" stroke-width="2.2"/>
+                        <rect x="0" y="-10" width="11.5" height="20" rx="2" fill="#f59e0b" stroke="#1e293b" stroke-width="2.2"/>
+                        <rect x="-2" y="-13" width="15.5" height="3.6" rx="1.8" fill="#ffffff" stroke="#1e293b" stroke-width="1.9"/>
+                        <rect x="-2" y="9.4" width="15.5" height="3.6" rx="1.8" fill="#ffffff" stroke="#1e293b" stroke-width="1.9"/>
+                    </g>
+                </svg>`;
+
+            case 'puestos':
+            case 'cursos':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <!-- Español (pluma / letra) -->
+                    <circle cx="11.5" cy="20" r="6" fill="#ec4899"/>
+                    <path d="M9.5 22 L11.5 16.5 L13.5 22 M10.2 20.3 H12.8" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Matemáticas (+ / ×) -->
+                    <circle cx="19.5" cy="10" r="6" fill="#0284c7"/>
+                    <path d="M17.2 10 H21.8 M19.5 7.7 V12.3" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                    <!-- Estudios Sociales (globo terráqueo) -->
+                    <circle cx="29" cy="10" r="6" fill="#f59e0b"/>
+                    <circle cx="29" cy="10" r="3.4" stroke="#ffffff" stroke-width="1.3"/>
+                    <path d="M25.8 10 H32.2 M29 6.6 C27.6 8 27.6 12 29 13.4 M29 6.6 C30.4 8 30.4 12 29 13.4" stroke="#ffffff" stroke-width="1.1"/>
+                    <!-- Ciencias Naturales (hoja) -->
+                    <circle cx="36.5" cy="20" r="6" fill="#10b981"/>
+                    <path d="M34 22.2 C34 19 36.2 17 39 17.2 C39.2 20 37.2 22.2 34 22.2 Z M34 22.2 L36.8 19.4" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Libro abierto -->
+                    <path d="M8 38.5 L24 41.5 L40 38.5 L42 35.5 L24 38 L6 35.5 Z" fill="#0b4fa3"/>
+                    <path d="M10 34.5 C15 32.5 20 33.5 24 36.5 C28 33.5 33 32.5 38 34.5 L36.5 38.5 C32 37 27.5 37.5 24 39.5 C20.5 37.5 16 37 11.5 38.5 Z" fill="#ffffff" stroke="#0b4fa3" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>`;
+
+            case 'equipos-trabajo':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <circle cx="18" cy="16" r="6" fill="${indigo}"/>
+                    <path d="M8 38 C8 30.5 28 30.5 28 38 Z" fill="${indigo}"/>
+                    <circle cx="33" cy="18" r="4.8" fill="${orange}"/>
+                    <path d="M26 38 C26 32.5 40 32.5 40 38 Z" fill="${orange}"/>
+                </svg>`;
+
+            case 'sace_macro':
+            case 'sace':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <!-- Hojas laterales estilizadas (cuaderno SACE) -->
+                    <path d="M41.5 18.5 L46 40 C46.2 41.4 45.2 42.8 43.8 42.8 H40.5 Z" fill="#cbd5e1"/>
+                    <path d="M40 18.5 L43.6 40.4 C43.8 41.6 42.9 42.8 41.7 42.8 H39 Z" fill="#94a3b8"/>
+                    <!-- Casa escolar amplia en azul marino oscuro (reconstrucción vectorial Aula 360) -->
+                    <path d="M23.5 3.5 L1.5 17.5 H5.5 V40.5 C5.5 42.5 7 44 9 44 H38 C40 44 41.5 42.5 41.5 40.5 V17.5 H45.5 L23.5 3.5 Z" fill="#0f2942"/>
+                    <!-- Gráfica circular tricolor en el techo -->
+                    <circle cx="23.5" cy="17.2" r="6.4" fill="#0ea5e9" stroke="#ffffff" stroke-width="1.2"/>
+                    <path d="M23.5 17.2 L23.5 10.8 A6.4 6.4 0 0 0 17.7 20 Z" fill="#84cc16"/>
+                    <path d="M23.5 17.2 L23.5 10.8 A6.4 6.4 0 0 1 29.7 19 Z" fill="#f59e0b"/>
+                    <!-- Siglas SACE centradas con margen amplio dentro de la casa -->
+                    <text x="23.5" y="36.8" text-anchor="middle" textLength="28.5" lengthAdjust="spacingAndGlyphs" font-family="'Outfit', 'Segoe UI', Arial, sans-serif" font-size="10.8" font-weight="900">
+                        <tspan fill="#a3e635">S</tspan><tspan fill="#fb923c">A</tspan><tspan fill="#a3e635">C</tspan><tspan fill="#38bdf8">E</tspan>
+                    </text>
+                </svg>`;
+
+            case 'descargas':
+            case 'reportes':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <path d="M11 6 H28 L37 15 V39 C37 41.2 35.2 43 33 43 H11 C8.8 43 7 41.2 7 39 V10 C7 7.8 8.8 6 11 6 Z" fill="${cyan}"/>
+                    <path d="M28 6 V15 H37" fill="#7dd3fc"/>
+                    <line x1="13" y1="21" x2="29" y2="21" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                    <line x1="13" y1="27.5" x2="27" y2="27.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                    <line x1="13" y1="34" x2="22" y2="34" stroke="#bae6fd" stroke-width="2.8" stroke-linecap="round"/>
+                    <circle cx="35.5" cy="35.5" r="8" fill="${deepBlue}" stroke="#cffafe" stroke-width="2.2"/>
+                    <path d="M35.5 31.5 V38.5 M32.3 35.8 L35.5 39 L38.7 35.8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`;
+
+            case 'alumno':
+            case 'estudiantes':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <!-- Birrete académico azul arriba -->
+                    <polygon points="24,4.5 42,11 24,17.5 6,11" stroke="#008ca8" stroke-width="2.4" stroke-linejoin="round" fill="#eff6ff"/>
+                    <path d="M13.5 13.8 V19.6 C13.5 21.8 18.2 23.2 24 23.2 C29.8 23.2 34.5 21.8 34.5 19.6 V13.8" stroke="#008ca8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Persona izquierda atrás -->
+                    <circle cx="11.5" cy="28" r="4.3" stroke="#1e293b" stroke-width="2.3" fill="#ffffff"/>
+                    <path d="M4.5 41 V37.5 C4.5 34.4 7.6 32.3 11.5 32.3 C14.4 32.3 16.9 33.5 18 35.3" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="#ffffff"/>
+                    <line x1="4.5" y1="41" x2="16.5" y2="41" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
+                    <!-- Persona derecha atrás -->
+                    <circle cx="36.5" cy="28" r="4.3" stroke="#1e293b" stroke-width="2.3" fill="#ffffff"/>
+                    <path d="M43.5 41 V37.5 C43.5 34.4 40.4 32.3 36.5 32.3 C33.6 32.3 31.1 33.5 30 35.3" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="#ffffff"/>
+                    <line x1="31.5" y1="41" x2="43.5" y2="41" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
+                    <!-- Persona central al frente -->
+                    <circle cx="24" cy="30.5" r="4.8" stroke="#1e293b" stroke-width="2.4" fill="#ffffff"/>
+                    <path d="M16 44 V40.5 C16 37.2 19.5 35.3 24 35.3 C28.5 35.3 32 37.2 32 40.5 V44 Z" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round" fill="#ffffff"/>
+                </svg>`;
+
+            case 'pruebas-formativas':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="9" y="9" width="30" height="34" rx="5.5" fill="${green}"/>
+                    <rect x="16" y="4.5" width="16" height="8" rx="3" fill="#15803d"/>
+                    <circle cx="24" cy="8.5" r="1.6" fill="#ffffff"/>
+                    <path d="M17 26.5 L22 31.5 L31.5 21.5" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`;
+
+            case 'voucher':
+            case 'asistencia':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <!-- Fusión Imagen 1 (Portapapeles turquesa + clip ámbar) + Imagen 2 (Estudiante en capas azules) -->
+                    <rect x="9" y="10" width="38" height="46" rx="5" fill="#0891b2"/>
+                    <rect x="13" y="15" width="30" height="37" rx="2.5" fill="#f1f5f9"/>
+                    <rect x="20" y="6" width="16" height="9" rx="2.5" fill="#f59e0b"/>
+                    <rect x="24" y="4" width="8" height="4" rx="1.5" fill="#d97706"/>
+                    <circle cx="23" cy="10.5" r="1.3" fill="#0f172a"/>
+                    <circle cx="33" cy="10.5" r="1.3" fill="#0f172a"/>
+                    <!-- Silueta estudiante en capas (Imagen 2) dentro del portapapeles -->
+                    <path d="M17.5 37 C17.5 31.5, 22 29, 25 29 L25 37 Z" fill="#93c5fd"/>
+                    <path d="M38.5 37 C38.5 31.5, 34 29, 31 29 L31 37 Z" fill="#60a5fa"/>
+                    <circle cx="28" cy="23.5" r="4.2" fill="#0b4fa3"/>
+                    <path d="M21.5 37 C21.5 30.8, 34.5 30.8, 34.5 37 Z" fill="#0b4fa3"/>
+                    <!-- Líneas de lista -->
+                    <line x1="20" y1="42" x2="36" y2="42" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>
+                    <line x1="20" y1="47" x2="33" y2="47" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>
+                    <!-- Sello circular ámbar con check turquesa/blanco -->
+                    <circle cx="46" cy="46" r="12" fill="#f59e0b" stroke="#ffffff" stroke-width="2.2"/>
+                    <path d="M40.8 46.2 L44.3 49.7 L51.4 42.4" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`;
+
+            case 'polimedias':
+            case 'horario':
+            case 'agenda':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="7" y="10" width="34" height="31" rx="5.5" fill="${violet}"/>
+                    <line x1="16" y1="6" x2="16" y2="13" stroke="${violet}" stroke-width="3.4" stroke-linecap="round"/>
+                    <line x1="32" y1="6" x2="32" y2="13" stroke="${violet}" stroke-width="3.4" stroke-linecap="round"/>
+                    <rect x="11" y="19" width="26" height="18" rx="3" fill="#ffffff"/>
+                    <circle cx="24" cy="28" r="6" fill="#ede9fe" stroke="${violet}" stroke-width="2.3"/>
+                    <path d="M24 25 V28 L26.5 29.8" stroke="${violet}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`;
+
+            case 'sace_macro':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <!-- Hoja oficial Macro SACE sólida -->
+                    <rect x="7" y="6" width="29" height="36" rx="5.5" fill="${deepBlue}"/>
+                    <rect x="11" y="16" width="21" height="21" rx="2.5" fill="#ffffff"/>
+                    <line x1="21.5" y1="16" x2="21.5" y2="37" stroke="#bfdbfe" stroke-width="2"/>
+                    <line x1="11" y1="23" x2="32" y2="23" stroke="#bfdbfe" stroke-width="2"/>
+                    <line x1="11" y1="30" x2="32" y2="30" stroke="#bfdbfe" stroke-width="2"/>
+                    <rect x="13" y="18" width="6.5" height="3" rx="1" fill="${blue}"/>
+                    <rect x="23.5" y="18" width="6.5" height="3" rx="1" fill="#60a5fa"/>
+                    <rect x="13" y="25" width="6.5" height="3" rx="1" fill="${amber}"/>
+                    <rect x="13" y="32" width="6.5" height="3" rx="1" fill="${green}"/>
+                    <line x1="12" y1="11" x2="26" y2="11" stroke="#93c5fd" stroke-width="2.6" stroke-linecap="round"/>
+                    <!-- Insignia de Macro / Automatización -->
+                    <circle cx="35.5" cy="35" r="8" fill="${green}" stroke="#dbeafe" stroke-width="2.2"/>
+                    <path d="M36.5 30.2 L32 35.5 H35.5 L34.4 40 L39.2 34.4 H35.6 L36.5 30.2 Z" fill="#ffffff"/>
+                </svg>`;
+
+            case 'sart': {
+                const uid = 'sart_' + ((this._svgUid = (this._svgUid || 0) + 1));
+                return `<svg class="sart-svg-icon" width="${s}" height="${s}" viewBox="1 1 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <defs>
+                        <linearGradient id="${uid}_top" x1="8%" y1="15%" x2="92%" y2="70%">
+                            <stop offset="0%" stop-color="#15803d"/>
+                            <stop offset="55%" stop-color="#22c55e"/>
+                            <stop offset="100%" stop-color="#dc2626"/>
+                        </linearGradient>
+                        <linearGradient id="${uid}_bot" x1="92%" y1="80%" x2="8%" y2="30%">
+                            <stop offset="0%" stop-color="#facc15"/>
+                            <stop offset="55%" stop-color="#84cc16"/>
+                            <stop offset="100%" stop-color="#15803d"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="24" cy="24" r="18" fill="#ffffff"/>
+                    <!-- Aro tricolor con flechas direccionales -->
+                    <path d="M5.5 19.0 A19.1 19.1 0 0 1 42.6 20.0" stroke="url(#${uid}_top)" stroke-width="4.9" stroke-linecap="butt" fill="none"/>
+                    <polygon points="37.4,19.1 47.0,19.1 42.2,26.6" fill="#dc2626"/>
+                    <path d="M42.5 29.0 A19.1 19.1 0 0 1 5.4 28.0" stroke="url(#${uid}_bot)" stroke-width="4.9" stroke-linecap="butt" fill="none"/>
+                    <polygon points="1.0,28.9 10.6,28.9 5.8,21.4" fill="#15803d"/>
+                    <!-- 3 educandos estilo Control de Matrícula -->
+                    <circle cx="16.8" cy="14.7" r="2.6" stroke="#1e293b" stroke-width="1.75" fill="#ffffff"/>
+                    <path d="M12.6 22.8 V20.7 C12.6 18.8 14.4 17.5 16.8 17.5 C18.6 17.5 20.1 18.2 20.8 19.3" stroke="#1e293b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="#ffffff"/>
+                    <line x1="12.6" y1="22.8" x2="19.6" y2="22.8" stroke="#1e293b" stroke-width="1.75" stroke-linecap="round"/>
+                    <circle cx="31.2" cy="14.7" r="2.6" stroke="#1e293b" stroke-width="1.75" fill="#ffffff"/>
+                    <path d="M35.4 22.8 V20.7 C35.4 18.8 33.6 17.5 31.2 17.5 C29.4 17.5 27.9 18.2 27.2 19.3" stroke="#1e293b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="#ffffff"/>
+                    <line x1="28.4" y1="22.8" x2="35.4" y2="22.8" stroke="#1e293b" stroke-width="1.75" stroke-linecap="round"/>
+                    <circle cx="24" cy="16.1" r="2.9" stroke="#1e293b" stroke-width="1.85" fill="#ffffff"/>
+                    <path d="M19.0 24.6 V22.4 C19.0 20.4 21.2 19.2 24 19.2 C26.8 19.2 29.0 20.4 29.0 22.4 V24.6 Z" stroke="#1e293b" stroke-width="1.85" stroke-linejoin="round" fill="#ffffff"/>
+                    <!-- Siglas SART centradas en alto contraste -->
+                    <text x="24" y="34.2" text-anchor="middle" textLength="22.8" lengthAdjust="spacingAndGlyphs" font-family="'Outfit', 'Segoe UI', Arial, sans-serif" font-size="9.8" font-weight="900" fill="#1e3a8a">SART</text>
+                </svg>`;
+            }
+
+            case 'equipos':
+            case 'plano':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <!-- Pizarra frontal sólida -->
+                    <rect x="10" y="6" width="28" height="7" rx="3" fill="${orange}"/>
+                    <line x1="16" y1="9.5" x2="32" y2="9.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Fila 1 de pupitres vivos -->
+                    <rect x="6" y="18" width="10" height="7.5" rx="2.5" fill="${orange}"/>
+                    <path d="M8.5 28 H13.5" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/>
+                    <rect x="19" y="18" width="10" height="7.5" rx="2.5" fill="${deepBlue}"/>
+                    <path d="M21.5 28 H26.5" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"/>
+                    <rect x="32" y="18" width="10" height="7.5" rx="2.5" fill="${orange}"/>
+                    <path d="M34.5 28 H39.5" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/>
+                    <!-- Fila 2 de pupitres vivos -->
+                    <rect x="6" y="32" width="10" height="7.5" rx="2.5" fill="${deepBlue}"/>
+                    <path d="M8.5 42 H13.5" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"/>
+                    <rect x="19" y="32" width="10" height="7.5" rx="2.5" fill="${orange}"/>
+                    <path d="M21.5 42 H26.5" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round"/>
+                    <rect x="32" y="32" width="10" height="7.5" rx="2.5" fill="${deepBlue}"/>
+                    <path d="M34.5 42 H39.5" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>`;
+
+            case 'formativas':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="8" y="6" width="28" height="36" rx="5.5" fill="${violet}"/>
+                    <rect x="13" y="12" width="18" height="5" rx="2" fill="#ddd6fe"/>
+                    <circle cx="15.5" cy="23.5" r="2.2" fill="#ffffff"/>
+                    <line x1="20.5" y1="23.5" x2="31" y2="23.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="15.5" cy="31" r="2.2" fill="#ffffff"/>
+                    <line x1="20.5" y1="31" x2="29" y2="31" stroke="#ddd6fe" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M30.5 36.5 L39 28 L42.5 31.5 L34 40 L29.5 41 Z" fill="${amber}" stroke="#ede9fe" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>`;
+
+            case 'rubricas':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="6" y="9" width="36" height="30" rx="5.5" fill="${teal}"/>
+                    <rect x="10" y="18" width="28" height="17" rx="2.5" fill="#ffffff"/>
+                    <line x1="19" y1="18" x2="19" y2="35" stroke="#99f6e4" stroke-width="2"/>
+                    <line x1="10" y1="26.5" x2="38" y2="26.5" stroke="#99f6e4" stroke-width="2"/>
+                    <line x1="12" y1="13.5" x2="26" y2="13.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="21.5" y="20.2" width="6.5" height="4" rx="1.2" fill="${teal}"/>
+                    <rect x="30" y="28.8" width="6" height="4" rx="1.2" fill="${amber}"/>
+                    <line x1="12.5" y1="22.2" x2="16.5" y2="22.2" stroke="${teal}" stroke-width="2.4" stroke-linecap="round"/>
+                    <line x1="12.5" y1="30.8" x2="16.5" y2="30.8" stroke="${teal}" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>`;
+
+            case 'horarios':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="6" y="10" width="32" height="30" rx="5.5" fill="${violet}"/>
+                    <line x1="15" y1="6" x2="15" y2="13" stroke="${violet}" stroke-width="3.4" stroke-linecap="round"/>
+                    <line x1="29" y1="6" x2="29" y2="13" stroke="${violet}" stroke-width="3.4" stroke-linecap="round"/>
+                    <rect x="10" y="19" width="24" height="17" rx="2.5" fill="#ffffff"/>
+                    <rect x="13" y="22" width="5" height="4.5" rx="1.2" fill="${violet}"/>
+                    <rect x="20" y="22" width="5" height="4.5" rx="1.2" fill="#c4b5fd"/>
+                    <rect x="13" y="29" width="5" height="4.5" rx="1.2" fill="#c4b5fd"/>
+                    <circle cx="35.5" cy="34.5" r="8.5" fill="${amber}" stroke="#ede9fe" stroke-width="2.2"/>
+                    <path d="M35.5 30.5 V34.5 L38.5 36.3" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`;
+
+            case 'centros':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <line x1="24" y1="4.5" x2="24" y2="11" stroke="${deepBlue}" stroke-width="2.6" stroke-linecap="round"/>
+                    <polygon points="24,4.5 33.5,7.5 24,10.5" fill="${coral}"/>
+                    <polygon points="24,10 6,20 42,20" fill="${deepBlue}"/>
+                    <rect x="10" y="20" width="28" height="21" rx="2" fill="${cyan}"/>
+                    <rect x="20" y="29" width="8" height="12" rx="1.5" fill="#ffffff"/>
+                    <rect x="13.5" y="23.5" width="4.5" height="4.5" rx="1" fill="#ffffff"/>
+                    <rect x="30" y="23.5" width="4.5" height="4.5" rx="1" fill="#ffffff"/>
+                    <line x1="6" y1="41" x2="42" y2="41" stroke="${deepBlue}" stroke-width="3" stroke-linecap="round"/>
+                </svg>`;
+
+            case 'pizarra':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <!-- Caballete / trípode Aula 360 -->
+                    <path d="M21 8.5 C21 6.8 22.3 5.5 24 5.5 C25.7 5.5 27 6.8 27 8.5 V10 H21 V8.5 Z" fill="${deepBlue}"/>
+                    <path d="M16.5 34.5 L12.5 43.5 M31.5 34.5 L35.5 43.5 M24 34.5 V42.5" stroke="${deepBlue}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="15" y1="39.5" x2="33" y2="39.5" stroke="${cyan}" stroke-width="2.4" stroke-linecap="round"/>
+                    <!-- Marco y lienzo de pizarra -->
+                    <rect x="6" y="10" width="36" height="23" rx="4" fill="#ffffff" stroke="${deepBlue}" stroke-width="2.8"/>
+                    <!-- Bandeja inferior + borrador -->
+                    <rect x="4.5" y="31" width="39" height="4.6" rx="2.3" fill="${teal}" stroke="${deepBlue}" stroke-width="1.8"/>
+                    <rect x="11" y="29.4" width="6.5" height="2.6" rx="1.1" fill="${amber}"/>
+                    <!-- Contenido original: gráfico educativo + líneas + marcador -->
+                    <rect x="10.5" y="14.2" width="11.5" height="12" rx="2.2" fill="#fff7ed" stroke="${orange}" stroke-width="2.2"/>
+                    <path d="M13.2 23.2 V20.2 M16.2 23.2 V17.8 M19.2 23.2 V19.2" stroke="${teal}" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="25.5" y1="15.8" x2="36.5" y2="15.8" stroke="${cyan}" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="25.5" y1="20.2" x2="34" y2="20.2" stroke="${cyan}" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="25.5" y1="24.6" x2="30.5" y2="24.6" stroke="${teal}" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Marcador diagonal -->
+                    <path d="M31.5 29.2 L38 22.7" stroke="${coral}" stroke-width="3.2" stroke-linecap="round"/>
+                    <circle cx="31.2" cy="29.5" r="1.4" fill="${coral}"/>
+                </svg>`;
+
+            case 'jornalizacion-hn':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <!-- Flecha circular azul-turquesa alrededor del reloj -->
+                    <path d="M37.5 27.5 A16 16 0 1 1 22 11.5" stroke="#22b8cf" stroke-width="4.2" stroke-linecap="round"/>
+                    <path d="M37.5 27.5 A16 16 0 1 1 22 11.5" stroke="#1e40af" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>
+                    <path d="M19.8 8.3 L25.8 11.5 L19.8 14.8 Z" fill="#38bdf8" stroke="#1e40af" stroke-width="1.3" stroke-linejoin="round"/>
+                    <!-- Esfera del reloj -->
+                    <circle cx="22.5" cy="27.5" r="11.2" fill="#fde2e4" stroke="#2563eb" stroke-width="1.8"/>
+                    <line x1="22.5" y1="18.6" x2="22.5" y2="20.2" stroke="#64748b" stroke-width="1.4" stroke-linecap="round"/>
+                    <line x1="22.5" y1="34.8" x2="22.5" y2="36.4" stroke="#64748b" stroke-width="1.4" stroke-linecap="round"/>
+                    <line x1="13.6" y1="27.5" x2="15.2" y2="27.5" stroke="#64748b" stroke-width="1.4" stroke-linecap="round"/>
+                    <line x1="29.8" y1="27.5" x2="31.4" y2="27.5" stroke="#64748b" stroke-width="1.4" stroke-linecap="round"/>
+                    <!-- Manecillas del reloj -->
+                    <line x1="22.5" y1="27.5" x2="22.5" y2="21.2" stroke="#1d4ed8" stroke-width="2.6" stroke-linecap="round"/>
+                    <line x1="22.5" y1="27.5" x2="17.2" y2="27.5" stroke="#1d4ed8" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="22.5" cy="27.5" r="2.2" fill="#fca5a5" stroke="#1d4ed8" stroke-width="1.5"/>
+                    <!-- Mini calendario superior derecho -->
+                    <rect x="27.5" y="8.5" width="16.5" height="14.5" rx="3" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.5"/>
+                    <path d="M27.5 11.5 C27.5 9.8 28.8 8.5 30.5 8.5 H41 C42.7 8.5 44 9.8 44 11.5 V13.2 H27.5 V11.5 Z" fill="#fca5a5" stroke="#1d4ed8" stroke-width="1.4"/>
+                    <!-- Argollas superiores -->
+                    <rect x="30.2" y="6.2" width="2.2" height="4.2" rx="1.1" fill="#e0f2fe" stroke="#1d4ed8" stroke-width="1.2"/>
+                    <rect x="34.7" y="6.2" width="2.2" height="4.2" rx="1.1" fill="#e0f2fe" stroke="#1d4ed8" stroke-width="1.2"/>
+                    <rect x="39.2" y="6.2" width="2.2" height="4.2" rx="1.1" fill="#e0f2fe" stroke="#1d4ed8" stroke-width="1.2"/>
+                    <!-- Cuadrícula de fechas (con un día resaltado en coral) -->
+                    <rect x="30.2" y="15.2" width="2.6" height="2.4" rx="0.6" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+                    <rect x="34.5" y="15.2" width="2.6" height="2.4" rx="0.6" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+                    <rect x="38.8" y="15.2" width="2.6" height="2.4" rx="0.6" fill="#fca5a5" stroke="#2563eb" stroke-width="1"/>
+                    <rect x="30.2" y="19" width="2.6" height="2.4" rx="0.6" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+                    <rect x="34.5" y="19" width="2.6" height="2.4" rx="0.6" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+                    <rect x="38.8" y="19" width="2.6" height="2.4" rx="0.6" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+                </svg>`;
+
+            case 'planificacion-hn':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="8" y="7" width="28" height="34" rx="5.5" fill="${deepBlue}"/>
+                    <rect x="13" y="13" width="18" height="3.2" rx="1.6" fill="#ffffff"/>
+                    <rect x="13" y="20" width="14" height="3" rx="1.5" fill="#93c5fd"/>
+                    <rect x="13" y="26.5" width="11" height="3" rx="1.5" fill="#5eead4"/>
+                    <circle cx="35" cy="34" r="8.5" fill="${teal}" stroke="#dbeafe" stroke-width="2.2"/>
+                    <path d="M35 29.2 L36.3 32.7 L39.8 34 L36.3 35.3 L35 38.8 L33.7 35.3 L30.2 34 L33.7 32.7 Z" fill="#fef08a"/>
+                </svg>`;
+
+            case 'enlace-familiar':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="6" y="8" width="32" height="24" rx="6" fill="${teal}"/>
+                    <path d="M12 32 L9 39 L19 32 Z" fill="${teal}"/>
+                    <line x1="13" y1="16" x2="31" y2="16" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                    <line x1="13" y1="22.5" x2="25" y2="22.5" stroke="#ccfbf1" stroke-width="2.8" stroke-linecap="round"/>
+                    <circle cx="35.5" cy="34.5" r="8.5" fill="${green}" stroke="#dcfce7" stroke-width="2.2"/>
+                    <path d="M31.8 34.8 L34.4 37.3 L39.2 32.2" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`;
+
+            default:
+                return this.getSaceIconSvg('notas', s);
+        }
+    },
+    getSidebarSaceGlyph(routeId, active = false, size = 18) {
+        const s = size + 2; // 20px para padres, 18px para hijos: permite que los 12 iconos de tarjetas luzcan idénticos y nítidos
+        // Paleta institucional SACE calibrada para fondo oscuro (#1A1D27)
+        const c1 = active ? '#34D399' : '#38BDF8'; // Turquesa SACE
+        const c2 = active ? '#FCD34D' : '#F59E0B'; // Ámbar SACE
+        const c3 = active ? '#FCA5A5' : '#F87171'; // Coral SACE
+        const c4 = active ? '#E2E8F0' : '#94A3B8'; // Pizarra soporte
+        const bg = '#1A1D27';
+
+        const wrap24 = (inner) => `<svg class="icon sace-nav-glyph" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" style="width:${s}px !important;height:${s}px !important;flex-shrink:0;">${inner}</svg>`;
+        const wrap64 = (inner) => `<svg class="icon sace-nav-glyph" width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" style="width:${s}px !important;height:${s}px !important;flex-shrink:0;">${inner}</svg>`;
+
+        switch (routeId) {
+            // ── CUENTA Y NÚCLEO OPERATIVO ──
+            case 'plan-pro':
+                return wrap24(`
+                    <path d="M3.5 18.5H20.5M4.5 15.5L3 7.5L8.5 11.5L12 5.5L15.5 11.5L21 7.5L19.5 15.5H4.5Z" stroke="${c2}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12.5" r="1.4" fill="${c1}"/>
+                `);
+
+            case 'panel':
+                // Centro de Control: Cuadrícula Bento de 4 módulos (Inicio)
+                return wrap24(`
+                    <rect x="3" y="3" width="7.5" height="7.5" rx="2" stroke="${c1}" stroke-width="2"/>
+                    <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" stroke="${c2}" stroke-width="2"/>
+                    <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" stroke="${c2}" stroke-width="2"/>
+                    <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" stroke="${c1}" stroke-width="2"/>
+                `);
+
+            // ══════════════════════════════════════════════════════════════════
+            // LOS 12 MÓDULOS DE TARJETAS: MISMA FUNCIÓN = MISMO ICONO (1:1)
+            // ══════════════════════════════════════════════════════════════════
+
+            // 1. ASISTENCIA (1:1 con tarjeta Asistencia: portapapeles turquesa + estudiante en capas + check ámbar)
+            case 'asistencia':
+            case 'rpt-asistencia_mensual':
+                return this.getSaceIconSvg('asistencia', size);
+
+            // 2. CONDUCTA (1:1 con tarjeta Conducta y encabezado del módulo)
+            case 'conducta':
+            case 'reporte-conducta':
+                return this.getSaceIconSvg('conducta', size);
+
+            // 3. CUADRO CONTROLADOR (1:1 con tarjeta Cuadro Controlador 'notas': casillas tricolor + líneas)
+            case 'cuadro':
+            case 'rpt-cuadro_controlador':
+                return wrap64(`
+                    <rect x="9" y="8" width="13" height="13" rx="2" stroke="${c1}" stroke-width="3.8" fill="none"/>
+                    <line x1="28" y1="12" x2="55" y2="12" stroke="${c4}" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="28" y1="18" x2="46" y2="18" stroke="${c4}" stroke-width="3.2" stroke-linecap="round"/>
+                    <rect x="9" y="25.5" width="13" height="13" rx="2" stroke="${c2}" stroke-width="3.8" fill="none"/>
+                    <line x1="28" y1="29.5" x2="55" y2="29.5" stroke="${c4}" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="28" y1="35.5" x2="43" y2="35.5" stroke="${c4}" stroke-width="3.2" stroke-linecap="round"/>
+                    <rect x="9" y="43" width="13" height="13" rx="2" stroke="${c3}" stroke-width="3.8" fill="none"/>
+                    <line x1="28" y1="47" x2="55" y2="47" stroke="${c4}" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="28" y1="53" x2="49" y2="53" stroke="${c4}" stroke-width="3.2" stroke-linecap="round"/>
+                `);
+
+            // 4. DIMENSIONES (1:1 con tarjeta Dimensiones 'rubricas': matriz con divisor izquierdo y 3 bloques tricolor escalonados)
+            case 'evaluacion':
+                return wrap64(`
+                    <rect x="7" y="9" width="50" height="46" rx="4" stroke="${c4}" stroke-width="3.6" fill="${bg}"/>
+                    <line x1="7" y1="20" x2="57" y2="20" stroke="${c4}" stroke-width="3"/>
+                    <line x1="21" y1="9" x2="21" y2="55" stroke="${c4}" stroke-width="3"/>
+                    <rect x="25" y="24" width="9" height="7" rx="1.5" fill="${c1}"/>
+                    <rect x="36" y="34" width="9" height="7" rx="1.5" fill="${c2}"/>
+                    <rect x="46" y="44" width="7" height="7" rx="1.5" fill="${c3}"/>
+                    <line x1="11" y1="27.5" x2="17" y2="27.5" stroke="${c4}" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="11" y1="37.5" x2="17" y2="37.5" stroke="${c4}" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="11" y1="47.5" x2="17" y2="47.5" stroke="${c4}" stroke-width="3.2" stroke-linecap="round"/>
+                `);
+
+            // 5. MÓDULO SACE (reconstrucción vectorial propia de casita SACE con gráfica tricolor)
+            case 'sace':
+                return this.getSaceIconSvg('sace_macro', size);
+
+            // 6. PRUEBAS FORMATIVAS (1:1 con tarjeta Pruebas 'formativas': cuadernillo con barra ámbar, 3 puntos tricolor y lápiz diagonal)
+            case 'pruebas-formativas':
+            case 'rpt-tabulacion_formativas':
+                return wrap64(`
+                    <rect x="11" y="7" width="36" height="49" rx="3.5" stroke="${c1}" stroke-width="3.8" fill="${bg}"/>
+                    <rect x="17" y="13" width="24" height="7" rx="2" fill="${c2}"/>
+                    <circle cx="20" cy="28" r="3" fill="${c1}"/>
+                    <line x1="27" y1="28" x2="41" y2="28" stroke="${c4}" stroke-width="3.4" stroke-linecap="round"/>
+                    <circle cx="20" cy="36.5" r="3" fill="${c3}"/>
+                    <line x1="27" y1="36.5" x2="41" y2="36.5" stroke="${c4}" stroke-width="3.4" stroke-linecap="round"/>
+                    <circle cx="20" cy="45" r="3" fill="${c2}"/>
+                    <line x1="27" y1="45" x2="36" y2="45" stroke="${c4}" stroke-width="3.4" stroke-linecap="round"/>
+                    <path d="M43 45 L54 34 L58 38 L47 49 L42 50 Z" fill="${c1}"/>
+                `);
+
+            // 7. PLANO DE CLASE / EQUIPOS DE TRABAJO (1:1 con tarjeta Plano de Clase 'equipos': pizarra ámbar + cuadrícula 3x2 de pupitres)
+            case 'equipos-trabajo':
+                return wrap64(`
+                    <rect x="15" y="7" width="34" height="7.5" rx="2" fill="${c2}"/>
+                    <rect x="8" y="20" width="13" height="13" rx="2.5" stroke="${c1}" stroke-width="3.4" fill="${bg}"/>
+                    <circle cx="14.5" cy="26.5" r="3" fill="${c1}"/>
+                    <rect x="25.5" y="20" width="13" height="13" rx="2.5" stroke="${c2}" stroke-width="3.4" fill="${bg}"/>
+                    <circle cx="32" cy="26.5" r="3" fill="${c2}"/>
+                    <rect x="43" y="20" width="13" height="13" rx="2.5" stroke="${c1}" stroke-width="3.4" fill="${bg}"/>
+                    <circle cx="49.5" cy="26.5" r="3" fill="${c1}"/>
+                    <rect x="8" y="38" width="13" height="13" rx="2.5" stroke="${c4}" stroke-width="3.4" fill="${bg}"/>
+                    <circle cx="14.5" cy="44.5" r="3" fill="${c4}"/>
+                    <rect x="25.5" y="38" width="13" height="13" rx="2.5" stroke="${c1}" stroke-width="3.4" fill="${bg}"/>
+                    <circle cx="32" cy="44.5" r="3" fill="${c1}"/>
+                    <rect x="43" y="38" width="13" height="13" rx="2.5" stroke="${c3}" stroke-width="3.4" fill="${bg}"/>
+                    <circle cx="49.5" cy="44.5" r="3" fill="${c3}"/>
+                `);
+
+            // 8. MIS CURSOS / CENTROS EDUCATIVOS (1:1 con tarjeta Centros Educativos 'centros': edificio escolar con bandera coral)
+            // 8. MIS CURSOS (libro abierto con 4 áreas: Español, Matemáticas, Sociales, Naturales)
+            case 'cursos':
+                return wrap64(`
+                    <circle cx="14" cy="26" r="8.5" fill="${c3}"/>
+                    <path d="M11.5 29 L14 22 L16.5 29 M12.2 27 H15.8" stroke="${bg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="25.5" cy="13" r="8.5" fill="${c1}"/>
+                    <path d="M22.5 13 H28.5 M25.5 10 V16" stroke="${bg}" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="39" cy="13" r="8.5" fill="${c2}"/>
+                    <circle cx="39" cy="13" r="4.6" stroke="${bg}" stroke-width="1.8"/>
+                    <circle cx="50" cy="26" r="8.5" fill="#10b981"/>
+                    <path d="M46.5 29 C46.5 24.5 49.5 22 53.2 22.2 C53.4 26 50.8 29 46.5 29 Z" stroke="${bg}" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M10 49 L32 54 L54 49 L57 44 L32 48.5 L7 44 Z" fill="${c1}"/>
+                    <path d="M13 42 C20 39 27 40.5 32 45 C37 40.5 44 39 51 42 L48.5 49 C42 46.5 36.5 47.5 32 51 C27.5 47.5 22 46.5 15.5 49 Z" fill="${bg}" stroke="${c4}" stroke-width="2.4" stroke-linejoin="round"/>
+                `);
+
+            // 9. MATRÍCULA / CONTROL DE MATRÍCULA (1:1 con tarjeta Matrícula 'alumno': dos graduados con birrete ámbar y turquesa)
+            case 'estudiantes':
+            case 'rpt-ficha_estudiante':
+                return wrap64(`
+                    <polygon points="44,11 58,16.5 44,22 30,16.5" fill="${c1}"/>
+                    <circle cx="44" cy="27" r="6" fill="${c1}"/>
+                    <path d="M34 43 C34 35.5, 54 35.5, 54 43 Z" fill="${c1}"/>
+                    <polygon points="22,20 37,26 22,32 7,26" fill="${c2}"/>
+                    <circle cx="22" cy="37" r="6.5" fill="${c2}"/>
+                    <path d="M11 54 C11 45, 33 45, 33 54 Z" fill="${c2}"/>
+                `);
+
+            // 10. HORARIOS / HORARIO (1:1 con tarjeta Horarios 'horarios': calendario con bloques y reloj superpuesto)
+            case 'horario':
+                return wrap64(`
+                    <rect x="8" y="13" width="42" height="39" rx="3.5" stroke="${c1}" stroke-width="3.6" fill="${bg}"/>
+                    <rect x="8" y="13" width="42" height="10" rx="2" fill="${c1}"/>
+                    <line x1="19" y1="8" x2="19" y2="16" stroke="${c2}" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="39" y1="8" x2="39" y2="16" stroke="${c2}" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="15" y="28" width="8" height="6.5" rx="1.2" fill="${c2}"/>
+                    <rect x="26" y="28" width="8" height="6.5" rx="1.2" fill="${c1}"/>
+                    <rect x="15" y="38" width="8" height="6.5" rx="1.2" fill="${c1}"/>
+                    <circle cx="47" cy="45" r="11" fill="${bg}" stroke="${c2}" stroke-width="3.6"/>
+                    <path d="M47 39.5 V45 L51 47.5" stroke="${c1}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                `);
+
+            // 11. REPORTES (1:1 con tarjeta Reportes 'descargas': globo terráqueo + laptop + flecha ámbar de descarga)
+            case 'reportes':
+            case 'reportes-menu':
+                return wrap64(`
+                    <circle cx="23" cy="26" r="14" fill="${c1}"/>
+                    <path d="M14 19 C18 21, 22 17, 27 20 C30 22, 32 27, 28 32 C24 35, 17 34, 13 30 Z" fill="${bg}" opacity="0.65"/>
+                    <rect x="25" y="29" width="27" height="17" rx="2.2" fill="${bg}" stroke="${c4}" stroke-width="3.4"/>
+                    <path d="M20 46 H57 L54 51 H23 Z" fill="${c4}"/>
+                    <line x1="30" y1="37" x2="47" y2="37" stroke="${c4}" stroke-width="2.8" stroke-linecap="round"/>
+                    <line x1="30" y1="41.5" x2="43" y2="41.5" stroke="${c4}" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M41 14 V28 M41 28 L35.5 22.5 M41 28 L46.5 22.5" stroke="${c2}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+                `);
+
+            // 12. ESTADÍSTICAS (1:1 con tarjeta Estadísticas 'estadisticas': 4 paneles analíticos)
+            case 'estadistica-condensado':
+                return wrap64(`
+                    <rect x="6" y="7" width="23" height="22" rx="2.5" stroke="${c4}" stroke-width="3.2" fill="${bg}"/>
+                    <circle cx="17.5" cy="18" r="5.5" stroke="${c1}" stroke-width="3.2" fill="none"/>
+                    <rect x="35" y="7" width="23" height="22" rx="2.5" stroke="${c4}" stroke-width="3.2" fill="${bg}"/>
+                    <circle cx="46.5" cy="18" r="5" stroke="${c3}" stroke-width="3.2" stroke-dasharray="3 2" fill="none"/>
+                    <rect x="6" y="35" width="23" height="22" rx="2.5" stroke="${c4}" stroke-width="3.2" fill="${bg}"/>
+                    <line x1="11" y1="43" x2="24" y2="43" stroke="${c2}" stroke-width="3.6" stroke-linecap="round"/>
+                    <line x1="11" y1="49" x2="20" y2="49" stroke="${c2}" stroke-width="3.6" stroke-linecap="round"/>
+                    <rect x="35" y="35" width="23" height="22" rx="2.5" stroke="${c4}" stroke-width="3.2" fill="${bg}"/>
+                    <path d="M40 50 A6.5 6.5 0 0 1 53 50" stroke="${c1}" stroke-width="3.2" fill="none"/>
+                `);
+
+            // ══════════════════════════════════════════════════════════════════
+            // CATEGORÍAS PADRES Y SUB-MÓDULOS COMPLEMENTARIOS (SIN DUPLICADOS)
+            // ══════════════════════════════════════════════════════════════════
+
+            case 'personalidad-menu':
+                // Categoría Padre Personalidad: Corazón socioemocional con check
+                return wrap24(`
+                    <path d="M12 20.2C12 20.2 3.5 14.8 3.5 8.6C3.5 5.8 5.7 3.8 8.3 3.8C10 3.8 11.3 4.7 12 5.9C12.7 4.7 14 3.8 15.7 3.8C18.3 3.8 20.5 5.8 20.5 8.6C20.5 14.8 12 20.2 12 20.2Z" stroke="${c2}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M8.5 11.5L11 14L15.8 9.2" stroke="${c1}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                `);
+
+            case 'evaluacion-menu':
+                // Categoría Padre Evaluación: Escudo de verificación académica
+                return wrap24(`
+                    <path d="M12 2.8L19.5 6V11.8C19.5 16.6 16.3 20.3 12 21.5C7.7 20.3 4.5 16.6 4.5 11.8V6L12 2.8Z" stroke="${c1}" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M8.8 12.2L11.1 14.5L15.6 9.8" stroke="${c2}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                `);
+
+            case 'cuadro1':
+            case 'rpt-tabulacion_mensual':
+                // Sub-módulo Cuadro #1: Tabla oficial con barra superior ámbar
+                return wrap24(`
+                    <rect x="3" y="3.5" width="18" height="17" rx="2" stroke="${c1}" stroke-width="2"/>
+                    <path d="M3 8.5H21" stroke="${c2}" stroke-width="2.2"/>
+                    <line x1="9.5" y1="8.5" x2="9.5" y2="20.5" stroke="${c1}" stroke-width="1.8"/>
+                    <line x1="15.5" y1="8.5" x2="15.5" y2="20.5" stroke="${c1}" stroke-width="1.8"/>
+                    <line x1="3" y1="14.5" x2="21" y2="14.5" stroke="${c1}" stroke-width="1.8"/>
+                `);
+
+            case 'pruebas-diagnosticas':
+                // Sub-módulo Diagnósticas: Lupa con pulso diagnóstico
+                return wrap24(`
+                    <circle cx="10.5" cy="10.5" r="7" stroke="${c1}" stroke-width="2"/>
+                    <path d="M6.5 10.5H8.5L9.8 7.5L11.5 13.5L12.8 10.5H14.5" stroke="${c2}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="15.8" y1="15.8" x2="21" y2="21" stroke="${c2}" stroke-width="2.4" stroke-linecap="round"/>
+                `);
+
+            case 'clase-menu':
+                // Categoría Padre Gestión de Clase: Pizarrón docente sobre caballete
+                return wrap24(`
+                    <rect x="3" y="3.5" width="18" height="12" rx="2" stroke="${c1}" stroke-width="2"/>
+                    <line x1="7" y1="8" x2="13" y2="8" stroke="${c2}" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="7" y1="11.5" x2="17" y2="11.5" stroke="${c4}" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M8.5 15.5L6 21M15.5 15.5L18 21M12 15.5V20" stroke="${c2}" stroke-width="2" stroke-linecap="round"/>
+                `);
+
+            case 'agenda':
+            case 'parte-mensual':
+                // Sub-módulo Agenda Escolar: Libreta con separador ámbar (distinta de Horario)
+                return wrap24(`
+                    <rect x="5" y="3" width="15" height="18" rx="2" stroke="${c1}" stroke-width="2"/>
+                    <line x1="3" y1="7" x2="6" y2="7" stroke="${c2}" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="3" y1="12" x2="6" y2="12" stroke="${c2}" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="3" y1="17" x2="6" y2="17" stroke="${c2}" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M14 3V9.5L16 8L18 9.5V3" fill="${c2}"/>
+                    <line x1="9" y1="14" x2="16" y2="14" stroke="${c4}" stroke-width="1.9" stroke-linecap="round"/>
+                `);
+
+            case 'horario-aseo':
+                // Sub-módulo Rol de Aseo: Gota de limpieza con check
+                return wrap24(`
+                    <path d="M12 3C12 3 5.5 10.2 5.5 14.8C5.5 18.4 8.4 21.2 12 21.2C15.6 21.2 18.5 18.4 18.5 14.8C18.5 10.2 12 3 12 3Z" stroke="${c1}" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M9.2 15L11.2 17L15.2 12.8" stroke="${c2}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                `);
+
+            case 'organizacion-grado':
+                // Sub-módulo Organización de Grado: Organigrama de directiva
+                return wrap24(`
+                    <rect x="8.5" y="2.5" width="7" height="5" rx="1.3" fill="${c2}"/>
+                    <path d="M12 7.5V12M6 12H18M6 12V15M18 12V15" stroke="${c4}" stroke-width="1.9" stroke-linecap="round"/>
+                    <rect x="2.5" y="15" width="7" height="5.5" rx="1.3" stroke="${c1}" stroke-width="2"/>
+                    <rect x="14.5" y="15" width="7" height="5.5" rx="1.3" stroke="${c1}" stroke-width="2"/>
+                `);
+
+            case 'libreria-todas':
+            case 'bitacora':
+                // Sub-módulo Librería Digital: Libro abierto bicolor
+                return wrap24(`
+                    <path d="M12 5.5C10.2 4.2 7.2 3.8 3.5 4.5V18.5C7.2 17.8 10.2 18.2 12 19.5M12 5.5C13.8 4.2 16.8 3.8 20.5 4.5V18.5C16.8 17.8 13.8 18.2 12 19.5M12 5.5V19.5" stroke="${c1}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 4.3V10.5L17.8 9.2L19.5 10.5V4.5" fill="${c2}"/>
+                `);
+
+            case 'pizarra':
+                // Sub-módulo Pizarra Digital: Caballete con lienzo y trazo
+                return wrap24(`
+                    <rect x="3" y="4.5" width="18" height="12" rx="2" stroke="${c1}" stroke-width="2"/>
+                    <line x1="2" y1="16.5" x2="22" y2="16.5" stroke="${c2}" stroke-width="2.1" stroke-linecap="round"/>
+                    <path d="M8.5 16.5L6.5 21M15.5 16.5L17.5 21M12 16.5V20.5" stroke="${c4}" stroke-width="1.9" stroke-linecap="round"/>
+                    <rect x="5.8" y="7.5" width="5" height="5.5" rx="1" stroke="${c2}" stroke-width="1.7"/>
+                    <path d="M13.5 8.5H18M13.5 11.5H17" stroke="${c1}" stroke-width="1.8" stroke-linecap="round"/>
+                `);
+
+            case 'cursos-menu':
+                // Categoría Padre Cursos y Matrícula: Portafolio académico con birrete (no duplica ni Mis Cursos ni Control de Matrícula)
+                return wrap24(`
+                    <rect x="3" y="7" width="18" height="13" rx="2" stroke="${c1}" stroke-width="2"/>
+                    <path d="M8.5 7V5C8.5 4.2 9.2 3.5 10 3.5H14C14.8 3.5 15.5 4.2 15.5 5V7" stroke="${c2}" stroke-width="2"/>
+                    <line x1="3" y1="12.5" x2="21" y2="12.5" stroke="${c4}" stroke-width="1.8"/>
+                    <rect x="10.5" y="11" width="3" height="3" rx="0.6" fill="${c2}"/>
+                `);
+
+            case 'rpt-acta_final':
+            case 'rpt-reporte_parcial_detallado':
+                return wrap24(`
+                    <path d="M5 3.5H16.5L19.5 6.5V20.5H5V3.5Z" stroke="${c1}" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="12.2" cy="11.5" r="3" stroke="${c2}" stroke-width="2"/>
+                    <path d="M10.8 14.2L10 18.2L12.2 17L14.4 18.2L13.6 14.2" stroke="${c2}" stroke-width="1.7" stroke-linejoin="round"/>
+                `);
+
+            case 'sart':
+            case 'rpt-informe_sart':
+                return this.getSaceIconSvg('sart', size);
+
+            case 'rpt-estudiantes_riesgo':
+                return wrap24(`
+                    <path d="M12 3.5L21 19.5H3L12 3.5Z" stroke="${c2}" stroke-width="2" stroke-linejoin="round"/>
+                    <line x1="12" y1="9.5" x2="12" y2="14" stroke="${c3}" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="12" cy="17" r="1.2" fill="${c3}"/>
+                `);
+
+            case 'onboarding':
+                return wrap24(`
+                    <circle cx="12" cy="12" r="9" stroke="${c1}" stroke-width="2"/>
+                    <polygon points="16,8 13.5,13.5 8,16 10.5,10.5" fill="${c2}"/>
+                `);
+
+            case 'banco-rubricas':
+                return wrap24(`
+                    <path d="M3 6.5C3 5.4 3.9 4.5 5 4.5H9.5L11.5 7H19C20.1 7 21 7.9 21 9V18.5C21 19.6 20.1 20.5 19 20.5H5C3.9 20.5 3 19.6 3 18.5V6.5Z" stroke="${c1}" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M9.2 13.8L11.2 15.8L15.2 11.5" stroke="${c2}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                `);
+
+            case 'respaldo':
+                return wrap24(`
+                    <path d="M7 18.5H17.5C19.7 18.5 21.5 16.8 21.5 14.6C21.5 12.6 19.9 10.9 18 10.7C17.4 7.2 14.4 4.5 10.8 4.5C6.8 4.5 3.5 7.8 3.5 11.8C3.5 12.2 3.5 12.6 3.6 13" stroke="${c1}" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 11.5V19.5M12 11.5L9.2 14.3M12 11.5L14.8 14.3" stroke="${c2}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                `);
+
+            case 'redes-sociales':
+                return wrap24(`
+                    <circle cx="6" cy="12" r="2.8" stroke="${c1}" stroke-width="2"/>
+                    <circle cx="17.5" cy="6" r="2.8" stroke="${c2}" stroke-width="2"/>
+                    <circle cx="17.5" cy="18" r="2.8" stroke="${c1}" stroke-width="2"/>
+                    <line x1="8.6" y1="10.7" x2="14.9" y2="7.3" stroke="${c4}" stroke-width="1.9"/>
+                    <line x1="8.6" y1="13.3" x2="14.9" y2="16.7" stroke="${c4}" stroke-width="1.9"/>
+                `);
+
+            case 'config':
+                return wrap24(`
+                    <line x1="4" y1="7" x2="20" y2="7" stroke="${c1}" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="9" cy="7" r="2.5" fill="${bg}" stroke="${c2}" stroke-width="2"/>
+                    <line x1="4" y1="12.5" x2="20" y2="12.5" stroke="${c1}" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="15.5" cy="12.5" r="2.5" fill="${bg}" stroke="${c2}" stroke-width="2"/>
+                    <line x1="4" y1="18" x2="20" y2="18" stroke="${c1}" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="10.5" cy="18" r="2.5" fill="${bg}" stroke="${c2}" stroke-width="2"/>
+                `);
+
+            default:
+                return '';
+        }
+    },
     getModuleIconHtml(routeId, active = false, size = 15) {
-        if (routeId === 'conducta') return this.getStarGavelSvg(active);
+        const saceGlyph = this.getSidebarSaceGlyph(routeId, active, size);
+        if (saceGlyph) return saceGlyph;
         const map = {
             panel: { icon: 'layout-dashboard', color: '#38bdf8' },
-            asistencia: { icon: 'user-check', color: '#10b981' },
-            cuadro: { icon: 'sheet', color: '#06b6d4' },
-            agenda: { icon: 'calendar', color: '#0284c7' },
-            evaluacion: { icon: 'pie-chart', color: '#a855f7' },
-            cuadro1: { icon: 'table', color: '#10b981' },
-            sace: { icon: 'server', color: '#0ea5e9' },
-            'pruebas-formativas': { icon: 'file-text', color: '#3b82f6' },
-            'equipos-trabajo': { icon: 'users', color: '#14b8a6' },
-            cursos: { icon: 'book-open', color: '#818cf8' },
-            estudiantes: { icon: 'users', color: '#38bdf8' },
-            reportes: { icon: 'file-bar-chart', color: '#f43f5e' },
-            'banco-rubricas': { icon: 'folder-check', color: '#06b6d4' }
+            asistencia: { icon: 'user-check', color: '#38bdf8' },
+            cuadro: { icon: 'sheet', color: '#38bdf8' },
+            agenda: { icon: 'calendar', color: '#f59e0b' },
+            evaluacion: { icon: 'pie-chart', color: '#38bdf8' },
+            cuadro1: { icon: 'table', color: '#38bdf8' },
+            sace: { icon: 'server', color: '#38bdf8' },
+            'pruebas-formativas': { icon: 'file-text', color: '#f59e0b' },
+            'equipos-trabajo': { icon: 'users', color: '#38bdf8' },
+            cursos: { icon: 'book-open', color: '#38bdf8' },
+            estudiantes: { icon: 'users', color: '#f59e0b' },
+            reportes: { icon: 'file-bar-chart', color: '#f59e0b' },
+            'banco-rubricas': { icon: 'folder-check', color: '#38bdf8' }
         };
         const m = map[routeId];
         if (!m) return '';
@@ -942,6 +1711,7 @@ const UI = {
                     },
                     { id: 'evaluacion-menu', icon: 'clipboard-check', label: 'Evaluación', color: '#f59e0b', locked: !course,
                         subItems: [
+                            { id: 'evaluacion-hn', label: 'Evaluación HN', icon: 'clipboard-check', color: '#0f766e' },
                             { id: 'cuadro', label: 'Cuadro Controlador', icon: 'sheet', color: '#06b6d4' },
                             { id: 'evaluacion', label: 'Dimensiones', icon: 'pie-chart', color: '#a855f7' },
                             { id: 'cuadro1', label: 'Cuadro #1', icon: 'table', color: '#10b981' },
@@ -954,9 +1724,14 @@ const UI = {
                         subItems: [
                             { id: 'agenda', label: 'Agenda Escolar', icon: 'calendar', color: '#0284c7' },
                             { id: 'equipos-trabajo', label: 'Equipos de Trabajo', icon: 'users', color: '#14b8a6' },
-                            { id: 'horario-aseo', label: 'Rol de Aseo', icon: 'sparkles', color: '#06b6d4' },
+                            { id: 'horario-aseo', label: 'Rol de Aseo', icon: 'calendar-check', color: '#06b6d4' },
                             { id: 'organizacion-grado', label: 'Organización de Grado', icon: 'shield-check', color: '#8b5cf6' },
-                            { id: 'libreria-todas', label: 'Librería Digital', icon: 'book-open', color: '#8b5cf6' }
+                            { id: 'libreria-todas', label: 'Librería Digital', icon: 'book-open', color: '#8b5cf6' },
+                            { id: 'pizarra', label: 'Pizarra Digital', icon: 'pen-tool', color: '#008ca8' },
+                            { id: 'jornalizacion-hn', label: 'Jornalización HN', icon: 'calendar-range', color: '#0284c7' },
+                            { id: 'planificacion-hn', label: 'Planificación HN', icon: 'sparkles', color: '#0b4fa3' },
+                            { id: 'evaluacion-hn', label: 'Evaluación HN', icon: 'clipboard-check', color: '#0f766e' },
+                            { id: 'enlace-familiar', label: 'Enlace Familiar', icon: 'message-square-heart', color: '#10b981' }
                         ]
                     }
                 ]
@@ -972,14 +1747,14 @@ const UI = {
                         ]
                     },
                     { id: 'reportes', icon: 'file-bar-chart', label: 'Reportes y Estadísticas', color: '#f43f5e', locked: !course },
-                    { id: 'sart', icon: 'alert-triangle', label: 'Alertas SART', color: '#ef4444', locked: !course },
+                    { id: 'sart', icon: 'alert-triangle', label: 'SART', color: '#ef4444', locked: !course },
                     { id: 'bitacora', icon: 'book', label: 'Bitácora', color: '#10b981', locked: !course }
                 ]
             },
             {
                 label: 'SISTEMA Y HERRAMIENTAS',
                 items: [
-                    { id: 'onboarding', icon: 'sparkles', label: 'Asistente de Inicio', color: '#10b981', locked: false },
+                    { id: 'onboarding', icon: 'compass', label: 'Asistente de Inicio', color: '#10b981', locked: false },
                     { id: 'banco-rubricas', icon: 'folder-check', label: 'Banco de Rúbricas', color: '#06b6d4', locked: false },
                     { id: 'respaldo', icon: 'database-backup', label: 'Respaldo de Datos', color: '#c084fc', locked: false },
                     { id: 'redes-sociales', icon: 'share-2', label: 'Redes Sociales', color: '#ec4899', locked: false },
@@ -1012,11 +1787,14 @@ const UI = {
         }
 
         let html = '';
+        // En móvil (<= 640px) estas 4 áreas ya viven en la barra inferior; se ocultan en el cajón lateral para no duplicar puertas
+        const mobileBottomNavIds = new Set(['personalidad-menu', 'evaluacion-menu', 'clase-menu', 'cursos-menu']);
 
         groups.forEach((g, gIndex) => {
             html += `<div class="nav-group-label">${g.label}</div>`;
 
             g.items.forEach(i => {
+                const isMobileBottomManaged = mobileBottomNavIds.has(i.id);
                 const isLibreriaRoute = Router.current.startsWith('libreria-') && i.id === 'libreria-todas';
                 const isSubActive = i.subItems ? i.subItems.some(sub => {
                     if (sub.reportId) {
@@ -1026,9 +1804,14 @@ const UI = {
                 }) || Router.current === i.id || (i.id === 'reportes-menu' && Router.current === 'reportes') : false;
                 const isActive = Router.current === i.id || isLibreriaRoute || isSubActive;
 
-                const iconHtml = i.imgIcon
-                    ? `<img src="${i.imgIcon}" class="icon" style="width:18px;height:18px;border-radius:4px;object-fit:cover; filter: ${isActive ? 'none' : 'grayscale(100%) opacity(0.8)'};">`
-                    : `<i data-lucide="${i.icon}" class="icon" style="color: ${isActive ? '#ffffff' : i.color}"></i>`;
+                const accent = i.color || '#38bdf8';
+                const saceParentGlyph = this.getSidebarSaceGlyph(i.id, isActive, 18);
+                const rawIconHtml = saceParentGlyph
+                    ? saceParentGlyph
+                    : (i.imgIcon
+                        ? `<img src="${i.imgIcon}" class="icon" style="width:18px;height:18px;border-radius:4px;object-fit:cover; filter: ${isActive ? 'none' : 'grayscale(100%) opacity(0.85)'};">`
+                        : `<i data-lucide="${i.icon}" class="icon" style="color: ${isActive ? '#ffffff' : accent}"></i>`);
+                const iconHtml = `<span class="sb-icon-chip${isActive ? ' is-active' : ''}">${rawIconHtml}</span>`;
 
                 if (i.subItems) {
                     const curRoute = Router.current || 'panel';
@@ -1046,58 +1829,33 @@ const UI = {
                     }
 
                     html += `
-                            <div class="sidebar-submenu-wrapper w-full relative" data-group-id="${i.id}">
+                            <div class="sidebar-submenu-wrapper w-full relative${isMobileBottomManaged ? ' sb-mobile-hide' : ''}" data-group-id="${i.id}">
                                 <button onclick="UI.toggleSubmenu(this, event)" 
                                     data-tooltip="${i.label}"
                                     data-label="${i.label}"
                                     title="${i.label}"
+                                    aria-expanded="${isOpen ? 'true' : 'false'}"
+                                    style="--sb-accent: ${accent};"
                                     class="gdhn-nav-item submenu-parent-btn ${isActive ? 'active' : ''} ${isSubActive ? 'active-route' : ''} ${isOpen ? 'open' : ''} ${i.locked ? 'disabled' : ''} flex justify-between items-center w-full">
                                     <div class="flex items-center gap-[10px] submenu-parent-icon-wrap">
                                         ${iconHtml}
                                         <span class="label">${i.label}</span>
                                     </div>
-                                    <i data-lucide="chevron-down" class="w-4 h-4 opacity-60 submenu-chevron" style="margin-left:auto; transition:transform 0.25s ease; ${isOpen ? 'transform:rotate(180deg);' : ''}"></i>
+                                    <i data-lucide="chevron-down" class="w-4 h-4 opacity-70 submenu-chevron" style="margin-left:auto; transition:transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); ${isOpen ? 'transform:rotate(180deg);' : ''}"></i>
                                 </button>
                                 <div class="sidebar-submenu-items ${isOpen ? 'open' : ''}" style="${isOpen ? 'display:flex !important;' : 'display:none !important;'}">
                                      ${i.subItems.map(sub => {
                         const subActive = sub.reportId
                             ? ((Router.current === 'reportes' || Router.current === sub.id) && typeof Views !== 'undefined' && Views.Reportes && Views.Reportes._state.selectedReport === sub.reportId)
                             : (Router.current === sub.id);
-                        const subColor = sub.color || '#94a3b8';
-                        const subIconHtml = sub.customIcon === 'stargavel'
-                            ? `<span class="custom-gavel-icon-wrap" style="display:inline-flex; align-items:center; justify-content:center; gap:2px; vertical-align:middle; line-height:1; flex-shrink:0;">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" style="width:14px !important; height:14px !important; min-width:14px !important; flex-shrink:0;">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="none" stroke="${subActive ? '#ffffff' : '#10b981'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
-                                <svg viewBox="8 5 104 75" width="20" height="20" fill="none" style="width:20px !important; height:20px !important; min-width:20px !important; flex-shrink:0; overflow:visible;">
-
-                                    <path d="M 16 75 L 68 75 C 68 67, 63 63, 56 63 L 28 63 C 21 63, 16 67, 16 75 Z" fill="none" stroke="${subActive ? '#ffffff' : '#f59e0b'}" stroke-width="5.5" stroke-linejoin="round"/>
-
-                                    <rect x="23" y="57.5" width="38" height="5.5" rx="2" fill="none" stroke="${subActive ? '#ffffff' : '#f59e0b'}" stroke-width="5"/>
-                                    <g transform="translate(46, 36) rotate(24)" stroke="${subActive ? '#ffffff' : '#f59e0b'}">
-                                        <path d="M 12 -4 L 68 -5.5 C 73 -5.5, 76 -3, 76 0 C 76 3, 73 5.5, 68 5.5 L 12 4" fill="none" stroke-width="5.5" stroke-linejoin="round"/>
-                                        <rect x="-12" y="-17" width="24" height="34" rx="2" fill="none" stroke-width="5.5"/>
-                                        <rect x="-15.5" y="-23" width="31" height="6" rx="3" fill="none" stroke-width="5.5"/>
-                                        <rect x="-15.5" y="17" width="31" height="6" rx="3" fill="none" stroke-width="5.5"/>
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                    </g>
-                                </svg>
-                               </span>`
+                        const subColor = sub.color || '#38bdf8';
+                        const saceSubGlyph = this.getSidebarSaceGlyph(sub.id, subActive, 16);
+                        const rawSubIconHtml = saceSubGlyph
+                            ? saceSubGlyph
                             : (sub.icon 
                                 ? `<i data-lucide="${sub.icon}" style="width:15px;height:15px;color:${subActive ? '#ffffff' : subColor};" class="icon"></i>`
                                 : `<div style="width:6px;height:6px;border-radius:50%;background:${subActive ? '#ffffff' : subColor};margin:0 auto;"></div>`);
+                        const subIconHtml = `<span class="sb-icon-chip is-sub${subActive ? ' is-active' : ''}">${rawSubIconHtml}</span>`;
                         const clickAction = sub.reportId
                             ? `window.autoCloseSidebar(); Views.Reportes.selectReport('${sub.reportId}')`
                             : `window.autoCloseSidebar(); Router.navigate('${sub.id}')`;
@@ -1106,6 +1864,7 @@ const UI = {
                                              data-tooltip="${sub.label}"
                                              data-label="${sub.label}"
                                              title="${sub.label}"
+                                             style="--sb-accent: ${subColor};"
                                              class="gdhn-nav-item submenu-child-btn ${subActive ? 'active' : ''}">
                                              ${subIconHtml}
                                              <span class="label" style="font-size:12.5px;">${sub.label}</span>
@@ -1119,6 +1878,8 @@ const UI = {
                             <button onclick="window.autoCloseSidebar(); Router.navigate('${i.id}')" 
                                 data-route="${i.id}"
                                 data-tooltip="${i.label}"
+                                data-label="${i.label}"
+                                style="--sb-accent: ${accent};"
                                 class="gdhn-nav-item ${isActive ? 'active' : ''} ${i.locked ? 'disabled' : ''}">
                                 ${iconHtml}
                                 <span class="label">${i.label}</span>
@@ -1139,21 +1900,36 @@ const UI = {
         setTimeout(() => {
             const sb = document.getElementById('sidebar');
             if (!sb) return;
-            const st = localStorage.getItem('gdhn_sidebarState');
-            if (window.innerWidth > 1024) {
-                const autoCollapse = (typeof Store === 'undefined' || Store.data?.configPreferencias?.autoColapsarMenu !== false);
-                if (!autoCollapse && st === 'open') {
-                    sb.classList.remove('collapsed');
-                } else if (UI._sidebarManuallyExpandedInCuadro) {
-                    sb.classList.remove('collapsed');
-                } else if (st === 'open' && window.Router && Router.current !== 'cuadro') {
-                    sb.classList.remove('collapsed');
-                } else if (autoCollapse) {
-                    sb.classList.add('collapsed');
-                }
-                sb.classList.remove('open');
-            }
+            this.syncSidebarViewportState(sb);
         }, 10);
+    },
+    syncSidebarViewportState(sb) {
+        sb = sb || document.getElementById('sidebar');
+        if (!sb) return;
+        const st = localStorage.getItem('gdhn_sidebarState');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (window.innerWidth <= 1024) {
+            // En móvil/tablet el cajón lateral nunca debe heredarse en modo colapsado de escritorio (72px)
+            sb.classList.remove('collapsed', 'hover-expanded');
+        } else {
+            sb.classList.remove('open');
+            if (backdrop) backdrop.classList.remove('active');
+            const autoCollapse = (typeof Store === 'undefined' || Store.data?.configPreferencias?.autoColapsarMenu !== false);
+            if (!autoCollapse && st === 'open') {
+                sb.classList.remove('collapsed');
+            } else if (UI._sidebarManuallyExpandedInCuadro) {
+                sb.classList.remove('collapsed');
+            } else if (st === 'open' && window.Router && Router.current !== 'cuadro') {
+                sb.classList.remove('collapsed');
+            } else if (autoCollapse) {
+                sb.classList.add('collapsed');
+            }
+        }
+        const toggleBtn = document.querySelector('.sidebar-toggle-btn');
+        if (toggleBtn) {
+            const expanded = window.innerWidth <= 1024 ? sb.classList.contains('open') : !sb.classList.contains('collapsed');
+            toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        }
     },
     updateTeacherProfile() {
         const sData = (typeof Store !== 'undefined' && Store.data) ? Store.data : {};
@@ -1211,6 +1987,55 @@ const UI = {
                 if (window.lucide) lucide.createIcons();
             }
         }
+        this.updateShellHero();
+    },
+    updateShellHero() {
+        const greetEl = document.getElementById('a360-shell-greeting');
+        const dateEl = document.getElementById('a360-shell-date');
+        const avatarBtn = document.getElementById('a360-shell-avatar');
+        if (!greetEl && !dateEl && !avatarBtn) return;
+
+        const sData = (typeof Store !== 'undefined' && Store.data) ? Store.data : {};
+        const c = (typeof Store !== 'undefined' && Store.getActiveCourse) ? Store.getActiveCourse() : null;
+        const rawName = (sData.perfilDocente && sData.perfilDocente.nombre && sData.perfilDocente.nombre.trim())
+            || (c && c.docente && c.docente.trim())
+            || '';
+
+        const gData = (typeof AppGreeting !== 'undefined' && typeof AppGreeting.getGreetingData === 'function')
+            ? AppGreeting.getGreetingData()
+            : null;
+        const now = new Date();
+        const hr = now.getHours();
+        const saludoBase = (gData && gData.saludo) || (hr < 12 ? '¡Buenos días!' : (hr < 18 ? '¡Buenas tardes!' : '¡Buenas noches!'));
+        const shortName = rawName
+            ? rawName.trim().replace(/^(Lic|Prof|Ing|Dr|Msc)\.(?=\S)/i, '$1. ').split(/\s+/).slice(0, 3).join(' ')
+            : '';
+
+        if (greetEl) {
+            greetEl.innerHTML = shortName
+                ? `${saludoBase.replace(/!$/, '')}, <span class="a360-shell-name">${shortName}</span>`
+                : saludoBase;
+        }
+        if (dateEl) {
+            const fechaLarga = now.toLocaleDateString('es-HN', { weekday: 'long', day: 'numeric', month: 'long' });
+            dateEl.textContent = fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1);
+        }
+        if (avatarBtn) {
+            const foto = sData.perfilDocente?.foto || '';
+            if (foto) {
+                avatarBtn.innerHTML = `<img src="${foto}" alt="Docente" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;">`;
+            } else {
+                const words = rawName
+                    .replace(/\b(lic|prof|profa|ing|dr|dra|msc|docente)\.?\b/gi, '')
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean);
+                const initials = words.length >= 2
+                    ? (words[0].charAt(0) + words[1].charAt(0)).toUpperCase()
+                    : (words.length === 1 ? words[0].slice(0, 2).toUpperCase() : 'A3');
+                avatarBtn.textContent = initials;
+            }
+        }
     },
     initRetractableSidebar() {
         const sb = document.getElementById('sidebar');
@@ -1233,6 +2058,23 @@ const UI = {
             });
         }
 
+        if (sb && !sb._hasResizeSync) {
+            sb._hasResizeSync = true;
+            let wasMobile = window.innerWidth <= 1024;
+            window.addEventListener('resize', () => {
+                const isMobile = window.innerWidth <= 1024;
+                if (isMobile !== wasMobile) {
+                    wasMobile = isMobile;
+                    this.syncSidebarViewportState(sb);
+                }
+            });
+            document.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape' && window.innerWidth <= 1024 && sb.classList.contains('open')) {
+                    window.autoCloseSidebar();
+                }
+            });
+        }
+
         // Permitir que al pinchar el logo el menú se despliegue o contraiga
         const brand = document.querySelector('.gdhn-brand');
         if (brand && !brand._hasToggleListener) {
@@ -1240,6 +2082,7 @@ const UI = {
             brand.style.cursor = 'pointer';
             brand.title = 'Mostrar / Ocultar Menú Lateral';
             brand.onclick = (e) => {
+                if (e.target && e.target.closest && e.target.closest('.sidebar-close-btn')) return;
                 e.stopPropagation();
                 window.toggleSidebar(e);
             };
@@ -1269,24 +2112,25 @@ const UI = {
         if (!gearBtn) {
             const toggleBtn = document.querySelector('.gdhn-header .sidebar-toggle-btn');
             if (toggleBtn) {
-                toggleBtn.style.setProperty('margin-right', '-6px', 'important');
+                if (window.innerWidth > 640) toggleBtn.style.setProperty('margin-right', '-6px', 'important');
                 gearBtn = document.createElement('button');
                 gearBtn.id = 'header-settings-btn';
                 gearBtn.className = 'sidebar-toggle-btn';
                 gearBtn.title = 'Ajustes Generales y Configuración';
                 gearBtn.setAttribute('aria-label', 'Ajustes Generales');
-                gearBtn.style.setProperty('margin-right', '4px', 'important');
+                if (window.innerWidth > 640) gearBtn.style.setProperty('margin-right', '4px', 'important');
                 gearBtn.onclick = () => Router.navigate('config');
-                gearBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0; transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);" onmouseover="this.style.transform='rotate(45deg)'; this.style.stroke='#059669';" onmouseout="this.style.transform='none'; this.style.stroke=(window.Router&&Router.current==='config')?'#059669':'#1e293b';"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+                gearBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0; transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);" onmouseover="this.style.transform='rotate(45deg)'; this.style.stroke='#059669';" onmouseout="this.style.transform='none'; this.style.stroke=(window.Router&&Router.current==='config')?'#059669':(window.innerWidth<=640?'#e2e8f0':'#1e293b');"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
                 toggleBtn.insertAdjacentElement('afterend', gearBtn);
             }
         }
         if (gearBtn) {
             const isConfigActive = (typeof Router !== 'undefined' && Router.current === 'config');
-            gearBtn.style.setProperty('background', isConfigActive ? '#ecfdf5' : '#ffffff', 'important');
-            gearBtn.style.setProperty('border-color', isConfigActive ? '#a7f3d0' : '#d9e2ec', 'important');
+            const isPhoneHdr = window.innerWidth <= 640;
+            gearBtn.style.setProperty('background', isPhoneHdr ? (isConfigActive ? 'rgba(16,185,129,0.18)' : 'rgba(255,255,255,0.08)') : (isConfigActive ? '#ecfdf5' : '#ffffff'), 'important');
+            gearBtn.style.setProperty('border-color', isPhoneHdr ? (isConfigActive ? 'rgba(16,185,129,0.4)' : 'rgba(255,255,255,0.14)') : (isConfigActive ? '#a7f3d0' : '#d9e2ec'), 'important');
             const svg = gearBtn.querySelector('svg');
-            if (svg) svg.style.setProperty('stroke', isConfigActive ? '#059669' : '#1e293b', 'important');
+            if (svg) svg.style.setProperty('stroke', isPhoneHdr ? (isConfigActive ? '#10b981' : '#e2e8f0') : (isConfigActive ? '#059669' : '#1e293b'), 'important');
         }
     },
     updateHeader() {
@@ -1294,35 +2138,37 @@ const UI = {
         this.applyPreferences();
         const c = Store.getActiveCourse();
         const btn = document.getElementById('active-course-btn');
-        if (!btn) return;
-        const currentRoute = (typeof Router !== 'undefined' && Router.current) ? Router.current : 'panel';
-        const globalRoutes = new Set([
-            'reportes', 'cursos', 'estudiantes', 'horario', 'agenda',
-            'libreria-todas', 'banco-rubricas', 'respaldo', 'redes-sociales',
-            'config', 'plan-pro', 'onboarding'
-        ]);
-        if (globalRoutes.has(currentRoute)) {
-            btn.style.display = 'none';
-            return;
-        }
-        if (c) {
-            const centroLabel = c.centroEducativo ? ` - ${c.centroEducativo}` : '';
-            btn.textContent = `${c.asignatura} (${c.grado} ${c.seccion}º)${centroLabel}`;
+        if (btn && c) {
+            const safeAsig = String(c.asignatura || 'Curso').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const safeGrado = String(c.grado || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const safeSec = c.seccion ? ` "${String(c.seccion).replace(/</g, '&lt;').replace(/>/g, '&gt;')}"` : '';
+            const safeCentro = c.centroEducativo ? String(c.centroEducativo).replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
+            btn.innerHTML = `
+                <span class="acb-text" style="display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-width:0; flex:1; line-height:1.12; text-align:left; overflow:hidden;">
+                    <span class="acb-main" style="font-size:11.5px; font-weight:900; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; display:block;">${safeAsig} · ${safeGrado}${safeSec}</span>
+                    ${safeCentro ? `<span class="acb-sub" style="font-size:9.5px; font-weight:700; color:#008ca8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; display:block; margin-top:1px;">${safeCentro}</span>` : ''}
+                </span>
+                <svg class="acb-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F39C12" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg>
+            `;
             btn.title = `${c.asignatura} (${c.grado} ${c.seccion}º) - ${c.centroEducativo || 'Sin Centro'}`;
-            btn.style.borderColor = 'rgba(16, 185, 129, 0.32)';
-            btn.style.background = '#ECFDF5';
-            btn.style.color = '#059669';
-            btn.style.whiteSpace = 'nowrap';
+            btn.style.borderColor = '#008ca8';
+            btn.style.background = '#eff6ff';
+            btn.style.color = '#0f172a';
+            btn.style.display = 'inline-flex';
+            btn.style.alignItems = 'center';
+            btn.style.justifyContent = 'space-between';
+            btn.style.gap = '6px';
+            btn.style.maxWidth = '260px';
             btn.style.overflow = 'hidden';
-            btn.style.textOverflow = 'ellipsis';
-            btn.style.display = 'block';
-            btn.style.maxWidth = '250px';
-        } else {
-            btn.textContent = 'Seleccionar Curso';
+        } else if (btn) {
+            btn.innerHTML = `<span style="font-size:11.5px; font-weight:800; color:#1e293b;">Seleccionar Curso</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F39C12" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg>`;
             btn.title = 'Seleccionar Curso Activo';
-            btn.style.display = 'block';
-            btn.style.background = 'rgba(255,255,255,0.05)';
-            btn.style.color = 'var(--text-muted)';
+            btn.style.borderColor = '#cbd5e1';
+            btn.style.background = '#f8fafc';
+            btn.style.color = '#1e293b';
+            btn.style.display = 'inline-flex';
+            btn.style.alignItems = 'center';
+            btn.style.gap = '6px';
             btn.style.maxWidth = 'none';
         }
     }
@@ -1343,9 +2189,9 @@ window.autoCloseSidebar = () => {
     const sb = document.getElementById('sidebar');
     if (!sb) return;
     
-    // Si estamos en movil o tablet (<= 1024px), cerrar drawer
+    // Si estamos en movil o tablet (<= 1024px), cerrar drawer y limpiar estado colapsado de escritorio
     if (window.innerWidth <= 1024) {
-        sb.classList.remove('open');
+        sb.classList.remove('open', 'collapsed', 'hover-expanded');
         const backdrop = document.getElementById('sidebar-backdrop');
         if (backdrop) backdrop.classList.remove('active');
     } else {
@@ -1355,6 +2201,12 @@ window.autoCloseSidebar = () => {
             localStorage.setItem('gdhn_sidebarState', 'collapsed');
         }
         sb.classList.remove('hover-expanded');
+    }
+
+    const toggleBtn = document.querySelector('.sidebar-toggle-btn');
+    if (toggleBtn) {
+        const expanded = window.innerWidth <= 1024 ? sb.classList.contains('open') : !sb.classList.contains('collapsed');
+        toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     }
 
     if (window.UI) {
@@ -1370,6 +2222,8 @@ window.toggleSidebar = (e) => {
     sb.classList.remove('hover-expanded');
 
     if (window.innerWidth <= 1024) {
+        // Asegurar que en móvil/tablet siempre se abra en ancho completo con textos visibles
+        sb.classList.remove('collapsed');
         sb.classList.toggle('open');
         let backdrop = document.getElementById('sidebar-backdrop');
         if (!backdrop) {
@@ -1393,6 +2247,12 @@ window.toggleSidebar = (e) => {
             UI._sidebarManuallyExpandedInCuadro = !willBeCollapsed;
             UI._sidebarWasExpandedBeforeModal = false;
         }
+    }
+
+    const toggleBtn = document.querySelector('.sidebar-toggle-btn');
+    if (toggleBtn) {
+        const expanded = window.innerWidth <= 1024 ? sb.classList.contains('open') : !sb.classList.contains('collapsed');
+        toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     }
 };
 
@@ -1910,7 +2770,7 @@ const Aula360Intelligence = {
         return `
             <div style="margin-bottom: 24px; padding: 12px 16px; border-radius: var(--radius-sm); border-left: 3px solid var(--primary); background: linear-gradient(to right, rgba(16, 185, 129, 0.04), transparent); border-top: 1px solid var(--border-soft); border-right: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); display: flex; align-items: start; gap: 12px;">
                 <div style="color: var(--primary); flex-shrink: 0; padding-top: 2px;">
-                    <i data-lucide="sparkles" style="width: 18px; height: 18px;"></i>
+                    <i data-lucide="compass" style="width: 18px; height: 18px;"></i>
                 </div>
                 <div style="flex: 1; display:flex; flex-direction:column; gap:4px; min-width:0;">
                     <div style="font-size: 13px; font-weight: 700; color: var(--text-main);">Recomendaciones Automáticas</div>
@@ -2076,9 +2936,7 @@ const Aula360Intelligence = {
                             <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #34D399; display: flex; align-items: center; gap: 6px;">
                                 <i data-lucide="calendar" style="width: 14px; height: 14px;"></i> Calendario Aula 360
                             </span>
-                            <button type="button" id="a360-dp-btn-close" style="background: rgba(255,255,255,0.12); border: none; color: #ffffff; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.15s;">
-                                <i data-lucide="x" style="width: 16px; height: 16px;"></i>
-                            </button>
+                            <button type="button" id="a360-dp-btn-close" class="modal-close" title="Cerrar" aria-label="Cerrar">✕</button>
                         </div>
                         <div style="font-size: 17px; font-weight: 800; color: #f8fafc; line-height: 1.2;">
                             ${self.formatDateEs(selectedStr)}
@@ -2376,31 +3234,1099 @@ document.addEventListener('focusin', function(e) {
     }
 })();
 
-// Controles universales de Lupa (+) (-) para vistas de Reportes
+// Controles universales de Lupa (+) (-) y Gestos Táctiles (Pinch-to-Zoom + Pan 2D) para vistas de Reportes
 UI._reportZoomMap = UI._reportZoomMap || {};
+UI._reportDefaultZoomMap = UI._reportDefaultZoomMap || {};
+UI._reportLabelMap = UI._reportLabelMap || {};
 
 UI.renderReportZoomControls = function(targetId, labelId, initialZoom) {
-    var z = initialZoom || (UI._reportZoomMap && UI._reportZoomMap[targetId]) || 100;
-    return '<div class="report-zoom-controls no-print" style="display:inline-flex; align-items:center; gap:2px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:3px 5px; height:34px; box-sizing:border-box; flex-shrink:0;">' +
-        '<i data-lucide="search" style="width:13px; height:13px; color:#059669; margin:0 3px;"></i>' +
-        '<button type="button" onclick="UI.adjustReportZoom(\'' + targetId + '\', \'' + labelId + '\', -10)" title="Alejar vista (-)" style="width:25px; height:25px; border:1px solid #e2e8f0; background:#ffffff; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:#334155; font-weight:900; font-size:14px; line-height:1; padding:0; transition:all 0.15s;" onmouseover="this.style.background=\'#ecfdf5\'; this.style.color=\'#047857\'; this.style.borderColor=\'#a7f3d0\';" onmouseout="this.style.background=\'#ffffff\'; this.style.color=\'#334155\'; this.style.borderColor=\'#e2e8f0\';">&minus;</button>' +
-        '<button type="button" id="' + labelId + '" onclick="UI.adjustReportZoom(\'' + targetId + '\', \'' + labelId + '\', 0)" title="Clic para restablecer a 100%" style="min-width:44px; height:25px; border:none; background:transparent; cursor:pointer; font-size:11.5px; font-weight:800; color:#0f172a; padding:0 4px; text-align:center;">' + z + '%</button>' +
-        '<button type="button" onclick="UI.adjustReportZoom(\'' + targetId + '\', \'' + labelId + '\', 10)" title="Acercar vista (+)" style="width:25px; height:25px; border:1px solid #e2e8f0; background:#ffffff; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:#334155; font-weight:900; font-size:14px; line-height:1; padding:0; transition:all 0.15s;" onmouseover="this.style.background=\'#ecfdf5\'; this.style.color=\'#047857\'; this.style.borderColor=\'#a7f3d0\';" onmouseout="this.style.background=\'#ffffff\'; this.style.color=\'#334155\'; this.style.borderColor=\'#e2e8f0\';">+</button>' +
+    if (initialZoom) UI._reportDefaultZoomMap[targetId] = initialZoom;
+    if (labelId) UI._reportLabelMap[targetId] = labelId;
+    var z = (UI._reportZoomMap && UI._reportZoomMap[targetId]) || initialZoom || 100;
+    setTimeout(function() {
+        if (typeof UI.attachReportTouchZoom === 'function') {
+            UI.attachReportTouchZoom(targetId, labelId, initialZoom);
+        }
+    }, 60);
+    return '<div class="report-zoom-controls no-print" style="display:inline-flex; align-items:center; gap:2px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:2px 4px; height:28px; box-sizing:border-box; flex-shrink:0;">' +
+        '<i data-lucide="search" style="width:12px; height:12px; color:#059669; margin:0 2px;"></i>' +
+        '<button type="button" onclick="UI.adjustReportZoom(\'' + targetId + '\', \'' + labelId + '\', -10)" title="Alejar vista (-)" style="width:21px; height:21px; border:1px solid #e2e8f0; background:#f8fafc; border-radius:5px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:#334155; font-weight:900; font-size:13px; line-height:1; padding:0; transition:all 0.15s;" onmouseover="this.style.background=\'#ecfdf5\'; this.style.color=\'#047857\'; this.style.borderColor=\'#a7f3d0\';" onmouseout="this.style.background=\'#f8fafc\'; this.style.color=\'#334155\'; this.style.borderColor=\'#e2e8f0\';">&minus;</button>' +
+        '<button type="button" id="' + labelId + '" onclick="UI.adjustReportZoom(\'' + targetId + '\', \'' + labelId + '\', 0)" title="Toque para alternar ajuste de pantalla / 100%" style="min-width:36px; height:21px; border:none; background:transparent; cursor:pointer; font-size:11px; font-weight:800; color:#0f172a; padding:0 2px; text-align:center;">' + z + '%</button>' +
+        '<button type="button" onclick="UI.adjustReportZoom(\'' + targetId + '\', \'' + labelId + '\', 10)" title="Acercar vista (+)" style="width:21px; height:21px; border:1px solid #e2e8f0; background:#f8fafc; border-radius:5px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; color:#334155; font-weight:900; font-size:13px; line-height:1; padding:0; transition:all 0.15s;" onmouseover="this.style.background=\'#ecfdf5\'; this.style.color=\'#047857\'; this.style.borderColor=\'#a7f3d0\';" onmouseout="this.style.background=\'#f8fafc\'; this.style.color=\'#334155\'; this.style.borderColor=\'#e2e8f0\';">+</button>' +
     '</div>';
+};
+
+UI.setReportZoom = function(targetId, labelId, exactPct) {
+    UI._reportZoomMap = UI._reportZoomMap || {};
+    var next = Math.max(25, Math.min(250, Math.round(exactPct)));
+    UI._reportZoomMap[targetId] = next;
+    var el = document.getElementById(targetId);
+    if (el) {
+        if (targetId === 'word-document-sheet' && window.Views && Views.ReporteParcial) {
+            Views.ReporteParcial.state.zoom = next;
+            el.style.transform = next === 100 ? 'none' : 'scale(' + (next / 100) + ')';
+            el.style.transformOrigin = 'top left';
+        } else {
+            el.style.zoom = (next / 100);
+        }
+    }
+    var resolvedLabelId = labelId || (UI._reportLabelMap && UI._reportLabelMap[targetId]);
+    var lbl = resolvedLabelId ? document.getElementById(resolvedLabelId) : null;
+    if (lbl) {
+        lbl.textContent = next + '%';
+    }
+    return next;
 };
 
 UI.adjustReportZoom = function(targetId, labelId, delta) {
     UI._reportZoomMap = UI._reportZoomMap || {};
-    var current = UI._reportZoomMap[targetId] || 100;
-    var next = delta === 0 ? 100 : Math.max(50, Math.min(160, current + delta));
-    UI._reportZoomMap[targetId] = next;
     var el = document.getElementById(targetId);
-    if (el) {
-        el.style.zoom = (next / 100);
+    var domZoom = el && el.style.zoom ? Math.round(parseFloat(el.style.zoom) * 100) : 100;
+    var current = UI._reportZoomMap[targetId] || domZoom || 100;
+    var defaultZ = (UI._reportDefaultZoomMap && UI._reportDefaultZoomMap[targetId]) || 100;
+    var next;
+    if (delta === 0) {
+        // Alterna entre el zoom ajustado a la pantalla móvil y 100%
+        next = (current !== defaultZ) ? defaultZ : (defaultZ < 85 ? 100 : defaultZ);
+    } else {
+        next = Math.max(25, Math.min(250, current + delta));
     }
-    var lbl = document.getElementById(labelId);
-    if (lbl) {
-        lbl.textContent = next + '%';
-    }
+    UI.setReportZoom(targetId, labelId, next);
 };
 
+UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
+    var el = document.getElementById(targetId);
+    if (!el) return;
+    if (initialZoom && !UI._reportDefaultZoomMap[targetId]) {
+        UI._reportDefaultZoomMap[targetId] = initialZoom;
+    }
+    if (labelId) {
+        UI._reportLabelMap[targetId] = labelId;
+    }
+    if (el.dataset.touchZoomBound === '1') return;
+    el.dataset.touchZoomBound = '1';
+
+    // Encontrar o habilitar el contenedor desplazable para pan libre en 2D
+    var scroller = el.parentElement || el;
+    if (el.classList.contains('c1-scroll-outer') || el.id === 'sace-personality-sheet-printable') {
+        scroller = el;
+    }
+    scroller.classList.add('report-touch-pan-surface');
+    el.classList.add('report-touch-zoom-target');
+
+    var isPinching = false;
+    var startDist = 0;
+    var startZoom = 100;
+    var pinchMidX = 0;
+    var pinchMidY = 0;
+    var startScrollLeft = 0;
+    var startScrollTop = 0;
+
+    // Variables para arrastre con 1 dedo (pan 2D fluido en móvil y mouse drag opcional)
+    var isOneFingerPan = false;
+    var panStartX = 0;
+    var panStartY = 0;
+    var panScrollLeft = 0;
+    var panScrollTop = 0;
+    var lastTapTime = 0;
+
+    function getTouchDist(t1, t2) {
+        var dx = t1.clientX - t2.clientX;
+        var dy = t1.clientY - t2.clientY;
+        return Math.hypot ? Math.hypot(dx, dy) : Math.sqrt(dx * dx + dy * dy);
+    }
+
+    function getCurrentZoom() {
+        var domZoom = el.style.zoom ? Math.round(parseFloat(el.style.zoom) * 100) : 100;
+        return (UI._reportZoomMap && UI._reportZoomMap[targetId]) || domZoom || 100;
+    }
+
+    scroller.addEventListener('touchstart', function(e) {
+        if (e.touches.length === 2) {
+            isPinching = true;
+            isOneFingerPan = false;
+            startDist = getTouchDist(e.touches[0], e.touches[1]);
+            startZoom = getCurrentZoom();
+            var rect = scroller.getBoundingClientRect();
+            pinchMidX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+            pinchMidY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+            startScrollLeft = scroller.scrollLeft;
+            startScrollTop = scroller.scrollTop;
+        } else if (e.touches.length === 1) {
+            isPinching = false;
+            var tag = e.target && e.target.tagName;
+            if (tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'TEXTAREA' || tag === 'A') {
+                return;
+            }
+            // Doble toque rápido para acercar / restablecer zoom
+            var now = Date.now();
+            if (now - lastTapTime < 280) {
+                var cur = getCurrentZoom();
+                var defZ = (UI._reportDefaultZoomMap && UI._reportDefaultZoomMap[targetId]) || 100;
+                var targetZ = (Math.abs(cur - defZ) <= 5) ? Math.min(180, Math.max(90, defZ * 2)) : defZ;
+                UI.setReportZoom(targetId, labelId, targetZ);
+                lastTapTime = 0;
+                return;
+            }
+            lastTapTime = now;
+
+            // Si el contenido es más ancho que el contenedor, habilitar pan horizontal/diagonal con 1 dedo
+            if (scroller.scrollWidth > scroller.clientWidth + 4) {
+                isOneFingerPan = true;
+                panStartX = e.touches[0].clientX;
+                panStartY = e.touches[0].clientY;
+                panScrollLeft = scroller.scrollLeft;
+                panScrollTop = scroller.scrollTop;
+            }
+        }
+    }, { passive: true });
+
+    scroller.addEventListener('touchmove', function(e) {
+        if (isPinching && e.touches.length === 2 && startDist > 12) {
+            if (e.cancelable) e.preventDefault();
+            var newDist = getTouchDist(e.touches[0], e.touches[1]);
+            var scaleRatio = newDist / startDist;
+            var nextZoom = Math.max(25, Math.min(250, Math.round(startZoom * scaleRatio)));
+            var appliedZoom = UI.setReportZoom(targetId, labelId, nextZoom);
+            var effectiveRatio = appliedZoom / (startZoom || 100);
+
+            // Mantener el punto central entre los dos dedos enfocado mientras se expande/contrae
+            scroller.scrollLeft = Math.max(0, (startScrollLeft + pinchMidX) * effectiveRatio - pinchMidX);
+            if (scroller.scrollHeight > scroller.clientHeight) {
+                scroller.scrollTop = Math.max(0, (startScrollTop + pinchMidY) * effectiveRatio - pinchMidY);
+            }
+        } else if (isOneFingerPan && e.touches.length === 1) {
+            var dx = panStartX - e.touches[0].clientX;
+            var dy = panStartY - e.touches[0].clientY;
+            scroller.scrollLeft = panScrollLeft + dx;
+            if (scroller.scrollHeight > scroller.clientHeight + 4) {
+                scroller.scrollTop = panScrollTop + dy;
+            }
+        }
+    }, { passive: false });
+
+    scroller.addEventListener('touchend', function(e) {
+        if (e.touches.length < 2) {
+            isPinching = false;
+        }
+        if (e.touches.length === 0) {
+            isOneFingerPan = false;
+        }
+    }, { passive: true });
+
+    // Soporte de arrastre con mouse (grab-to-pan) y Ctrl+Rueda para el visor de escritorio / navegador integrado
+    var isMouseDown = false;
+    var mouseStartX = 0;
+    var mouseStartY = 0;
+    var mouseScrollLeft = 0;
+    var mouseScrollTop = 0;
+
+    scroller.addEventListener('mousedown', function(e) {
+        if (e.button !== 0) return;
+        var tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'TEXTAREA' || tag === 'A') return;
+        isMouseDown = true;
+        mouseStartX = e.clientX;
+        mouseStartY = e.clientY;
+        mouseScrollLeft = scroller.scrollLeft;
+        mouseScrollTop = scroller.scrollTop;
+        scroller.style.cursor = 'grabbing';
+        scroller.style.userSelect = 'none';
+    });
+
+    window.addEventListener('mousemove', function(e) {
+        if (!isMouseDown) return;
+        var dx = mouseStartX - e.clientX;
+        var dy = mouseStartY - e.clientY;
+        scroller.scrollLeft = mouseScrollLeft + dx;
+        scroller.scrollTop = mouseScrollTop + dy;
+    });
+
+    window.addEventListener('mouseup', function() {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        scroller.style.cursor = '';
+        scroller.style.userSelect = '';
+    });
+
+    scroller.addEventListener('wheel', function(e) {
+        if (e.ctrlKey) {
+            e.preventDefault();
+            var cur = getCurrentZoom();
+            var delta = e.deltaY < 0 ? 10 : -10;
+            UI.setReportZoom(targetId, labelId, cur + delta);
+        }
+    }, { passive: false });
+};
+
+// Auto-vincular gestos táctiles a cualquier contenedor de reporte que aparezca en el DOM
+(function() {
+    var KNOWN_REPORT_TARGETS = [
+        { id: 'rpt-doc-content', label: 'rpt-zoom-label' },
+        { id: 'c1-zoom-target', label: 'c1-zoom-label' },
+        { id: 'c1-printable-sheet', label: 'c1-print-zoom-label' },
+        { id: 'parte-mensual-doc-sheet', label: 'pm-zoom-label' },
+        { id: 'sace-personality-sheet-printable', label: 'sace-pers-zoom-label' },
+        { id: 'bita-entries-list', label: 'bita-zoom-label' },
+        { id: 'word-document-sheet', label: 'word-zoom-val' }
+    ];
+    function scanAndBindReportTouch() {
+        if (typeof UI === 'undefined' || typeof UI.attachReportTouchZoom !== 'function') return;
+        for (var i = 0; i < KNOWN_REPORT_TARGETS.length; i++) {
+            var item = KNOWN_REPORT_TARGETS[i];
+            var el = document.getElementById(item.id);
+            if (el && el.dataset.touchZoomBound !== '1') {
+                UI.attachReportTouchZoom(item.id, item.label);
+            }
+        }
+    }
+    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+        var obs = new MutationObserver(function() {
+            scanAndBindReportTouch();
+        });
+        if (document.body) {
+            obs.observe(document.body, { childList: true, subtree: true });
+        } else {
+            document.addEventListener('DOMContentLoaded', function() {
+                obs.observe(document.body, { childList: true, subtree: true });
+                scanAndBindReportTouch();
+            });
+        }
+    }
+
+    // Global 2-tap tooltip handler for .a360-icon-dock .a360-icon-btn
+    // Mobile/Tablet (<= 900px or touch): 1st tap shows label, 2nd tap runs action.
+    // Laptop (> 900px with mouse): hover shows label, 1st click runs action.
+    if (typeof document !== 'undefined' && !window._a360IconDockBound) {
+        window._a360IconDockBound = true;
+        var a360TipTimer = null;
+        var clearA360Tips = function() {
+            if (a360TipTimer) { clearTimeout(a360TipTimer); a360TipTimer = null; }
+            document.querySelectorAll('.a360-icon-btn.tip-show').forEach(function(el) {
+                el.classList.remove('tip-show');
+            });
+        };
+        document.addEventListener('click', function(e) {
+            var btn = e.target && e.target.closest ? e.target.closest('.a360-icon-dock .a360-icon-btn') : null;
+            if (!btn) {
+                clearA360Tips();
+                return;
+            }
+            var isTwoTap = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(hover: none)').matches);
+            if (!isTwoTap) {
+                clearA360Tips();
+                return;
+            }
+            if (!btn.classList.contains('tip-show')) {
+                e.preventDefault();
+                e.stopPropagation();
+                clearA360Tips();
+                btn.classList.add('tip-show');
+                a360TipTimer = setTimeout(clearA360Tips, 3200);
+            } else {
+                clearA360Tips();
+            }
+        }, true);
+    }
+})();
+
+
+// =========================================================================
+// BOTÓN FLOTANTE INTELIGENTE CHEVRONS-DOWN (Auto-visible cuando hay scroll)
+// =========================================================================
+(function() {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || window._a360ScrollDownFabBound) return;
+    window._a360ScrollDownFabBound = true;
+
+    var fab = null;
+    var currentTarget = null;
+    var rafPending = false;
+    var mutTimer = null;
+
+    function ensureFab() {
+        if (fab && document.body && document.body.contains(fab)) return fab;
+        if (!document.body) return null;
+        fab = document.getElementById('a360-scroll-down-fab');
+        if (!fab) {
+            fab = document.createElement('button');
+            fab.id = 'a360-scroll-down-fab';
+            fab.type = 'button';
+            fab.setAttribute('aria-label', 'Desplazar hacia abajo');
+            fab.setAttribute('title', 'Ver más abajo');
+            fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 6 5 5 5-5"></path><path d="m7 13 5 5 5-5"></path></svg>';
+            fab.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!currentTarget) return;
+                var step = Math.max(220, Math.round(currentTarget.clientHeight * 0.78));
+                var remaining = currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight;
+                var targetTop = remaining <= step + 40
+                    ? currentTarget.scrollHeight
+                    : currentTarget.scrollTop + step;
+                try {
+                    currentTarget.scrollTo({ top: targetTop, behavior: 'smooth' });
+                } catch (_) {
+                    currentTarget.scrollTop = targetTop;
+                }
+                setTimeout(scheduleUpdate, 320);
+            });
+            document.body.appendChild(fab);
+        }
+        return fab;
+    }
+
+    function isVisibleEl(el) {
+        if (!el || !el.getBoundingClientRect) return false;
+        var st = window.getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return false;
+        var r = el.getBoundingClientRect();
+        return r.width > 40 && r.height > 40 && r.bottom > 0 && r.top < window.innerHeight;
+    }
+
+    function isScrollableY(el, minOverflow, minHeight) {
+        if (!el || !isVisibleEl(el)) return false;
+        if (el.clientHeight < (minHeight || 100)) return false;
+        if (el.scrollHeight - el.clientHeight <= (minOverflow || 32)) return false;
+        var oy = window.getComputedStyle(el).overflowY;
+        return oy === 'auto' || oy === 'scroll' || oy === 'overlay';
+    }
+
+    function findBestScrollableIn(root, minOverflow, minHeight) {
+        if (!root) return null;
+        var best = null;
+        var bestArea = 0;
+
+        if (isScrollableY(root, minOverflow, minHeight)) {
+            var rr = root.getBoundingClientRect();
+            best = root;
+            bestArea = rr.width * rr.height;
+        }
+
+        var nodes = root.querySelectorAll('*');
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (n.id === 'a360-scroll-down-fab') continue;
+            if (n.tagName === 'TEXTAREA' || n.tagName === 'SELECT') continue;
+            if (!isScrollableY(n, minOverflow, minHeight)) continue;
+            var r = n.getBoundingClientRect();
+            var area = r.width * r.height;
+            if (area > bestArea) {
+                bestArea = area;
+                best = n;
+            }
+        }
+        return best;
+    }
+
+    function findActiveScrollable() {
+        // 1. Verificar si hay un modal/overlay visible encima
+        var overlays = document.querySelectorAll('.a360-ext-overlay, .modal-overlay, .modal-overlay-dialog, .modal-overlay-fullscreen, .swal2-container, [id^="modal-"]');
+        var topOverlay = null;
+        var topZ = -1;
+        for (var i = 0; i < overlays.length; i++) {
+            var ov = overlays[i];
+            if (!isVisibleEl(ov)) continue;
+            var st = window.getComputedStyle(ov);
+            if (st.position !== 'fixed' && !ov.classList.contains('modal-overlay') && !ov.classList.contains('a360-ext-overlay')) continue;
+            var z = parseInt(st.zIndex, 10) || 0;
+            if (z >= topZ) {
+                topZ = z;
+                topOverlay = ov;
+            }
+        }
+        if (topOverlay) {
+            return findBestScrollableIn(topOverlay, 28, 100);
+        }
+
+        // 2. Pantalla principal activa
+        var mainContent = document.querySelector('.gdhn-content');
+        if (mainContent && isScrollableY(mainContent, 36, 150)) {
+            return mainContent;
+        }
+        if (mainContent) {
+            var sub = findBestScrollableIn(mainContent, 36, 160);
+            if (sub) return sub;
+        }
+        return null;
+    }
+
+    function updateFab() {
+        rafPending = false;
+        var el = ensureFab();
+        if (!el) return;
+
+        var target = findActiveScrollable();
+        currentTarget = target;
+
+        if (!target) {
+            el.classList.remove('is-visible');
+            return;
+        }
+
+        var remaining = target.scrollHeight - target.scrollTop - target.clientHeight;
+        if (remaining <= 60) {
+            el.classList.remove('is-visible');
+            return;
+        }
+
+        var rect = target.getBoundingClientRect();
+        var maxBottomY = window.innerHeight - 48;
+        var inModal = !!(target.closest && target.closest('.modal-overlay, .modal-overlay-fullscreen, .modal-overlay-dialog'));
+        if (!inModal) {
+            var bNav = document.getElementById('a360-mobile-bottom-nav');
+            if (bNav) {
+                var bNavRect = bNav.getBoundingClientRect();
+                if (bNavRect.height > 0 && bNavRect.top < window.innerHeight) {
+                    maxBottomY = Math.min(maxBottomY, bNavRect.top - 44);
+                }
+            }
+        }
+        var topPos = Math.min(maxBottomY, rect.bottom - 44);
+        var leftPos = Math.max(14, Math.min(window.innerWidth - 46, rect.right - 46));
+
+        if (topPos < 56) {
+            el.classList.remove('is-visible');
+            return;
+        }
+
+        el.style.bottom = 'auto';
+        el.style.top = Math.round(topPos) + 'px';
+        el.style.left = Math.round(leftPos) + 'px';
+        el.classList.add('is-visible');
+    }
+
+    function scheduleUpdate() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(updateFab);
+    }
+
+    function initScrollFab() {
+        ensureFab();
+        document.addEventListener('scroll', scheduleUpdate, true);
+        window.addEventListener('resize', scheduleUpdate);
+        if (typeof MutationObserver !== 'undefined' && document.body) {
+            var obs = new MutationObserver(function(mutations) {
+                for (var i = 0; i < mutations.length; i++) {
+                    if (mutations[i].target && mutations[i].target.id === 'a360-scroll-down-fab') continue;
+                    clearTimeout(mutTimer);
+                    mutTimer = setTimeout(scheduleUpdate, 120);
+                    return;
+                }
+            });
+            obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+        }
+        setTimeout(scheduleUpdate, 400);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initScrollFab);
+    } else {
+        initScrollFab();
+    }
+})();
+
+// =========================================================================
+// MENÚ TRES PUNTOS EN BARRA SUPERIOR (SISTEMA Y HERRAMIENTAS)
+// =========================================================================
+(function() {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || window._a360HeaderToolsBound) return;
+    window._a360HeaderToolsBound = true;
+
+    window.closeHeaderToolsMenu = function() {
+        var menu = document.getElementById('header-tools-dropdown');
+        var btn = document.getElementById('header-tools-menu-btn');
+        if (menu) menu.classList.remove('is-open');
+        if (btn) {
+            btn.classList.remove('is-open');
+            btn.setAttribute('aria-expanded', 'false');
+        }
+    };
+
+    window.toggleHeaderToolsMenu = function(e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        var menu = document.getElementById('header-tools-dropdown');
+        var btn = document.getElementById('header-tools-menu-btn');
+        if (!menu || !btn) return;
+        var willOpen = !menu.classList.contains('is-open');
+        if (willOpen) {
+            if (menu.parentNode !== document.body && document.body) {
+                document.body.appendChild(menu);
+            }
+            var rect = btn.getBoundingClientRect();
+            menu.style.top = Math.round(rect.bottom + 8) + 'px';
+            menu.style.right = Math.max(8, Math.round(window.innerWidth - rect.right)) + 'px';
+            var curRoute = (window.Router && window.Router.current) ? window.Router.current : '';
+            menu.querySelectorAll('.a360-tools-item').forEach(function(item) {
+                item.classList.toggle('is-active', item.getAttribute('data-tool-route') === curRoute);
+            });
+            menu.classList.add('is-open');
+            btn.classList.add('is-open');
+            btn.setAttribute('aria-expanded', 'true');
+        } else {
+            window.closeHeaderToolsMenu();
+        }
+    };
+
+    window.navigateHeaderTool = function(routeId) {
+        window.closeHeaderToolsMenu();
+        if (typeof Router !== 'undefined' && typeof Router.navigate === 'function') {
+            Router.navigate(routeId);
+        }
+    };
+
+    document.addEventListener('click', function(e) {
+        var wrap = document.getElementById('header-tools-wrap');
+        var menu = document.getElementById('header-tools-dropdown');
+        if ((wrap && wrap.contains(e.target)) || (menu && menu.contains(e.target))) return;
+        window.closeHeaderToolsMenu();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            window.closeHeaderToolsMenu();
+        }
+    });
+})();
+
+// =========================================================================
+// SELECTOR FLOTANTE MODERNO CON FONDO CLARO PARA <select> NATIVOS
+// =========================================================================
+(function() {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || window._a360SelectPickerBound) return;
+    window._a360SelectPickerBound = true;
+
+    function esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function getSelectLabel(sel) {
+        var aria = sel.getAttribute('aria-label') || sel.getAttribute('title');
+        if (aria && aria.trim()) return aria.trim();
+        if (sel.id) {
+            var lbl = document.querySelector('label[for="' + sel.id + '"]');
+            if (lbl && lbl.textContent.trim()) return lbl.textContent.trim();
+        }
+        var parent = sel.closest('div');
+        if (parent) {
+            var prevLbl = parent.querySelector('label, .form-label');
+            if (prevLbl && prevLbl.textContent.trim()) return prevLbl.textContent.trim();
+        }
+        return 'Seleccionar opción';
+    }
+
+    function openFloatingSelect(sel) {
+        if (!sel || sel.disabled || sel.multiple || !sel.options || sel.options.length === 0) return;
+        var existing = document.getElementById('a360-select-overlay');
+        if (existing) existing.remove();
+
+        var overlay = document.createElement('div');
+        overlay.id = 'a360-select-overlay';
+        overlay.style.cssText = 'position:fixed; inset:0; z-index:100030; background:rgba(15,23,42,0.52); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;';
+
+        var title = getSelectLabel(sel);
+        var curIdx = sel.selectedIndex;
+        var optsHtml = '';
+        for (var i = 0; i < sel.options.length; i++) {
+            var opt = sel.options[i];
+            if (opt.hidden) continue;
+            var isSel = (i === curIdx);
+            var isDis = opt.disabled;
+            optsHtml += '<button type="button" data-opt-idx="' + i + '" ' + (isDis ? 'disabled' : '') + ' style="width:100%; text-align:left; padding:11px 13px; border-radius:12px; border:1.5px solid ' + (isSel ? '#f97316' : '#e2e8f0') + '; background:' + (isSel ? '#fff7ed' : (isDis ? '#f8fafc' : '#ffffff')) + '; color:' + (isSel ? '#c2410c' : (isDis ? '#94a3b8' : '#0f172a')) + '; font-size:13.5px; font-weight:' + (isSel ? '800' : '600') + '; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:' + (isDis ? 'not-allowed' : 'pointer') + '; transition:background 0.14s ease, border-color 0.14s ease; box-sizing:border-box;">' +
+                '<span style="min-width:0; flex:1; line-height:1.3;">' + esc(opt.textContent.trim()) + '</span>' +
+                (isSel ? UI.getCheckIconSvg(21, '#f97316') : '') +
+            '</button>';
+        }
+
+        overlay.innerHTML =
+            '<div class="a360-select-card" style="background:#ffffff; width:100%; max-width:420px; max-height:78dvh; border-radius:18px; box-shadow:0 20px 50px rgba(15,23,42,0.28); border:1px solid #e2e8f0; display:flex; flex-direction:column; overflow:hidden; font-family:\'Outfit\', -apple-system, BlinkMacSystemFont, sans-serif;">' +
+                '<div style="padding:13px 16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0;">' +
+                    '<div style="font-size:14px; font-weight:800; color:#0f172a; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(title) + '</div>' +
+                    '<button type="button" id="a360-select-close" aria-label="Cerrar" style="width:30px; height:30px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:800; cursor:pointer; flex-shrink:0;">✕</button>' +
+                '</div>' +
+                '<div style="padding:10px 12px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; background:#ffffff; -webkit-overflow-scrolling:touch;">' +
+                    optsHtml +
+                '</div>' +
+            '</div>';
+
+        document.body.appendChild(overlay);
+        function closeOverlay() { overlay.remove(); }
+        overlay.querySelector('#a360-select-close').onclick = closeOverlay;
+        overlay.onclick = function(ev) { if (ev.target === overlay) closeOverlay(); };
+
+        overlay.querySelectorAll('[data-opt-idx]').forEach(function(btn) {
+            btn.onclick = function() {
+                var idx = parseInt(btn.getAttribute('data-opt-idx'), 10);
+                if (!isNaN(idx) && idx >= 0 && idx < sel.options.length && !sel.options[idx].disabled) {
+                    var changed = sel.selectedIndex !== idx;
+                    sel.selectedIndex = idx;
+                    closeOverlay();
+                    if (changed) {
+                        sel.dispatchEvent(new Event('input', { bubbles: true }));
+                        sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                } else {
+                    closeOverlay();
+                }
+            };
+        });
+    }
+
+    function openFloatingDate(inp) {
+        if (!inp || inp.disabled || inp.readOnly) return;
+        var existing = document.getElementById('a360-select-overlay');
+        if (existing) existing.remove();
+
+        var title = getSelectLabel(inp) || 'Seleccionar fecha';
+        if (title === 'Seleccionar opción') title = 'Seleccionar fecha';
+
+        var today = new Date();
+        var selParts = (inp.value || '').split('-').map(Number);
+        var curYear = (selParts.length === 3 && selParts[0]) ? selParts[0] : today.getFullYear();
+        var curMonth = (selParts.length === 3 && selParts[1]) ? (selParts[1] - 1) : today.getMonth();
+        var viewYear = curYear;
+        var viewMonth = curMonth;
+
+        var monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        var dayHeaders = ['DO', 'LU', 'MA', 'MI', 'JU', 'VI', 'SA'];
+
+        var overlay = document.createElement('div');
+        overlay.id = 'a360-select-overlay';
+        overlay.style.cssText = 'position:fixed; inset:0; z-index:100030; background:rgba(15,23,42,0.52); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;';
+
+        function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+        function formatISO(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
+
+        function renderCalendar() {
+            var firstDow = new Date(viewYear, viewMonth, 1).getDay();
+            var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+            var todayIso = formatISO(today.getFullYear(), today.getMonth(), today.getDate());
+            var selIso = inp.value || '';
+
+            var cells = '';
+            for (var b = 0; b < firstDow; b++) {
+                cells += '<div></div>';
+            }
+            for (var d = 1; d <= daysInMonth; d++) {
+                var iso = formatISO(viewYear, viewMonth, d);
+                var isSel = iso === selIso;
+                var isToday = iso === todayIso;
+                cells += '<button type="button" data-date-iso="' + iso + '" style="height:36px; border-radius:10px; border:1.5px solid ' + (isSel ? '#008ca8' : (isToday ? '#67e8f9' : 'transparent')) + '; background:' + (isSel ? 'linear-gradient(135deg,#0b4fa3,#008ca8,#00b49c)' : (isToday ? '#ecfeff' : '#ffffff')) + '; color:' + (isSel ? '#ffffff' : (isToday ? '#0e7490' : '#0f172a')) + '; font-size:13px; font-weight:' + (isSel || isToday ? '800' : '600') + '; cursor:pointer; display:grid; place-items:center;">' + d + '</button>';
+            }
+
+            overlay.innerHTML =
+                '<div class="a360-select-card" style="background:#ffffff; width:100%; max-width:360px; border-radius:18px; box-shadow:0 20px 50px rgba(15,23,42,0.28); border:1px solid #e2e8f0; display:flex; flex-direction:column; overflow:hidden; font-family:\'Outfit\', -apple-system, BlinkMacSystemFont, sans-serif;">' +
+                    '<div style="padding:12px 14px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
+                        '<div style="font-size:13.5px; font-weight:800; color:#0f172a;">' + esc(title) + '</div>' +
+                        '<button type="button" id="a360-select-close" aria-label="Cerrar" style="width:28px; height:28px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:800; cursor:pointer;">✕</button>' +
+                    '</div>' +
+                    '<div style="padding:10px 14px 6px; display:flex; align-items:center; justify-content:space-between;">' +
+                        '<button type="button" id="a360-cal-prev" style="width:32px; height:32px; border-radius:9px; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a; font-weight:900; cursor:pointer;">‹</button>' +
+                        '<div style="font-size:14px; font-weight:800; color:#0f172a;">' + monthNames[viewMonth] + ' ' + viewYear + '</div>' +
+                        '<button type="button" id="a360-cal-next" style="width:32px; height:32px; border-radius:9px; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a; font-weight:900; cursor:pointer;">›</button>' +
+                    '</div>' +
+                    '<div style="padding:4px 12px 10px;">' +
+                        '<div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:4px; text-align:center; font-size:10.5px; font-weight:800; color:#64748b;">' +
+                            dayHeaders.map(function(dh) { return '<div>' + dh + '</div>'; }).join('') +
+                        '</div>' +
+                        '<div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px;">' + cells + '</div>' +
+                    '</div>' +
+                    '<div style="padding:10px 14px; border-top:1px solid #e2e8f0; background:#f8fafc; display:flex; justify-content:space-between; gap:8px;">' +
+                        '<button type="button" id="a360-cal-today" style="padding:7px 14px; border-radius:9px; border:1px solid #67e8f9; background:#ecfeff; color:#0e7490; font-size:12px; font-weight:800; cursor:pointer;">Hoy</button>' +
+                        '<button type="button" id="a360-cal-cancel" style="padding:7px 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; font-weight:700; cursor:pointer;">Cerrar</button>' +
+                    '</div>' +
+                '</div>';
+
+            overlay.querySelector('#a360-select-close').onclick = function() { overlay.remove(); };
+            overlay.querySelector('#a360-cal-cancel').onclick = function() { overlay.remove(); };
+            overlay.querySelector('#a360-cal-prev').onclick = function() {
+                viewMonth--;
+                if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+                renderCalendar();
+            };
+            overlay.querySelector('#a360-cal-next').onclick = function() {
+                viewMonth++;
+                if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+                renderCalendar();
+            };
+            overlay.querySelector('#a360-cal-today').onclick = function() {
+                var iso = formatISO(today.getFullYear(), today.getMonth(), today.getDate());
+                var changed = inp.value !== iso;
+                inp.value = iso;
+                overlay.remove();
+                if (changed) {
+                    inp.dispatchEvent(new Event('input', { bubbles: true }));
+                    inp.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            };
+            overlay.querySelectorAll('[data-date-iso]').forEach(function(btn) {
+                btn.onclick = function() {
+                    var iso = btn.getAttribute('data-date-iso');
+                    var changed = inp.value !== iso;
+                    inp.value = iso;
+                    overlay.remove();
+                    if (changed) {
+                        inp.dispatchEvent(new Event('input', { bubbles: true }));
+                        inp.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                };
+            });
+        }
+
+        document.body.appendChild(overlay);
+        overlay.onclick = function(ev) { if (ev.target === overlay) overlay.remove(); };
+        renderCalendar();
+    }
+
+    function openFloatingTime(inp) {
+        if (!inp || inp.disabled || inp.readOnly) return;
+        var existing = document.getElementById('a360-select-overlay');
+        if (existing) existing.remove();
+
+        var title = getSelectLabel(inp);
+        if (title === 'Seleccionar opción') title = 'Seleccionar hora';
+
+        var parts = (inp.value || '08:00').split(':');
+        var initH24 = parseInt(parts[0], 10); if (isNaN(initH24) || initH24 < 0 || initH24 > 23) initH24 = 8;
+        var selM = parseInt(parts[1], 10); if (isNaN(selM) || selM < 0 || selM > 59) selM = 0;
+        var isPM = initH24 >= 12;
+        var selH12 = initH24 % 12; if (selH12 === 0) selH12 = 12;
+        var mode = 'hour'; // 'hour' | 'minute'
+        var autoSwitchTimer = null;
+        function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+        function getH24() { return isPM ? (selH12 === 12 ? 12 : selH12 + 12) : (selH12 === 12 ? 0 : selH12); }
+
+        var overlay = document.createElement('div');
+        overlay.id = 'a360-select-overlay';
+        overlay.style.cssText = 'position:fixed; inset:0; z-index:100030; background:rgba(15,23,42,0.56); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;';
+
+        var SIZE = 248;
+        var CX = SIZE / 2;
+        var CY = SIZE / 2;
+        var R_NUM = 86;
+        var R_HOUR_IDLE = 54;
+        var R_MIN_IDLE = 80;
+
+        function buildClockSvg() {
+            var hourDeg = ((selH12 % 12) * 30) + (selM * 0.5);
+            var hourSnapDeg = (selH12 % 12) * 30;
+            var minDeg = selM * 6;
+            var hRad = ((mode === 'hour' ? hourSnapDeg : hourDeg) - 90) * Math.PI / 180;
+            var mRad = (minDeg - 90) * Math.PI / 180;
+
+            var hx = CX + Math.cos(hRad) * (mode === 'hour' ? R_NUM : R_HOUR_IDLE);
+            var hy = CY + Math.sin(hRad) * (mode === 'hour' ? R_NUM : R_HOUR_IDLE);
+            var mx = CX + Math.cos(mRad) * (mode === 'minute' ? R_NUM : R_MIN_IDLE);
+            var my = CY + Math.sin(mRad) * (mode === 'minute' ? R_NUM : R_MIN_IDLE);
+
+            // Counterweight tail opposite active hand (classic horological touch)
+            var activeRad = (mode === 'hour') ? hRad : mRad;
+            var tailX = CX - Math.cos(activeRad) * 14;
+            var tailY = CY - Math.sin(activeRad) * 14;
+
+            // Precision 60-tick chapter ring with cardinal turquoise accents
+            var ticks = '';
+            for (var i = 0; i < 60; i++) {
+                var a = (i * 6 - 90) * Math.PI / 180;
+                var isCard = (i % 15 === 0);
+                var isFive = (i % 5 === 0);
+                var r1 = isCard ? 105 : (isFive ? 107 : 110);
+                var r2 = 113;
+                var strokeCol = isCard ? '#008ca8' : (isFive ? '#94a3b8' : '#cbd5e1');
+                var strokeW = isCard ? '2.4' : (isFive ? '1.6' : '1');
+                ticks += '<line x1="' + (CX + Math.cos(a) * r1).toFixed(1) + '" y1="' + (CY + Math.sin(a) * r1).toFixed(1) + '" x2="' + (CX + Math.cos(a) * r2).toFixed(1) + '" y2="' + (CY + Math.sin(a) * r2).toFixed(1) + '" stroke="' + strokeCol + '" stroke-width="' + strokeW + '" stroke-linecap="round"/>';
+            }
+
+            // Dual hands: BOTH hour and minute hands always rendered cleanly
+            var inactiveHand, activeHand;
+            if (mode === 'hour') {
+                // Background minute hand (sleek emerald-turquoise)
+                inactiveHand =
+                    '<line x1="' + CX + '" y1="' + CY + '" x2="' + mx.toFixed(1) + '" y2="' + my.toFixed(1) + '" stroke="#00b49c" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>' +
+                    '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="4.5" fill="#00b49c" opacity="0.72"/>';
+                // Active hour hand + glowing selection orb
+                activeHand =
+                    '<line x1="' + tailX.toFixed(1) + '" y1="' + tailY.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '" stroke="url(#a360ClkGrad)" stroke-width="3.6" stroke-linecap="round"/>' +
+                    '<circle cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="22" fill="#008ca8" opacity="0.14"/>' +
+                    '<circle cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="17" fill="url(#a360ClkGrad)" filter="url(#a360ClkShadow)"/>';
+            } else {
+                // Background hour hand (bold short cobalt baton)
+                inactiveHand =
+                    '<line x1="' + CX + '" y1="' + CY + '" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '" stroke="#0b4fa3" stroke-width="4" stroke-linecap="round" opacity="0.45"/>' +
+                    '<circle cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="4.5" fill="#0b4fa3" opacity="0.58"/>';
+                // Active minute hand + luminous selection orb
+                var isExactFive = (selM % 5 === 0);
+                activeHand =
+                    '<line x1="' + tailX.toFixed(1) + '" y1="' + tailY.toFixed(1) + '" x2="' + mx.toFixed(1) + '" y2="' + my.toFixed(1) + '" stroke="url(#a360ClkGrad)" stroke-width="2.8" stroke-linecap="round"/>' +
+                    '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + (isExactFive ? '22' : '17') + '" fill="#00b49c" opacity="0.16"/>' +
+                    '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + (isExactFive ? '16.5' : '12.5') + '" fill="url(#a360ClkGrad)" filter="url(#a360ClkShadow)"/>' +
+                    (!isExactFive ? '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="3.2" fill="#ffffff"/>' : '');
+            }
+
+            // Dial numbers (1..12 for hour mode, 00..55 for minute mode)
+            var labels = '';
+            for (var k = 0; k < 12; k++) {
+                var ang = (k * 30 - 90) * Math.PI / 180;
+                var lx = CX + Math.cos(ang) * R_NUM;
+                var ly = CY + Math.sin(ang) * R_NUM;
+                var txt, isSel;
+                if (mode === 'hour') {
+                    var hVal = k === 0 ? 12 : k;
+                    txt = '' + hVal;
+                    isSel = (hVal === selH12);
+                } else {
+                    var mVal = k * 5;
+                    txt = pad2(mVal);
+                    isSel = (mVal === selM);
+                }
+                var isCardNum = (k % 3 === 0);
+                labels += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 4.8).toFixed(1) + '" text-anchor="middle" font-family="Outfit, Inter, sans-serif" font-size="' + (mode === 'hour' ? (isCardNum ? '15' : '13.5') : '12.5') + '" font-weight="' + (isSel ? '800' : (isCardNum ? '800' : '600')) + '" fill="' + (isSel ? '#ffffff' : (isCardNum ? '#0f172a' : '#475569')) + '" style="pointer-events:none; user-select:none;">' + txt + '</text>';
+            }
+
+            return '<svg id="a360-clock-svg" width="' + SIZE + '" height="' + SIZE + '" viewBox="0 0 ' + SIZE + ' ' + SIZE + '" style="display:block; margin:0 auto; pointer-events:none; user-select:none;">' +
+                '<defs>' +
+                    '<linearGradient id="a360ClkGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                        '<stop offset="0%" stop-color="#0b4fa3"/>' +
+                        '<stop offset="58%" stop-color="#008ca8"/>' +
+                        '<stop offset="100%" stop-color="#00b49c"/>' +
+                    '</linearGradient>' +
+                    '<radialGradient id="a360DialFace" cx="50%" cy="38%" r="65%">' +
+                        '<stop offset="0%" stop-color="#ffffff"/>' +
+                        '<stop offset="78%" stop-color="#f8fafc"/>' +
+                        '<stop offset="100%" stop-color="#eef2f6"/>' +
+                    '</radialGradient>' +
+                    '<filter id="a360ClkShadow" x="-35%" y="-35%" width="170%" height="170%">' +
+                        '<feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#008ca8" flood-opacity="0.38"/>' +
+                    '</filter>' +
+                    '<filter id="a360BezelShadow" x="-15%" y="-15%" width="130%" height="130%">' +
+                        '<feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.09"/>' +
+                    '</filter>' +
+                '</defs>' +
+                // Outer luxury bezel + inner recessed watch face
+                '<circle cx="' + CX + '" cy="' + CY + '" r="119" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#a360BezelShadow)"/>' +
+                '<circle cx="' + CX + '" cy="' + CY + '" r="115" fill="url(#a360DialFace)" stroke="#f1f5f9" stroke-width="1"/>' +
+                '<circle cx="' + CX + '" cy="' + CY + '" r="62" fill="none" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="2 3.5" opacity="0.75"/>' +
+                ticks +
+                inactiveHand +
+                activeHand +
+                // Multi-ring jewel center hub
+                '<circle cx="' + CX + '" cy="' + CY + '" r="7" fill="#ffffff" stroke="url(#a360ClkGrad)" stroke-width="2.6"/>' +
+                '<circle cx="' + CX + '" cy="' + CY + '" r="2.5" fill="#FF7A00"/>' +
+                labels +
+            '</svg>';
+        }
+
+        function refreshVisuals() {
+            var wrap = overlay.querySelector('#a360-clock-wrap');
+            if (wrap) wrap.innerHTML = buildClockSvg();
+            var btnH = overlay.querySelector('#a360-clk-h');
+            var btnM = overlay.querySelector('#a360-clk-m');
+            var btnAM = overlay.querySelector('#a360-clk-am');
+            var btnPM = overlay.querySelector('#a360-clk-pm');
+            var pillH = overlay.querySelector('#a360-step-h');
+            var pillM = overlay.querySelector('#a360-step-m');
+
+            if (btnH) {
+                btnH.textContent = pad2(selH12);
+                btnH.style.background = mode === 'hour' ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.08)';
+                btnH.style.borderColor = mode === 'hour' ? 'rgba(255,255,255,0.45)' : 'transparent';
+                btnH.style.opacity = mode === 'hour' ? '1' : '0.68';
+            }
+            if (btnM) {
+                btnM.textContent = pad2(selM);
+                btnM.style.background = mode === 'minute' ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.08)';
+                btnM.style.borderColor = mode === 'minute' ? 'rgba(255,255,255,0.45)' : 'transparent';
+                btnM.style.opacity = mode === 'minute' ? '1' : '0.68';
+            }
+            if (btnAM) {
+                btnAM.style.background = !isPM ? '#ffffff' : 'transparent';
+                btnAM.style.color = !isPM ? '#0e7490' : 'rgba(255,255,255,0.78)';
+                btnAM.style.boxShadow = !isPM ? '0 2px 6px rgba(15,23,42,0.16)' : 'none';
+            }
+            if (btnPM) {
+                btnPM.style.background = isPM ? '#ffffff' : 'transparent';
+                btnPM.style.color = isPM ? '#0e7490' : 'rgba(255,255,255,0.78)';
+                btnPM.style.boxShadow = isPM ? '0 2px 6px rgba(15,23,42,0.16)' : 'none';
+            }
+            if (pillH) {
+                pillH.style.background = mode === 'hour' ? '#ecfeff' : 'transparent';
+                pillH.style.color = mode === 'hour' ? '#0e7490' : '#64748b';
+                pillH.style.borderColor = mode === 'hour' ? '#a5f3fc' : 'transparent';
+            }
+            if (pillM) {
+                pillM.style.background = mode === 'minute' ? '#ecfeff' : 'transparent';
+                pillM.style.color = mode === 'minute' ? '#0e7490' : '#64748b';
+                pillM.style.borderColor = mode === 'minute' ? '#a5f3fc' : 'transparent';
+            }
+        }
+
+        overlay.innerHTML =
+            '<div class="a360-select-card" style="background:#ffffff; width:100%; max-width:326px; border-radius:24px; box-shadow:0 24px 60px rgba(15,23,42,0.34); border:1px solid rgba(255,255,255,0.3); display:flex; flex-direction:column; overflow:hidden; font-family:\'Outfit\', -apple-system, BlinkMacSystemFont, sans-serif;">' +
+                // Branded Aula 360 HN curved hero header
+                '<div style="position:relative; overflow:hidden; padding:12px 16px 14px; background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%); color:#ffffff;">' +
+                    '<svg aria-hidden="true" viewBox="0 0 180 120" style="position:absolute; right:-18px; top:-16px; width:150px; height:110px; pointer-events:none; opacity:0.18;">' +
+                        '<circle cx="130" cy="40" r="68" fill="none" stroke="#ffffff" stroke-width="14"/>' +
+                        '<circle cx="130" cy="40" r="42" fill="none" stroke="#ffffff" stroke-width="9"/>' +
+                    '</svg>' +
+                    '<div style="position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">' +
+                        '<span style="font-size:10.5px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.88);">' + esc(title) + '</span>' +
+                        '<button type="button" id="a360-select-close" aria-label="Cerrar" style="width:28px; height:28px; border-radius:50%; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.16); color:#ffffff; font-size:13px; font-weight:800; cursor:pointer; display:grid; place-items:center;">✕</button>' +
+                    '</div>' +
+                    '<div style="position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:6px;">' +
+                        '<button type="button" id="a360-clk-h" style="min-width:64px; height:50px; border-radius:14px; border:1.5px solid transparent; color:#ffffff; font-size:32px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; cursor:pointer; transition:all 0.16s ease;">' + pad2(selH12) + '</button>' +
+                        '<span style="font-size:28px; font-weight:800; color:rgba(255,255,255,0.75); line-height:1; margin-top:-3px;">:</span>' +
+                        '<button type="button" id="a360-clk-m" style="min-width:64px; height:50px; border-radius:14px; border:1.5px solid transparent; color:#ffffff; font-size:32px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; cursor:pointer; transition:all 0.16s ease;">' + pad2(selM) + '</button>' +
+                        '<div style="display:flex; flex-direction:column; gap:3px; margin-left:8px; background:rgba(15,23,42,0.18); padding:3px; border-radius:11px; border:1px solid rgba(255,255,255,0.18);">' +
+                            '<button type="button" id="a360-clk-am" style="padding:4px 10px; border-radius:8px; border:none; font-size:10.5px; font-weight:800; cursor:pointer; transition:all 0.15s ease;">AM</button>' +
+                            '<button type="button" id="a360-clk-pm" style="padding:4px 10px; border-radius:8px; border:none; font-size:10.5px; font-weight:800; cursor:pointer; transition:all 0.15s ease;">PM</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+                // Mode indicator pills (Paso 1: Hora -> Paso 2: Minutos)
+                '<div style="padding:10px 16px 2px; display:flex; align-items:center; justify-content:center; gap:6px; background:#ffffff;">' +
+                    '<button type="button" id="a360-step-h" style="padding:4px 12px; border-radius:999px; border:1px solid transparent; font-size:11px; font-weight:800; cursor:pointer; transition:all 0.15s ease;">1. Hora</button>' +
+                    '<span style="font-size:11px; color:#cbd5e1; font-weight:700;">›</span>' +
+                    '<button type="button" id="a360-step-m" style="padding:4px 12px; border-radius:999px; border:1px solid transparent; font-size:11px; font-weight:800; cursor:pointer; transition:all 0.15s ease;">2. Minutos</button>' +
+                '</div>' +
+                // Persistent interactive dial container (owns pointer events so SVG redraws never drop pointerup)
+                '<div id="a360-clock-wrap" style="padding:6px 14px 10px; display:flex; align-items:center; justify-content:center; touch-action:none; cursor:pointer; user-select:none; -webkit-user-select:none;"></div>' +
+                // Clean footer
+                '<div style="padding:10px 14px; border-top:1px solid #f1f5f9; background:#ffffff; display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
+                    '<button type="button" id="a360-time-now" style="height:35px; padding:0 12px; border-radius:10px; border:1px solid #a5f3fc; background:#ecfeff; color:#0e7490; font-size:11.5px; font-weight:800; cursor:pointer;">Ahora</button>' +
+                    '<div style="display:flex; align-items:center; gap:7px;">' +
+                        '<button type="button" id="a360-time-cancel" style="height:35px; padding:0 13px; border-radius:10px; border:none; background:#f1f5f9; color:#475569; font-size:12px; font-weight:700; cursor:pointer;">Cancelar</button>' +
+                        '<button type="button" id="a360-time-apply" style="height:35px; padding:0 16px; border-radius:10px; border:none; background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%); color:#ffffff; font-size:12px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(0,140,168,0.26);">Aplicar</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+
+        document.body.appendChild(overlay);
+
+        var wrapEl = overlay.querySelector('#a360-clock-wrap');
+        var dragging = false;
+
+        function updateFromPointer(clientX, clientY) {
+            var svgEl = wrapEl.querySelector('#a360-clock-svg') || wrapEl;
+            var rect = svgEl.getBoundingClientRect();
+            var x = clientX - (rect.left + rect.width / 2);
+            var y = clientY - (rect.top + rect.height / 2);
+            var deg = Math.atan2(y, x) * 180 / Math.PI + 90;
+            if (deg < 0) deg += 360;
+            if (mode === 'hour') {
+                var h = Math.round(deg / 30) % 12;
+                selH12 = h === 0 ? 12 : h;
+            } else {
+                var m = Math.round(deg / 6) % 60;
+                selM = m;
+            }
+            refreshVisuals();
+        }
+
+        wrapEl.onpointerdown = function(ev) {
+            ev.preventDefault();
+            if (autoSwitchTimer) { clearTimeout(autoSwitchTimer); autoSwitchTimer = null; }
+            dragging = true;
+            try { wrapEl.setPointerCapture(ev.pointerId); } catch (_) {}
+            updateFromPointer(ev.clientX, ev.clientY);
+        };
+        wrapEl.onpointermove = function(ev) {
+            if (!dragging) return;
+            ev.preventDefault();
+            updateFromPointer(ev.clientX, ev.clientY);
+        };
+        wrapEl.onpointerup = function(ev) {
+            if (!dragging) return;
+            dragging = false;
+            try { wrapEl.releasePointerCapture(ev.pointerId); } catch (_) {}
+            if (mode === 'hour') {
+                autoSwitchTimer = setTimeout(function() {
+                    autoSwitchTimer = null;
+                    mode = 'minute';
+                    refreshVisuals();
+                }, 90);
+            }
+        };
+        wrapEl.onpointercancel = function() { dragging = false; };
+
+        overlay.onclick = function(ev) { if (ev.target === overlay) overlay.remove(); };
+        overlay.querySelector('#a360-select-close').onclick = function() { overlay.remove(); };
+        overlay.querySelector('#a360-time-cancel').onclick = function() { overlay.remove(); };
+        overlay.querySelector('#a360-clk-h').onclick = function() { mode = 'hour'; refreshVisuals(); };
+        overlay.querySelector('#a360-clk-m').onclick = function() { mode = 'minute'; refreshVisuals(); };
+        overlay.querySelector('#a360-step-h').onclick = function() { mode = 'hour'; refreshVisuals(); };
+        overlay.querySelector('#a360-step-m').onclick = function() { mode = 'minute'; refreshVisuals(); };
+        overlay.querySelector('#a360-clk-am').onclick = function() { isPM = false; refreshVisuals(); };
+        overlay.querySelector('#a360-clk-pm').onclick = function() { isPM = true; refreshVisuals(); };
+        overlay.querySelector('#a360-time-now').onclick = function() {
+            var now = new Date();
+            var h24 = now.getHours();
+            isPM = h24 >= 12;
+            selH12 = h24 % 12 || 12;
+            selM = now.getMinutes();
+            refreshVisuals();
+        };
+        overlay.querySelector('#a360-time-apply').onclick = function() {
+            var val = pad2(getH24()) + ':' + pad2(selM);
+            var changed = inp.value !== val;
+            inp.value = val;
+            overlay.remove();
+            if (changed) {
+                inp.dispatchEvent(new Event('input', { bubbles: true }));
+                inp.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        };
+
+        refreshVisuals();
+    }
+
+    document.addEventListener('mousedown', function(e) {
+        var target = e.target;
+        if (!target || !target.closest) return;
+        var sel = target.closest('select');
+        if (sel && !sel.multiple && !sel.disabled && sel.dataset.nativeSelect !== 'true') {
+            e.preventDefault();
+            openFloatingSelect(sel);
+            return;
+        }
+        var dateInp = target.closest('input[type="date"]');
+        if (dateInp && !dateInp.disabled && !dateInp.readOnly && dateInp.dataset.nativePicker !== 'true') {
+            e.preventDefault();
+            openFloatingDate(dateInp);
+            return;
+        }
+        var timeInp = target.closest('input[type="time"]');
+        if (timeInp && !timeInp.disabled && !timeInp.readOnly && timeInp.dataset.nativePicker !== 'true') {
+            e.preventDefault();
+            openFloatingTime(timeInp);
+            return;
+        }
+    }, true);
+
+    document.addEventListener('click', function(e) {
+        var target = e.target;
+        if (!target || !target.closest) return;
+        var timeInp = target.closest('input[type="time"]');
+        if (timeInp && !timeInp.disabled && !timeInp.readOnly && timeInp.dataset.nativePicker !== 'true') {
+            e.preventDefault();
+            if (!document.getElementById('a360-select-overlay')) {
+                openFloatingTime(timeInp);
+            }
+        }
+    }, true);
+
+    document.addEventListener('keydown', function(e) {
+        var sel = document.activeElement;
+        if (!sel || sel.tagName !== 'SELECT' || sel.multiple || sel.disabled || sel.dataset.nativeSelect === 'true') return;
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            openFloatingSelect(sel);
+        }
+    }, true);
+})();

@@ -102,6 +102,26 @@ const GoogleSheetsSync = {
             const estIds = new Set(matCurso.map(m => m.estudianteId));
             const alumnosCurso = estudiantes.filter(e => estIds.has(e.id));
 
+            // Mapa de recuperaciones registradas en Cuadro #1
+            const recMap = {};
+            try {
+                let c1 = null;
+                if (typeof localStorage !== 'undefined') {
+                    const rawC1 = localStorage.getItem(`cuadro1_${curso.id}`);
+                    if (rawC1) c1 = JSON.parse(rawC1);
+                }
+                if (!c1 && d.pruebasFormativas && !Array.isArray(d.pruebasFormativas)) {
+                    c1 = d.pruebasFormativas[`cuadro1_${curso.id}`] || null;
+                }
+                if (c1 && Array.isArray(c1.filas)) {
+                    c1.filas.forEach(f => {
+                        if (f.estudianteId && f.recuperacion !== undefined && f.recuperacion !== '') {
+                            recMap[f.estudianteId] = f.recuperacion;
+                        }
+                    });
+                }
+            } catch (e) {}
+
             const alumnosFilas = alumnosCurso.map(st => {
                 const califs = calificaciones.filter(c => c.estudianteId === st.id && c.cursoId === curso.id);
                 const asis = asistencia.filter(a => a.estudianteId === st.id && a.cursoId === curso.id);
@@ -111,11 +131,13 @@ const GoogleSheetsSync = {
                 const p2_cal = califs.filter(c => c.parcialId === 'P2' || c.parcialId === 'PER-2026-P2');
                 const p3_cal = califs.filter(c => c.parcialId === 'P3' || c.parcialId === 'PER-2026-P3');
                 const p4_cal = califs.filter(c => c.parcialId === 'P4' || c.parcialId === 'PER-2026-P4');
+                const rec_cal = califs.filter(c => c.parcialId === 'recuperacion');
 
                 const p1_nt = p1_cal.reduce((acc, c) => acc + Number(c.puntajeObtenido || c.nota || 0), 0);
                 const p2_nt = p2_cal.reduce((acc, c) => acc + Number(c.puntajeObtenido || c.nota || 0), 0);
                 const p3_nt = p3_cal.reduce((acc, c) => acc + Number(c.puntajeObtenido || c.nota || 0), 0);
                 const p4_nt = p4_cal.reduce((acc, c) => acc + Number(c.puntajeObtenido || c.nota || 0), 0);
+                const rec_nt = rec_cal.reduce((acc, c) => acc + Number(c.puntajeObtenido || c.nota || 0), 0);
 
                 const p1_in = asis.filter(a => a.estado === 'A' || a.estado === 'Ausente').length;
                 const p2_in = 0;
@@ -124,7 +146,9 @@ const GoogleSheetsSync = {
 
                 const notasValidas = [p1_nt, p2_nt, p3_nt, p4_nt].filter(n => n > 0);
                 const promAnual = notasValidas.length > 0 ? Math.round(notasValidas.reduce((a, b) => a + b, 0) / notasValidas.length) : p1_nt;
-                const rec = st.recuperacion || "";
+                const rec = (recMap[st.id] !== undefined && recMap[st.id] !== '')
+                    ? recMap[st.id]
+                    : (rec_nt > 0 ? rec_nt : (st.recuperacion || ""));
                 const notaFinal = rec !== "" ? Number(rec) : promAnual;
 
                 let des = "Avanzado (91-100%)";

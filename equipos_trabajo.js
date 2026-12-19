@@ -135,56 +135,70 @@ Views.EquiposTrabajo = {
                     background: #f8fafc;
                 }
 
-                /* Header Plano Naranja */
-                .plano-header-banner {
-                    background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
-                    color: white;
-                    padding: 14px 20px 16px 20px;
-                    box-shadow: 0 4px 15px rgba(234, 88, 12, 0.25);
-                    position: sticky;
-                    top: 0;
-                    z-index: 40;
-                }
-
-                .plano-header-chips {
+                /* Header Homologado Aula 360 HN (Blanco + Teal Corporativo) */
+                .plano-header-card {
+                    background: #ffffff;
+                    border: 1.5px solid #cbd5e1;
+                    border-radius: 14px;
+                    padding: 10px 14px;
+                    margin: 6px 8px 8px;
+                    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
                     display: flex;
-                    align-items: center;
+                    flex-direction: column;
                     gap: 8px;
-                    margin-top: 10px;
-                    flex-wrap: wrap;
+                    box-sizing: border-box;
                 }
 
-                .plano-chip {
-                    background: rgba(0, 0, 0, 0.2);
-                    backdrop-filter: blur(4px);
-                    color: white;
-                    padding: 4px 14px;
-                    border-radius: 20px;
+                .plano-mode-tabs {
+                    background: #eef2f6;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 10px;
+                    display: grid;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    padding: 3px;
+                    gap: 3px;
+                    width: 100%;
+                    box-sizing: border-box;
+                }
+
+                .plano-mode-tab {
+                    background: transparent;
+                    border: none;
+                    border-radius: 7px;
+                    padding: 7px 6px;
                     font-size: 12px;
                     font-weight: 800;
-                    letter-spacing: 0.02em;
+                    color: #334155;
+                    cursor: pointer;
                     display: inline-flex;
                     align-items: center;
-                    gap: 6px;
-                    border: 1px solid rgba(255,255,255,0.15);
+                    justify-content: center;
+                    gap: 5px;
+                    white-space: nowrap;
+                    transition: all 0.15s ease;
+                }
+
+                .plano-mode-tab:hover:not(.active) {
+                    background: rgba(255, 255, 255, 0.75);
+                    color: #0f172a;
+                }
+
+                .plano-mode-tab.active {
+                    background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
+                    color: #ffffff;
+                    box-shadow: 0 2px 6px rgba(0, 140, 168, 0.25);
                 }
 
                 /* Selector de las 6 Formas de Organización de Aula (Víctor Arufe) */
                 .plano-org-selector-bar {
                     display: flex;
                     align-items: center;
-                    gap: 8px;
-                    padding: 10px 18px;
-                    background: #ffffff;
-                    border-bottom: 1.5px solid #e2e8f0;
+                    gap: 6px;
+                    padding: 2px 0 0;
                     overflow-x: auto;
                     width: 100%;
                     box-sizing: border-box;
                     scrollbar-width: none;
-                    position: sticky;
-                    top: 68px;
-                    z-index: 35;
-                    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
                 }
                 .plano-org-selector-bar::-webkit-scrollbar {
                     display: none;
@@ -193,32 +207,31 @@ Views.EquiposTrabajo = {
                 .plano-org-pill {
                     background: #f8fafc;
                     color: #475569;
-                    border: 1.5px solid #e2e8f0;
-                    padding: 6px 14px;
-                    border-radius: 20px;
+                    border: 1.5px solid #cbd5e1;
+                    padding: 5px 12px;
+                    border-radius: 999px;
                     font-size: 11.5px;
                     font-weight: 800;
                     white-space: nowrap;
                     display: inline-flex;
                     align-items: center;
-                    gap: 6px;
+                    gap: 5px;
                     cursor: pointer;
-                    transition: all 0.18s cubic-bezier(0.16,1,0.3,1);
+                    transition: all 0.16s ease;
                     outline: none;
                 }
 
                 .plano-org-pill:hover {
-                    border-color: #ea580c;
-                    color: #ea580c;
-                    background: #fff7ed;
-                    transform: translateY(-1px);
+                    border-color: #008ca8;
+                    color: #0b4fa3;
+                    background: #eff6ff;
                 }
 
                 .plano-org-pill.active {
-                    background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+                    background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
                     color: #ffffff;
-                    border-color: #ea580c;
-                    box-shadow: 0 3px 10px rgba(234, 88, 12, 0.3);
+                    border-color: #0b4fa3;
+                    box-shadow: 0 2px 8px rgba(0, 140, 168, 0.24);
                 }
 
                 /* Cuadrícula de papel milimetrado / plano arquitectónico */
@@ -230,7 +243,7 @@ Views.EquiposTrabajo = {
                         linear-gradient(#e2e8f0 1.2px, transparent 1.2px), 
                         linear-gradient(90deg, #e2e8f0 1.2px, transparent 1.2px);
                     background-size: 26px 26px;
-                    padding: 24px 16px 100px 16px;
+                    padding: 18px 16px 96px 16px;
                     box-sizing: border-box;
                     display: flex;
                     flex-direction: column;
@@ -239,19 +252,19 @@ Views.EquiposTrabajo = {
                     position: relative;
                 }
 
-                /* Pizarra */
+                /* Pizarra Institucional Teal Oscuro */
                 .plano-pizarra {
-                    background: #78350f;
+                    background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
                     color: #ffffff;
-                    border: 2px solid #5c2709;
+                    border: 1.5px solid #0b4fa3;
                     border-radius: 9px;
-                    padding: 6px 45px;
-                    font-size: 11px;
+                    padding: 5px 40px;
+                    font-size: 10.5px;
                     font-weight: 900;
-                    letter-spacing: 2.5px;
+                    letter-spacing: 2.2px;
                     text-transform: uppercase;
-                    box-shadow: 0 4px 10px rgba(120, 53, 15, 0.35), inset 0 2px 4px rgba(255,255,255,0.15);
-                    margin-bottom: 12px;
+                    box-shadow: 0 3px 10px rgba(0, 140, 168, 0.22);
+                    margin-bottom: 10px;
                     user-select: none;
                 }
 
@@ -259,23 +272,23 @@ Views.EquiposTrabajo = {
                 .plano-mesa-profe {
                     background: #ffffff;
                     border: 1.5px solid #cbd5e1;
-                    border-radius: 14px;
-                    padding: 8px 20px;
-                    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+                    border-radius: 12px;
+                    padding: 7px 18px;
+                    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
                     display: inline-flex;
                     flex-direction: column;
                     align-items: center;
                     gap: 2px;
-                    margin-bottom: 26px;
+                    margin-bottom: 20px;
                     user-select: none;
                 }
 
                 /* Pupitre / Tarjeta Alumno */
                 .plano-desk-card {
                     background: #ffffff;
-                    border-radius: 22px;
-                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-                    border: 1.5px solid #e2e8f0;
+                    border-radius: 16px;
+                    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+                    border: 1.5px solid #cbd5e1;
                     width: 108px;
                     min-height: 118px;
                     display: flex;
@@ -291,9 +304,9 @@ Views.EquiposTrabajo = {
                 }
 
                 .plano-desk-card:hover {
-                    transform: translateY(-3px);
-                    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
-                    border-color: #cbd5e1;
+                    transform: translateY(-2px);
+                    box-shadow: 0 6px 18px rgba(0, 140, 168, 0.14);
+                    border-color: #008ca8;
                 }
 
                 .plano-desk-card.dragging {
@@ -303,9 +316,9 @@ Views.EquiposTrabajo = {
                 }
 
                 .plano-desk-card.selected-tap {
-                    border-color: #ea580c !important;
-                    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.35), 0 8px 25px rgba(0,0,0,0.12) !important;
-                    transform: scale(1.05);
+                    border-color: #008ca8 !important;
+                    box-shadow: 0 0 0 3px rgba(0, 140, 168, 0.3), 0 8px 22px rgba(15, 23, 42, 0.12) !important;
+                    transform: scale(1.04);
                 }
 
                 .plano-desk-slot {
@@ -313,9 +326,9 @@ Views.EquiposTrabajo = {
                 }
 
                 .plano-desk-empty {
-                    background: rgba(255, 255, 255, 0.65);
-                    border: 2px dashed #cbd5e1;
-                    border-radius: 22px;
+                    background: rgba(255, 255, 255, 0.72);
+                    border: 1.5px dashed #cbd5e1;
+                    border-radius: 16px;
                     width: 108px;
                     min-height: 118px;
                     display: flex;
@@ -330,30 +343,30 @@ Views.EquiposTrabajo = {
                 }
 
                 .plano-desk-empty:hover {
-                    border-color: #ea580c;
-                    color: #ea580c;
-                    background: rgba(254, 243, 199, 0.4);
+                    border-color: #008ca8;
+                    color: #0b4fa3;
+                    background: #eff6ff;
                 }
 
                 .plano-desk-empty.drag-target {
-                    border-color: #10b981;
-                    background: rgba(209, 250, 229, 0.6);
+                    border-color: #008ca8;
+                    background: #eff6ff;
                     transform: scale(1.04);
                 }
 
-                /* Barra de Acciones Inferior Fija */
+                /* Barra de Acciones Inferior Fija Homologada */
                 .plano-bottom-bar {
                     position: fixed;
                     bottom: 0;
                     left: 0;
                     right: 0;
                     background: #ffffff;
-                    border-top: 1.5px solid #e2e8f0;
-                    padding: 8px 16px 12px 16px;
+                    border-top: 1.5px solid #cbd5e1;
+                    padding: 7px 14px 10px;
                     display: flex;
                     justify-content: space-around;
                     align-items: center;
-                    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+                    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
                     z-index: 50;
                 }
 
@@ -364,47 +377,47 @@ Views.EquiposTrabajo = {
                     flex-direction: column;
                     align-items: center;
                     gap: 3px;
-                    color: #78350f;
+                    color: #0b4fa3;
                     font-size: 11px;
                     font-weight: 800;
                     cursor: pointer;
-                    padding: 4px 16px;
-                    border-radius: 12px;
+                    padding: 4px 14px;
+                    border-radius: 10px;
                     transition: all 0.15s ease;
                     outline: none;
                 }
 
                 .plano-bar-btn:hover {
-                    background: #fef3c7;
-                    color: #c2410c;
+                    background: #eff6ff;
+                    color: #0f3d47;
                 }
 
                 .plano-bar-btn:active {
-                    transform: scale(0.94);
+                    transform: scale(0.95);
                 }
 
-                /* Botón Flotante FAB */
+                /* Botón Flotante FAB (solo escritorio; en móvil va integrado en el header sin tapar pupitres) */
                 .plano-fab-btn {
                     position: fixed;
-                    bottom: 84px;
+                    bottom: 82px;
                     right: 24px;
-                    width: 52px;
-                    height: 52px;
+                    width: 48px;
+                    height: 48px;
                     border-radius: 50%;
-                    background: #ea580c;
+                    background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
                     color: white;
                     display: grid;
                     place-items: center;
-                    box-shadow: 0 6px 20px rgba(234, 88, 12, 0.45);
+                    box-shadow: 0 6px 18px rgba(0, 140, 168, 0.35);
                     cursor: pointer;
                     z-index: 55;
                     border: none;
-                    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s;
+                    transition: transform 0.2s ease, opacity 0.2s;
                 }
 
                 .plano-fab-btn:hover {
-                    background: #c2410c;
-                    transform: scale(1.08);
+                    opacity: 0.94;
+                    transform: scale(1.06);
                 }
 
                 .plano-fab-btn:active {
@@ -446,6 +459,424 @@ Views.EquiposTrabajo = {
                 .plano-drawer-card.open {
                     transform: translateY(0);
                 }
+
+                /* Layout Classes para los 6 modelos pedagógicos */
+                .plano-grid-clasica {
+                    display: grid;
+                    grid-template-columns: repeat(var(--plano-cols, 5), minmax(105px, 120px));
+                    gap: 14px;
+                    justify-content: center;
+                    width: 100%;
+                    max-width: calc(var(--plano-cols, 5) * 138px);
+                    margin: 0 auto;
+                }
+                .plano-parejas-wrap {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+                    align-items: center;
+                    width: 100%;
+                    max-width: 600px;
+                    margin: 0 auto;
+                }
+                .plano-parejas-row {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 14px;
+                    width: 100%;
+                }
+                .plano-parejas-pair {
+                    display: flex;
+                    gap: 8px;
+                    background: rgba(255,255,255,0.5);
+                    padding: 5px;
+                    border-radius: 20px;
+                    border: 1.5px solid #e2e8f0;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+                }
+                .plano-parejas-aisle {
+                    width: 24px;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    color: #94a3b8;
+                    font-size: 10px;
+                    font-weight: 900;
+                    user-select: none;
+                    flex-shrink: 0;
+                }
+                .plano-asamblea-wrap {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    width: 100%;
+                    max-width: 900px;
+                    margin: 0 auto;
+                    gap: 16px;
+                }
+                .plano-asamblea-top {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: stretch;
+                    width: 100%;
+                    gap: 16px;
+                }
+                .plano-asamblea-wing {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                    min-width: 110px;
+                    align-items: center;
+                }
+                .plano-asamblea-center {
+                    flex: 1;
+                    margin: 0 10px;
+                    border: 2px dashed #cbd5e1;
+                    border-radius: 24px;
+                    background: rgba(255, 255, 255, 0.65);
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 24px 16px;
+                    text-align: center;
+                    min-height: 280px;
+                    box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+                }
+                .plano-asamblea-base {
+                    display: flex;
+                    flex-wrap: wrap;
+                    justify-content: center;
+                    gap: 12px;
+                }
+                .plano-microgrupos-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                    gap: 20px;
+                    width: 100%;
+                    max-width: 950px;
+                    margin: 0 auto;
+                }
+                .plano-tribuna-wrap {
+                    display: flex;
+                    align-items: flex-start;
+                    justify-content: center;
+                    width: 100%;
+                    max-width: 920px;
+                    margin: 0 auto;
+                    gap: 16px;
+                }
+                .plano-tribuna-block {
+                    flex: 1;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                    background: rgba(255,255,255,0.45);
+                    padding: 12px;
+                    border-radius: 20px;
+                    border: 1.5px solid #e2e8f0;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+                    min-width: 0;
+                }
+                .plano-tribuna-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(105px, 120px));
+                    gap: 10px;
+                    justify-content: center;
+                }
+                .plano-tribuna-aisle {
+                    width: 44px;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 40px 0;
+                    color: #94a3b8;
+                    font-size: 10px;
+                    font-weight: 900;
+                    text-transform: uppercase;
+                    letter-spacing: 2px;
+                    user-select: none;
+                    flex-shrink: 0;
+                }
+                .plano-desk-name {
+                    font-size: 10.5px;
+                    font-weight: 800;
+                    color: #1e293b;
+                    text-align: center;
+                    line-height: 1.15;
+                    max-height: 28px;
+                    overflow: hidden;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    width: 100%;
+                }
+                .plano-desk-avatar {
+                    width: 48px;
+                    height: 48px;
+                    border-radius: 50%;
+                    background: #3b82f6;
+                    display: grid;
+                    place-items: center;
+                    color: white;
+                    margin-top: 4px;
+                    box-shadow: 0 2px 8px rgba(59,130,246,0.3);
+                    overflow: hidden;
+                    border: 2px solid white;
+                    flex-shrink: 0;
+                }
+
+                /* === AJUSTE RESPONSIVO PARA TELÉFONO MÓVIL (100% EN PANTALLA SIN RECORTE) === */
+                @media (max-width: 640px) {
+                    .plano-header-banner {
+                        padding: 10px 12px 12px 12px;
+                    }
+                    .plano-header-top-row {
+                        gap: 6px;
+                    }
+                    .plano-header-title {
+                        font-size: 16.5px !important;
+                        line-height: 1.15 !important;
+                        white-space: nowrap;
+                    }
+                    .plano-header-actions .nav-btn {
+                        padding: 5px 8px !important;
+                        font-size: 11px !important;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 4px;
+                        white-space: nowrap;
+                    }
+                    .plano-header-chips {
+                        margin-top: 8px;
+                        gap: 6px;
+                    }
+                    .plano-chip {
+                        padding: 3px 10px;
+                        font-size: 10.5px;
+                    }
+                    .plano-floor-canvas {
+                        padding: 10px 4px 80px 4px !important;
+                        width: 100% !important;
+                        box-sizing: border-box !important;
+                        background-size: 18px 18px;
+                        overflow-x: hidden !important;
+                        overflow-y: visible !important;
+                    }
+                    .plano-pizarra {
+                        padding: 4px 28px;
+                        font-size: 10px;
+                        margin-bottom: 8px;
+                    }
+                    .plano-mesa-profe {
+                        padding: 5px 14px;
+                        border-radius: 11px;
+                        margin-bottom: 14px;
+                    }
+                    .plano-mesa-profe svg {
+                        width: 18px;
+                        height: 18px;
+                    }
+                    .plano-grid-clasica {
+                        grid-template-columns: repeat(var(--plano-cols, 5), minmax(0, 1fr)) !important;
+                        gap: 4px !important;
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        box-sizing: border-box !important;
+                    }
+                    .plano-desk-slot {
+                        width: 100%;
+                        min-width: 0;
+                    }
+                    .plano-desk-card,
+                    .plano-desk-empty {
+                        width: 100% !important;
+                        min-height: 74px !important;
+                        border-radius: 12px !important;
+                        padding: 5px 2px !important;
+                        box-sizing: border-box !important;
+                    }
+                    .plano-desk-name {
+                        font-size: 8.5px !important;
+                        line-height: 1.15 !important;
+                        max-height: none !important;
+                        -webkit-line-clamp: 3 !important;
+                        word-break: break-word !important;
+                        overflow-wrap: anywhere !important;
+                    }
+                    .plano-desk-avatar {
+                        width: 28px !important;
+                        height: 28px !important;
+                        margin-top: 3px !important;
+                        border-width: 1.5px !important;
+                    }
+                    .plano-desk-avatar svg {
+                        width: 16px !important;
+                        height: 16px !important;
+                    }
+                    /* Parejas en móvil */
+                    .plano-parejas-wrap {
+                        gap: 8px !important;
+                        max-width: 100% !important;
+                    }
+                    .plano-parejas-row {
+                        gap: 6px !important;
+                    }
+                    .plano-parejas-pair {
+                        flex: 1;
+                        min-width: 0;
+                        display: grid !important;
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                        gap: 4px !important;
+                        padding: 4px !important;
+                        border-radius: 14px !important;
+                    }
+                    .plano-parejas-aisle {
+                        width: 14px !important;
+                        font-size: 9px !important;
+                    }
+                    /* Asamblea en U en móvil */
+                    .plano-asamblea-wrap {
+                        gap: 10px !important;
+                    }
+                    .plano-asamblea-top {
+                        gap: 6px !important;
+                    }
+                    .plano-asamblea-wing {
+                        width: 68px !important;
+                        min-width: 68px !important;
+                        gap: 6px !important;
+                    }
+                    .plano-asamblea-center {
+                        margin: 0 !important;
+                        padding: 12px 8px !important;
+                        min-height: 180px !important;
+                        border-radius: 16px !important;
+                    }
+                    .plano-asamblea-base {
+                        display: grid !important;
+                        grid-template-columns: repeat(5, minmax(0, 1fr));
+                        gap: 5px !important;
+                        width: 100%;
+                    }
+                    /* Microgrupos en móvil (2 islas por fila o 1 compacta) */
+                    .plano-microgrupos-grid {
+                        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                        gap: 8px !important;
+                    }
+                    .plano-microgrupos-card {
+                        padding: 8px !important;
+                        border-radius: 16px !important;
+                        gap: 6px !important;
+                    }
+                    /* Tribuna en móvil */
+                    .plano-tribuna-wrap {
+                        gap: 6px !important;
+                    }
+                    .plano-tribuna-block {
+                        padding: 6px !important;
+                        border-radius: 14px !important;
+                        gap: 6px !important;
+                    }
+                    .plano-tribuna-grid {
+                        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                        gap: 4px !important;
+                    }
+                    .plano-tribuna-aisle {
+                        width: 18px !important;
+                        padding: 20px 0 !important;
+                        letter-spacing: 1px !important;
+                        font-size: 8.5px !important;
+                    }
+                    /* Sorteo y Participación en móvil */
+                    .sorteo-grid {
+                        grid-template-columns: 1fr !important;
+                        padding: 10px !important;
+                        gap: 12px !important;
+                        overflow-y: auto !important;
+                    }
+                    .plano-fab-btn {
+                        display: none !important;
+                    }
+                    .eq-v4-root {
+                        width: 100% !important;
+                        padding: 2px 4px 0 4px !important;
+                        box-sizing: border-box !important;
+                    }
+                    .plano-header-card {
+                        padding: 4px 6px !important;
+                        margin: 2px 4px 4px !important;
+                        width: calc(100% - 8px) !important;
+                        border-radius: 12px !important;
+                        gap: 0 !important;
+                        border: 1px solid #e2e8f0 !important;
+                        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+                    }
+                    .plano-header-card .a360-desktop-pills,
+                    .plano-header-card .a360-mobile-select-wrap,
+                    .plano-header-card .plano-mobile-actions-bar {
+                        display: none !important;
+                    }
+                    .plano-mode-tab {
+                        padding: 6px 4px !important;
+                        font-size: 11px !important;
+                        gap: 4px !important;
+                    }
+                    .plano-pizarra-row {
+                        width: 100%;
+                        display: grid !important;
+                        grid-template-columns: 38px minmax(0, 1fr) 38px !important;
+                        align-items: center !important;
+                        gap: 6px !important;
+                        margin-bottom: 8px !important;
+                        padding: 0 2px !important;
+                        box-sizing: border-box !important;
+                    }
+                    .plano-pizarra-row .plano-pizarra {
+                        margin-bottom: 0 !important;
+                        justify-self: center !important;
+                    }
+                    .plano-tools-trigger-btn {
+                        display: inline-flex !important;
+                        align-items: center;
+                        justify-content: center;
+                        width: 36px;
+                        height: 34px;
+                        border-radius: 10px;
+                        border: 1px solid #cbd5e1;
+                        background: #ffffff;
+                        color: #0e7490;
+                        cursor: pointer;
+                        position: relative;
+                        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+                        padding: 0;
+                        justify-self: end;
+                        transition: background 0.15s ease, transform 0.12s ease;
+                    }
+                    .plano-tools-trigger-btn:active {
+                        transform: scale(0.93);
+                        background: #ecfeff;
+                    }
+                    .plano-bottom-bar {
+                        display: none !important;
+                    }
+                }
+                .plano-pizarra-row {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 100%;
+                    margin-bottom: 10px;
+                }
+                .plano-pizarra-row .plano-pizarra {
+                    margin-bottom: 0;
+                }
+                .plano-tools-trigger-btn {
+                    display: none;
+                }
             </style>
 
             <div class="eq-v4-root">
@@ -480,92 +911,186 @@ Views.EquiposTrabajo = {
         UI.toast('Organización cambiada a: ' + this.getOrganizacionLabel());
     },
 
+    getSorteoIconSvg(size = 16) {
+        return `
+            <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;">
+                <rect x="3" y="3" width="18" height="18" rx="4.5"/>
+                <circle cx="8.5" cy="8.5" r="1.25" fill="currentColor" stroke="none"/>
+                <circle cx="15.5" cy="8.5" r="1.25" fill="currentColor" stroke="none"/>
+                <circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none"/>
+                <circle cx="8.5" cy="15.5" r="1.25" fill="currentColor" stroke="none"/>
+                <circle cx="15.5" cy="15.5" r="1.25" fill="currentColor" stroke="none"/>
+            </svg>
+        `;
+    },
+
+    getParticipacionIconSvg(size = 16) {
+        return `
+            <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;">
+                <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/>
+                <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/>
+                <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/>
+                <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+            </svg>
+        `;
+    },
+
     renderPlanoHeader(course) {
         return `
-            <div class="plano-header-banner">
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <button onclick="Router.navigate('panel')" style="background: rgba(0,0,0,0.15); border: none; color: white; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; cursor: pointer;">
-                            <i data-lucide="arrow-left" style="width: 20px; height: 20px;"></i>
-                        </button>
-                        <h1 style="font-size: 21px; font-weight: 900; margin: 0; letter-spacing: -0.01em;">Plano de clase</h1>
-                    </div>
+            <div class="plano-header-card">
+                <nav class="plano-mode-tabs" role="tablist">
+                    <button type="button" role="tab" class="plano-mode-tab ${this.mode === 'equipos' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setMode('equipos')">
+                        <i data-lucide="layout-grid" style="width:14px; height:14px;"></i>
+                        <span>Plano</span>
+                    </button>
+                    <button type="button" role="tab" class="plano-mode-tab ${this.mode === 'aleatorio' ? 'active' : ''}" title="Sorteo" aria-label="Sorteo" onclick="Views.EquiposTrabajo.setMode('aleatorio')">
+                        ${this.getSorteoIconSvg(15)}
+                        <span>Sorteo</span>
+                    </button>
+                    <button type="button" role="tab" class="plano-mode-tab ${this.mode === 'participacion' ? 'active' : ''}" title="Participación" aria-label="Participación" onclick="Views.EquiposTrabajo.setMode('participacion')">
+                        ${this.getParticipacionIconSvg(15)}
+                        <span>Participación</span>
+                    </button>
+                </nav>
 
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <button class="nav-btn ${this.mode === 'aleatorio' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setMode('aleatorio')" style="color:white; background:rgba(0,0,0,0.18); border-radius:8px; padding:5px 10px;">
-                            <i data-lucide="shuffle" style="width:13px;"></i> Sorteo
+                <!-- Selector de Organización del Aula (Escritorio/Tablet) -->
+                <div class="a360-desktop-pills" style="display:flex; flex-direction:column; gap:5px;">
+                    <div style="font-size:10px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#64748b; padding:0 2px;">Organización del aula</div>
+                    <div class="plano-org-selector-bar">
+                        <button class="plano-org-pill ${this.organizacionAula === 'clasica' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('clasica')">
+                            <i data-lucide="layout-grid" style="width:13px; height:13px;"></i><span>5 Filas Clásicas</span>
                         </button>
-                        <button class="nav-btn ${this.mode === 'participacion' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setMode('participacion')" style="color:white; background:rgba(0,0,0,0.18); border-radius:8px; padding:5px 10px;">
-                            <i data-lucide="clipboard-check" style="width:13px;"></i> Participación
+                        <button class="plano-org-pill ${this.organizacionAula === 'parejas' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('parejas')">
+                            <i data-lucide="users" style="width:13px; height:13px;"></i><span>En Parejas</span>
+                        </button>
+                        <button class="plano-org-pill ${this.organizacionAula === 'asamblea' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('asamblea')">
+                            <i data-lucide="message-circle" style="width:13px; height:13px;"></i><span>Asamblea (En U)</span>
+                        </button>
+                        <button class="plano-org-pill ${this.organizacionAula === 'microgrupos' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('microgrupos')">
+                            <i data-lucide="boxes" style="width:13px; height:13px;"></i><span>Microgrupos (4-6)</span>
+                        </button>
+                        <button class="plano-org-pill ${this.organizacionAula === 'tribuna' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('tribuna')">
+                            <i data-lucide="columns-2" style="width:13px; height:13px;"></i><span>Tribuna / Pasillo</span>
+                        </button>
+                        <button class="plano-org-pill ${this.organizacionAula === 'personalizada' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('personalizada')">
+                            <i data-lucide="sliders-horizontal" style="width:13px; height:13px;"></i><span>Personalizada</span>
                         </button>
                     </div>
                 </div>
-
-                <div class="plano-header-chips">
-                    <span class="plano-chip">
-                        <i data-lucide="book-open" style="width:13px; height:13px;"></i>
-                        <span>${course.asignatura} - ${course.grado} "${course.seccion || 'A'}"</span>
-                    </span>
-                    <span class="plano-chip" onclick="Views.EquiposTrabajo.openAjustarModal()" style="cursor:pointer;" title="Clic para renombrar o ajustar">
-                        <i data-lucide="layout" style="width:13px; height:13px;"></i>
-                        <span>${this.planName || 'Plano 1'} • <strong>${this.getOrganizacionLabel()}</strong></span>
-                    </span>
-                </div>
-            </div>
-
-            <!-- Selector de Modelos Pedagógicos de Aula (Víctor Arufe) -->
-            <div class="plano-org-selector-bar">
-                <button class="plano-org-pill ${this.organizacionAula === 'clasica' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('clasica')">
-                    <span>🪑</span><span>5 Filas Clásicas</span>
-                </button>
-                <button class="plano-org-pill ${this.organizacionAula === 'parejas' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('parejas')">
-                    <span>👥</span><span>En Parejas</span>
-                </button>
-                <button class="plano-org-pill ${this.organizacionAula === 'asamblea' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('asamblea')">
-                    <span>🧲</span><span>Asamblea (En U)</span>
-                </button>
-                <button class="plano-org-pill ${this.organizacionAula === 'microgrupos' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('microgrupos')">
-                    <span>🧩</span><span>Microgrupos (4-6)</span>
-                </button>
-                <button class="plano-org-pill ${this.organizacionAula === 'tribuna' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('tribuna')">
-                    <span>🏛️</span><span>Tribuna / Pasillo</span>
-                </button>
-                <button class="plano-org-pill ${this.organizacionAula === 'personalizada' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setOrganizacionAula('personalizada')">
-                    <span>✏️</span><span>Libre</span>
-                </button>
             </div>
         `;
     },
 
     renderTraditionalHeader(course) {
         return `
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: white; border-bottom: 1px solid #e2e8f0;">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <button class="a360-btn a360-btn-secondary" onclick="Router.navigate('panel')" style="width:36px; height:36px; padding:0; border-radius:10px;">
-                        <i data-lucide="arrow-left"></i>
+            <div class="plano-header-card">
+                <nav class="plano-mode-tabs" role="tablist">
+                    <button type="button" role="tab" class="plano-mode-tab ${this.mode === 'equipos' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setMode('equipos')">
+                        <i data-lucide="layout-grid" style="width:14px; height:14px;"></i>
+                        <span>Plano</span>
                     </button>
-                    <div style="background: rgba(245, 158, 11, 0.1); color: #f59e0b; width:36px; height:36px; border-radius:10px; display:grid; place-items:center;">
-                        <i data-lucide="users-2" style="width:18px;"></i>
-                    </div>
-                    <div>
-                        <h1 style="font-size: 18px; font-weight: 900; margin:0; color:#0f172a;">Equipos & Dinámicas</h1>
-                        <p style="font-size: 11px; margin:0; color:#64748b;">${course.asignatura} - ${course.grado}</p>
+                    <button type="button" role="tab" class="plano-mode-tab ${this.mode === 'aleatorio' ? 'active' : ''}" title="Sorteo" aria-label="Sorteo" onclick="Views.EquiposTrabajo.setMode('aleatorio')">
+                        ${this.getSorteoIconSvg(15)}
+                        <span>Sorteo</span>
+                    </button>
+                    <button type="button" role="tab" class="plano-mode-tab ${this.mode === 'participacion' ? 'active' : ''}" title="Participación" aria-label="Participación" onclick="Views.EquiposTrabajo.setMode('participacion')">
+                        ${this.getParticipacionIconSvg(15)}
+                        <span>Participación</span>
+                    </button>
+                </nav>
+            </div>
+        `;
+    },
+
+    openPlanoToolsModal() {
+        const studentIds = new Set(this.students.map(s => s.id));
+        const seatedCount = this.seatingPlan.filter(id => Boolean(id && studentIds.has(id))).length;
+        const unassignedCount = Math.max(0, this.students.length - seatedCount);
+
+        const orgOptions = [
+            { id: 'clasica', label: '5 Filas Clásicas', icon: 'layout-grid' },
+            { id: 'parejas', label: 'En Parejas', icon: 'users' },
+            { id: 'asamblea', label: 'Asamblea (En U)', icon: 'message-circle' },
+            { id: 'microgrupos', label: 'Microgrupos (4-6)', icon: 'boxes' },
+            { id: 'tribuna', label: 'Tribuna / Pasillo', icon: 'columns-2' },
+            { id: 'personalizada', label: 'Libre / Personalizada', icon: 'sliders-horizontal' }
+        ];
+
+        const orgGridHtml = orgOptions.map(opt => {
+            const isAct = this.organizacionAula === opt.id;
+            return `
+                <button type="button"
+                        onclick="UI.closeModal(); Views.EquiposTrabajo.setOrganizacionAula('${opt.id}');"
+                        style="display:flex; align-items:center; gap:8px; padding:10px 11px; border-radius:12px; border:1.5px solid ${isAct ? '#008ca8' : '#e2e8f0'}; background:${isAct ? '#ecfeff' : '#ffffff'}; color:${isAct ? '#0e7490' : '#334155'}; font-size:12px; font-weight:${isAct ? '800' : '600'}; text-align:left; cursor:pointer; transition:all 0.14s ease; box-sizing:border-box;">
+                    <i data-lucide="${opt.icon}" style="width:15px; height:15px; color:${isAct ? '#008ca8' : '#64748b'}; flex-shrink:0;"></i>
+                    <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${opt.label}</span>
+                </button>
+            `;
+        }).join('');
+
+        const bodyHtml = `
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <div>
+                    <div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:#64748b; margin-bottom:8px;">Organización del aula</div>
+                    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+                        ${orgGridHtml}
                     </div>
                 </div>
 
-                <div style="background: #f1f5f9; padding: 3px; border-radius: 11px; display: flex; gap: 3px;">
-                    <button class="nav-btn ${this.mode === 'aleatorio' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setMode('aleatorio')">
-                        <i data-lucide="shuffle" style="width:14px;"></i> Sorteo
-                    </button>
-                    <button class="nav-btn ${this.mode === 'equipos' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setMode('equipos')">
-                        <i data-lucide="layout" style="width:14px;"></i> Plano de clase
-                    </button>
-                    <button class="nav-btn ${this.mode === 'participacion' ? 'active' : ''}" onclick="Views.EquiposTrabajo.setMode('participacion')">
-                        <i data-lucide="clipboard-check" style="width:14px;"></i> Participación
-                    </button>
+                <div>
+                    <div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:#64748b; margin-bottom:8px;">Herramientas del plano</div>
+                    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+                        <button type="button" onclick="UI.closeModal(); Views.EquiposTrabajo.openDistribuirModal();"
+                                style="display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:13px; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a; font-size:12.5px; font-weight:700; cursor:pointer; text-align:left;">
+                            <span style="width:34px; height:34px; border-radius:10px; background:#ecfeff; color:#008ca8; display:grid; place-items:center; flex-shrink:0;">
+                                <i data-lucide="shuffle" style="width:16px; height:16px;"></i>
+                            </span>
+                            <span style="min-width:0;">
+                                <span style="display:block; font-weight:800;">Distribuir</span>
+                                <span style="display:block; font-size:10.5px; color:#64748b; font-weight:600;">Mezclar u ordenar</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="UI.closeModal(); Views.EquiposTrabajo.toggleAlumnosDrawer(true);"
+                                style="display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:13px; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a; font-size:12.5px; font-weight:700; cursor:pointer; text-align:left; position:relative;">
+                            <span style="width:34px; height:34px; border-radius:10px; background:#ecfeff; color:#008ca8; display:grid; place-items:center; flex-shrink:0;">
+                                <i data-lucide="users" style="width:16px; height:16px;"></i>
+                            </span>
+                            <span style="min-width:0;">
+                                <span style="display:block; font-weight:800;">Alumnos</span>
+                                <span style="display:block; font-size:10.5px; color:${unassignedCount > 0 ? '#d97706' : '#64748b'}; font-weight:700;">${unassignedCount > 0 ? unassignedCount + ' sin asignar' : 'Todos ubicados'}</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="UI.closeModal(); Views.EquiposTrabajo.openVistaModal();"
+                                style="display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:13px; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a; font-size:12.5px; font-weight:700; cursor:pointer; text-align:left;">
+                            <span style="width:34px; height:34px; border-radius:10px; background:#ecfeff; color:#008ca8; display:grid; place-items:center; flex-shrink:0;">
+                                <i data-lucide="eye" style="width:16px; height:16px;"></i>
+                            </span>
+                            <span style="min-width:0;">
+                                <span style="display:block; font-weight:800;">Vista</span>
+                                <span style="display:block; font-size:10.5px; color:#64748b; font-weight:600;">Fotos y colores</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="UI.closeModal(); Views.EquiposTrabajo.openAjustarModal();"
+                                style="display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:13px; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a; font-size:12.5px; font-weight:700; cursor:pointer; text-align:left;">
+                            <span style="width:34px; height:34px; border-radius:10px; background:#ecfeff; color:#008ca8; display:grid; place-items:center; flex-shrink:0;">
+                                <i data-lucide="scan" style="width:16px; height:16px;"></i>
+                            </span>
+                            <span style="min-width:0;">
+                                <span style="display:block; font-weight:800;">Ajustar</span>
+                                <span style="display:block; font-size:10.5px; color:#64748b; font-weight:600;">Filas y columnas</span>
+                            </span>
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
+
+        const footerHtml = `
+            <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="width:100%; height:42px; font-size:13px; font-weight:700; border-radius:12px;">Cerrar</button>
+        `;
+
+        UI.modal('Organización del Aula', bodyHtml, footerHtml, { dialog: true, maxWidth: '440px', bodyPadding: '16px 18px' });
+        setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 40);
     },
 
     renderActiveScreen() {
@@ -590,18 +1115,25 @@ Views.EquiposTrabajo = {
 
         return `
             <div class="plano-floor-canvas" id="plano-floor-canvas" ondragover="Views.EquiposTrabajo.handleDragOver(event)">
-                <!-- Pizarra Frontal -->
-                <div class="plano-pizarra">PIZARRA</div>
+                <!-- Pizarra Frontal + Botón compacto de Organización y Herramientas en móvil -->
+                <div class="plano-pizarra-row">
+                    <div aria-hidden="true"></div>
+                    <div class="plano-pizarra">PIZARRA</div>
+                    <button type="button" class="plano-tools-trigger-btn" onclick="Views.EquiposTrabajo.openPlanoToolsModal()" title="Organización del aula y herramientas" aria-label="Organización del aula y herramientas">
+                        <i data-lucide="sliders-horizontal" style="width:17px; height:17px;"></i>
+                        ${unassignedCount > 0 ? `<span style="position:absolute; top:-4px; right:-4px; background:#f59e0b; color:#ffffff; font-size:9px; font-weight:900; min-width:16px; height:16px; padding:0 4px; border-radius:999px; display:grid; place-items:center; box-shadow:0 2px 5px rgba(245,158,11,0.4);">${unassignedCount}</span>` : ''}
+                    </button>
+                </div>
 
                 <!-- Escritorio del Profesor -->
                 <div class="plano-mesa-profe">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#008ca8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 6h16"/>
                         <path d="M4 10h16"/>
                         <path d="M6 10v10"/>
                         <path d="M18 10v10"/>
                     </svg>
-                    <span style="font-size: 10px; font-weight: 800; color: #78350f; text-transform: uppercase;">Mesa profe</span>
+                    <span style="font-size: 9.5px; font-weight: 800; color: #0b4fa3; text-transform: uppercase;">Mesa profe</span>
                 </div>
 
                 <!-- Disposición Dinámica según Modelo Pedagógico (Víctor Arufe) -->
@@ -619,14 +1151,14 @@ Views.EquiposTrabajo = {
                 <!-- Barra de Navegación Inferior (4 Botones del Screenshot) -->
                 <div class="plano-bottom-bar">
                     <button class="plano-bar-btn" onclick="Views.EquiposTrabajo.openDistribuirModal()">
-                        <i data-lucide="sparkles" style="width: 22px; height: 22px;"></i>
+                        <i data-lucide="shuffle" style="width: 22px; height: 22px;"></i>
                         <span>Distribuir</span>
                     </button>
                     <button class="plano-bar-btn" onclick="Views.EquiposTrabajo.toggleAlumnosDrawer()">
                         <div style="position: relative;">
                             <i data-lucide="users" style="width: 22px; height: 22px;"></i>
                             ${unassignedCount > 0 ? `
-                                <span style="position:absolute; top:-4px; right:-8px; background:#ea580c; color:white; font-size:9px; font-weight:900; width:16px; height:16px; border-radius:50%; display:grid; place-items:center;">
+                                <span style="position:absolute; top:-4px; right:-8px; background:#F39C12; color:white; font-size:9px; font-weight:900; width:16px; height:16px; border-radius:50%; display:grid; place-items:center;">
                                     ${unassignedCount}
                                 </span>
                             ` : ''}
@@ -650,10 +1182,10 @@ Views.EquiposTrabajo = {
                         <div>
                             <h3 style="font-size: 17px; font-weight: 900; color: #0f172a; margin: 0;">Banco de Estudiantes</h3>
                             <p style="font-size: 11.5px; color: #64748b; margin: 2px 0 0 0;">
-                                ${seatedCount} en pupitres • <strong style="color:${unassignedCount>0?'#ea580c':'#10b981'};">${unassignedCount} sin asignar</strong>
+                                ${seatedCount} en pupitres • <strong style="color:${unassignedCount>0?'#d97706':'#0b4fa3'};">${unassignedCount} sin asignar</strong>
                             </p>
                         </div>
-                        <button onclick="Views.EquiposTrabajo.toggleAlumnosDrawer(false)" style="background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; font-weight: 900; cursor: pointer; color: #475569;">✕</button>
+                        <button onclick="Views.EquiposTrabajo.toggleAlumnosDrawer(false)" style="background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: 700; cursor: pointer; color: #64748b; display: grid; place-items: center;">✕</button>
                     </div>
 
                     <div style="margin-bottom: 12px;">
@@ -715,11 +1247,11 @@ Views.EquiposTrabajo = {
                          onclick="Views.EquiposTrabajo.handleDeskClick(${idx})"
                          title="${student.nombreCompleto} (Arrastra a otro pupitre o toca para mover)">
                         
-                        <div style="font-size: 10.5px; font-weight: 800; color: #1e293b; text-align: center; line-height: 1.15; max-height: 28px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; width: 100%;">
+                        <div class="plano-desk-name">
                             ${this.formatStudentName(student.nombreCompleto)}
                         </div>
 
-                        <div style="width: 48px; height: 48px; border-radius: 50%; background: #3b82f6; display: grid; place-items: center; color: white; margin-top: 4px; box-shadow: 0 2px 8px rgba(59,130,246,0.3); overflow: hidden; border: 2px solid white;">
+                        <div class="plano-desk-avatar">
                             ${student.foto && this.viewOptions.showPhotos ? `
                                 <img src="${student.foto}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                                 <svg style="display:none; width: 24px; height: 24px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
@@ -756,7 +1288,7 @@ Views.EquiposTrabajo = {
         const totalDesks = cols * (this.gridRows || 6);
 
         return `
-            <div style="display: grid; grid-template-columns: repeat(${cols}, minmax(105px, 120px)); gap: 14px; justify-content: center; width: 100%; max-width: ${cols * 138}px; margin: 0 auto;">
+            <div class="plano-grid-clasica" style="--plano-cols: ${cols};">
                 ${Array.from({ length: totalDesks }).map((_, idx) => this.renderDeskSlot(idx, studentMap)).join('')}
             </div>
         `;
@@ -771,7 +1303,7 @@ Views.EquiposTrabajo = {
         const rowsCount = Math.ceil(totalDesks / desksPerRow);
 
         return `
-            <div style="display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; max-width: 600px; margin: 0 auto;">
+            <div class="plano-parejas-wrap">
                 ${Array.from({ length: rowsCount }).map((_, rIdx) => {
                     const baseIdx = rIdx * desksPerRow;
                     const d0 = baseIdx;
@@ -780,20 +1312,20 @@ Views.EquiposTrabajo = {
                     const d3 = baseIdx + 3;
 
                     return `
-                        <div style="display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%;">
+                        <div class="plano-parejas-row">
                             <!-- Pareja Izquierda -->
-                            <div style="display: flex; gap: 8px; background: rgba(255,255,255,0.5); padding: 5px; border-radius: 20px; border: 1.5px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <div class="plano-parejas-pair">
                                 ${d0 < totalDesks ? this.renderDeskSlot(d0, studentMap) : ''}
                                 ${d1 < totalDesks ? this.renderDeskSlot(d1, studentMap) : ''}
                             </div>
 
                             <!-- Pasillo Central de Circulación -->
-                            <div style="width: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 10px; font-weight: 900; user-select: none;">
+                            <div class="plano-parejas-aisle">
                                 <span>↕</span>
                             </div>
 
                             <!-- Pareja Derecha -->
-                            <div style="display: flex; gap: 8px; background: rgba(255,255,255,0.5); padding: 5px; border-radius: 20px; border: 1.5px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <div class="plano-parejas-pair">
                                 ${d2 < totalDesks ? this.renderDeskSlot(d2, studentMap) : ''}
                                 ${d3 < totalDesks ? this.renderDeskSlot(d3, studentMap) : ''}
                             </div>
@@ -822,31 +1354,31 @@ Views.EquiposTrabajo = {
         for (let i = wingSize + baseSize; i < totalDesks; i++) rightIndices.push(i);
 
         return `
-            <div style="display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 900px; margin: 0 auto; gap: 16px;">
+            <div class="plano-asamblea-wrap">
                 <!-- Alas Laterales y Centro de Debate -->
-                <div style="display: flex; justify-content: space-between; align-items: stretch; width: 100%; gap: 16px;">
+                <div class="plano-asamblea-top">
                     <!-- Ala Izquierda -->
-                    <div style="display: flex; flex-direction: column; gap: 12px; min-width: 110px;">
-                        <div style="font-size: 10px; font-weight: 800; color: #ea580c; text-transform: uppercase; text-align: center; background: #ffedd5; padding: 3px 8px; border-radius: 8px;">Ala Izquierda</div>
+                    <div class="plano-asamblea-wing">
+                        <div style="font-size: 9px; font-weight: 800; color: #ea580c; text-transform: uppercase; text-align: center; background: #ffedd5; padding: 3px 6px; border-radius: 8px; width: 100%; box-sizing: border-box;">Ala Izq.</div>
                         ${leftIndices.map(idx => this.renderDeskSlot(idx, studentMap)).join('')}
                     </div>
 
                     <!-- Espacio Abierto de Asamblea y Debate -->
-                    <div style="flex: 1; margin: 0 10px; border: 2px dashed #cbd5e1; border-radius: 24px; background: rgba(255, 255, 255, 0.65); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; text-align: center; min-height: 280px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);">
-                        <div style="width: 52px; height: 52px; border-radius: 50%; background: #ffedd5; color: #ea580c; display: grid; place-items: center; font-size: 24px; margin-bottom: 8px; box-shadow: 0 4px 12px rgba(234,88,12,0.15);">
-                            🧲
+                    <div class="plano-asamblea-center">
+                        <div style="width: 44px; height: 44px; border-radius: 50%; background: #ffedd5; color: #ea580c; display: grid; place-items: center; margin-bottom: 8px; box-shadow: 0 4px 12px rgba(234,88,12,0.15);">
+                            <i data-lucide="messages-square" style="width: 22px; height: 22px;"></i>
                         </div>
-                        <div style="font-weight: 900; font-size: 14px; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em;">
+                        <div style="font-weight: 900; font-size: 13px; color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em;">
                             Asamblea en Herradura (U)
                         </div>
-                        <div style="font-size: 11.5px; color: #64748b; margin-top: 4px; max-width: 250px; line-height: 1.45;">
+                        <div style="font-size: 11px; color: #64748b; margin-top: 4px; max-width: 240px; line-height: 1.4;">
                             Visión frontal directa hacia la Pizarra y contacto visual entre todos los estudiantes.
                         </div>
                     </div>
 
                     <!-- Ala Derecha -->
-                    <div style="display: flex; flex-direction: column; gap: 12px; min-width: 110px;">
-                        <div style="font-size: 10px; font-weight: 800; color: #ea580c; text-transform: uppercase; text-align: center; background: #ffedd5; padding: 3px 8px; border-radius: 8px;">Ala Derecha</div>
+                    <div class="plano-asamblea-wing">
+                        <div style="font-size: 9px; font-weight: 800; color: #ea580c; text-transform: uppercase; text-align: center; background: #ffedd5; padding: 3px 6px; border-radius: 8px; width: 100%; box-sizing: border-box;">Ala Der.</div>
                         ${rightIndices.map(idx => this.renderDeskSlot(idx, studentMap)).join('')}
                     </div>
                 </div>
@@ -854,7 +1386,7 @@ Views.EquiposTrabajo = {
                 <!-- Base del Fondo (Cierra la U) -->
                 <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 6px;">
                     <div style="font-size: 10px; font-weight: 800; color: #ea580c; text-transform: uppercase; background: #ffedd5; padding: 3px 12px; border-radius: 8px;">Fila Posterior de Cierre</div>
-                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;">
+                    <div class="plano-asamblea-base">
                         ${baseIndices.map(idx => this.renderDeskSlot(idx, studentMap)).join('')}
                     </div>
                 </div>
@@ -871,7 +1403,7 @@ Views.EquiposTrabajo = {
         const totalMesas = Math.ceil(totalDesks / mesaSize);
 
         return `
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; width: 100%; max-width: 950px; margin: 0 auto;">
+            <div class="plano-microgrupos-grid">
                 ${Array.from({ length: totalMesas }).map((_, mIdx) => {
                     const color = this.colors[mIdx % this.colors.length];
                     const startIdx = mIdx * mesaSize;
@@ -884,22 +1416,22 @@ Views.EquiposTrabajo = {
                     }
 
                     return `
-                        <div style="background: #ffffff; border: 2px solid ${color}33; border-radius: 22px; padding: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 10px;">
+                        <div class="plano-microgrupos-card" style="background: #ffffff; border: 2px solid ${color}33; border-radius: 22px; padding: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 10px; min-width: 0;">
                             <!-- Encabezado de la Isla -->
-                            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 6px;">
-                                <div style="display: flex; align-items: center; gap: 7px;">
-                                    <div style="width: 22px; height: 22px; border-radius: 6px; background: ${color}; color: white; display: grid; place-items: center; font-size: 11px; font-weight: 900;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 6px; gap: 4px;">
+                                <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
+                                    <div style="width: 20px; height: 20px; border-radius: 6px; background: ${color}; color: white; display: grid; place-items: center; font-size: 10px; font-weight: 900; flex-shrink: 0;">
                                         ${mIdx + 1}
                                     </div>
-                                    <span style="font-size: 12px; font-weight: 900; color: #0f172a;">Mesa Cooperativa ${mIdx + 1}</span>
+                                    <span style="font-size: 11px; font-weight: 900; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Mesa ${mIdx + 1}</span>
                                 </div>
-                                <span style="font-size: 10px; font-weight: 800; background: ${color}15; color: ${color}; padding: 2px 8px; border-radius: 12px;">
-                                    ${assignedCount}/${mesaIndices.length} alumnos
+                                <span style="font-size: 9.5px; font-weight: 800; background: ${color}15; color: ${color}; padding: 2px 6px; border-radius: 12px; flex-shrink: 0;">
+                                    ${assignedCount}/${mesaIndices.length}
                                 </span>
                             </div>
 
                             <!-- Pupitres agrupados 2x2 enfrentados -->
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; justify-items: center;">
+                            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; justify-items: center;">
                                 ${mesaIndices.map(idx => this.renderDeskSlot(idx, studentMap)).join('')}
                             </div>
                         </div>
@@ -921,19 +1453,19 @@ Views.EquiposTrabajo = {
         for (let i = half; i < totalDesks; i++) rightIndices.push(i);
 
         return `
-            <div style="display: flex; align-items: flex-start; justify-content: center; width: 100%; max-width: 920px; margin: 0 auto; gap: 16px;">
+            <div class="plano-tribuna-wrap">
                 <!-- Bloque Lateral Izquierdo -->
-                <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,0.45); padding: 12px; border-radius: 20px; border: 1.5px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                    <div style="font-size: 11px; font-weight: 900; color: #0369a1; text-transform: uppercase; text-align: center; background: #e0f2fe; padding: 4px; border-radius: 8px;">
-                        🏛️ Bloque A (Izquierda)
+                <div class="plano-tribuna-block">
+                    <div style="font-size: 10px; font-weight: 900; color: #0369a1; text-transform: uppercase; text-align: center; background: #e0f2fe; padding: 4px 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 5px;">
+                        <i data-lucide="columns-2" style="width:12px; height:12px;"></i><span>Bloque A (Izq.)</span>
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(2, minmax(105px, 120px)); gap: 10px; justify-content: center;">
+                    <div class="plano-tribuna-grid">
                         ${leftIndices.map(idx => this.renderDeskSlot(idx, studentMap)).join('')}
                     </div>
                 </div>
 
                 <!-- Pasillo Central de Intervención -->
-                <div style="width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0; color: #94a3b8; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; user-select: none;">
+                <div class="plano-tribuna-aisle">
                     <div style="writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; gap: 8px;">
                         <span>◀</span>
                         <span>PASILLO CENTRAL</span>
@@ -942,11 +1474,11 @@ Views.EquiposTrabajo = {
                 </div>
 
                 <!-- Bloque Lateral Derecho -->
-                <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,0.45); padding: 12px; border-radius: 20px; border: 1.5px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                    <div style="font-size: 11px; font-weight: 900; color: #7c3aed; text-transform: uppercase; text-align: center; background: #ede9fe; padding: 4px; border-radius: 8px;">
-                        🏛️ Bloque B (Derecha)
+                <div class="plano-tribuna-block">
+                    <div style="font-size: 10px; font-weight: 900; color: #7c3aed; text-transform: uppercase; text-align: center; background: #ede9fe; padding: 4px 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 5px;">
+                        <i data-lucide="columns-2" style="width:12px; height:12px;"></i><span>Bloque B (Der.)</span>
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(2, minmax(105px, 120px)); gap: 10px; justify-content: center;">
+                    <div class="plano-tribuna-grid">
                         ${rightIndices.map(idx => this.renderDeskSlot(idx, studentMap)).join('')}
                     </div>
                 </div>
@@ -1112,16 +1644,16 @@ Views.EquiposTrabajo = {
      * MODAL 1: DISTRIBUIR
      */
     openDistribuirModal() {
-        UI.modal('✨ Distribuir Plano de Clase', `
-            <div style="display: flex; flex-direction: column; gap: 10px; padding: 10px 0;">
-                <p style="font-size: 13px; color: #64748b; margin-top: 0; margin-bottom: 8px;">
-                    Seleccione el método automático para organizar a los estudiantes en los pupitres:
+        UI.modal('<span style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="shuffle" style="width:18px;height:18px;color:#ea580c;"></i><span>Distribuir Plano de Clase</span></span>', `
+            <div style="display: flex; flex-direction: column; gap: 10px; padding: 6px 0;">
+                <p style="font-size: 12.5px; color: #64748b; margin: 0 0 4px 0;">
+                    Selecciona el método automático para organizar a los estudiantes en los pupitres:
                 </p>
 
                 <div style="display: flex; flex-direction: column; gap: 8px;">
                     <button onclick="Views.EquiposTrabajo.distribuir('azar')" class="a360-btn a360-btn-secondary" style="justify-content: flex-start; padding: 10px 14px; border-radius: 12px; height: auto;">
-                        <div style="background: #fef3c7; color: #d97706; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; margin-right: 12px;">
-                            <i data-lucide="shuffle"></i>
+                        <div style="background: #fef3c7; color: #d97706; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; margin-right: 12px; flex-shrink: 0;">
+                            <i data-lucide="shuffle" style="width:16px;height:16px;"></i>
                         </div>
                         <div style="text-align: left;">
                             <div style="font-weight: 800; font-size: 13px; color: #0f172a;">Distribución al Azar</div>
@@ -1130,8 +1662,8 @@ Views.EquiposTrabajo = {
                     </button>
 
                     <button onclick="Views.EquiposTrabajo.distribuir('alfabetico')" class="a360-btn a360-btn-secondary" style="justify-content: flex-start; padding: 10px 14px; border-radius: 12px; height: auto;">
-                        <div style="background: #e0f2fe; color: #0284c7; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; margin-right: 12px;">
-                            <i data-lucide="arrow-down-a-z"></i>
+                        <div style="background: #e0f2fe; color: #0284c7; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; margin-right: 12px; flex-shrink: 0;">
+                            <i data-lucide="arrow-down-a-z" style="width:16px;height:16px;"></i>
                         </div>
                         <div style="text-align: left;">
                             <div style="font-weight: 800; font-size: 13px; color: #0f172a;">Por Orden Alfabético</div>
@@ -1140,8 +1672,8 @@ Views.EquiposTrabajo = {
                     </button>
 
                     <button onclick="Views.EquiposTrabajo.distribuir('genero')" class="a360-btn a360-btn-secondary" style="justify-content: flex-start; padding: 10px 14px; border-radius: 12px; height: auto;">
-                        <div style="background: #fce7f3; color: #db2777; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; margin-right: 12px;">
-                            <i data-lucide="scale"></i>
+                        <div style="background: #fce7f3; color: #db2777; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; margin-right: 12px; flex-shrink: 0;">
+                            <i data-lucide="scale" style="width:16px;height:16px;"></i>
                         </div>
                         <div style="text-align: left;">
                             <div style="font-weight: 800; font-size: 13px; color: #0f172a;">Equilibrado por Género</div>
@@ -1150,8 +1682,8 @@ Views.EquiposTrabajo = {
                     </button>
 
                     <button onclick="Views.EquiposTrabajo.distribuir('vaciar')" class="a360-btn a360-btn-secondary" style="justify-content: flex-start; padding: 10px 14px; border-radius: 12px; height: auto; border-color: #fecaca;">
-                        <div style="background: #fee2e2; color: #dc2626; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; margin-right: 12px;">
-                            <i data-lucide="trash-2"></i>
+                        <div style="background: #fee2e2; color: #dc2626; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; margin-right: 12px; flex-shrink: 0;">
+                            <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
                         </div>
                         <div style="text-align: left;">
                             <div style="font-weight: 800; font-size: 13px; color: #dc2626;">Vaciar todos los pupitres</div>
@@ -1160,27 +1692,27 @@ Views.EquiposTrabajo = {
                     </button>
                 </div>
 
-                <div style="font-size: 11px; font-weight: 900; color: #ea580c; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 10px; margin-bottom: 2px;">
-                    Cambiar Forma de Organización del Aula
+                <div style="font-size: 11px; font-weight: 900; color: #ea580c; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 8px; margin-bottom: 2px;">
+                    Disposición del Aula
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('clasica'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11px; padding: 8px 10px; justify-content: flex-start; text-align: left; height: auto;">
-                        🪑 5 Filas Clásicas
+                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('clasica'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11.5px; padding: 9px 10px; justify-content: flex-start; text-align: left; height: auto; gap: 7px;">
+                        <i data-lucide="layout-grid" style="width:14px;height:14px;color:#ea580c;flex-shrink:0;"></i><span>5 Filas Clásicas</span>
                     </button>
-                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('parejas'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11px; padding: 8px 10px; justify-content: flex-start; text-align: left; height: auto;">
-                        👥 En Parejas
+                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('parejas'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11.5px; padding: 9px 10px; justify-content: flex-start; text-align: left; height: auto; gap: 7px;">
+                        <i data-lucide="users" style="width:14px;height:14px;color:#ea580c;flex-shrink:0;"></i><span>En Parejas</span>
                     </button>
-                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('asamblea'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11px; padding: 8px 10px; justify-content: flex-start; text-align: left; height: auto;">
-                        🧲 Asamblea en U
+                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('asamblea'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11.5px; padding: 9px 10px; justify-content: flex-start; text-align: left; height: auto; gap: 7px;">
+                        <i data-lucide="message-circle" style="width:14px;height:14px;color:#ea580c;flex-shrink:0;"></i><span>Asamblea en U</span>
                     </button>
-                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('microgrupos'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11px; padding: 8px 10px; justify-content: flex-start; text-align: left; height: auto;">
-                        🧩 Microgrupos (4-6)
+                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('microgrupos'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11.5px; padding: 9px 10px; justify-content: flex-start; text-align: left; height: auto; gap: 7px;">
+                        <i data-lucide="boxes" style="width:14px;height:14px;color:#ea580c;flex-shrink:0;"></i><span>Microgrupos</span>
                     </button>
-                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('tribuna'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11px; padding: 8px 10px; justify-content: flex-start; text-align: left; height: auto;">
-                        🏛️ Tribuna (Pasillo)
+                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('tribuna'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11.5px; padding: 9px 10px; justify-content: flex-start; text-align: left; height: auto; gap: 7px;">
+                        <i data-lucide="columns-2" style="width:14px;height:14px;color:#ea580c;flex-shrink:0;"></i><span>Tribuna</span>
                     </button>
-                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('personalizada'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11px; padding: 8px 10px; justify-content: flex-start; text-align: left; height: auto;">
-                        ✏️ Libre / Custom
+                    <button onclick="Views.EquiposTrabajo.setOrganizacionAula('personalizada'); UI.closeModal();" class="a360-btn a360-btn-secondary" style="font-size: 11.5px; padding: 9px 10px; justify-content: flex-start; text-align: left; height: auto; gap: 7px;">
+                        <i data-lucide="sliders-horizontal" style="width:14px;height:14px;color:#ea580c;flex-shrink:0;"></i><span>Personalizada</span>
                     </button>
                 </div>
             </div>
@@ -1230,8 +1762,8 @@ Views.EquiposTrabajo = {
      * MODAL 2: VISTA
      */
     openVistaModal() {
-        UI.modal('👁️ Opciones de Vista del Plano', `
-            <div style="display: flex; flex-direction: column; gap: 14px; padding: 10px 0;">
+        UI.modal('<span style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="sliders-horizontal" style="width:18px;height:18px;color:#ea580c;"></i><span>Opciones de Vista del Plano</span></span>', `
+            <div style="display: flex; flex-direction: column; gap: 12px; padding: 6px 0;">
                 <label style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #f8fafc; border-radius: 12px; cursor: pointer; border: 1px solid #e2e8f0;">
                     <div>
                         <div style="font-size: 13.5px; font-weight: 800; color: #0f172a;">Mostrar fotos de estudiantes</div>
@@ -1248,7 +1780,7 @@ Views.EquiposTrabajo = {
                     <input type="checkbox" id="chk-vista-colores" ${this.viewOptions.colorByTeam ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: #ea580c;">
                 </label>
 
-                <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+                <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
                     <button class="a360-btn a360-btn-primary" onclick="Views.EquiposTrabajo.saveVistaOptions()" style="background: #ea580c; border-radius: 10px;">Aplicar cambios</button>
                 </div>
             </div>
@@ -1270,43 +1802,43 @@ Views.EquiposTrabajo = {
      * MODAL 3: AJUSTAR PLANO
      */
     openAjustarModal() {
-        UI.modal('📐 Ajustar Dimensiones del Plano', `
-            <div style="display: flex; flex-direction: column; gap: 14px; padding: 10px 0;">
+        UI.modal('<span style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="scan" style="width:18px;height:18px;color:#ea580c;"></i><span>Ajustar Dimensiones del Plano</span></span>', `
+            <div style="display: flex; flex-direction: column; gap: 14px; padding: 6px 0;">
                 <div>
                     <label class="form-label" style="font-weight: 800; font-size: 11px; color: #64748b; text-transform: uppercase;">Nombre de la distribución</label>
                     <input type="text" id="ajuste-nombre-plano" class="form-control" value="${this.planName || 'Plano 1'}" style="height: 38px; border-radius: 10px;">
                 </div>
 
                 <div>
-                    <label class="form-label" style="font-weight: 800; font-size: 11px; color: #64748b; text-transform: uppercase;">Forma de Organización (Víctor Arufe)</label>
+                    <label class="form-label" style="font-weight: 800; font-size: 11px; color: #64748b; text-transform: uppercase;">Disposición del Aula</label>
                     <select id="ajuste-org" class="form-control" style="height: 38px; border-radius: 10px; font-weight: 700;">
-                        <option value="clasica" ${this.organizacionAula === 'clasica' ? 'selected' : ''}>🪑 5 Filas Clásicas (Tradicional al frente)</option>
-                        <option value="parejas" ${this.organizacionAula === 'parejas' ? 'selected' : ''}>👥 En Parejas (Filas dobles con pasillos)</option>
-                        <option value="asamblea" ${this.organizacionAula === 'asamblea' ? 'selected' : ''}>🧲 Asamblea / Herradura (En U para debate)</option>
-                        <option value="microgrupos" ${this.organizacionAula === 'microgrupos' ? 'selected' : ''}>🧩 Microgrupos (Mesas cooperativas de 4-6)</option>
-                        <option value="tribuna" ${this.organizacionAula === 'tribuna' ? 'selected' : ''}>🏛️ Tribuna (Dos bloques con pasillo central)</option>
-                        <option value="personalizada" ${this.organizacionAula === 'personalizada' ? 'selected' : ''}>✏️ Libre / Personalizada</option>
+                        <option value="clasica" ${this.organizacionAula === 'clasica' ? 'selected' : ''}>5 Filas Clásicas</option>
+                        <option value="parejas" ${this.organizacionAula === 'parejas' ? 'selected' : ''}>En Parejas</option>
+                        <option value="asamblea" ${this.organizacionAula === 'asamblea' ? 'selected' : ''}>Asamblea en U</option>
+                        <option value="microgrupos" ${this.organizacionAula === 'microgrupos' ? 'selected' : ''}>Microgrupos (4 a 6)</option>
+                        <option value="tribuna" ${this.organizacionAula === 'tribuna' ? 'selected' : ''}>Tribuna / Pasillo Central</option>
+                        <option value="personalizada" ${this.organizacionAula === 'personalizada' ? 'selected' : ''}>Libre / Personalizada</option>
                     </select>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                     <div>
-                        <label class="form-label" style="font-weight: 800; font-size: 11px; color: #64748b; text-transform: uppercase;">Columnas de pupitres</label>
+                        <label class="form-label" style="font-weight: 800; font-size: 11px; color: #64748b; text-transform: uppercase;">Columnas</label>
                         <select id="ajuste-cols" class="form-control" style="height: 38px; border-radius: 10px; font-weight: 700;">
                             <option value="3" ${this.gridCols === 3 ? 'selected' : ''}>3 Columnas</option>
                             <option value="4" ${this.gridCols === 4 ? 'selected' : ''}>4 Columnas</option>
-                            <option value="5" ${this.gridCols === 5 || !this.gridCols ? 'selected' : ''}>5 Columnas (5 Filas - Estándar)</option>
+                            <option value="5" ${this.gridCols === 5 || !this.gridCols ? 'selected' : ''}>5 Columnas</option>
                             <option value="6" ${this.gridCols === 6 ? 'selected' : ''}>6 Columnas</option>
                             <option value="7" ${this.gridCols === 7 ? 'selected' : ''}>7 Columnas</option>
                         </select>
                     </div>
 
                     <div>
-                        <label class="form-label" style="font-weight: 800; font-size: 11px; color: #64748b; text-transform: uppercase;">Filas del aula</label>
+                        <label class="form-label" style="font-weight: 800; font-size: 11px; color: #64748b; text-transform: uppercase;">Filas</label>
                         <select id="ajuste-rows" class="form-control" style="height: 38px; border-radius: 10px; font-weight: 700;">
                             <option value="4" ${this.gridRows === 4 ? 'selected' : ''}>4 Filas</option>
                             <option value="5" ${this.gridRows === 5 ? 'selected' : ''}>5 Filas</option>
-                            <option value="6" ${this.gridRows === 6 || !this.gridRows ? 'selected' : ''}>6 Filas (Estándar)</option>
+                            <option value="6" ${this.gridRows === 6 || !this.gridRows ? 'selected' : ''}>6 Filas</option>
                             <option value="7" ${this.gridRows === 7 ? 'selected' : ''}>7 Filas</option>
                             <option value="8" ${this.gridRows === 8 ? 'selected' : ''}>8 Filas</option>
                         </select>
@@ -1418,27 +1950,27 @@ Views.EquiposTrabajo = {
     screenSorteo() {
         const pool = this.students.filter(s => !this.excludedIds.has(s.id));
         return `
-            <div class="sorteo-grid" style="display:grid; grid-template-columns: 1fr 280px; gap:16px; padding:16px; height:100%; box-sizing:border-box;">
-                <div class="wheel-outer-box" style="background:white; border-radius:24px; padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid #e2e8f0; position:relative;">
-                    <div class="wheel-wrap" style="position:relative; width:min(70vw, 420px); height:min(70vw, 420px); display:flex; align-items:center; justify-content:center;">
+            <div class="sorteo-grid" style="display:grid; grid-template-columns: 1fr 280px; gap:14px; padding:12px; height:100%; box-sizing:border-box;">
+                <div class="wheel-outer-box" style="background:white; border-radius:16px; padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1.5px solid #cbd5e1; position:relative;">
+                    <div class="wheel-wrap" style="position:relative; width:min(74vw, 400px); height:min(74vw, 400px); display:flex; align-items:center; justify-content:center;">
                         <svg style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); z-index: 10;" width="26" height="34" viewBox="0 0 50 60">
-                            <path d="M25 60L50 0H0L25 60Z" fill="#1e293b" stroke="white" stroke-width="3"/>
+                            <path d="M25 60L50 0H0L25 60Z" fill="#0b4fa3" stroke="white" stroke-width="3"/>
                         </svg>
                         <canvas id="wheel-canvas" width="1000" height="1000" style="width: 100%; height: 100%; border-radius: 50%;"></canvas>
-                        <button onclick="Views.EquiposTrabajo.spin()" style="position: absolute; width: 70px; height: 70px; border-radius: 50%; background: white; border: 4px solid var(--primary); font-weight: 900; font-size: 13px; color: var(--primary); cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.15);">GIRAR</button>
+                        <button onclick="Views.EquiposTrabajo.spin()" style="position: absolute; width: 68px; height: 68px; border-radius: 50%; background: white; border: 4px solid #008ca8; font-weight: 900; font-size: 12.5px; color: #0b4fa3; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 140, 168,0.22);">GIRAR</button>
                     </div>
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:12px;">
-                    <div style="background: white; border-radius: 20px; padding: 16px; border: 1px solid #e2e8f0;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                            <h4 style="font-size: 10px; font-weight: 900; text-transform: uppercase; color: #94a3b8; margin:0;">Historial</h4>
-                            <button onclick="Views.EquiposTrabajo.resetPool()" style="background:none; border:none; color:var(--primary); font-size:9px; font-weight:900; cursor:pointer;">REINICIAR</button>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="background: white; border-radius: 14px; padding: 12px 14px; border: 1.5px solid #cbd5e1;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <h4 style="font-size: 10.5px; font-weight: 900; text-transform: uppercase; color: #64748b; margin:0; letter-spacing:0.04em;">Historial</h4>
+                            <button onclick="Views.EquiposTrabajo.resetPool()" style="background:#eff6ff; border:1px solid #bae6fd; color:#0b4fa3; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; cursor:pointer;">Reiniciar</button>
                         </div>
                         <div id="sorteo-history" style="max-height: 140px; overflow-y: auto;">${this.renderHistory()}</div>
                     </div>
-                    <div style="background: white; border-radius: 20px; padding: 16px; border: 1px solid #e2e8f0; flex: 1;">
-                        <h4 style="font-size: 10px; font-weight: 900; text-transform: uppercase; color: #94a3b8; margin-bottom: 12px;">Estudiantes Disponibles (${pool.length})</h4>
+                    <div style="background: white; border-radius: 14px; padding: 12px 14px; border: 1.5px solid #cbd5e1; flex: 1;">
+                        <h4 style="font-size: 10.5px; font-weight: 900; text-transform: uppercase; color: #64748b; margin:0 0 10px 0; letter-spacing:0.04em;">Disponibles (${pool.length})</h4>
                         <div style="max-height: 240px; overflow-y: auto;">${this.renderSimpleList()}</div>
                     </div>
                 </div>
@@ -1486,16 +2018,27 @@ Views.EquiposTrabajo = {
             Router.render();
         }
 
-        UI.modal('🎉 ¡Ganador! 🎉', `
-            <div style="text-align:center; padding:24px 10px;">
-                <div style="width:80px; height:80px; background:#10b981; border-radius:50%; display:grid; place-items:center; margin:0 auto 16px auto; color:white;">
-                    <i data-lucide="trophy" style="width:40px; height:40px;"></i>
+        UI.modal('<span style="display:inline-flex; align-items:center; gap:8px;"><span style="width:28px; height:28px; border-radius:8px; background:#fef3c7; color:#d97706; display:grid; place-items:center;"><i data-lucide="trophy" style="width:15px; height:15px;"></i></span><span>Estudiante Seleccionado</span></span>', `
+            <div style="text-align:center; padding:14px 6px 6px;">
+                <div style="width:74px; height:74px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border:3px solid #F39C12; border-radius:50%; display:grid; place-items:center; margin:0 auto 14px auto; color:#ffffff; box-shadow:0 6px 18px rgba(0, 140, 168,0.24);">
+                    <i data-lucide="trophy" style="width:34px; height:34px;"></i>
                 </div>
-                <h2 style="font-size:26px; font-weight:900; margin:0 0 6px 0;">${winner.nombreCompleto}</h2>
-                <p style="color:#64748b; font-size:12.5px; margin:0 0 20px 0;">Ha sido seleccionado en la ruleta.</p>
-                <button class="a360-btn a360-btn-primary" style="width:100%; height:44px; border-radius:12px;" onclick="UI.closeModal()">Continuar</button>
+                <div style="display:inline-block; font-size:10px; font-weight:800; color:#0b4fa3; background:#eff6ff; border:1px solid #bae6fd; padding:2px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px;">
+                    Seleccionado en la ruleta
+                </div>
+                <h2 style="font-size:21px; font-weight:900; color:#0f172a; line-height:1.2; margin:0 0 18px 0;">${winner.nombreCompleto}</h2>
+                <div style="display:grid; grid-template-columns:1fr 1.35fr; gap:10px; padding-top:12px; border-top:1px solid #e2e8f0;">
+                    <button type="button" onclick="UI.closeModal()" style="height:40px; border-radius:10px; background:#ffffff; color:#1e293b; border:1.5px solid #1e293b; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                        Cerrar
+                    </button>
+                    <button type="button" onclick="UI.closeModal(); setTimeout(() => Views.EquiposTrabajo.spin(), 120);" style="height:40px; border-radius:10px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; border:none; font-size:12.5px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 3px 10px rgba(0, 140, 168,0.25);">
+                        <i data-lucide="shuffle" style="width:14px; height:14px;"></i>
+                        <span>Girar de nuevo</span>
+                    </button>
+                </div>
             </div>
         `, '', { dialog: true });
+        if (window.lucide) window.lucide.createIcons();
     },
 
     resetPool() {
@@ -1542,29 +2085,29 @@ Views.EquiposTrabajo = {
      */
     screenParticipacion() {
         return `
-            <div style="background: white; border-radius: 24px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin: 16px; overflow-y: auto;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-                    <div>
-                        <h2 style="font-size: 20px; font-weight: 900; margin: 0; color: #0f172a;">Control de Participación</h2>
-                        <p style="color:#64748b; font-size:12px; margin:2px 0 0 0;">Registro acumulativo de intervenciones en clase.</p>
+            <div style="background: white; border-radius: 20px; padding: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin: 10px; overflow-y: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+                    <div style="min-width: 0;">
+                        <h2 style="font-size: 18px; font-weight: 900; margin: 0; color: #0f172a;">Control de Participación</h2>
+                        <p style="color:#64748b; font-size:11.5px; margin:2px 0 0 0;">Registro acumulativo de intervenciones en clase.</p>
                     </div>
-                    <div style="display: flex; gap: 8px;">
-                        <button class="a360-btn a360-btn-secondary" onclick="Views.EquiposTrabajo.downloadReport()"><i data-lucide="download"></i> Reporte</button>
-                        <button class="a360-btn a360-btn-primary" style="background:#ea580c;" onclick="Views.EquiposTrabajo.quickParticipationPick()"><i data-lucide="zap"></i> Al Azar</button>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="a360-btn a360-btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="Views.EquiposTrabajo.downloadReport()"><i data-lucide="download" style="width:14px;"></i> Reporte</button>
+                        <button class="a360-btn a360-btn-primary" style="background:#ea580c; padding: 6px 12px; font-size: 12px;" onclick="Views.EquiposTrabajo.quickParticipationPick()"><i data-lucide="zap" style="width:14px;"></i> Al Azar</button>
                     </div>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px;">
                     ${this.students.map(s => {
                         const count = this.participationData[s.id] || 0;
                         return `
-                            <div style="background: #f8fafc; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; border: 1.5px solid ${count > 0 ? '#10b981' : '#e2e8f0'};">
-                                <div style="width:42px; height:42px; background:white; border-radius:12px; display:grid; place-items:center; font-weight:900; font-size:16px; color:#3b82f6; margin-bottom:8px; border:1px solid #e2e8f0;">
+                            <div style="background: #f8fafc; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; border: 1.5px solid ${count > 0 ? '#10b981' : '#e2e8f0'};">
+                                <div style="width:38px; height:38px; background:white; border-radius:12px; display:grid; place-items:center; font-weight:900; font-size:15px; color:#3b82f6; margin-bottom:6px; border:1px solid #e2e8f0;">
                                     ${s.nombreCompleto.charAt(0)}
                                 </div>
-                                <h5 style="font-size:12.5px; font-weight:800; margin:0; color:#1e293b; line-height:1.2; height:30px; overflow:hidden;">${s.nombreCompleto}</h5>
-                                <div style="display:flex; gap:8px; margin-top:12px; align-items:center;">
+                                <h5 style="font-size:11.5px; font-weight:800; margin:0; color:#1e293b; line-height:1.2; height:28px; overflow:hidden;">${s.nombreCompleto}</h5>
+                                <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
                                     <button onclick="Views.EquiposTrabajo.addParticipation('${s.id}', -1)" style="width:28px; height:28px; border-radius:8px; border:1px solid #cbd5e1; background:white; cursor:pointer; font-weight:800;">-</button>
-                                    <span style="font-size:18px; font-weight:900; color:#10b981; min-width:28px;">${count}</span>
+                                    <span style="font-size:17px; font-weight:900; color:#10b981; min-width:24px;">${count}</span>
                                     <button onclick="Views.EquiposTrabajo.addParticipation('${s.id}', 1)" style="width:28px; height:28px; border-radius:8px; border:none; background:#10b981; color:white; cursor:pointer; font-weight:800;">+</button>
                                 </div>
                             </div>
@@ -1933,16 +2476,146 @@ Views.EquiposTrabajo = {
         return themes[diaKey] || { color: '#ea580c', bg: '#fff7ed', border: '#fed7aa', badge: '#ea580c', light: '#ffedd5' };
     },
 
-    getAseoTask(index) {
-        const tasks = [
+    getDefaultAseoTasks() {
+        return [
             { icon: 'broom', label: 'Barrer aula y corredor', desc: 'Barrer minuciosamente el piso' },
             { icon: 'droplet', label: 'Trapear con desinfectante', desc: 'Aromatizar y secar superficie' },
             { icon: 'square-dashed', label: 'Pizarra y almohadilla', desc: 'Borrar y sacudir motas' },
             { icon: 'trash-2', label: 'Vaciar basureros', desc: 'Reemplazar bolsas de desechos' },
             { icon: 'armchair', label: 'Alinear pupitres', desc: 'Dejar filas uniformes y ordenadas' },
-            { icon: 'sparkles', label: 'Ventanas y ventilación', desc: 'Cerrar ventanas y apagar luces' }
+            { icon: 'compass', label: 'Ventanas y ventilación', desc: 'Cerrar ventanas y apagar luces' }
         ];
-        return tasks[index % tasks.length];
+    },
+
+    getAseoTasksList() {
+        const course = Store.getActiveCourse();
+        const saved = course && Store.data.aseoState && Store.data.aseoState[course.id]?.customTasks;
+        const defaults = this.getDefaultAseoTasks();
+        if (Array.isArray(saved) && saved.length > 0) {
+            return saved
+                .map((item, i) => ({
+                    icon: item?.icon || defaults[i % defaults.length].icon,
+                    label: String(item?.label || '').trim(),
+                    desc: String(item?.desc || '').trim()
+                }))
+                .filter(t => t.label.length > 0);
+        }
+        return defaults;
+    },
+
+    getAseoTask(index) {
+        const tasks = this.getAseoTasksList();
+        const list = tasks.length > 0 ? tasks : this.getDefaultAseoTasks();
+        return list[index % list.length];
+    },
+
+    _renderAseoTaskRow(label, idx) {
+        const safeVal = String(label || '').replace(/"/g, '&quot;');
+        return `
+            <div class="aseo-task-edit-row" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 9px; display: flex; align-items: center; gap: 6px;">
+                <span class="aseo-task-num" style="font-size: 11px; font-weight: 800; color: #64748b; min-width: 18px;">${idx + 1}.</span>
+                <input type="text" class="form-control aseo-task-input" value="${safeVal}" placeholder="Nombre de la actividad..." style="flex: 1; min-width: 0; height: 34px; font-size: 12.5px; font-weight: 700; border-radius: 8px; padding: 4px 10px;">
+                <button type="button" onclick="Views.EquiposTrabajo.removeAseoTaskRow(this)" title="Eliminar actividad" aria-label="Eliminar actividad"
+                        style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: #dc2626; cursor: pointer; display: grid; place-items: center; font-size: 14px; font-weight: 800;">
+                    ✕
+                </button>
+            </div>
+        `;
+    },
+
+    _refreshAseoTaskRowNumbers() {
+        const rows = document.querySelectorAll('#aseo-tasks-editor-list .aseo-task-edit-row');
+        rows.forEach((row, i) => {
+            const num = row.querySelector('.aseo-task-num');
+            if (num) num.textContent = `${i + 1}.`;
+        });
+    },
+
+    addAseoTaskRow() {
+        const list = document.getElementById('aseo-tasks-editor-list');
+        if (!list) return;
+        const count = list.querySelectorAll('.aseo-task-edit-row').length;
+        list.insertAdjacentHTML('beforeend', this._renderAseoTaskRow('', count));
+        const inputs = list.querySelectorAll('.aseo-task-input');
+        if (inputs.length > 0) inputs[inputs.length - 1].focus();
+    },
+
+    removeAseoTaskRow(btn) {
+        const list = document.getElementById('aseo-tasks-editor-list');
+        if (!list) return;
+        const rows = list.querySelectorAll('.aseo-task-edit-row');
+        if (rows.length <= 1) {
+            UI.toast('Debe quedar al menos 1 actividad', 'warning');
+            return;
+        }
+        const row = btn.closest('.aseo-task-edit-row');
+        if (row) row.remove();
+        this._refreshAseoTaskRowNumbers();
+    },
+
+    openAseoTasksModal() {
+        const tasks = this.getAseoTasksList();
+        const html = `
+            <div style="display: flex; flex-direction: column; gap: 10px; text-align: left;">
+                <p style="font-size: 12px; color: #64748b; margin: 0;">
+                    Personaliza, agrega o elimina las actividades que se asignan en el Rol de Aseo:
+                </p>
+                <div id="aseo-tasks-editor-list" style="display: flex; flex-direction: column; gap: 7px; max-height: 46vh; overflow-y: auto; padding-right: 2px;">
+                    ${tasks.map((t, idx) => this._renderAseoTaskRow(t.label, idx)).join('')}
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px;">
+                    <button type="button" class="btn btn-secondary" onclick="Views.EquiposTrabajo.addAseoTaskRow()" title="Agregar actividad" aria-label="Agregar actividad" style="width: 38px; height: 36px; padding: 0; border-radius: 9px; color: #0284c7; border-color: #bae6fd; background: #f0f9ff; display: grid; place-items: center;">
+                        <i data-lucide="plus" style="width: 17px; height: 17px;"></i>
+                    </button>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn btn-secondary" onclick="Views.EquiposTrabajo.resetAseoTasks()" title="Restaurar actividades por defecto" aria-label="Restaurar" style="width: 38px; height: 36px; padding: 0; border-radius: 9px; display: grid; place-items: center;">
+                            <i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i>
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="Views.EquiposTrabajo.saveAseoTasks()" title="Guardar actividades" aria-label="Guardar" style="width: 42px; height: 36px; padding: 0; border-radius: 9px; display: grid; place-items: center;">
+                            <i data-lucide="save" style="width: 17px; height: 17px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        UI.modal('Editar Actividades de Aseo', html, '', { dialog: true });
+        if (window.lucide) window.lucide.createIcons();
+    },
+
+    saveAseoTasks() {
+        const course = Store.getActiveCourse();
+        if (!course) return;
+        if (!Store.data.aseoState) Store.data.aseoState = {};
+        if (!Store.data.aseoState[course.id]) Store.data.aseoState[course.id] = {};
+        const defaults = this.getDefaultAseoTasks();
+        const inputs = Array.from(document.querySelectorAll('#aseo-tasks-editor-list .aseo-task-input'));
+        const custom = inputs
+            .map((inp, idx) => {
+                const val = inp.value.trim();
+                const def = defaults[idx % defaults.length];
+                return val ? { icon: def.icon, label: val, desc: def.desc } : null;
+            })
+            .filter(Boolean);
+        if (custom.length === 0) {
+            UI.toast('Agrega al menos 1 actividad antes de guardar', 'warning');
+            return;
+        }
+        Store.data.aseoState[course.id].customTasks = custom;
+        Store.save();
+        UI.closeModal();
+        this.renderAseoModalBody();
+        UI.toast('Actividades de aseo actualizadas', 'success');
+    },
+
+    resetAseoTasks() {
+        const course = Store.getActiveCourse();
+        if (course && Store.data.aseoState && Store.data.aseoState[course.id]) {
+            delete Store.data.aseoState[course.id].customTasks;
+            Store.save();
+        }
+        UI.closeModal();
+        this.renderAseoModalBody();
+        UI.toast('Actividades restauradas por defecto');
     },
 
     activeAseoTab: 'todos',
@@ -2226,50 +2899,52 @@ Views.EquiposTrabajo = {
             </style>
 
             <div class="aseo-banner-wrap">
-                <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-                    <div style="width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(2,132,199,0.35);">
-                        <i data-lucide="sparkles" style="width: 17px; height: 17px; color: white;"></i>
+                <div style="display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%;">
+                    <div style="width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(2,132,199,0.35);">
+                        <i data-lucide="compass" style="width: 16px; height: 16px; color: white;"></i>
                     </div>
-                    <div style="min-width: 0;">
-                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                            <h2 style="font-size: 14.5px; font-weight: 900; margin: 0; letter-spacing: -0.01em; color: white;">Rol y Comisión de Aseo Semanal</h2>
-                            <span style="font-size: 9.5px; background: rgba(2,132,199,0.3); border: 1px solid rgba(56,189,248,0.4); color: #38bdf8; padding: 1px 6px; border-radius: 10px; font-weight: 800;">5 Días</span>
-                            <span style="font-size: 9.5px; background: rgba(245,158,11,0.25); border: 1px solid rgba(245,158,11,0.5); color: #fbbf24; padding: 1px 6px; border-radius: 10px; font-weight: 800;">⭐ Maestro(a) Guía</span>
+                    <div style="min-width: 0; flex: 1;">
+                        <h2 style="font-size: 14px; font-weight: 900; margin: 0 0 3px 0; letter-spacing: -0.01em; color: white; line-height: 1.2;">Rol y Comisión de Aseo Semanal</h2>
+                        <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
+                            <span style="font-size: 9.5px; background: rgba(2,132,199,0.3); border: 1px solid rgba(56,189,248,0.4); color: #38bdf8; padding: 1px 7px; border-radius: 10px; font-weight: 800; line-height: 1.35;">5 Días</span>
+                            <span style="font-size: 9.5px; background: rgba(245,158,11,0.25); border: 1px solid rgba(245,158,11,0.5); color: #fbbf24; padding: 1px 7px; border-radius: 10px; font-weight: 800; line-height: 1.35;">⭐ Maestro(a) Guía</span>
+                            <span style="font-size: 10.5px; opacity: 0.85; color: #e2e8f0;">
+                                <strong>${students.length}</strong> (${totalM}♂ • ${totalF}♀)
+                            </span>
                         </div>
-                        <p style="font-size: 11px; opacity: 0.85; margin: 1px 0 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            ${course.grado ? `${course.grado} "${course.seccion || 'A'}" • ` : ''}${course.asignatura || 'Curso'} • ${course.centroEducativo || 'Centro Educativo'} • 
-                            <strong>${students.length} Estudiantes</strong> (${totalM} Varones ♂ • ${totalF} Hembras ♀)
-                        </p>
                     </div>
                 </div>
 
-                <!-- Botones de Acción -->
-                <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex-shrink: 0;">
+                <!-- Botones de Acción alineados en una sola fila (solo iconos) -->
+                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
                     <button class="a360-btn" onclick="Views.EquiposTrabajo.distribuirAseoEquilibrado()" 
-                            style="background: #ea580c; color: white; border: none; border-radius: 8px; font-size: 11px; font-weight: 800; padding: 5px 11px; box-shadow: 0 2px 6px rgba(234,88,12,0.3); cursor: pointer; display: flex; align-items: center; gap: 4px;" 
-                            title="Distribuir automáticamente equilibrando varones y hembras por día">
-                        <i data-lucide="scale" style="width: 12px; height: 12px;"></i>
-                        <span>Auto-Equilibrar</span>
+                            style="background: #ea580c; color: white; border: none; border-radius: 8px; width: 36px; height: 34px; padding: 0; box-shadow: 0 2px 6px rgba(234,88,12,0.3); cursor: pointer; display: grid; place-items: center;" 
+                            title="Auto-Equilibrar varones y hembras por día" aria-label="Auto-Equilibrar">
+                        <i data-lucide="scale" style="width: 16px; height: 16px;"></i>
                     </button>
 
                     <button class="a360-btn" onclick="Views.EquiposTrabajo.sortearCoordinadoresAseo()" 
-                            style="background: rgba(255,255,255,0.14); color: white; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; font-size: 11px; font-weight: 700; padding: 5px 9px; cursor: pointer; display: flex; align-items: center; gap: 4px;" 
-                            title="Sortear un coordinador al azar para cada día">
-                        <i data-lucide="dices" style="width: 12px; height: 12px;"></i>
-                        <span>Sortear</span>
+                            style="background: rgba(255,255,255,0.14); color: white; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
+                            title="Sortear un coordinador al azar para cada día" aria-label="Sortear">
+                        <i data-lucide="dices" style="width: 16px; height: 16px;"></i>
+                    </button>
+
+                    <button class="a360-btn" onclick="Views.EquiposTrabajo.openAseoTasksModal()" 
+                            style="background: rgba(255,255,255,0.14); color: white; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
+                            title="Editar actividades de aseo" aria-label="Editar actividades de aseo">
+                        <i data-lucide="pencil" style="width: 15px; height: 15px;"></i>
                     </button>
 
                     <button class="a360-btn" onclick="Views.EquiposTrabajo.imprimirRolAseo()" 
-                            style="background: rgba(255,255,255,0.14); color: white; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; font-size: 11px; font-weight: 700; padding: 5px 9px; cursor: pointer; display: flex; align-items: center; gap: 4px;" 
-                            title="Imprimir lámina mural para el aula escolar">
-                        <i data-lucide="printer" style="width: 12px; height: 12px;"></i>
-                        <span>Mural</span>
+                            style="background: rgba(255,255,255,0.14); color: white; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
+                            title="Imprimir lámina mural para el aula escolar" aria-label="Imprimir Mural">
+                        <i data-lucide="printer" style="width: 16px; height: 16px;"></i>
                     </button>
 
                     <button class="a360-btn" onclick="Views.EquiposTrabajo.limpiarAseoSchedule()" 
-                            style="background: transparent; color: #f87171; border: 1px solid rgba(248,113,113,0.3); border-radius: 8px; font-size: 11px; font-weight: 700; padding: 5px 7px; cursor: pointer; display: flex; align-items: center;" 
-                            title="Reiniciar y vaciar tabla">
-                        <i data-lucide="trash-2" style="width: 13px; height: 13px;"></i>
+                            style="background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.35); border-radius: 8px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
+                            title="Reiniciar y vaciar tabla" aria-label="Reiniciar y vaciar tabla">
+                        <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i>
                     </button>
                 </div>
             </div>

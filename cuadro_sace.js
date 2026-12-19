@@ -134,16 +134,13 @@ Views.Cuadro1 = {
     // Calcula la nota real ponderada del estudiante en un parcial dado
     computeStudentGrade: function (studentId, courseId, parcialRef, parcialIndex, optScoresMap, optActivities, optExtraPointsMap) {
         var realParcialId = (typeof parcialRef === 'object' && parcialRef && parcialRef.id) ? parcialRef.id : parcialRef;
-        var isRecupMode = (parcialRef === 'recuperacion' || realParcialId === 'recuperacion');
         var extraPoints = 0;
-        if (!isRecupMode) {
-            if (optExtraPointsMap) {
-                extraPoints = optExtraPointsMap.get(studentId + '_' + realParcialId) || 0;
-            } else if (typeof Store.getStudentExtraordinaryPoints === 'function') {
-                extraPoints = Store.getStudentExtraordinaryPoints(studentId, courseId, realParcialId) || 0;
-            } else if (typeof Store.getExtraPointsForStudent === 'function') {
-                extraPoints = Store.getExtraPointsForStudent(studentId, courseId, realParcialId) || 0;
-            }
+        if (optExtraPointsMap) {
+            extraPoints = optExtraPointsMap.get(studentId + '_' + realParcialId) || 0;
+        } else if (typeof Store.getStudentExtraordinaryPoints === 'function') {
+            extraPoints = Store.getStudentExtraordinaryPoints(studentId, courseId, realParcialId) || 0;
+        } else if (typeof Store.getExtraPointsForStudent === 'function') {
+            extraPoints = Store.getExtraPointsForStudent(studentId, courseId, realParcialId) || 0;
         }
 
         var activities = optActivities || this.getActivitiesForParcial(courseId, parcialRef, parcialIndex);
@@ -211,9 +208,7 @@ Views.Cuadro1 = {
                 dimMax += mx;
             });
 
-            var dimSub = isRecup
-                ? Math.min(dimObtained, dim.porcentaje)
-                : (dimMax > 0 ? Math.min((dimObtained / dimMax) * dim.porcentaje, dim.porcentaje) : 0);
+            var dimSub = dimMax > 0 ? Math.min((dimObtained / dimMax) * dim.porcentaje, dim.porcentaje) : 0;
             studentFinal += dimSub;
         });
 
@@ -238,27 +233,8 @@ Views.Cuadro1 = {
         }
 
         var total = Math.round(studentFinal + extraPoints);
-        var maxCap = isRecup ? 70 : 100;
-        if (total > maxCap) total = maxCap;
+        if (total > 100) total = 100;
         return (hasScores || total > 0) ? total : '';
-    },
-
-    // Obtiene la nota oficial de recuperación del estudiante (topada a máximo 70%)
-    getEffectiveRecoveryGrade: function (studentId, courseId) {
-        var c1Data = this.getData(courseId) || (Store.data && Store.data['cuadro1_' + courseId]);
-        if (c1Data && Array.isArray(c1Data.filas)) {
-            var fRow = c1Data.filas.find(function (f) { return f.estudianteId === studentId; });
-            if (fRow && fRow.recuperacion !== '' && fRow.recuperacion !== null && fRow.recuperacion !== undefined && !isNaN(Number(fRow.recuperacion))) {
-                var saved = Math.round(Number(fRow.recuperacion));
-                return saved > 70 ? 70 : saved;
-            }
-        }
-        var computed = this.computeStudentGrade(studentId, courseId, 'recuperacion');
-        if (computed !== '' && computed !== null && computed !== undefined && !isNaN(Number(computed))) {
-            var compNum = Math.round(Number(computed));
-            return compNum > 70 ? 70 : compNum;
-        }
-        return null;
     },
 
     // Verifica si una fecha cae dentro del rango de un parcial (con soporte de mes-día por si cambia el año)
@@ -628,7 +604,7 @@ Views.Cuadro1 = {
                 <!-- Header del Alumno -->
                 <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid #e2e8f0;">
                     <div style="background:linear-gradient(135deg, #7c3aed, #4f46e5); color:#fff; width:44px; height:44px; border-radius:12px; display:grid; place-items:center; flex-shrink:0; font-size:18px; font-weight:900; box-shadow:0 4px 10px rgba(124,58,237,0.25);">
-                        <i data-lucide="sparkles" style="width:22px; height:22px;"></i>
+                        <i data-lucide="compass" style="width:22px; height:22px;"></i>
                     </div>
                     <div>
                         <div style="font-size:16px; font-weight:900; color:#0f172a; line-height:1.2;">${an.nombreCompleto}</div>
@@ -711,9 +687,7 @@ Views.Cuadro1 = {
     previewRecStatus: function (val, promAnual) {
         var badge = document.getElementById('smart-rec-badge');
         if (!badge) return;
-        var numVal = parseFloat(val);
-        var cappedVal = (!isNaN(numVal) && numVal > 70) ? 70 : val;
-        var obs = this.getObs(promAnual, cappedVal);
+        var obs = this.getObs(promAnual, val);
         badge.innerText = obs || 'PENDIENTE';
         if (obs.includes('RECUPERACIÓN')) {
             badge.style.background = '#dcfce7';
@@ -1101,7 +1075,7 @@ Views.Cuadro1 = {
                         <div style="color:#64748b; font-weight:700;">JORNADA: <span style="color:#0f172a; font-weight:800;">${jornada.toUpperCase()}</span></div>
                         <div style="color:#64748b; font-weight:700;">DOCENTE: <span style="color:#0f172a; font-weight:800;">${docente.toUpperCase()}</span></div>
                         <div style="color:#64748b; font-weight:700;">SECCIÓN: <span style="color:#0f172a; font-weight:800;">${seccion}</span></div>
-                        <div style="color:#64748b; font-weight:700;">CÓDIGO SACE: <span style="color:#1d4ed8; font-weight:900;">${codigoCentro}</span></div>
+                        <div style="color:#64748b; font-weight:700;">CÓDIGO SACE: <span style="color:#008ca8; font-weight:900;">${codigoCentro}</span></div>
                         <div style="color:#64748b; font-weight:700;">CENTRO: <span style="color:#0f172a; font-weight:800;">${centro.toUpperCase()}</span></div>
                     </div>
                 </div>
@@ -1134,7 +1108,7 @@ Views.Cuadro1 = {
                         <button class="btn btn-primary btn-sm" onclick="Views.Cuadro1.importFromEvaluacion()" style="background:#00C853; border-color:#00C853; color:#ffffff; font-weight:800; font-size:12px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; padding:8px 16px; box-shadow:0 2px 6px rgba(0,200,83,0.25);">
                             <i data-lucide="download" style="width:15px; height:15px;"></i> Importar notas desde Evaluación
                         </button>
-                        <button class="btn btn-primary btn-sm" onclick="Views.Cuadro1.openPrintModal()" style="background:#1e40af; border-color:#1d4ed8; color:#ffffff; font-weight:800; font-size:12px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; padding:8px 16px; box-shadow:0 2px 6px rgba(30,64,175,0.25); cursor:pointer;">
+                        <button class="btn btn-primary btn-sm" onclick="Views.Cuadro1.openPrintModal()" style="background:#0e7490; border-color:#008ca8; color:#ffffff; font-weight:800; font-size:12px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; padding:8px 16px; box-shadow:0 2px 6px rgba(30,64,175,0.25); cursor:pointer;">
                             <i data-lucide="printer" style="width:15px; height:15px;"></i> Imprimir / Reporte Oficial
                         </button>
                         <button class="btn btn-sm" onclick="Views.Reportes.openReportShortcut('acta_final', 'evaluacion')" style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; font-weight:800; font-size:12px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; padding:8px 16px; box-shadow:0 1px 3px rgba(99,102,241,0.08); cursor:pointer;" title="Abrir Acta de Calificaciones Final en Centro de Reportes">
@@ -1199,17 +1173,7 @@ Views.Cuadro1 = {
         if (!data || !data.filas) return;
         var row = data.filas.find(function (f) { return f.estudianteId === studentId; });
         if (!row) return;
-        var cleanVal = val;
-        if (val !== '' && val !== null && val !== undefined && !isNaN(Number(val))) {
-            var numVal = Math.round(Number(val));
-            if (numVal > 70) numVal = 70;
-            if (numVal < 0) numVal = 0;
-            cleanVal = numVal;
-            if (inputEl && Number(inputEl.value) !== numVal) {
-                inputEl.value = numVal;
-            }
-        }
-        row.recuperacion = cleanVal;
+        row.recuperacion = val;
         this.saveData(data);
         this.updateRowGranular(studentId, row, null, null, inputEl);
     },
@@ -1348,7 +1312,7 @@ Views.Cuadro1 = {
                 <!-- Barra Superior de Acciones (SOLO VISIBLE EN EL MODAL / NO-PRINT) -->
                 <div class="no-print c1-modal-toolbar" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <div style="background:#1e40af; color:#ffffff; width:38px; height:38px; border-radius:10px; display:grid; place-items:center;">
+                        <div style="background:#0e7490; color:#ffffff; width:38px; height:38px; border-radius:10px; display:grid; place-items:center;">
                             <i data-lucide="printer" style="width:20px; height:20px;"></i>
                         </div>
                         <div>
@@ -1357,16 +1321,19 @@ Views.Cuadro1 = {
                         </div>
                     </div>
 
-                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="Views.Cuadro1.shareReport()" style="background:#0284c7; border-color:#0284c7; color:#ffffff; font-weight:800; font-size:12px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; padding:8px 16px; cursor:pointer;">
-                            <i data-lucide="share-2" style="width:15px; height:15px;"></i> Compartir
-                        </button>
-                        <button type="button" class="btn btn-primary btn-sm" onclick="Views.Cuadro1.printModalDocument()" style="background:#16a34a; border-color:#16a34a; color:#ffffff; font-weight:900; font-size:12px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; padding:8px 18px; box-shadow:0 3px 8px rgba(22,163,74,0.3); cursor:pointer;">
-                            <i data-lucide="printer" style="width:15px; height:15px;"></i> Imprimir / Guardar en PDF
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="UI.closeModal()" style="font-weight:700; font-size:12px; border-radius:10px; padding:8px 14px; cursor:pointer;">
-                            ✕ Cerrar
-                        </button>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        ${typeof UI !== 'undefined' && UI.renderReportZoomControls ? UI.renderReportZoomControls('c1-printable-sheet', 'c1-print-zoom-label') : ''}
+                        <div class="a360-icon-dock">
+                            <button type="button" class="a360-icon-btn is-accent" data-tip="Compartir Cuadro #1" aria-label="Compartir" onclick="Views.Cuadro1.shareReport()">
+                                <i data-lucide="share-2"></i>
+                            </button>
+                            <button type="button" class="a360-icon-btn is-active" data-tip="Imprimir / Guardar PDF" aria-label="Imprimir o Guardar PDF" onclick="Views.Cuadro1.printModalDocument()">
+                                <i data-lucide="printer"></i>
+                            </button>
+                            <button type="button" class="a360-icon-btn is-danger" data-tip="Cerrar Vista Previa" aria-label="Cerrar" onclick="UI.closeModal()">
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
 

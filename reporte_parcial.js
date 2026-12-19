@@ -167,7 +167,7 @@ Views.ReporteParcial = {
             case 'success':
                 return 'background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;';
             case 'primary':
-                return 'background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;';
+                return 'background: #eff6ff; color: #0e7490; border: 1px solid #bfdbfe;';
             case 'warning':
                 return 'background: #fefce8; color: #854d0e; border: 1px solid #fef08a;';
             case 'danger':
@@ -381,7 +381,7 @@ Views.ReporteParcial = {
             dimKeys.sort((a,b) => dimStats[a].avgPct - dimStats[b].avgPct).forEach(key => {
                 var ds = dimStats[key];
                 var avgPct = ds.totalMax > 0 ? Math.round((ds.totalObtained / ds.totalMax) * 100) : 0;
-                var color = avgPct >= 90 ? '#166534' : avgPct >= 80 ? '#1e40af' : avgPct >= 70 ? '#854d0e' : '#991b1b';
+                var color = avgPct >= 90 ? '#166534' : avgPct >= 80 ? '#0e7490' : avgPct >= 70 ? '#854d0e' : '#991b1b';
                 var barBg = avgPct >= 90 ? '#22c55e' : avgPct >= 80 ? '#3b82f6' : avgPct >= 70 ? '#eab308' : '#ef4444';
 
                 dimAnalysisRows += '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:11px;">' +
@@ -617,7 +617,7 @@ Views.ReporteParcial = {
                                     '<div style="font-size:13px; font-weight:800; color:#1e293b; letter-spacing:0.04em;">REPÚBLICA DE HONDURAS</div>' +
                                     '<div style="font-size:11.5px; font-weight:700; color:#475569; letter-spacing:0.02em;">SECRETARÍA DE EDUCACIÓN PÚBLICA</div>' +
                                     '<div style="font-size:14px; font-weight:900; color:#0f172a; text-transform:uppercase; margin-top:2px;">' + centroEdu + '</div>' +
-                                    '<div style="font-size:12.5px; font-weight:800; color:#1e40af; text-transform:uppercase; margin-top:3px; letter-spacing:0.01em;">CUADRO CONSOLIDADOR DE RENDIMIENTO ACADÉMICO</div>' +
+                                    '<div style="font-size:12.5px; font-weight:800; color:#0e7490; text-transform:uppercase; margin-top:3px; letter-spacing:0.01em;">CUADRO CONSOLIDADOR DE RENDIMIENTO ACADÉMICO</div>' +
                                     '<div style="font-size:11px; font-weight:700; color:#64748b; margin-top:1px;">' + parcialNombre + ' • AÑO LECTIVO ' + anioLectivo + '</div>' +
                                 '</div>' +
                                 '<div style="width:62px; height:62px; display:flex; align-items:center; justify-content:center;">' +
@@ -689,7 +689,7 @@ Views.ReporteParcial = {
                                     '</thead>' +
                                     '<tbody>' +
                                         '<tr style="border-bottom:1px solid #94a3b8;"><td style="padding:5px 10px; text-align:left; font-weight:700; color:#166534; background:#f0fdf4; border-right:1px solid #94a3b8;">Excelente (91-100%)</td><td style="border-right:1px solid #94a3b8; font-weight:700;">' + stats.excelente + '</td><td style="font-weight:700;">' + pE + '%</td></tr>' +
-                                        '<tr style="border-bottom:1px solid #94a3b8;"><td style="padding:5px 10px; text-align:left; font-weight:700; color:#1e40af; background:#eff6ff; border-right:1px solid #94a3b8;">Avanzado (81-90%)</td><td style="border-right:1px solid #94a3b8; font-weight:700;">' + stats.avanzado + '</td><td style="font-weight:700;">' + pA + '%</td></tr>' +
+                                        '<tr style="border-bottom:1px solid #94a3b8;"><td style="padding:5px 10px; text-align:left; font-weight:700; color:#0e7490; background:#eff6ff; border-right:1px solid #94a3b8;">Avanzado (81-90%)</td><td style="border-right:1px solid #94a3b8; font-weight:700;">' + stats.avanzado + '</td><td style="font-weight:700;">' + pA + '%</td></tr>' +
                                         '<tr style="border-bottom:1px solid #94a3b8;"><td style="padding:5px 10px; text-align:left; font-weight:700; color:#854d0e; background:#fefce8; border-right:1px solid #94a3b8;">Básico (70-80%)</td><td style="border-right:1px solid #94a3b8; font-weight:700;">' + stats.basico + '</td><td style="font-weight:700;">' + pB + '%</td></tr>' +
                                         '<tr style="border-bottom:1px solid #94a3b8;"><td style="padding:5px 10px; text-align:left; font-weight:700; color:#991b1b; background:#fef2f2; border-right:1px solid #94a3b8;">Inicial (< 70%)</td><td style="border-right:1px solid #94a3b8; font-weight:700;">' + stats.inicial + '</td><td style="font-weight:700;">' + pI + '%</td></tr>' +
                                         '<tr style="background:#f1f5f9; font-weight:800;"><td style="padding:6px 10px; text-align:left; color:#1e293b; border-right:1px solid #94a3b8;">Total Matrícula</td><td style="border-right:1px solid #94a3b8; color:#0f172a;">' + stats.total + '</td><td style="color:#185abd;">100%</td></tr>' +
@@ -713,7 +713,7 @@ Views.ReporteParcial = {
                                         '<div style="font-size:10px; font-weight:700; color:#64748b; margin-bottom:8px; text-align:center; text-transform:uppercase;">Alumnos por Nivel</div>' +
                                         '<div style="display:flex; align-items:flex-end; justify-content:space-around; height:75px; padding-bottom:4px; border-bottom:1px solid #cbd5e1;">' +
                                             '<div style="display:flex; flex-direction:column; align-items:center; gap:2px;"><span style="font-size:9.5px;font-weight:700;color:#166534;">' + stats.excelente + '</span><div style="width:16px; background:#22c55e; border-radius:2px 2px 0 0; height:' + ((stats.excelente / maxVal) * 55) + 'px;"></div><span style="font-size:8.5px; color:#64748b; font-weight:700;">Exc</span></div>' +
-                                            '<div style="display:flex; flex-direction:column; align-items:center; gap:2px;"><span style="font-size:9.5px;font-weight:700;color:#1e40af;">' + stats.avanzado + '</span><div style="width:16px; background:#3b82f6; border-radius:2px 2px 0 0; height:' + ((stats.avanzado / maxVal) * 55) + 'px;"></div><span style="font-size:8.5px; color:#64748b; font-weight:700;">Ava</span></div>' +
+                                            '<div style="display:flex; flex-direction:column; align-items:center; gap:2px;"><span style="font-size:9.5px;font-weight:700;color:#0e7490;">' + stats.avanzado + '</span><div style="width:16px; background:#3b82f6; border-radius:2px 2px 0 0; height:' + ((stats.avanzado / maxVal) * 55) + 'px;"></div><span style="font-size:8.5px; color:#64748b; font-weight:700;">Ava</span></div>' +
                                             '<div style="display:flex; flex-direction:column; align-items:center; gap:2px;"><span style="font-size:9.5px;font-weight:700;color:#854d0e;">' + stats.basico + '</span><div style="width:16px; background:#eab308; border-radius:2px 2px 0 0; height:' + ((stats.basico / maxVal) * 55) + 'px;"></div><span style="font-size:8.5px; color:#64748b; font-weight:700;">Bás</span></div>' +
                                             '<div style="display:flex; flex-direction:column; align-items:center; gap:2px;"><span style="font-size:9.5px;font-weight:700;color:#991b1b;">' + stats.inicial + '</span><div style="width:16px; background:#ef4444; border-radius:2px 2px 0 0; height:' + ((stats.inicial / maxVal) * 55) + 'px;"></div><span style="font-size:8.5px; color:#64748b; font-weight:700;">Ini</span></div>' +
                                         '</div>' +

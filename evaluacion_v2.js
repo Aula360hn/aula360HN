@@ -681,47 +681,366 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
         renderSmartModal(act.dimensionKey, act.parcialId, act);
     };
 
-    // 3. Hook para calificar con rúbrica
+    // 3. Helpers unificados para la cabecera, iconos y selector moderno de métodos de calificación
+    Views.Evaluacion.getEvalTypeMeta = function(typeKey) {
+        const map = {
+            directa: {
+                key: 'directa',
+                label: 'Calificación Directa',
+                shortLabel: 'Directa',
+                color: '#059669',
+                bg: '#ecfdf5',
+                border: '#6ee7b7',
+                svg: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" fill-opacity="0.12"/><path d="M8.5 12.5l2.5 2.5 4.8-5.2"/></svg>`
+            },
+            proyecto_acumulativo: {
+                key: 'proyecto_acumulativo',
+                label: 'Proyecto Acumulativo',
+                shortLabel: 'Acumulativo',
+                color: '#008ca8',
+                bg: '#eff6ff',
+                border: '#93c5fd',
+                svg: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="4.5" height="8" rx="1.5" fill="currentColor" fill-opacity="0.16"/><rect x="9.75" y="8.5" width="4.5" height="12.5" rx="1.5" fill="currentColor" fill-opacity="0.22"/><rect x="16.5" y="4" width="4.5" height="17" rx="1.5" fill="currentColor" fill-opacity="0.3"/></svg>`
+            },
+            pruebas_formativas_acumulativo: {
+                key: 'pruebas_formativas_acumulativo',
+                label: 'Pruebas Formativas',
+                shortLabel: 'Formativas',
+                color: '#d97706',
+                bg: '#fffbeb',
+                border: '#fcd34d',
+                svg: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3.5" fill="currentColor" fill-opacity="0.12"/><path d="M8 2.5v3M16 2.5v3"/><path d="M8.5 11.5l1.8 1.8 3.2-3.3M8.5 16.5h7"/></svg>`
+            },
+            rubrica: {
+                key: 'rubrica',
+                label: 'Con Rúbrica',
+                shortLabel: 'Rúbrica',
+                color: '#7c3aed',
+                bg: '#f5f3ff',
+                border: '#c4b5fd',
+                svg: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2.2" fill="currentColor" fill-opacity="0.22"/><rect x="13" y="3" width="8" height="8" rx="2.2" fill="currentColor" fill-opacity="0.1"/><rect x="3" y="13" width="8" height="8" rx="2.2" fill="currentColor" fill-opacity="0.1"/><rect x="13" y="13" width="8" height="8" rx="2.2" fill="currentColor" fill-opacity="0.22"/></svg>`
+            }
+        };
+        return map[typeKey] || map.directa;
+    };
+
+    Views.Evaluacion.saveCurrentGrading = function() {
+        try {
+            Store.save();
+            if (window.UI && UI.toast) {
+                UI.toast('Calificaciones guardadas exitosamente ✓', 'success');
+            }
+        } catch (err) {
+            console.error('[saveCurrentGrading] Error al guardar:', err);
+        }
+    };
+
+    Views.Evaluacion._getUnifiedGradingStyles = function() {
+        return `
+<style>
+    .evf-hdr-card,
+    .gd-card-h {
+        position: relative;
+        z-index: 25;
+    }
+    .evf-hdr-card {
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-sizing: border-box;
+    }
+    .evf-top-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+    }
+    .eval-followup-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1;
+    }
+    .evf-icon-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+    .evf-method-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+    .evf-dd-wrap {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 100%;
+    }
+    .evf-dd-btn {
+        width: 100%;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 0 12px 0 8px;
+        border-radius: 11px;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.16s ease;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .evf-dd-btn:hover {
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.09);
+    }
+    .evf-dd-left {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+        flex: 1;
+    }
+    .evf-dd-ico {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+    .evf-dd-label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: left;
+    }
+    .evf-dd-menu {
+        display: none;
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 13px;
+        padding: 6px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);
+        z-index: 999;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .evf-dd-wrap.is-open .evf-dd-menu {
+        display: flex;
+    }
+    .evf-dd-opt {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.12s ease;
+    }
+    .evf-dd-opt:hover {
+        background: #f8fafc;
+    }
+    .evf-dd-opt.is-active {
+        background: var(--pill-bg, #ecfdf5);
+        border-color: var(--pill-border, #6ee7b7);
+        color: #0f172a;
+        font-weight: 800;
+    }
+    .evf-save-icon-btn {
+        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28) !important;
+    }
+    .evf-save-icon-btn svg {
+        color: #ffffff !important;
+        stroke: #ffffff !important;
+    }
+    @media (max-width: 640px) {
+        .evf-hdr-card,
+    .gd-card-h {
+        position: relative;
+        z-index: 25;
+    }
+    .evf-hdr-card {
+            padding: 10px 12px !important;
+            border-radius: 12px !important;
+            gap: 8px !important;
+            margin-bottom: 10px !important;
+        }
+        .eval-followup-header-left {
+            gap: 10px !important;
+        }
+        .evf-hdr-ico {
+            width: 34px !important;
+            height: 34px !important;
+            border-radius: 9px !important;
+        }
+        .evf-title {
+            font-size: 14.5px !important;
+            line-height: 1.25 !important;
+            white-space: normal !important;
+        }
+        .evf-sub { font-size: 11.5px !important; }
+        .evf-method-lbl { display: none !important; }
+        .evf-dd-btn {
+            height: 38px !important;
+            font-size: 12.5px !important;
+            border-radius: 10px !important;
+        }
+        .evf-btn-txt { display: none !important; }
+        .evf-act-btn,
+        .evf-save-icon-btn {
+            width: 34px !important;
+            min-width: 34px !important;
+            height: 34px !important;
+            padding: 0 !important;
+            justify-content: center !important;
+            border-radius: 9px !important;
+            flex-shrink: 0 !important;
+        }
+    }
+</style>`;
+    };
+
+    Views.Evaluacion._renderUnifiedTopbar = function() {
+        return '';
+    };
+
+    Views.Evaluacion._renderUnifiedHeaderContent = function(act, opts) {
+        const o = opts || {};
+        const dims = (Store.data.configAcademica && Store.data.configAcademica.dimensions) || [];
+        const dimIdx = dims.findIndex(d => d.key === act.dimensionKey);
+        const theme = Utils.getDimensionTheme(dims[dimIdx]?.nombre, dimIdx);
+        const rubricas = (Store.get('rubricas') || []).filter(r => r.estado !== 'archivada');
+        const rubId = act.rubricaId || act._lastRubricaId || '';
+        const linkedRubric = act.rubricaPersonalizada || (rubId ? rubricas.find(r => r.id === rubId) : null);
+        const activeType = act.tipoEval || 'directa';
+        const activeMeta = Views.Evaluacion.getEvalTypeMeta(activeType);
+        const subtitleHtml = o.subtitleHtml || `<span>Puntaje Máximo: <strong>${act.puntajeMax} pts</strong></span>`;
+        const extraButtonsHtml = o.extraButtonsHtml || '';
+        const _activeCourse = Store.getActiveCourse();
+        const _courseMateria = (_activeCourse && (_activeCourse.materia || _activeCourse.nombre || _activeCourse.asignatura || '')) || '';
+        const showPF = !!o.showPF || /espa[nñ]ol/i.test(_courseMateria) || activeType === 'pruebas_formativas_acumulativo';
+
+        const methodOptions = [
+            { val: 'directa', meta: Views.Evaluacion.getEvalTypeMeta('directa'), label: 'Calificación Directa', active: activeType === 'directa' },
+            { val: 'proyecto_acumulativo', meta: Views.Evaluacion.getEvalTypeMeta('proyecto_acumulativo'), label: 'Proyecto Acumulativo', active: activeType === 'proyecto_acumulativo' }
+        ];
+        if (showPF) {
+            methodOptions.push({ val: 'pruebas_formativas_acumulativo', meta: Views.Evaluacion.getEvalTypeMeta('pruebas_formativas_acumulativo'), label: 'Pruebas Formativas', active: activeType === 'pruebas_formativas_acumulativo' });
+        }
+        if (linkedRubric) {
+            const rubName = String(linkedRubric.nombre || '').replace(/^Rúbrica:\s*/i, '');
+            methodOptions.push({ val: linkedRubric.id || rubId, meta: Views.Evaluacion.getEvalTypeMeta('rubrica'), label: `Rúbrica: ${rubName}`, active: activeType === 'rubrica' });
+        }
+
+        const activeOption = methodOptions.find(opt => opt.active) || methodOptions[0];
+
+        if (!window._evfDdOutsideBound) {
+            window._evfDdOutsideBound = true;
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.evf-dd-wrap')) {
+                    document.querySelectorAll('.evf-dd-wrap.is-open').forEach(el => el.classList.remove('is-open'));
+                }
+            });
+        }
+
+        return `
+<div class="evf-top-row">
+    <div class="eval-followup-header-left">
+        <div class="evf-hdr-ico" style="width:38px; height:38px; background:${activeMeta.bg}; color:${activeMeta.color}; border:1.5px solid ${activeMeta.border}; border-radius:10px; display:grid; place-items:center; flex-shrink:0;">
+            ${activeMeta.svg}
+        </div>
+        <div style="min-width:0; flex:1;">
+            <h2 class="evf-title" style="margin: 0; font-size: 17px; font-weight: 900; color: #0f172a; line-height: 1.25;">${act.nombre}</h2>
+            <p class="evf-sub" style="margin: 2px 0 0 0; font-size: 12px; color: #475569; font-weight: 600;">
+                ${subtitleHtml}
+            </p>
+        </div>
+    </div>
+    <div class="evf-icon-actions">
+        ${extraButtonsHtml}
+        <button type="button" class="a360-icon-btn evf-save-icon-btn" data-tip="Guardar calificaciones" title="Guardar calificaciones" onclick="Views.Evaluacion.saveCurrentGrading()" style="display:inline-flex; align-items:center; justify-content:center; border-radius:10px; height:36px; width:36px; cursor:pointer;">
+            <i data-lucide="save" style="width:16px; height:16px;"></i>
+        </button>
+    </div>
+</div>
+<div class="evf-method-row">
+    <span class="evf-method-lbl" style="font-size: 10.5px; font-weight: 800; color: #64748b; text-transform: uppercase; white-space:nowrap;">Método:</span>
+    <div class="evf-dd-wrap" id="evf-dd-${act.id}">
+        <button type="button" class="evf-dd-btn" style="border: 1.5px solid ${activeOption.meta.border};" onclick="document.getElementById('evf-dd-${act.id}').classList.toggle('is-open')">
+            <span class="evf-dd-left">
+                <span class="evf-dd-ico" style="background:${activeOption.meta.bg}; color:${activeOption.meta.color};">${activeOption.meta.svg}</span>
+                <span class="evf-dd-label">${activeOption.label}</span>
+            </span>
+            <i data-lucide="chevron-down" style="width:16px; height:16px; color:#64748b; flex-shrink:0;"></i>
+        </button>
+        <div class="evf-dd-menu">
+            ${methodOptions.map(opt => `
+                <button type="button"
+                        class="evf-dd-opt ${opt.active ? 'is-active' : ''}"
+                        style="--pill-bg:${opt.meta.bg}; --pill-border:${opt.meta.border}; --pill-color:${opt.meta.color};"
+                        onclick="document.getElementById('evf-dd-${act.id}').classList.remove('is-open'); if(!this.classList.contains('is-active')) Views.Evaluacion.switchGradingMethod('${act.id}', '${opt.val}')">
+                    <span class="evf-dd-left">
+                        <span class="evf-dd-ico" style="background:${opt.meta.bg}; color:${opt.meta.color};">${opt.meta.svg}</span>
+                        <span>${opt.label}</span>
+                    </span>
+                    ${opt.active ? `<i data-lucide="check" style="width:15px; height:15px; color:${opt.meta.color}; flex-shrink:0;"></i>` : ''}
+                </button>
+            `).join('')}
+        </div>
+    </div>
+</div>`;
+    };
+
     Views.Evaluacion._gradeActivityDirect = Views.Evaluacion.gradeActivity;
-    Views.Evaluacion.gradeActivity = function(actId) {
+    Views.Evaluacion.gradeActivity = function(actId, activityList) {
         const act = (Store.get('actividades') || []).find(a => a.id === actId);
         if (!act) return;
+        if (activityList) window._gradeActList = activityList;
         if (act.tipoEval === 'rubrica' && (act.rubricaId || act.rubricaPersonalizada)) {
             EvalGrader.openRubricaGrading(actId);
         } else if (act.tipoEval === 'proyecto_acumulativo' || act.tipoEval === 'pruebas_formativas_acumulativo') {
             Views.Evaluacion.gradeFollowupActivity(actId, true);
         } else {
-            Views.Evaluacion._gradeActivityDirect(actId);
-            // Inyectar el select en el card-h en caliente
+            Views.Evaluacion._gradeActivityDirect(actId, window._gradeActList);
             const cardH = document.querySelector('#content .card-h');
             if (cardH) {
                 const dims = (Store.data.configAcademica && Store.data.configAcademica.dimensions) || [];
                 const dimIdx = dims.findIndex(d => d.key === act.dimensionKey);
                 const theme = Utils.getDimensionTheme(dims[dimIdx]?.nombre, dimIdx);
-                const rubricas = (Store.get('rubricas') || []).filter(r => r.estado !== 'archivada');
-                
-                cardH.innerHTML = `
-                    <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 16px; flex-wrap: wrap;">
-                        <div style="display: flex; align-items: center; gap: 16px;">
-                            <div style="background: ${theme.text}; color: #fff; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; box-shadow: 0 4px 12px ${theme.text}44;">
-                                <i data-lucide="check-square" style="width: 24px; height: 24px;"></i>
-                            </div>
-                            <div>
-                                <h3 style="margin: 0; color: ${theme.text}; font-size: 18px; font-weight: 800;">${act.nombre}</h3>
-                                <hr style="border: 0; border-top: 1px solid rgba(0, 0, 0, 0.08); margin: 6px 0;">
-                                <p style="margin: 4px 0 0; font-size: 13px; color: ${theme.text}; opacity: 0.7;">Puntaje Máximo: <strong>${act.puntajeMax} puntos</strong></p>
-                            </div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="font-size: 11px; font-weight: 800; color: ${theme.text}; opacity: 0.8; text-transform: uppercase;">Método de Calificación:</span>
-                            <select onchange="Views.Evaluacion.switchGradingMethod('${act.id}', this.value)" style="height: 38px; border-radius: 10px; border: 1.5px solid ${theme.border}; background: #fff; padding: 0 12px; font-size: 13px; font-weight: 700; color: #334155; cursor: pointer; box-shadow: var(--shadow-sm);">
-                                <option value="directa" ${act.tipoEval === 'directa' ? 'selected' : ''}>✏️ Calificación Directa</option>
-                                <option value="proyecto_acumulativo" ${act.tipoEval === 'proyecto_acumulativo' ? 'selected' : ''}>📈 Proyecto Acumulativo</option>
-                                ${rubricas.map(r => `<option value="${r.id}" ${act.tipoEval === 'rubrica' && act.rubricaId === r.id ? 'selected' : ''}>🧩 Rúbrica: ${r.nombre}</option>`).join('')}
-                            </select>
-                        </div>
-                    </div>
-                `;
+                cardH.style.background = `linear-gradient(135deg, ${theme.bg} 0%, #ffffff 70%)`;
+                cardH.innerHTML = Views.Evaluacion._getUnifiedGradingStyles() + Views.Evaluacion._renderUnifiedHeaderContent(act, {
+                    icon: 'check-square',
+                    subtitleHtml: `Puntaje Máximo: <strong style="color:${theme.text};">${act.puntajeMax} pts</strong>`
+                });
                 if (window.lucide) window.lucide.createIcons();
             }
         }
@@ -734,6 +1053,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
 
         const PF_MESES = ['Febrero/Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre/Noviembre'];
 
+        if (act.rubricaId) act._lastRubricaId = act.rubricaId;
         if (value === 'directa') {
             act.tipoEval = 'directa';
             act.rubricaId = '';
@@ -964,13 +1284,32 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
     .eval-sticky-total {
         position: sticky;
         right: 0;
-        background: #f5f3ff;
+        background: #eff6ff;
         z-index: 10;
-        border-left: 2px solid #ddd6fe;
+        border-left: 1.5px solid #bae6fd;
         box-shadow: -2px 0 5px rgba(0,0,0,0.03);
     }
     td.eval-sticky-total {
-        background: #faf5ff;
+        background: #eff6ff;
+    }
+    .eval-mob-num { display: none; color: #64748b; font-weight: 700; font-size: 10px; }
+    .evf-hdr-card,
+    .gd-card-h {
+        position: relative;
+        z-index: 25;
+    }
+    .evf-hdr-card {
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        box-sizing: border-box;
     }
     /* Ocultar flechas (spinners) de inputs numéricos en Chrome, Safari, Edge, Opera y Firefox */
     .eval-quick-fill-input::-webkit-outer-spin-button,
@@ -985,75 +1324,199 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
         -moz-appearance: textfield !important;
         appearance: textfield !important;
     }
-    @media (max-width: 768px) {
-        .eval-followup-header {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
+    @media (max-width: 640px) {
+        .evf-hdr-card,
+    .gd-card-h {
+        position: relative;
+        z-index: 25;
+    }
+    .evf-hdr-card {
+            padding: 9px 10px !important;
+            border-radius: 12px !important;
+            gap: 8px !important;
+            margin-bottom: 8px !important;
         }
+        .eval-followup-header-left {
+            min-width: 0 !important;
+            width: 100% !important;
+            gap: 8px !important;
+            justify-content: space-between !important;
+        }
+        .evf-hdr-ico { display: none !important; }
+        .evf-title { font-size: 14.5px !important; line-height: 1.2 !important; }
+        .evf-sub { font-size: 11px !important; }
         .eval-followup-actions {
-            width: 100%;
-            justify-content: flex-start;
+            width: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            flex-wrap: nowrap !important;
         }
-        .eval-followup-actions > * {
-            flex: 1 1 auto;
+        .evf-method-wrap {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            gap: 0 !important;
         }
+        .evf-method-lbl { display: none !important; }
+        .evf-method-sel {
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 34px !important;
+            font-size: 12px !important;
+            border-radius: 9px !important;
+            padding: 0 8px !important;
+        }
+        .evf-btn-txt { display: none !important; }
+        .evf-act-btn {
+            width: 34px !important;
+            min-width: 34px !important;
+            height: 34px !important;
+            padding: 0 !important;
+            justify-content: center !important;
+            border-radius: 9px !important;
+            flex-shrink: 0 !important;
+        }
+        .evf-save-btn {
+            height: 34px !important;
+            padding: 0 10px !important;
+            font-size: 11.5px !important;
+            border-radius: 9px !important;
+            flex-shrink: 0 !important;
+        }
+        .eval-table-container {
+            border-radius: 12px !important;
+            border: 1.5px solid #cbd5e1 !important;
+        }
+        .eval-table {
+            min-width: 520px !important;
+            font-size: 11.5px !important;
+        }
+        .eval-sticky-num { display: none !important; }
+        .eval-mob-num { display: inline !important; }
         .eval-sticky-student {
-            min-width: 130px;
-            max-width: 150px;
-            padding: 6px 8px !important;
+            left: 0 !important;
+            width: 112px !important;
+            min-width: 112px !important;
+            max-width: 112px !important;
+            padding: 6px 6px !important;
+        }
+        .eval-stu-id { display: none !important; }
+        .eval-sticky-auto {
+            position: static !important;
+            left: auto !important;
+            z-index: 1 !important;
+            width: 44px !important;
+            min-width: 44px !important;
+            max-width: 44px !important;
+            padding: 3px 2px !important;
+        }
+        .eval-table.is-single-col .eval-sticky-student {
+            width: 108px !important;
+            min-width: 108px !important;
+            max-width: 108px !important;
+        }
+        .eval-table.is-single-col [data-seg-col] {
+            min-width: 84px !important;
+            max-width: 104px !important;
+            width: auto !important;
+            padding: 4px 3px !important;
+        }
+        .eval-table.is-single-col .followup-cell-btn {
+            width: 26px !important;
+            min-width: 26px !important;
+            height: 28px !important;
+        }
+        .eval-table.is-single-col .followup-input {
+            width: 40px !important;
+            min-width: 38px !important;
+            height: 28px !important;
+            font-size: 11.5px !important;
+        }
+        .eval-sticky-total {
+            width: 42px !important;
+            min-width: 42px !important;
+            max-width: 42px !important;
+            padding: 6px 2px !important;
+            font-size: 12px !important;
         }
     }
+    .evf-seg-pills {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding: 2px 2px 10px 2px;
+        margin-bottom: 4px;
+    }
+    .evf-seg-pills::-webkit-scrollbar { display: none; }
+    .evf-seg-pill {
+        flex: 1 1 0;
+        height: 34px;
+        min-width: 32px;
+        padding: 0 8px;
+        border-radius: 20px;
+        border: 1.5px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        font-size: 12.5px;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+    }
+    .evf-seg-pill.is-active {
+        background: var(--primary, #10b981);
+        border-color: var(--primary, #10b981);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+    }
+    .eval-table.is-single-col {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
 </style>
-
-<div class="a360-header eval-followup-header">
-    <div class="eval-followup-header-left">
-        <div class="a360-header-icon" style="background:${theme.bg}; color:${theme.text}; border-radius:16px;">
-            <i data-lucide="layers"></i>
-        </div>
-        <div>
-            <h2 class="a360-header-title" style="margin: 0; font-size: 19px;">${act.nombre}</h2>
-            <p class="a360-header-subtitle" style="margin: 2px 0 0 0;">
-                <span style="color:${theme.text}; font-weight:800;">${act.puntajeMax} pts (Acumulativo)</span> &bull; 
-                <span>Seguimientos activos: ${act.customFollowups.length}</span>
-            </p>
-        </div>
-    </div>
-    <div class="eval-followup-actions">
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase;">Método:</span>
-            <select onchange="Views.Evaluacion.switchGradingMethod('${act.id}', this.value)" style="height: 40px; border-radius: 12px; border: 1.5px solid var(--border-soft); background: #fff; padding: 0 10px; font-size: 13px; font-weight: 700; color: #334155; cursor: pointer; box-shadow: var(--shadow-sm);">
-                <option value="directa">✏️ Calificación Directa</option>
-                <option value="proyecto_acumulativo" ${act.tipoEval === 'proyecto_acumulativo' ? 'selected' : ''}>📈 Proyecto Acumulativo</option>
-                <option value="pruebas_formativas_acumulativo" ${act.tipoEval === 'pruebas_formativas_acumulativo' ? 'selected' : ''}>📊 Pruebas Formativas (Español)</option>
-                ${(Store.get('rubricas') || []).filter(r => r.estado !== 'archivada').map(r => `<option value="${r.id}">🧩 Rúbrica: ${r.nombre}</option>`).join('')}
-            </select>
-        </div>
-        ${esPFAcumulativo ? `
-        <button class="btn btn-primary" onclick="Views.Evaluacion.sincronizarPruebasFormativas('${actId}')" style="display:flex; align-items:center; gap:8px; border-radius:12px; font-weight:800; height:40px; background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); border:none; box-shadow: 0 4px 12px rgba(14,165,233,0.35);">
-            <i data-lucide="refresh-cw" style="width:16px;"></i>
-            <span>Sincronizar Pruebas Formativas</span>
+${Views.Evaluacion._getUnifiedGradingStyles()}
+${Views.Evaluacion._renderUnifiedTopbar(act)}
+<div class="evf-hdr-card" style="border-color:${theme.border}; background:linear-gradient(135deg, ${theme.bg} 0%, #ffffff 70%);">
+    ${Views.Evaluacion._renderUnifiedHeaderContent(act, {
+        icon: 'layers',
+        showPF: true,
+        subtitleHtml: `<span style="color:${theme.text}; font-weight:800;">${act.puntajeMax} pts</span> &middot; <span>${act.customFollowups.length} seguimientos</span>`,
+        extraButtonsHtml: esPFAcumulativo ? `
+        <button type="button" class="evf-act-btn a360-icon-btn is-accent" data-tip="Sincronizar Pruebas Formativas" title="Sincronizar Pruebas Formativas" onclick="Views.Evaluacion.sincronizarPruebasFormativas('${actId}')" style="display:inline-flex; align-items:center; gap:6px; border-radius:10px; font-weight:800; height:36px; padding:0 12px; width:auto;">
+            <i data-lucide="refresh-cw" style="width:15px; height:15px;"></i>
+            <span class="evf-btn-txt">Sincronizar</span>
         </button>
         ` : `
-        <button class="btn btn-secondary" onclick="Views.Evaluacion.checkSharedActivityAutofill('${actId}', true)" title="Comprobar y autocompletar si ya calificaste esta actividad en otra materia de la misma sección" style="display:flex; align-items:center; gap:6px; border-radius:12px; font-weight:800; height:40px; background:#f8fafc; border:1.5px solid var(--border-soft); color:#2563eb;">
-            <i data-lucide="copy" style="width:15px;"></i>
-            <span>Importar Notas</span>
+        <button type="button" class="evf-act-btn a360-icon-btn" data-tip="Importar Notas" title="Importar Notas" onclick="Views.Evaluacion.checkSharedActivityAutofill('${actId}', true)" style="display:inline-flex; align-items:center; gap:6px; border-radius:10px; font-weight:800; height:36px; padding:0 10px; width:auto;">
+            <i data-lucide="copy" style="width:15px; height:15px;"></i>
+            <span class="evf-btn-txt">Importar</span>
         </button>
-        <button class="btn btn-primary" onclick="Views.Evaluacion.openFollowupConfigModal('${actId}')" style="display:flex; align-items:center; gap:6px; border-radius:12px; font-weight:800; height:40px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); border:none; box-shadow: 0 4px 12px rgba(124,58,237,0.3);">
-            <i data-lucide="settings" style="width:16px;"></i>
-            <span>Configurar</span>
+        <button type="button" class="evf-act-btn a360-icon-btn is-accent" data-tip="Configurar Seguimientos" title="Configurar Seguimientos" onclick="Views.Evaluacion.openFollowupConfigModal('${actId}')" style="display:inline-flex; align-items:center; gap:6px; border-radius:10px; font-weight:800; height:36px; padding:0 10px; width:auto;">
+            <i data-lucide="settings" style="width:15px; height:15px;"></i>
+            <span class="evf-btn-txt">Configurar</span>
         </button>
-        `}
-        <button class="btn" onclick="Views.Evaluacion.volverDeCalificar('${act.parcialId}','${act.dimensionKey}')" title="Guardar cambios y regresar al módulo anterior" style="display:flex; align-items:center; gap:8px; border-radius:12px; font-weight:800; height:40px; padding:0 18px; background:linear-gradient(135deg, #f97316 0%, #ea580c 100%); color:#ffffff; border:none; box-shadow:0 4px 12px rgba(234, 88, 12, 0.35); cursor:pointer; transition:all 0.2s;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(234, 88, 12, 0.45)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(234, 88, 12, 0.35)';">
-            <i data-lucide="check-circle-2" style="width:16px; height:16px; color:#ffffff;"></i>
-            <span>Guardar y Volver</span>
-        </button>
-    </div>
+        `
+    })}
+</div>
+
+<!-- Navegación rápida por seguimientos -->
+<div class="evf-seg-pills" id="evf-seg-pills-${actId}">
+    ${act.customFollowups.map((f, i) => {
+        const pfInitial = (f.nombre || '').trim().charAt(0).toUpperCase() || String(i + 1);
+        return `<button type="button" class="evf-seg-pill" data-seg-pill="${i}" onclick="Views.Evaluacion.selectFollowupCol('${actId}', '${i}')" title="${f.nombre} (${esPFAcumulativo ? 68 : f.puntaje} pts)" style="${esPFAcumulativo ? 'padding:0 4px; font-size:12px; min-width:0;' : ''}">${esPFAcumulativo ? pfInitial : (i + 1)}</button>`;
+    }).join('')}
 </div>
 
 <!-- Planilla de seguimientos con Scroll Responsivo y Columnas Fijas -->
 <div class="eval-table-container">
-    <table class="eval-table">
+    <table class="eval-table" id="evf-table-${actId}">
         <thead>
             <tr style="background:#f8fafc;">
                 <th class="eval-sticky-num" style="padding:10px 4px; font-weight:800; color:#475569; border-bottom:2px solid #e2e8f0;">#</th>
@@ -1071,7 +1534,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
                 ${act.customFollowups.map((f, i) => {
                     const isActivo = f.activo !== false;
                     return `
-                <th style="padding: 8px 4px; font-weight:800; color:#475569; text-align:center; border-bottom:2px solid #e2e8f0; min-width:${esPFAcumulativo ? '70px' : '106px'}; max-width:${esPFAcumulativo ? '75px' : '130px'}; ${!isActivo ? 'opacity: 0.5; background: #f8fafc;' : ''}" ${f.criterio ? `title="Criterio: ${f.criterio.replace(/"/g, '&quot;')}"` : ''}>
+                <th data-seg-col="${i}" style="padding: 8px 4px; font-weight:800; color:#475569; text-align:center; border-bottom:2px solid #e2e8f0; min-width:${esPFAcumulativo ? '70px' : '106px'}; max-width:${esPFAcumulativo ? '75px' : '130px'}; ${!isActivo ? 'opacity: 0.5; background: #f8fafc;' : ''}" ${f.criterio ? `title="Criterio: ${f.criterio.replace(/"/g, '&quot;')}"` : ''}>
                     <div style="font-size:11px; color:#0f172a; font-weight:900; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
                         ${esPFAcumulativo ? `
                             <input type="checkbox" 
@@ -1088,7 +1551,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
                 </th>
                     `;
                 }).join('')}
-                <th class="eval-sticky-total" style="padding:10px 8px; font-weight:900; color:#7c3aed; text-align:center; border-bottom:2px solid #e2e8f0; width:70px; min-width:70px;">Total</th>
+                <th class="eval-sticky-total" style="padding:10px 8px; font-weight:900; color:#0b4fa3; text-align:center; border-bottom:2px solid #bae6fd; width:70px; min-width:70px;">Total</th>
             </tr>
         </thead>
         <tbody>
@@ -1108,8 +1571,8 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
             <tr style="border-bottom:1px solid #f1f5f9;" onmouseover="this.querySelectorAll('td').forEach(t=>t.style.backgroundColor='#f8fafc');" onmouseout="this.querySelectorAll('td').forEach(t=>t.style.backgroundColor='');">
                 <td class="eval-sticky-num" style="padding:10px 4px; color:#64748b; font-weight:700; border-bottom:1px solid #f1f5f9;">${idx + 1}</td>
                 <td class="eval-sticky-student" style="padding: 6px 10px; border-bottom:1px solid #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                    <div style="font-weight:800; color:#0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px;" title="${s.nombreCompleto}">${s.nombreCompleto}</div>
-                    <div style="font-size:10px; color:#64748b;">ID: ${s.identidad || 'N/A'}</div>
+                    <div style="font-weight:800; color:#0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px;" title="${s.nombreCompleto}"><span class="eval-mob-num">${idx + 1}. </span>${s.nombreCompleto}</div>
+                    <div class="eval-stu-id" style="font-size:10px; color:#64748b;">ID: ${s.identidad || 'N/A'}</div>
                 </td>
                 ${!esPFAcumulativo ? `
                 <td class="eval-sticky-auto" style="padding: 3px; text-align:center; border-bottom:1px solid #f1f5f9; vertical-align:middle;">
@@ -1132,13 +1595,13 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
                            onblur="this.style.borderColor='#fde68a'; this.style.boxShadow='0 1px 2px rgba(245,158,11,0.08)';">
                 </td>
                 ` : ''}
-                ${act.customFollowups.map(f => {
+                ${act.customFollowups.map((f, i) => {
                     const isActivo = f.activo !== false;
                     const fVal = (followupsGrades[f.id] && followupsGrades[f.id].nota !== undefined) ? followupsGrades[f.id].nota : '';
                     const fNum = parseFloat(fVal);
                     const isMax = !isNaN(fNum) && fNum >= parseFloat(f.puntaje) && parseFloat(f.puntaje) > 0;
                     return `
-                <td style="padding: 4px; text-align:center; border-bottom:1px solid #f1f5f9; ${!isActivo ? 'opacity: 0.5; background: #f8fafc;' : ''}">
+                <td data-seg-col="${i}" style="padding: 4px; text-align:center; border-bottom:1px solid #f1f5f9; ${!isActivo ? 'opacity: 0.5; background: #f8fafc;' : ''}">
                     ${esPFAcumulativo ? `
                       <input type="number" 
                              class="followup-input"
@@ -1205,6 +1668,14 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
         content.innerHTML = html;
         if (window.lucide) window.lucide.createIcons();
 
+        let initialSegCol = (window._activeFollowupCol && window._activeFollowupCol[actId] !== undefined && window._activeFollowupCol[actId] !== 'all')
+            ? parseInt(window._activeFollowupCol[actId], 10)
+            : 0;
+        if (isNaN(initialSegCol) || initialSegCol < 0 || initialSegCol >= act.customFollowups.length) {
+            initialSegCol = 0;
+        }
+        Views.Evaluacion.selectFollowupCol(actId, String(initialSegCol));
+
         // Auto-sincronizar al abrir si es tipo pruebas formativas acumulativo
         if (esPFAcumulativo && isInitialRender) {
             setTimeout(function() {
@@ -1216,6 +1687,22 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
         if (isInitialRender) {
             setTimeout(() => Views.Evaluacion.checkSharedActivityAutofill(actId), 500);
         }
+    };
+
+    Views.Evaluacion.selectFollowupCol = function(actId, val) {
+        window._activeFollowupCol = window._activeFollowupCol || {};
+        window._activeFollowupCol[actId] = String(val);
+        const pills = document.querySelectorAll(`#evf-seg-pills-${actId} .evf-seg-pill`);
+        pills.forEach(p => {
+            p.classList.toggle('is-active', p.getAttribute('data-seg-pill') === String(val));
+        });
+        const table = document.getElementById(`evf-table-${actId}`);
+        if (!table) return;
+        const isAll = String(val) === 'all';
+        table.classList.toggle('is-single-col', !isAll);
+        table.querySelectorAll('[data-seg-col]').forEach(el => {
+            el.style.display = (isAll || el.getAttribute('data-seg-col') === String(val)) ? '' : 'none';
+        });
     };
 
     Views.Evaluacion.toggleFollowupCell = function(btn, actId, studentId, followupId, fPuntaje, actPuntajeMax) {
@@ -1834,7 +2321,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
                     <button class="btn btn-secondary" onclick="UI.closeModal()" style="border-radius: 10px; font-weight: 700; font-size: 13px; height: 38px; padding: 0 16px;">
                         No, calificaré por separado
                     </button>
-                    <button class="btn btn-primary" onclick="Views.Evaluacion.importSharedActivityGrades('${candidate.sourceAct.id}', '${act.id}'); UI.closeModal();" style="border-radius: 10px; font-weight: 800; font-size: 13px; height: 38px; padding: 0 18px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); border: none; box-shadow: 0 4px 12px rgba(37,99,235,0.25);">
+                    <button class="btn btn-primary" onclick="Views.Evaluacion.importSharedActivityGrades('${candidate.sourceAct.id}', '${act.id}'); UI.closeModal();" style="border-radius: 10px; font-weight: 800; font-size: 13px; height: 38px; padding: 0 18px; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border: none; box-shadow: 0 4px 12px rgba(37,99,235,0.25);">
                         ⚡ Sí, autocompletar
                     </button>
                 </div>
@@ -2271,8 +2758,8 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
             updateTotalPointsDisplay();
 
             listContainer.innerHTML = followups.map((f, index) => `
-<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:10px; display:grid; grid-template-columns: 2fr 1fr 1.5fr 1fr; gap:10px; align-items:center;" data-index="${index}">
-    <div>
+<div class="fcfg-row" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:10px; display:grid; grid-template-columns: 2fr 1fr 1.5fr 1fr; gap:10px; align-items:center;" data-index="${index}">
+    <div class="fcfg-col-name">
         <label style="font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase;">Nombre / Rótulo</label>
         <input type="text" 
                class="form-control" 
@@ -2282,7 +2769,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
                oninput="Views.Evaluacion.onFollowupFieldInput(${index}, 'nombre', this.value)"
                style="height:36px; border-radius:8px; font-weight:700; font-size:13px; padding: 0 10px;">
     </div>
-    <div>
+    <div class="fcfg-col-pts">
         <label style="font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase;">Puntaje</label>
         <input type="number" 
                class="form-control" 
@@ -2295,7 +2782,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
                oninput="Views.Evaluacion.onFollowupFieldInput(${index}, 'puntaje', this.value)"
                style="height:36px; border-radius:8px; font-weight:700; text-align:center; font-size:13px; padding: 0 5px;">
     </div>
-    <div>
+    <div class="fcfg-col-date">
         <label style="font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase;">Fecha (Opcional)</label>
         <input type="date" 
                class="form-control" 
@@ -2304,7 +2791,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
                onchange="Views.Evaluacion.onFollowupFieldInput(${index}, 'fecha', this.value)"
                style="height:36px; border-radius:8px; font-size:12px; padding: 0 6px;">
     </div>
-    <div style="display:flex; align-items:center; gap:8px; margin-top: 14px;">
+    <div class="fcfg-col-actions" style="display:flex; align-items:center; gap:8px; margin-top: 14px;">
         <button type="button" 
                 class="btn btn-secondary" 
                 title="Criterio de revisión"
@@ -2314,6 +2801,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
         </button>
         <button type="button" 
                 class="btn btn-secondary" 
+                title="Eliminar seguimiento"
                 style="height:36px; border-radius:8px; background:#fee2e2; color:#ef4444; border:none; display:flex; align-items:center; justify-content:center; flex:1; padding:0;"
                 onclick="Views.Evaluacion.deleteFollowupLocal('${actId}', ${index})">
             <i data-lucide="trash-2" style="width:16px;"></i>
@@ -2505,31 +2993,127 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
             Views.Evaluacion.openFollowupTemplateModal(actId, cleanFollowups);
         };
 
-        UI.modal(`📈 Configurar Seguimientos: ${act.nombre}`, `
-<div style="height: 480px; display:flex; flex-direction:column; overflow:hidden;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-shrink:0;">
+        UI.modal(`Configurar Seguimientos`, `
+<style>
+    .fcfg-shell {
+        height: min(500px, 74vh);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .fcfg-act-banner {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #0f172a;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 8px 12px;
+        margin-bottom: 10px;
+        line-height: 1.3;
+        flex-shrink: 0;
+    }
+    .fcfg-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+        flex-shrink: 0;
+    }
+    .fcfg-toolbar-btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .fcfg-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1.5px dashed #e2e8f0;
+        flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+        .fcfg-shell {
+            height: auto;
+            max-height: 76vh;
+        }
+        .fcfg-toolbar {
+            align-items: flex-start;
+        }
+        .fcfg-toolbar-btns {
+            width: 100%;
+        }
+        .fcfg-toolbar-btns > button {
+            flex: 1 1 0;
+            justify-content: center;
+            font-size: 11px !important;
+            padding: 0 8px !important;
+        }
+        .fcfg-row {
+            grid-template-columns: 1fr 84px !important;
+            gap: 8px !important;
+            padding: 10px !important;
+        }
+        .fcfg-col-name {
+            grid-column: 1 / 2;
+        }
+        .fcfg-col-pts {
+            grid-column: 2 / 3;
+        }
+        .fcfg-col-date {
+            grid-column: 1 / 2;
+        }
+        .fcfg-col-actions {
+            grid-column: 2 / 3;
+            margin-top: 16px !important;
+            gap: 6px !important;
+        }
+        .fcfg-footer {
+            justify-content: stretch;
+        }
+        .fcfg-footer > button {
+            flex: 1 1 auto;
+            justify-content: center;
+            font-size: 12px !important;
+            padding: 0 10px !important;
+        }
+        .fcfg-footer-save {
+            width: 100%;
+            flex: 1 1 100% !important;
+        }
+    }
+</style>
+<div class="fcfg-shell">
+    <div class="fcfg-act-banner">${act.nombre} &middot; <span style="color:var(--primary);">${act.puntajeMax} pts</span></div>
+    <div class="fcfg-toolbar">
         <span id="followup-total-points-display" style="font-size:12px; color:#475569;">Suma actual: <strong>0 / ${act.puntajeMax} pts</strong></span>
-        <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-secondary" onclick="Views.Evaluacion.recalculateEquitableLocal()" style="height:32px; font-size:11px; border-radius:8px; display:flex; align-items:center; gap:4px; padding: 0 10px;">
-                <i data-lucide="divide" style="width:14px;"></i> Distribución Equitativa
+        <div class="fcfg-toolbar-btns">
+            <button type="button" class="btn btn-secondary" onclick="Views.Evaluacion.recalculateEquitableLocal()" style="height:34px; font-size:11.5px; border-radius:10px; display:flex; align-items:center; gap:5px; padding: 0 10px;">
+                <i data-lucide="divide" style="width:14px;"></i> Equitativo
             </button>
-            <button type="button" id="btn-add-followup" class="btn btn-secondary" onclick="Views.Evaluacion.addFollowupLocal()" style="height:32px; font-size:11px; border-radius:8px; display:flex; align-items:center; gap:4px; background:#f0fdf4; color:#16a34a; border-color:#bbf7d0; padding: 0 10px;">
-                <i data-lucide="plus" style="width:14px;"></i> Agregar Seguimiento
+            <button type="button" id="btn-add-followup" class="btn btn-secondary" onclick="Views.Evaluacion.addFollowupLocal()" style="height:34px; font-size:11.5px; border-radius:10px; display:flex; align-items:center; gap:5px; background:#f0fdf4; color:#16a34a; border-color:#bbf7d0; padding: 0 10px;">
+                <i data-lucide="plus" style="width:14px;"></i> Agregar
             </button>
         </div>
     </div>
     
-    <div id="followup-config-list" style="flex:1; overflow-y:auto; padding-right:4px;">
+    <div id="followup-config-list" style="flex:1; overflow-y:auto; padding-right:2px;">
         <!-- Config rows loaded dynamically -->
     </div>
     
-    <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px; padding-top:10px; border-top:1.5px dashed #e2e8f0; flex-shrink:0; height: 50px;">
-        <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:36px; border-radius:8px;">Cancelar</button>
-        <button type="button" class="btn btn-secondary" onclick="Views.Evaluacion.saveFollowupAsGlobalTemplate()" title="Guardar estos nombres y ponderaciones como plantilla general reutilizable" style="height:36px; border-radius:8px; display:flex; align-items:center; gap:6px; font-weight:700; color:#4338ca; background:#eef2ff; border-color:#c7d2fe;">
-            <i data-lucide="bookmark" style="width:16px;"></i> Guardar Plantilla Global
+    <div class="modal-footer fcfg-footer">
+        <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:36px; border-radius:10px;">Cancelar</button>
+        <button type="button" class="btn btn-secondary" onclick="Views.Evaluacion.saveFollowupAsGlobalTemplate()" title="Guardar estos nombres y ponderaciones como plantilla general reutilizable" style="height:36px; border-radius:10px; display:flex; align-items:center; gap:6px; font-weight:700; color:#4338ca; background:#eef2ff; border-color:#c7d2fe;">
+            <i data-lucide="bookmark" style="width:15px;"></i> Plantilla Global
         </button>
-        <button type="button" class="btn btn-primary" onclick="Views.Evaluacion.saveFollowupConfig()" style="height:36px; border-radius:8px; background:#7c3aed; border-color:#7c3aed; font-weight:800; display:flex; align-items:center; gap:6px;">
-            <i data-lucide="save" style="width:16px;"></i> Guardar Configuración
+        <button type="button" class="btn btn-primary fcfg-footer-save" onclick="Views.Evaluacion.saveFollowupConfig()" style="height:36px; border-radius:10px; background:linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important; border:none !important; color:#ffffff !important; font-weight:800; display:flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(234, 88, 12, 0.28);">
+            <i data-lucide="save" style="width:15px;"></i> Guardar Configuración
         </button>
     </div>
 </div>
@@ -2608,7 +3192,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
                             </div>
                         </div>
                         <span style="background: rgba(0, 200, 83, 0.12); color: #007E33; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 8px; border: 1px solid rgba(0, 200, 83, 0.25); display: inline-flex; align-items: center; gap: 5px;">
-                            <i data-lucide="${subjConfig.icon || 'sparkles'}" style="width: 13px; height: 13px;"></i> ${subjConfig.badge || subjConfig.label}
+                            <i data-lucide="${subjConfig.icon || 'compass'}" style="width: 13px; height: 13px;"></i> ${subjConfig.badge || subjConfig.label}
                         </span>
                     </div>
                     
@@ -2670,20 +3254,71 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
                             </select>
                         </div>
 
-                        <div class="form-group" style="margin:0;">
-                            <label class="form-label" style="font-size:11.5px; margin-bottom:4px;">Tipo de evaluación</label>
-                            <select id="inp-tipo-eval" name="tipoEval" class="form-control" onchange="Views.Evaluacion.toggleRubricaField()" style="height:38px; font-size:13px;">
-                                <option value="directa" ${tEval==='directa'?'selected':''}>Calificación Directa</option>
-                                <option value="proyecto_acumulativo" ${tEval==='proyecto_acumulativo'?'selected':''}>Proyecto Acumulativo</option>
+                        <div class="form-group" style="margin:0; grid-column: 1 / -1;">
+                            <label class="form-label" style="font-size:11.5px; margin-bottom:6px;">Tipo de evaluación</label>
+                            <input type="hidden" id="inp-tipo-eval" name="tipoEval" value="${tEval || 'directa'}">
+                            <style>
+                                .smart-eval-grid {
+                                    display: grid;
+                                    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                                    gap: 8px;
+                                }
+                                .smart-eval-card {
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 9px;
+                                    padding: 8px 10px;
+                                    border-radius: 11px;
+                                    border: 1.5px solid #e2e8f0;
+                                    background: #ffffff;
+                                    color: #334155;
+                                    font-size: 12px;
+                                    font-weight: 700;
+                                    cursor: pointer;
+                                    transition: all 0.16s ease;
+                                    text-align: left;
+                                }
+                                .smart-eval-card:hover {
+                                    border-color: #cbd5e1;
+                                    background: #f8fafc;
+                                }
+                                .smart-eval-card.is-active {
+                                    background: var(--se-bg);
+                                    border-color: var(--se-border);
+                                    color: #0f172a;
+                                    font-weight: 800;
+                                    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+                                }
+                                .smart-eval-ico {
+                                    width: 30px;
+                                    height: 30px;
+                                    border-radius: 8px;
+                                    display: grid;
+                                    place-items: center;
+                                    flex-shrink: 0;
+                                    background: var(--se-bg);
+                                    color: var(--se-color);
+                                }
+                            </style>
+                            <div class="smart-eval-grid" id="smart-eval-grid">
                                 ${(function(){
                                     const _c = Store.getActiveCourse();
                                     const _materia = (_c && (_c.materia||_c.nombre||_c.asignatura||''));
                                     const _isEsp = /espa[nñ]ol/i.test(_materia);
                                     const _isExam = /examen/i.test(dKey||'');
-                                    return (_isEsp && _isExam) ? `<option value="pruebas_formativas_acumulativo" ${tEval==='pruebas_formativas_acumulativo'?'selected':''}>Pruebas Formativas (Acumulativo)</option>` : '';
+                                    const keys = ['directa', 'proyecto_acumulativo'];
+                                    if (_isEsp && _isExam) keys.push('pruebas_formativas_acumulativo');
+                                    keys.push('rubrica');
+                                    return keys.map(k => {
+                                        const m = Views.Evaluacion.getEvalTypeMeta(k);
+                                        const active = (tEval || 'directa') === k;
+                                        return `<button type="button" class="smart-eval-card ${active ? 'is-active' : ''}" data-eval-type="${k}" style="--se-bg:${m.bg}; --se-border:${m.border}; --se-color:${m.color};" onclick="Views.Evaluacion.setSmartEvalType('${k}')">
+                                            <span class="smart-eval-ico">${m.svg}</span>
+                                            <span>${m.label}</span>
+                                        </button>`;
+                                    }).join('');
                                 })()}
-                                <option value="rubrica" ${tEval==='rubrica'?'selected':''}>Con Rúbrica</option>
-                            </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2695,7 +3330,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
                             <label class="form-label" style="color:#6d28d9; display:flex; justify-content:space-between; align-items:center;">
                                 <span>Rúbrica de Evaluación</span>
                                 <span style="font-size:11px; font-weight:700; color:#7c3aed;">
-                                    <i data-lucide="sparkles" style="width:12px; height:12px; display:inline;"></i> Asistente por Campo del Conocimiento
+                                    <i data-lucide="compass" style="width:12px; height:12px; display:inline;"></i> Asistente por Campo del Conocimiento
                                 </span>
                             </label>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -3008,9 +3643,8 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
         }
         
         // Tipo de eval
-        const evalSelect = document.getElementById('inp-tipo-eval');
-        if (evalSelect && act.tipoEval) {
-            evalSelect.value = act.tipoEval;
+        if (act.tipoEval) {
+            Views.Evaluacion.setSmartEvalType(act.tipoEval);
         }
         
         // Actualizar opciones de rúbrica alineadas a la sugerencia y auto-seleccionar si es adecuada
@@ -3178,6 +3812,15 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
 
     // Toggle hook
     const _oldToggle = Views.Evaluacion.toggleRubricaField;
+    Views.Evaluacion.setSmartEvalType = function(val) {
+        const inp = document.getElementById('inp-tipo-eval');
+        if (inp) inp.value = val;
+        document.querySelectorAll('#smart-eval-grid .smart-eval-card').forEach(btn => {
+            btn.classList.toggle('is-active', btn.getAttribute('data-eval-type') === val);
+        });
+        Views.Evaluacion.toggleRubricaField();
+    };
+
 Views.Evaluacion.toggleRubricaField = function() {
         const t = document.getElementById('inp-tipo-eval').value;
         const sec = document.getElementById('sec-rubrica');
@@ -3391,17 +4034,13 @@ Views.Evaluacion.toggleRubricaField = function() {
         }
 
         // VALIDACIÓN ESTRICTA: No permitir exceder el límite máximo de la dimensión
-        const isRecupParcial = (data.parcialId === 'recuperacion');
-        const currentDimsList = isRecupParcial ? [
-            { key: 'aula', nombre: 'Guía / Acumulativo de Reforzamiento', porcentaje: 40, max: 40 },
-            { key: 'examenes', nombre: 'Examen de Recuperación', porcentaje: 60, max: 60 }
-        ] : ((Store.data.configAcademica && Store.data.configAcademica.dimensions) || [
+        const currentDimsList = (Store.data.configAcademica && Store.data.configAcademica.dimensions) || [
             { key: 'extraAula', nombre: 'Actividades Extra-Aula', porcentaje: 10 },
             { key: 'aula', nombre: 'Actividades de Aula', porcentaje: 25 },
             { key: 'actitudes', nombre: 'Valores y Actitudes', porcentaje: 10 },
             { key: 'expresiones', nombre: 'Expresiones Artísticas', porcentaje: 5 },
             { key: 'examenes', nombre: 'Examen Escrito', porcentaje: 50 }
-        ]);
+        ];
         const currentDim = currentDimsList.find(d => d.key === data.dimensionKey);
         const maxPermitidoDim = currentDim ? parseFloat(currentDim.porcentaje) : 100;
         const otrasActividades = (Store.get('actividades') || []).filter(a => 
@@ -3578,9 +4217,9 @@ Views.Evaluacion.toggleRubricaField = function() {
             }
         } else {
             // Check max limit
-            const dim = currentDimsList.find(d => d.key === data.dimensionKey);
+            const dim = Store.data.configAcademica.dimensions.find(d => d.key === data.dimensionKey);
             const currentCount = (Store.get('actividades') || []).filter(a => a.cursoId === data.cursoId && a.dimensionKey === data.dimensionKey && a.parcialId === data.parcialId).length;
-            if (!isRecupParcial && dim && dim.max && currentCount >= dim.max) {
+            if (dim && currentCount >= dim.max) {
                 alert(`⚠️ Has alcanzado el límite máximo de ${dim.max} actividades en esta dimensión para el parcial seleccionado.`);
                 return;
             }
@@ -3805,55 +4444,65 @@ window.EvalGrader = {
         
         // CUADRO CONTROLADOR INTELIGENTE (Lista de estudiantes con estatus de rúbrica)
         content.innerHTML = `
-<div class="a360-header">
-    <div class="a360-header-left">
-        <div class="a360-header-icon" style="background:${theme.bg}; color:${theme.text}; border-radius:16px;">
-            <i data-lucide="puzzle"></i>
-        </div>
-        <div>
-            <h2 class="a360-header-title">${act.nombre}</h2>
-            <p class="a360-header-subtitle">
-                <span style="color:${theme.text}; font-weight:800;">${act.puntajeMax} pts</span> &bull; 
-                <span style="text-decoration:underline; cursor:pointer;" onclick="EvalGrader.verRubricaSoloLectura('${rubrica.id || ''}', '${act.id}')">Rúbrica: ${rubrica.nombre}</span>
-            </p>
-        </div>
-    </div>
-    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase;">Método:</span>
-            <select onchange="Views.Evaluacion.switchGradingMethod('${act.id}', this.value)" style="height: 42px; border-radius: 12px; border: 1.5px solid var(--border-soft); background: #fff; padding: 0 12px; font-size: 13px; font-weight: 700; color: #334155; cursor: pointer; box-shadow: var(--shadow-sm);">
-                <option value="directa" ${act.tipoEval === 'directa' ? 'selected' : ''}>✏️ Calificación Directa</option>
-                <option value="proyecto_acumulativo" ${act.tipoEval === 'proyecto_acumulativo' ? 'selected' : ''}>📈 Proyecto Acumulativo</option>
-                ${rubricas.map(r => `<option value="${r.id}" ${act.tipoEval === 'rubrica' && act.rubricaId === r.id ? 'selected' : ''}>🧩 Rúbrica: ${r.nombre}</option>`).join('')}
-            </select>
-        </div>
-        <button class="btn" onclick="Views.Evaluacion.volverDeCalificar('${act.parcialId}','${act.dimensionKey}')" style="display:flex; align-items:center; gap:8px; border-radius:12px; font-weight:800; height:42px; padding:0 18px; background:linear-gradient(135deg, #f97316 0%, #ea580c 100%); color:#ffffff; border:none; box-shadow:0 4px 12px rgba(234, 88, 12, 0.35); cursor:pointer; transition:all 0.2s;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(234, 88, 12, 0.45)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(234, 88, 12, 0.35)';">
-            <i data-lucide="check-circle-2" style="width:16px; height:16px; color:#ffffff;"></i>
-            <span>Guardar y Volver</span>
-        </button>
-    </div>
+<style>
+    @media (max-width: 640px) {
+        .rb-list {
+            padding-bottom: 84px !important;
+        }
+        .rb-card-row {
+            padding: 12px 14px !important;
+            flex-wrap: wrap !important;
+            gap: 10px !important;
+        }
+        .rb-stu-info {
+            flex: 1 1 100% !important;
+            gap: 10px !important;
+        }
+        .rb-stu-num {
+            width: 32px !important;
+            height: 32px !important;
+            font-size: 12px !important;
+            flex-shrink: 0 !important;
+        }
+        .rb-stu-name {
+            font-size: 13.5px !important;
+        }
+        .rb-stu-actions {
+            width: 100% !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+        }
+    }
+</style>
+${Views.Evaluacion._getUnifiedGradingStyles()}
+${Views.Evaluacion._renderUnifiedTopbar(act)}
+<div class="evf-hdr-card" style="border-color:${theme.border}; background:linear-gradient(135deg, ${theme.bg} 0%, #ffffff 70%);">
+    ${Views.Evaluacion._renderUnifiedHeaderContent(act, {
+        icon: 'puzzle',
+        subtitleHtml: `<span style="color:${theme.text}; font-weight:800;">${act.puntajeMax} pts</span> &middot; <span style="text-decoration:underline; cursor:pointer;" onclick="EvalGrader.verRubricaSoloLectura('${rubrica.id || ''}', '${act.id}')">Ver criterios</span>`
+    })}
 </div>
 
         <!-- Lista estudiantes -->
-        <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="rb-list" style="display:flex;flex-direction:column;gap:10px;">
           ${students.map((s, i) => {
               const applied = EvalGrader._getApplied(actId, s.id);
               return `
               <div style="background:#fff; border:1px solid var(--border-soft); border-radius:16px; transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: var(--shadow-sm); overflow: hidden;"
                    onmouseover="this.style.borderColor='${theme.border}'; this.style.transform='translateX(4px)'; this.style.boxShadow='var(--shadow-hover)';" 
                    onmouseout="this.style.borderColor='var(--border-soft)'; this.style.transform='translateX(0)'; this.style.boxShadow='var(--shadow-sm)';">
-                <div style="padding:18px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px">
-                  <div style="display: flex; align-items: center; gap: 16px;">
-                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #64748b; font-size: 14px;">
+                <div class="rb-card-row" style="padding:18px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px">
+                  <div class="rb-stu-info" style="display: flex; align-items: center; gap: 16px;">
+                    <div class="rb-stu-num" style="width: 40px; height: 40px; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #64748b; font-size: 14px;">
                         ${i+1}
                     </div>
                     <div>
-                        <div style="font-weight:800; color:#0f172a; font-size: 15px;">${s.nombreCompleto}</div>
+                        <div class="rb-stu-name" style="font-weight:800; color:#0f172a; font-size: 15px;">${s.nombreCompleto}</div>
                         <div style="font-size:12px; color:#64748b; margin-top: 2px; font-weight: 500;">ID: ${s.identidad || 'N/A'}</div>
                     </div>
                   </div>
                   
-                  <div style="display:flex; align-items:center; gap:20px">
+                  <div class="rb-stu-actions" style="display:flex; align-items:center; gap:20px">
                     ${applied ? `
                         <div style="text-align:right;">
                             <div style="font-size:20px; font-weight:900; color:#00C853; line-height: 1;">${applied.total} <span style="font-size:12px; color:#94a3b8; font-weight:600">/ ${act.puntajeMax}</span></div>
@@ -4371,9 +5020,7 @@ window.EvalGrader = {
                           <span>Guardar y Salir</span>
                       </button>
 
-                      <button onclick="UI.closeModal()" style="background:rgba(255,255,255,0.15); border:none; border-radius:10px; width:34px; height:34px; color:#fff; cursor:pointer; display:grid; place-items:center; transition:all 0.2s;" title="Cerrar ventana">
-                          <i data-lucide="x" style="width:18px;"></i>
-                      </button>
+                      <button type="button" class="modal-close" onclick="UI.closeModal()" title="Cerrar ventana" aria-label="Cerrar">✕</button>
                   </div>
               </div>
 
@@ -4803,54 +5450,30 @@ console.log('[EvalSmart] Módulo Inteligente Cargado ✅');
             const benefitedStudentsCount = benefitedStudentIds.size;
 
             const extraSection = `
-                <!-- Tarjeta de Actividades Extraordinarias con Estilo de Dimensión de Evaluación -->
-                <div class="card hover-lift" style="background: #f5f3ff; border: 1.5px solid #c7d2fe; border-radius: 18px; margin-bottom: 0; cursor: pointer; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 2px 8px rgba(0,0,0,0.03);" 
-                     onclick="Views.Evaluacion.renderParcialActividadesExtraordinarias('${parcial.id}')"
-                     onmouseover="this.style.boxShadow='0 8px 24px rgba(79, 70, 229, 0.28)'; this.style.transform='translateY(-3px)'; var b=this.querySelector('.dim-icon-badge'); if(b) b.style.transform='scale(1.1) rotate(4deg)';"
-                     onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.03)'; this.style.transform='translateY(0)'; var b=this.querySelector('.dim-icon-badge'); if(b) b.style.transform='scale(1) rotate(0deg)';">
-                    <div class="card-b" style="padding: 18px 18px 16px 18px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center;">
-                        
-                        <!-- Fila Superior: Badge Puntos Extras e Icono Insignia Moderno y Definido -->
-                        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px;">
-                            <span style="background: #e0e7ff; color: #3730a3; font-size: 10px; font-weight: 850; padding: 3px 10px; border-radius: 20px; border: 1px solid #c7d2fe; letter-spacing: 0.02em;">
-                                Puntos Extras
-                            </span>
-                            <div class="dim-icon-badge" style="width: 44px; height: 44px; border-radius: 13px; background: #ffffff; border: 1.5px solid #c7d2fe; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22), 0 1px 3px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: center; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
-                                <i data-lucide="award" style="width: 22px; height: 22px; color: #4f46e5; stroke-width: 2.3;"></i>
-                            </div>
-                        </div>
-                        
-                        <div style="position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 100%;">
-                            <h5 style="color: #3730a3; font-size: 15.5px; font-weight: 850; margin: 4px 0 12px; line-height: 1.25; min-height: 38px; display: flex; align-items: center; justify-content: center;">
-                                Actividades Extraordinarias
-                            </h5>
-                            
-                            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%;">
-                                <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.85); padding: 4px 12px; border-radius: 20px; border: 1px solid #c7d2fe; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
-                                    <i data-lucide="clipboard-list" style="width: 13px; height: 13px; color: #4f46e5;"></i>
-                                    <span style="font-size: 12.5px; font-weight: 700; color: #3730a3;">${totalExtraActs} <span style="font-size: 9.5px; color: #6366f1; font-weight: 500;">act.</span></span>
-                                </div>
-                                <div style="display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; color: #4f46e5; margin-top: 2px;">
-                                    <span>Gestionar</span>
-                                    <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i>
-                                </div>
-                            </div>
-                        </div>
+                <div class="ev-dim-card" style="border: 2px solid #ea580c;" onclick="Views.Evaluacion.renderParcialActividadesExtraordinarias('${parcial.id}')">
+                    <span class="ev-dim-badge" style="background:#fff7ed; color:#c2410c;">Extras</span>
+                    <div class="ev-dim-ico">
+                        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="32 10 38.2 22.8 52 24.8 42 34.6 44.4 48.4 32 41.8 19.6 48.4 22 34.6 12 24.8 25.8 22.8 32 10" fill="#fef3c7" stroke="#F39C12" stroke-width="2.8" stroke-linejoin="round"/>
+                            <path d="M26 32l4 4 9-9" stroke="#008ca8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
                     </div>
+                    <span class="ev-dim-title">Extraordinarias</span>
+                    <span class="ev-dim-sub">${totalExtraActs} act.</span>
                 </div>
             `;
 
-            const targetStr = `id="dims-${parcial.id}"`;
-            const targetIdx = html.indexOf(targetStr);
-            if (targetIdx !== -1) {
-                const gridEndStr = '</div>\n                                        </div>';
-                const endGridIdx = html.indexOf(gridEndStr, targetIdx);
-                if (endGridIdx !== -1) {
-                    html = html.substring(0, endGridIdx) + extraSection + html.substring(endGridIdx);
-                } else {
-                    const fallbackIdx = html.indexOf('</div>', targetIdx + targetStr.length);
-                    if (fallbackIdx !== -1) {
-                        html = html.substring(0, fallbackIdx) + extraSection + html.substring(fallbackIdx);
+            const slotMarker = `<!--ev-extra-slot-${parcial.id}-->`;
+            if (html.includes(slotMarker)) {
+                html = html.replace(slotMarker, extraSection);
+            } else {
+                const targetStr = `id="dims-${parcial.id}"`;
+                const targetIdx = html.indexOf(targetStr);
+                if (targetIdx !== -1) {
+                    const gridEndStr = '</div>\n                                        </div>';
+                    const endGridIdx = html.indexOf(gridEndStr, targetIdx);
+                    if (endGridIdx !== -1) {
+                        html = html.substring(0, endGridIdx) + extraSection + html.substring(endGridIdx);
                     }
                 }
             }

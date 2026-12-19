@@ -4,5 +4,13 @@
     "webDir": "www",
     "server": {
         "androidScheme": "capacitor"
+    },
+    "plugins": {
+        "FirebaseAuthentication": {
+            "skipNativeAuth": false,
+            "providers": [
+                "google.com"
+            ]
+        }
     }
 }

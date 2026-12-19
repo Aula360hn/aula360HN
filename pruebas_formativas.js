@@ -1,6 +1,7 @@
 Views.PruebasFormativas = {
     state: {
         mes: 'all',
+        mobileMes: 'Febrero/Marzo',
         rightOpen: false
     },
 
@@ -497,10 +498,11 @@ Views.PruebasFormativas = {
         if (col) {
             if (this.state.rightOpen) {
                 col.classList.remove('collapsed');
-                if (btn) btn.classList.add('active');
+                if (btn) { btn.classList.add('active'); btn.classList.add('is-active'); }
+                if (this.state.mes === 'all') this.updateConsolidatedChartsDOM();
             } else {
                 col.classList.add('collapsed');
-                if (btn) btn.classList.remove('active');
+                if (btn) { btn.classList.remove('active'); btn.classList.remove('is-active'); }
             }
         }
     },
@@ -534,10 +536,11 @@ Views.PruebasFormativas = {
         if (col) {
             if (this.state.rightOpen) {
                 col.classList.remove('collapsed');
-                if (btn) btn.classList.add('active');
+                if (btn) { btn.classList.add('active'); btn.classList.add('is-active'); }
+                if (this.state.mes === 'all') this.updateConsolidatedChartsDOM();
             } else {
                 col.classList.add('collapsed');
-                if (btn) btn.classList.remove('active');
+                if (btn) { btn.classList.remove('active'); btn.classList.remove('is-active'); }
             }
         }
         if (this.state.mes === 'all') {
@@ -947,6 +950,288 @@ Views.PruebasFormativas = {
         if (window.lucide) window.lucide.createIcons();
     },
 
+    setMobileMes: function(mes) {
+        this.state.mobileMes = mes;
+        if (mes !== 'resumen') {
+            this.state.mes = mes;
+        } else {
+            this.state.mes = 'all';
+        }
+        Router.navigate('pruebas-formativas');
+    },
+
+    updateMobileCell: function(studentId, mes, campo, val, inputEl) {
+        var c = Store.getActiveCourse();
+        if (!c) return;
+        var students = Store.getStudentsByCourse(c.id) || [];
+        var data = this.getData(mes, c.id);
+        if (!data || !data.filas) {
+            data = {
+                filas: students.map(function(st) {
+                    return { estudianteId: st.id, nombre: st.nombreCompleto || st.nombre || '', lectura: '', escritura: '' };
+                })
+            };
+        }
+        var fila = data.filas.find(function(f) { return f.estudianteId === studentId; });
+        if (!fila) {
+            var st = students.find(function(s) { return s.id === studentId; });
+            fila = { estudianteId: studentId, nombre: st ? (st.nombreCompleto || st.nombre) : '', lectura: '', escritura: '' };
+            data.filas.push(fila);
+        }
+        var numVal = val === '' ? '' : parseFloat(val);
+        if (isNaN(numVal)) numVal = '';
+        if (numVal !== '') {
+            var maxAllowed = campo === 'lectura' ? 48 : 20;
+            if (numVal > maxAllowed) {
+                numVal = maxAllowed;
+                if (inputEl) inputEl.value = maxAllowed;
+            } else if (numVal < 0) {
+                numVal = 0;
+                if (inputEl) inputEl.value = 0;
+            }
+        }
+        fila[campo] = numVal;
+        this.saveData(data, mes, c.id);
+
+        if (inputEl) {
+            var tr = inputEl.closest('tr');
+            if (tr) {
+                var totEl = tr.querySelector('.pfm-tot-val');
+                var lvlEl = tr.querySelector('.pfm-tot-lvl');
+                var mTot = this.getTotalPuntos(fila.lectura, fila.escritura);
+                if (totEl) {
+                    totEl.textContent = mTot !== '' ? mTot : '—';
+                    totEl.style.color = mTot !== '' ? '#0f172a' : '#94a3b8';
+                }
+                if (lvlEl) {
+                    if (mTot !== '') {
+                        var pct = Math.round((Number(mTot) / 68) * 100);
+                        var lvl = pct >= 85 ? 'A' : (pct >= 70 ? 'S' : (pct >= 50 ? 'DM' : 'I'));
+                        var nst = this.getNivelStyles(lvl);
+                        lvlEl.textContent = lvl;
+                        lvlEl.style.display = 'inline-block';
+                        lvlEl.style.background = nst.bg;
+                        lvlEl.style.color = nst.color;
+                    } else {
+                        lvlEl.textContent = '';
+                        lvlEl.style.display = 'none';
+                    }
+                }
+            }
+        }
+    },
+
+    handleMobileKey: function(e, rowIdx, campo) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var next = null;
+        if (campo === 'lectura') {
+            next = document.querySelector('tr[data-pfm-row="' + rowIdx + '"] input[data-pfm-campo="escritura"]');
+        } else {
+            next = document.querySelector('tr[data-pfm-row="' + (rowIdx + 1) + '"] input[data-pfm-campo="lectura"]');
+        }
+        if (next) {
+            next.focus();
+            next.select();
+        }
+    },
+
+    renderMobile: function(c, currentStudents) {
+        var self = this;
+        var meses = self.meses;
+        var mesesShort = self.mesesShort;
+        var activeMes = self.state.mobileMes || meses[0];
+        if (activeMes !== 'resumen' && meses.indexOf(activeMes) === -1) activeMes = meses[0];
+        var isResumen = (activeMes === 'resumen');
+
+        // Verificar qué meses ya tienen al menos 1 dato guardado
+        var monthHasData = {};
+        var mesesMap = {};
+        meses.forEach(function(m) {
+            var d = self.getData(m, c.id);
+            var map = {};
+            var count = 0;
+            if (d && d.filas) {
+                d.filas.forEach(function(f) {
+                    map[f.estudianteId] = f;
+                    if ((f.lectura !== '' && f.lectura !== null && f.lectura !== undefined) ||
+                        (f.escritura !== '' && f.escritura !== null && f.escritura !== undefined)) {
+                        count++;
+                    }
+                });
+            }
+            mesesMap[m] = map;
+            monthHasData[m] = count;
+        });
+
+        var monthBtnsHtml = meses.map(function(m, idx) {
+            var isAct = activeMes === m;
+            var hasD = monthHasData[m] > 0;
+            return '<button type="button" class="pfm-m-btn ' + (isAct ? 'is-active' : '') + '" onclick="Views.PruebasFormativas.setMobileMes(\'' + m + '\')">' +
+                '<span>' + mesesShort[idx] + '</span>' +
+                (hasD ? '<span class="pfm-m-dot"></span>' : '') +
+            '</button>';
+        }).join('');
+
+        var bodyRowsHtml = '';
+        if (!isResumen) {
+            var activeMap = mesesMap[activeMes] || {};
+            bodyRowsHtml = currentStudents.map(function(st, idx) {
+                var fila = activeMap[st.id] || { lectura: '', escritura: '' };
+                var lVal = (fila.lectura !== undefined && fila.lectura !== null && fila.lectura !== '') ? fila.lectura : '';
+                var eVal = (fila.escritura !== undefined && fila.escritura !== null && fila.escritura !== '') ? fila.escritura : '';
+                var mTot = self.getTotalPuntos(lVal, eVal);
+                var lvlBadge = '<span class="pfm-tot-lvl" style="display:none;"></span>';
+                if (mTot !== '') {
+                    var pct = Math.round((Number(mTot) / 68) * 100);
+                    var lvl = pct >= 85 ? 'A' : (pct >= 70 ? 'S' : (pct >= 50 ? 'DM' : 'I'));
+                    var nst = self.getNivelStyles(lvl);
+                    lvlBadge = '<span class="pfm-tot-lvl" style="display:inline-block; background:' + nst.bg + '; color:' + nst.color + ';">' + lvl + '</span>';
+                }
+                return '<tr data-pfm-row="' + idx + '">' +
+                    '<td class="pfm-td-name"><span class="pfm-idx">' + (idx + 1) + '.</span> ' + (st.nombreCompleto || st.nombre) + '</td>' +
+                    '<td class="pfm-td-inp">' +
+                        '<input type="number" inputmode="decimal" min="0" max="48" placeholder="—" class="pfm-inp is-l" data-pfm-campo="lectura" value="' + lVal + '" ' +
+                               'oninput="Views.PruebasFormativas.updateMobileCell(\'' + st.id + '\', \'' + activeMes + '\', \'lectura\', this.value, this)" ' +
+                               'onkeydown="Views.PruebasFormativas.handleMobileKey(event, ' + idx + ', \'lectura\')">' +
+                    '</td>' +
+                    '<td class="pfm-td-inp">' +
+                        '<input type="number" inputmode="decimal" min="0" max="20" placeholder="—" class="pfm-inp is-e" data-pfm-campo="escritura" value="' + eVal + '" ' +
+                               'oninput="Views.PruebasFormativas.updateMobileCell(\'' + st.id + '\', \'' + activeMes + '\', \'escritura\', this.value, this)" ' +
+                               'onkeydown="Views.PruebasFormativas.handleMobileKey(event, ' + idx + ', \'escritura\')">' +
+                    '</td>' +
+                    '<td class="pfm-td-tot">' +
+                        '<div class="pfm-tot-val" style="color:' + (mTot !== '' ? '#0f172a' : '#94a3b8') + ';">' + (mTot !== '' ? mTot : '—') + '</div>' +
+                        lvlBadge +
+                    '</td>' +
+                '</tr>';
+            }).join('');
+        } else {
+            bodyRowsHtml = currentStudents.map(function(st, idx) {
+                var sumL = 0, cL = 0, sumE = 0, cE = 0;
+                meses.forEach(function(m) {
+                    var f = mesesMap[m] && mesesMap[m][st.id];
+                    if (f) {
+                        if (f.lectura !== '' && f.lectura !== null && f.lectura !== undefined && !isNaN(Number(f.lectura))) { sumL += Number(f.lectura); cL++; }
+                        if (f.escritura !== '' && f.escritura !== null && f.escritura !== undefined && !isNaN(Number(f.escritura))) { sumE += Number(f.escritura); cE++; }
+                    }
+                });
+                var pL = cL > 0 ? (sumL / cL).toFixed(1) : '—';
+                var pE = cE > 0 ? (sumE / cE).toFixed(1) : '—';
+                var totHtml = '<span style="color:#94a3b8;">—</span>';
+                if (cL > 0 || cE > 0) {
+                    var avgTot = (cL > 0 ? sumL / cL : 0) + (cE > 0 ? sumE / cE : 0);
+                    var pct = Math.round((avgTot / 68) * 100);
+                    var lvl = pct >= 85 ? 'A' : (pct >= 70 ? 'S' : (pct >= 50 ? 'DM' : 'I'));
+                    var nst = self.getNivelStyles(lvl);
+                    totHtml = '<div style="font-weight:900; font-size:12px; color:#0f172a;">' + Math.round(avgTot) + '</div>' +
+                        '<span class="pfm-tot-lvl" style="display:inline-block; background:' + nst.bg + '; color:' + nst.color + ';">' + lvl + '</span>';
+                }
+                return '<tr>' +
+                    '<td class="pfm-td-name" onclick="Views.PruebasFormativas.openFastInputModal(' + idx + ')"><span class="pfm-idx">' + (idx + 1) + '.</span> ' + (st.nombreCompleto || st.nombre) + '</td>' +
+                    '<td class="pfm-td-res" style="color:#166534;">' + pL + '</td>' +
+                    '<td class="pfm-td-res" style="color:#7c3aed;">' + pE + '</td>' +
+                    '<td class="pfm-td-tot">' + totHtml + '</td>' +
+                '</tr>';
+            }).join('');
+        }
+
+        return '<style>' +
+            '.pfm-wrap { padding: 4px 4px 72px; background: #f8fafc; font-family: "Inter", sans-serif; box-sizing: border-box; width: 100%; }' +
+            '.pfm-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 13px; padding: 10px; margin-bottom: 8px; box-sizing: border-box; }' +
+            '.pfm-top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }' +
+            '.pfm-title { font-size: 14px; font-weight: 900; color: #0f172a; margin: 0; line-height: 1.15; }' +
+            '.pfm-sub { font-size: 10.5px; font-weight: 600; color: #64748b; margin-top: 1px; }' +
+            '.pfm-top-row .a360-icon-dock { display: flex; gap: 5px; flex-shrink: 0; }' +
+            '.pfm-top-row .a360-icon-btn { width: 32px !important; height: 32px !important; }' +
+            '.pfm-months-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 6px; }' +
+            '.pfm-m-btn { position: relative; height: 32px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 0 4px; transition: all 0.14s; white-space: nowrap; }' +
+            '.pfm-m-btn.is-active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color: #ffffff; border-color: #0b4fa3; box-shadow: 0 2px 6px rgba(0, 140, 168, 0.25); }' +
+            '.pfm-m-dot { width: 5px; height: 5px; border-radius: 50%; background: #10b981; flex-shrink: 0; }' +
+            '.pfm-m-btn.is-active .pfm-m-dot { background: #fde047; }' +
+            '.pfm-legend-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0; flex-wrap: wrap; }' +
+            '.pfm-legend-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10.5px; font-weight: 700; color: #475569; }' +
+            '.pfm-lg-tag { display: inline-flex; align-items: center; gap: 3px; }' +
+            '.pfm-lg-b { font-weight: 900; padding: 1px 5px; border-radius: 5px; font-size: 10px; }' +
+            '.pfm-res-btn { height: 26px; padding: 0 9px; border-radius: 7px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0b4fa3; font-size: 10.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; }' +
+            '.pfm-res-btn.is-active { background: #0b4fa3; color: #ffffff; border-color: #0b4fa3; }' +
+            '.pfm-tbl-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 13px; overflow: hidden; box-sizing: border-box; }' +
+            '.pfm-tbl-hdr-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: #f8fafc; border-bottom: 1.5px solid #e2e8f0; }' +
+            '.pfm-tbl-wrap { max-height: 68vh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }' +
+            '.pfm-table { width: 100%; border-collapse: collapse; table-layout: fixed; }' +
+            '.pfm-table thead th { position: sticky; top: 0; z-index: 5; background: #f1f5f9; border-bottom: 1.5px solid #cbd5e1; padding: 7px 4px; font-size: 11px; font-weight: 900; color: #334155; text-align: center; }' +
+            '.pfm-table thead th:first-child { text-align: left; padding-left: 10px; }' +
+            '.pfm-table tbody tr { border-bottom: 1px solid #e2e8f0; }' +
+            '.pfm-table tbody tr:last-child { border-bottom: none; }' +
+            '.pfm-td-name { padding: 7px 6px 7px 10px; font-size: 12px; font-weight: 700; color: #0f172a; line-height: 1.25; word-break: break-word; }' +
+            '.pfm-idx { color: #64748b; font-weight: 800; font-size: 10.5px; margin-right: 2px; }' +
+            '.pfm-td-inp { padding: 4px 3px; text-align: center; }' +
+            '.pfm-inp { width: 100%; height: 34px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #f8fafc; text-align: center; font-size: 13px; font-weight: 800; color: #0f172a; outline: none; box-sizing: border-box; padding: 0 2px; -moz-appearance: textfield; }' +
+            '.pfm-inp::-webkit-outer-spin-button, .pfm-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }' +
+            '.pfm-inp.is-l:focus { background: #f0fdf4; border-color: #16a34a; }' +
+            '.pfm-inp.is-e:focus { background: #faf5ff; border-color: #7c3aed; }' +
+            '.pfm-td-tot { padding: 4px 4px; text-align: center; background: #f8fafc; }' +
+            '.pfm-tot-val { font-size: 12.5px; font-weight: 900; line-height: 1.1; }' +
+            '.pfm-tot-lvl { font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 999px; margin-top: 2px; line-height: 1.1; }' +
+            '.pfm-td-res { text-align: center; font-size: 12px; font-weight: 800; padding: 7px 2px; }' +
+        '</style>' +
+        '<div class="pfm-wrap">' +
+            '<div class="pfm-card">' +
+                '<div class="pfm-top-row">' +
+                    '<div style="min-width:0;">' +
+                        '<h2 class="pfm-title">Pruebas Formativas</h2>' +
+                        '<div class="pfm-sub">' + self.getSubjectCategory(c) + ' &middot; ' + currentStudents.length + ' est.</div>' +
+                    '</div>' +
+                    '<div class="a360-icon-dock">' +
+                        '<button type="button" onclick="Views.PruebasFormativas.runRecoveryUI()" class="a360-icon-btn is-warn" data-tip="Rescatar Datos" aria-label="Rescatar Datos"><i data-lucide="life-buoy"></i></button>' +
+                        '<button type="button" onclick="window.print()" class="a360-icon-btn" data-tip="Imprimir Reporte" aria-label="Imprimir Reporte"><i data-lucide="printer"></i></button>' +
+                        '<button type="button" onclick="Views.PruebasFormativas.previewShare()" class="a360-icon-btn is-accent" data-tip="Compartir Reporte" aria-label="Compartir Reporte"><i data-lucide="share-2"></i></button>' +
+                        '<button type="button" onclick="Views.PruebasFormativas.openGroupAnalysisModal()" class="a360-icon-btn" data-tip="Análisis Grupal" aria-label="Análisis Grupal"><i data-lucide="compass"></i></button>' +
+                    '</div>' +
+                '</div>' +
+
+                '<div class="pfm-months-grid">' + monthBtnsHtml + '</div>' +
+
+                '<div class="pfm-legend-row">' +
+                    '<div class="pfm-legend-pills">' +
+                        '<span class="pfm-lg-tag"><span class="pfm-lg-b" style="background:#dcfce7; color:#166534;">L</span> Lectura (48)</span>' +
+                        '<span class="pfm-lg-tag"><span class="pfm-lg-b" style="background:#f3e8ff; color:#7c3aed;">E</span> Escritura (20)</span>' +
+                        '<span class="pfm-lg-tag"><span class="pfm-lg-b" style="background:#eff6ff; color:#0b4fa3;">T</span> Total (68)</span>' +
+                    '</div>' +
+                    '<button type="button" class="pfm-res-btn ' + (isResumen ? 'is-active' : '') + '" onclick="Views.PruebasFormativas.setMobileMes(\'' + (isResumen ? meses[0] : 'resumen') + '\')">' +
+                        (isResumen ? 'Volver a Meses' : 'Resumen Anual') +
+                    '</button>' +
+                '</div>' +
+            '</div>' +
+
+            '<div class="pfm-tbl-card">' +
+                '<div class="pfm-tbl-hdr-bar">' +
+                    '<span style="font-size:12px; font-weight:900; color:#0b4fa3;">' + (isResumen ? 'Promedio Anual Consolidado' : ('Mes: ' + activeMes)) + '</span>' +
+                    '<span style="font-size:10.5px; font-weight:700; color:#64748b;">' + (isResumen ? 'Toca un nombre para editar' : ((monthHasData[activeMes] || 0) + '/' + currentStudents.length + ' evaluados')) + '</span>' +
+                '</div>' +
+                '<div class="pfm-tbl-wrap">' +
+                    '<table class="pfm-table">' +
+                        '<colgroup>' +
+                            '<col style="width:auto;">' +
+                            '<col style="width:54px;">' +
+                            '<col style="width:54px;">' +
+                            '<col style="width:48px;">' +
+                        '</colgroup>' +
+                        '<thead>' +
+                            '<tr>' +
+                                '<th>Estudiante</th>' +
+                                '<th style="color:#166534;">L</th>' +
+                                '<th style="color:#7c3aed;">E</th>' +
+                                '<th style="color:#0b4fa3;">T</th>' +
+                            '</tr>' +
+                        '</thead>' +
+                        '<tbody>' + bodyRowsHtml + '</tbody>' +
+                    '</table>' +
+                '</div>' +
+            '</div>' +
+        '</div>';
+    },
+
     render: function () {
         var c = Store.getActiveCourse();
         if (!c) {
@@ -967,10 +1252,15 @@ Views.PruebasFormativas = {
 
         var currentStudents = Store.getStudentsByCourse(c.id) || [];
         var matriculaTotal = currentStudents.length;
+
+        // Vista nativa para Teléfono (<= 640px): botones por mes + tabla limpia de 3 columnas (L, E, T) sin scroll horizontal
+        if (typeof window !== 'undefined' && window.innerWidth <= 640) {
+            return self.renderMobile(c, currentStudents);
+        }
         var meses = self.meses;
         var isConsolidated = (self.state.mes === 'all');
 
-        var mesOptions = '<option value="all" ' + (isConsolidated ? 'selected' : '') + '>📊 Todos los Meses (Consolidado Anual)</option>' +
+        var mesOptions = '<option value="all" ' + (isConsolidated ? 'selected' : '') + '>Todos los Meses (Anual)</option>' +
             '<optgroup label="Ver Mes Individual">' +
             meses.map(function(m) {
                 return '<option value="' + m + '" ' + (self.state.mes === m ? 'selected' : '') + '>' + m + '</option>';
@@ -1048,9 +1338,9 @@ Views.PruebasFormativas = {
                 }
 
                 return '<tr data-row-idx="' + sIdx + '" style="border-bottom: 1px solid #cbd5e1;">' +
-                    '<td style="text-align:center; padding: 6px 4px; color:#64748b; font-size:11.5px; border-right: 1px solid #cbd5e1; position:sticky; left:0; background:#fff; z-index:5; width:38px; min-width:38px; max-width:38px; box-sizing:border-box;">' + (sIdx + 1) + '</td>' +
-                    '<td style="padding: 6px 8px; font-size:12px; color:#1e293b; font-weight:600; border-right: 2px solid #64748b; position:sticky; left:38px; background:#fff; z-index:5; width:195px; min-width:195px; max-width:195px; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' +
-                        '<span title="' + (st.nombreCompleto || st.nombre) + '">' + (st.nombreCompleto || st.nombre) + '</span>' +
+                    '<td class="pf-col-num" style="text-align:center; padding: 6px 4px; color:#64748b; font-size:11.5px; border-right: 1px solid #cbd5e1; position:sticky; left:0; background:#fff; z-index:5; width:38px; min-width:38px; max-width:38px; box-sizing:border-box;">' + (sIdx + 1) + '</td>' +
+                    '<td class="pf-col-name" onclick="Views.PruebasFormativas.openFastInputModal(' + sIdx + ')" title="Toca para ingreso rápido de ' + (st.nombreCompleto || st.nombre) + '" style="padding: 6px 8px; font-size:12px; color:#1e293b; font-weight:600; border-right: 2px solid #64748b; position:sticky; left:38px; background:#fff; z-index:5; width:195px; min-width:195px; max-width:195px; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;">' +
+                        '<span class="pf-mob-num">' + (sIdx + 1) + '. </span><span>' + (st.nombreCompleto || st.nombre) + '</span>' +
                     '</td>' +
                     monthCells +
                     '<td class="pf-con-prom-l" style="padding: 6px 4px; text-align:center; font-weight:700; font-size:11.5px; color:#166534; border-right: 1px solid #cbd5e1; background:#f0fdf4;">' + promL + '</td>' +
@@ -1064,7 +1354,7 @@ Views.PruebasFormativas = {
                 '@media print {' +
                 '  @page { margin: 0.8cm; size: landscape; }' +
                 '  body, html, #app, .app-container, .gdhn-content, .main-content { height: auto !important; overflow: visible !important; position: static !important; background: #fff !important; }' +
-                '  .gdhn-sidebar, .sidebar, .gdhn-header, .top-nav, .mobile-nav, .a360-header { display: none !important; }' +
+                '  .gdhn-sidebar, .sidebar, .gdhn-header, .top-nav, .mobile-nav, .a360-header, .pf-toolbar, .pf-toolbar-m { display: none !important; }' +
                 '  #pf-layout-container { display: block !important; }' +
                 '  #pf-table-column { width: 100% !important; border: none !important; box-shadow: none !important; padding: 0 !important; }' +
                 '  #pf-graphics-column { display: none !important; }' +
@@ -1072,6 +1362,7 @@ Views.PruebasFormativas = {
                 '  tr { page-break-inside: avoid !important; }' +
                 '  body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
                 '}' +
+                '.pf-mob-num { display: none; color: #64748b; font-weight: 700; font-size: 10.5px; }' +
                 '.pf-grid-input, input.pf-con-inp, input.pf-monthly-inp {' +
                 '  width: 100% !important; height: 32px !important; border: none !important;' +
                 '  border-radius: 0 !important; outline: none !important; box-shadow: none !important;' +
@@ -1104,52 +1395,74 @@ Views.PruebasFormativas = {
                 '.pf-mode-pill:not(.active):hover { background: #e2e8f0; color: #1e293b; }' +
                 '#pf-graphics-column { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }' +
                 '#pf-graphics-column.collapsed { flex: 0 0 0 !important; width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; margin-left: -24px !important; }' +
+                '@media (max-width: 640px) {' +
+                '  .pf-c1-wrap { padding: 2px 2px 64px !important; }' +
+                '  .pf-toolbar { padding: 8px 10px !important; border-radius: 12px !important; margin-bottom: 8px !important; gap: 7px !important; border: 1.5px solid #cbd5e1 !important; }' +
+                '  .pf-tb-left { width: 100% !important; gap: 6px !important; }' +
+                '  .pf-desk-only { display: none !important; }' +
+                '  .pf-mes-pill { width: 100% !important; max-width: 100% !important; height: 36px !important; box-sizing: border-box !important; padding: 0 10px !important; border-radius: 9px !important; }' +
+                '  .pf-mes-pill select { width: 100% !important; min-width: 0 !important; font-size: 12.5px !important; height: 34px !important; }' +
+                '  .pf-toolbar .a360-icon-dock { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; }' +
+                '  .pf-toolbar .a360-icon-btn { width: 100% !important; height: 34px !important; }' +
+                '  #pf-layout-container { flex-direction: column !important; gap: 8px !important; }' +
+                '  #pf-table-column { padding: 8px 8px !important; border-radius: 12px !important; border: 1.5px solid #cbd5e1 !important; }' +
+                '  .pf-tbl-hdr { margin-bottom: 7px !important; gap: 2px !important; }' +
+                '  .pf-tbl-title { font-size: 13px !important; line-height: 1.2 !important; }' +
+                '  .pf-tbl-sub { font-size: 10.5px !important; }' +
+                '  .pf-kbd-hint { display: none !important; }' +
+                '  .pf-scroll-wrap { max-height: 73vh !important; border-radius: 8px !important; }' +
+                '  .pf-col-num { display: none !important; }' +
+                '  .pf-mob-num { display: inline !important; }' +
+                '  .pf-col-name { left: 0 !important; width: 122px !important; min-width: 122px !important; max-width: 122px !important; padding: 6px 6px !important; font-size: 11.5px !important; }' +
+                '  #pf-graphics-column { width: 100% !important; min-width: 0 !important; margin-left: 0 !important; }' +
+                '  #pf-graphics-column.collapsed { display: none !important; margin-left: 0 !important; }' +
+                '}' +
                 '</style>' +
-                '<div class="c1-wrap" style="background:#f8fafc; padding-bottom:40px; font-family: \'Inter\', sans-serif;">' +
+                '<div class="c1-wrap pf-c1-wrap" style="background:#f8fafc; padding-bottom:40px; font-family: \'Inter\', sans-serif;">' +
                 
                 '<!-- Toolbar Cabecera -->' +
-                '<div class="a360-header" style="margin-bottom: 20px; background: #fff; padding: 12px 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">' +
-                    '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                        '<button onclick="window.toggleSidebar()" class="pf-icon-btn" title="Alternar menú lateral"><i data-lucide="layout-sidebar" stroke-width="2.5" style="width:18px;height:18px;"></i></button>' +
-                        '<div style="border-left: 1px solid #e2e8f0; height: 24px; margin: 0 4px;"></div>' +
+                '<div class="pf-toolbar" style="margin-bottom: 20px; background: #fff; padding: 12px 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; box-sizing:border-box;">' +
+                    '<div class="pf-tb-left" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">' +
+                        '<button onclick="window.toggleSidebar()" class="pf-icon-btn pf-desk-only" title="Alternar menú lateral"><i data-lucide="panel-left" stroke-width="2.2" style="width:18px;height:18px;"></i></button>' +
+                        '<div class="pf-desk-only" style="border-left: 1px solid #e2e8f0; height: 24px; margin: 0 4px;"></div>' +
                         
-                        '<div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:13px; color:#0f172a;">' +
+                        '<div class="pf-desk-only" style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:13px; color:#0f172a;">' +
                             '<span style="background:#e0f2fe; color:#0284c7; padding:4px 10px; border-radius:8px; display:inline-flex; align-items:center; gap:6px;"><i data-lucide="table-2" style="width:15px; height:15px;"></i> Sábana Anual Completa</span>' +
                         '</div>' +
-                        '<div style="display:flex; align-items:center; background:rgba(2, 132, 199, 0.08); border:1.5px solid rgba(2, 132, 199, 0.25); padding:4px 12px; border-radius:99px; color:#0284c7; font-size:13px; font-weight:700; gap:6px;">' +
-                            '<i data-lucide="layers" style="width:14px; height:14px; color:#0284c7;"></i>' +
-                            '<select style="font-weight:700; color:#0284c7; border:none; background:transparent; cursor:pointer; outline:none; font-size:13px; padding-right: 4px;" onchange="Views.PruebasFormativas.changeMes(this.value)">' +
+                        '<div class="pf-mes-pill" style="display:flex; align-items:center; background:rgba(0, 140, 168, 0.08); border:1.5px solid rgba(0, 140, 168, 0.28); padding:4px 12px; border-radius:99px; color:#0b4fa3; font-size:13px; font-weight:700; gap:6px; min-width:0;">' +
+                            '<i data-lucide="layers" style="width:14px; height:14px; color:#008ca8; flex-shrink:0;"></i>' +
+                            '<select style="font-weight:800; color:#0b4fa3; border:none; background:transparent; cursor:pointer; outline:none; font-size:13px; padding-right: 4px; min-width:0;" onchange="Views.PruebasFormativas.changeMes(this.value)">' +
                                 mesOptions +
                             '</select>' +
                         '</div>' +
                     '</div>' +
-                    '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                        '<button onclick="Views.PruebasFormativas.runRecoveryUI()" class="btn btn-sm btn-outline" style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; border-radius:8px; border-color:#f59e0b; color:#b45309; background:#fffbeb;" title="Escanear y recuperar datos de pruebas formativas huérfanos o desvinculados"><i data-lucide="life-buoy" style="width:14px; height:14px;"></i> Rescatar Datos</button>' +
-                        '<button onclick="window.print()" class="pf-icon-btn" title="Imprimir reporte anual"><i data-lucide="printer" stroke-width="2.2" style="width:16px;height:16px;"></i></button>' +
-                        '<button onclick="Views.PruebasFormativas.previewShare()" class="pf-icon-btn" title="Compartir reporte" style="background:#0ea5e9; color:#fff; border-color:#0284c7;"><i data-lucide="share-2" stroke-width="2.2" style="width:16px;height:16px;color:#fff;"></i></button>' +
-                        '<button id="pf-toggle-right-btn" onclick="Views.PruebasFormativas.toggleRight()" class="pf-icon-btn ' + (self.state.rightOpen ? 'active' : '') + '" title="Alternar panel de gráficos"><i data-lucide="panel-right" stroke-width="2.5" style="width:18px;height:18px;"></i></button>' +
+                    '<div class="a360-icon-dock">' +
+                        '<button type="button" onclick="Views.PruebasFormativas.runRecoveryUI()" class="a360-icon-btn is-warn" data-tip="Rescatar Datos" aria-label="Rescatar Datos"><i data-lucide="life-buoy"></i></button>' +
+                        '<button type="button" onclick="window.print()" class="a360-icon-btn" data-tip="Imprimir Reporte" aria-label="Imprimir Reporte"><i data-lucide="printer"></i></button>' +
+                        '<button type="button" onclick="Views.PruebasFormativas.previewShare()" class="a360-icon-btn is-accent" data-tip="Compartir Reporte" aria-label="Compartir Reporte"><i data-lucide="share-2"></i></button>' +
+                        '<button type="button" id="pf-toggle-right-btn" onclick="Views.PruebasFormativas.toggleRight()" class="a360-icon-btn ' + (self.state.rightOpen ? 'is-active' : '') + '" data-tip="Panel de Gráficos" aria-label="Panel de Gráficos"><i data-lucide="panel-right"></i></button>' +
                     '</div>' +
                 '</div>' +
 
                 '<div id="pf-layout-container" style="display:flex; gap:20px; flex-wrap:nowrap; align-items:flex-start; width:100%; transition: all 0.3s ease;">' +
                     '<!-- Columna Principal: Tabla Consolidada -->' +
-                    '<div id="pf-table-column" style="width: 100%; max-width: 100%; flex: 1 1 100%; background:#fff; border-radius:16px; border:1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); overflow:hidden; padding: 20px; transition: all 0.3s ease;">' +
-                        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">' +
+                    '<div id="pf-table-column" style="width: 100%; max-width: 100%; flex: 1 1 100%; background:#fff; border-radius:16px; border:1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); overflow:hidden; padding: 20px; box-sizing:border-box; transition: all 0.3s ease;">' +
+                        '<div class="pf-tbl-hdr" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">' +
                             '<div>' +
-                                '<div style="font-weight:900; font-size:16px; color:#0f172a; letter-spacing:-0.01em;">TABULACIÓN ANUAL CONSOLIDADA DE PRUEBAS FORMATIVAS</div>' +
-                                '<div style="font-size:12px; color:#64748b; margin-top:2px;">Matriz completa de 9 períodos formativos (Español) &bull; Grado ' + grado + ' Sección ' + seccion + ' &bull; Matrícula: ' + matriculaTotal + '</div>' +
+                                '<div class="pf-tbl-title" style="font-weight:900; font-size:16px; color:#0f172a; letter-spacing:-0.01em;">Pruebas Formativas &middot; Consolidado Anual</div>' +
+                                '<div class="pf-tbl-sub" style="font-size:12px; color:#64748b; margin-top:2px;">9 períodos &bull; ' + matriculaTotal + ' est. &bull; Toca un nombre para editar</div>' +
                             '</div>' +
-                            '<div style="font-size:11px; background:#f0f9ff; border:1px solid #bae6fd; color:#0369a1; padding:4px 10px; border-radius:8px; font-weight:700;">' +
-                                '⚡ Navega con flechas de teclado (← → ↑ ↓ o Enter)' +
+                            '<div class="pf-kbd-hint" style="font-size:11px; background:#f0f9ff; border:1px solid #bae6fd; color:#0369a1; padding:4px 10px; border-radius:8px; font-weight:700;">' +
+                                'Navega con flechas de teclado (← → ↑ ↓ o Enter)' +
                             '</div>' +
                         '</div>' +
 
-                        '<div style="overflow-x:auto; border: 1px solid #cbd5e1; border-radius: 10px; max-height:80vh; overflow-y:auto;">' +
+                        '<div class="pf-scroll-wrap" style="overflow-x:auto; border: 1px solid #cbd5e1; border-radius: 10px; max-height:80vh; overflow-y:auto; -webkit-overflow-scrolling:touch;">' +
                             '<table style="width:100%; border-collapse:collapse; text-align:left; font-size:12px;">' +
                                 '<thead style="position:sticky; top:0; z-index:10; background:#f8fafc;">' +
                                     '<tr style="border-bottom: 1px solid #cbd5e1;">' +
-                                        '<th rowspan="2" style="padding: 8px 4px; font-size:11px; text-align:center; color:#475569; font-weight:800; border-right: 1px solid #cbd5e1; position:sticky; left:0; background:#f8fafc; z-index:12; width:38px; min-width:38px; max-width:38px; box-sizing:border-box;">N°</th>' +
-                                        '<th rowspan="2" style="padding: 8px 8px; font-size:11px; text-align:left; color:#475569; font-weight:800; border-right: 2px solid #64748b; position:sticky; left:38px; background:#f8fafc; z-index:12; width:195px; min-width:195px; max-width:195px; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nombre del Educando</th>' +
+                                        '<th class="pf-col-num" rowspan="2" style="padding: 8px 4px; font-size:11px; text-align:center; color:#475569; font-weight:800; border-right: 1px solid #cbd5e1; position:sticky; left:0; background:#f8fafc; z-index:12; width:38px; min-width:38px; max-width:38px; box-sizing:border-box;">N°</th>' +
+                                        '<th class="pf-col-name" rowspan="2" style="padding: 8px 8px; font-size:11px; text-align:left; color:#475569; font-weight:800; border-right: 2px solid #64748b; position:sticky; left:38px; background:#f8fafc; z-index:12; width:195px; min-width:195px; max-width:195px; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Estudiante</th>' +
                                         meses.map(function(m, mIdx) {
                                             return '<th colspan="3" style="padding: 6px 4px; font-size:11px; text-align:center; color:#1e293b; font-weight:800; border-right: 2px solid #94a3b8; background:#f1f5f9; white-space:nowrap;' + (mIdx === 0 ? ' border-left: 2px solid #64748b;' : '') + '">' + m + '</th>';
                                         }).join('') +
@@ -1171,7 +1484,7 @@ Views.PruebasFormativas = {
                             '</table>' +
                         '</div>' +
                     '</div>' +
-
+                    '<div id="pf-graphics-column" class="' + (self.state.rightOpen ? '' : 'collapsed') + '" style="flex: 0 0 340px; min-width: 300px; display:flex; flex-direction:column; gap:14px;"></div>' +
                 '</div>' +
             '</div>';
         }
@@ -1242,10 +1555,9 @@ Views.PruebasFormativas = {
             };
 
             return '<tr data-row-idx="' + idx + '" style="border-bottom: 1px solid #cbd5e1;">' +
-                '<td style="text-align:center; padding: 8px 6px; color:#64748b; font-size:12px; border-right: 1px solid #cbd5e1;">' + (idx + 1) + '</td>' +
-                '<td style="padding: 8px 12px; font-size:13px; color:#334155; font-weight:600; border-right: 1px solid #cbd5e1; display:flex; justify-content:space-between; align-items:center;">' + 
-                    '<span>' + fila.nombre + '</span>' +
-                    '' +
+                '<td class="pf-col-num" style="text-align:center; padding: 8px 6px; color:#64748b; font-size:12px; border-right: 1px solid #cbd5e1;">' + (idx + 1) + '</td>' +
+                '<td class="pf-col-name-m" onclick="Views.PruebasFormativas.openFastInputModal(' + idx + ')" title="Toca para ingreso rápido de ' + fila.nombre + '" style="padding: 8px 10px; font-size:13px; color:#1e293b; font-weight:600; border-right: 1.5px solid #94a3b8; cursor:pointer; background:#fff;">' +
+                    '<span class="pf-mob-num">' + (idx + 1) + '. </span><span>' + fila.nombre + '</span>' +
                 '</td>' +
                 
                 // Lectura y Gramática input
@@ -1387,7 +1699,7 @@ Views.PruebasFormativas = {
             '@media print {' +
             '  @page { margin: 1cm; }' +
             '  body, html, #app, .app-container, .gdhn-content, .main-content { height: auto !important; overflow: visible !important; position: static !important; background: #fff !important; }' +
-            '  .gdhn-sidebar, .sidebar, .gdhn-header, .top-nav, .mobile-nav, .a360-header { display: none !important; }' +
+            '  .gdhn-sidebar, .sidebar, .gdhn-header, .top-nav, .mobile-nav, .a360-header, .pf-toolbar, .pf-toolbar-m { display: none !important; }' +
             '  #pf-layout-container { display: block !important; }' +
             '  #pf-table-column, #pf-graphics-column { width: 100% !important; display: block !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 24px !important; opacity: 1 !important; height: auto !important; pointer-events: auto !important; }' +
             '  .c1-wrap { padding: 0 !important; background: #fff !important; }' +
@@ -1429,49 +1741,70 @@ Views.PruebasFormativas = {
             '.pf-mode-pill:not(.active):hover { background: #e2e8f0; color: #1e293b; }' +
             '#pf-graphics-column { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }' +
             '#pf-graphics-column.collapsed { flex: 0 0 0 !important; width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; margin-left: -24px !important; }' +
+            '.pf-mob-num { display: none; color: #64748b; font-weight: 700; font-size: 10.5px; }' +
+            '@media (max-width: 640px) {' +
+            '  .pf-c1-wrap { padding: 4px 4px 72px !important; }' +
+            '  .pf-toolbar-m { padding: 10px !important; border-radius: 14px !important; margin-bottom: 10px !important; gap: 8px !important; border: 1.5px solid #cbd5e1 !important; }' +
+            '  .pf-desk-only { display: none !important; }' +
+            '  .pf-tb-m-nav { width: 100% !important; display: flex !important; align-items: center !important; gap: 6px !important; flex-wrap: nowrap !important; }' +
+            '  .pf-mes-pill-m { flex: 1 1 auto !important; min-width: 0 !important; padding: 6px 8px !important; border-radius: 10px !important; }' +
+            '  .pf-mes-pill-m select { width: 100% !important; min-width: 0 !important; font-size: 12px !important; }' +
+            '  .pf-toolbar-m .a360-icon-dock { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; }' +
+            '  .pf-toolbar-m .a360-icon-btn { width: 100% !important; height: 36px !important; }' +
+            '  #pf-layout-container { flex-direction: column !important; gap: 10px !important; }' +
+            '  #pf-table-column { min-width: 0 !important; width: 100% !important; padding: 10px 8px !important; border-radius: 14px !important; border: 1.5px solid #cbd5e1 !important; box-sizing: border-box !important; }' +
+            '  .pf-m-meta-box { display: none !important; }' +
+            '  .pf-m-title { font-size: 13.5px !important; margin-bottom: 8px !important; text-align: left !important; }' +
+            '  .pf-m-legend { gap: 4px !important; margin-bottom: 10px !important; font-size: 10px !important; }' +
+            '  .pf-m-legend > div { padding: 3px 7px !important; border-radius: 6px !important; }' +
+            '  .pf-col-num { display: none !important; }' +
+            '  .pf-mob-num { display: inline !important; }' +
+            '  .pf-col-name-m { position: sticky !important; left: 0 !important; z-index: 6 !important; width: 124px !important; min-width: 124px !important; max-width: 124px !important; padding: 6px !important; font-size: 11.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }' +
+            '  #pf-graphics-column { width: 100% !important; min-width: 0 !important; margin-left: 0 !important; gap: 12px !important; }' +
+            '  #pf-graphics-column.collapsed { display: none !important; margin-left: 0 !important; }' +
+            '}' +
             '</style>' +
-            '<div class="c1-wrap" style="background:#f8fafc; padding-bottom:40px; font-family: \'Inter\', sans-serif;">' +
+            '<div class="c1-wrap pf-c1-wrap" style="background:#f8fafc; padding-bottom:40px; font-family: \'Inter\', sans-serif;">' +
             
             '<!-- Toolbar Cabecera -->' +
-            '<div class="a360-header" style="margin-bottom: 24px; background: #fff; padding: 12px 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">' +
-                '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                    '<button onclick="window.toggleSidebar()" class="pf-icon-btn" title="Alternar menú lateral"><i data-lucide="layout-sidebar" stroke-width="2.5" style="width:18px;height:18px;"></i></button>' +
-                    '<div style="border-left: 1px solid #e2e8f0; height: 24px; margin: 0 4px;"></div>' +
+            '<div class="pf-toolbar-m" style="margin-bottom: 24px; background: #fff; padding: 12px 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; box-sizing:border-box;">' +
+                '<div class="pf-tb-m-nav" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">' +
+                    '<button onclick="window.toggleSidebar()" class="pf-icon-btn pf-desk-only" title="Alternar menú lateral"><i data-lucide="panel-left" stroke-width="2.2" style="width:18px;height:18px;"></i></button>' +
+                    '<div class="pf-desk-only" style="border-left: 1px solid #e2e8f0; height: 24px; margin: 0 4px;"></div>' +
                     
                     '<!-- Switchers de Modo -->' +
-                    '<button onclick="Views.PruebasFormativas.changeMes(\'Febrero/Marzo\')" class="pf-mode-pill active" title="Ver un solo mes con detalle de casillas">' +
+                    '<button onclick="Views.PruebasFormativas.changeMes(\'Febrero/Marzo\')" class="pf-mode-pill active pf-desk-only" title="Ver un solo mes con detalle de casillas">' +
                         '<i data-lucide="calendar" style="width:14px; height:14px;"></i> Vista por Mes' +
                     '</button>' +
-                    '<button onclick="Views.PruebasFormativas.changeMes(\'all\')" class="pf-mode-pill" title="Ver y llenar todos los meses juntos">' +
+                    '<button onclick="Views.PruebasFormativas.changeMes(\'all\')" class="pf-mode-pill pf-desk-only" title="Ver y llenar todos los meses juntos">' +
                         '<i data-lucide="table-2" style="width:14px; height:14px;"></i> Todos los Meses (Sábana Anual)' +
                     '</button>' +
 
-                    '<div style="border-left: 1px solid #e2e8f0; height: 24px; margin: 0 4px;"></div>' +
-                    '<button onclick="Views.PruebasFormativas.prevMonth()" class="pf-icon-btn" title="Mes Anterior" style="'+(prevDisabled ? 'opacity:0.3; pointer-events:none; cursor:not-allowed;' : '')+'" '+(prevDisabled ? 'disabled' : '')+'><i data-lucide="arrow-left" stroke-width="2.5" style="width:18px;height:18px;"></i></button>' +
-                    '<div style="display:flex; align-items:center; background:rgba(0, 200, 83, 0.08); border:1.5px solid rgba(0, 200, 83, 0.25); padding:4px 12px; border-radius:99px; color:#00C853; font-size:13px; font-weight:700; gap:6px;">' +
-                        '<i data-lucide="calendar" style="width:14px; height:14px; color:#00C853;"></i>' +
-                        '<select style="font-weight:700; color:#00C853; border:none; background:transparent; cursor:pointer; outline:none; font-size:13px; padding-right: 4px;" onchange="Views.PruebasFormativas.changeMes(this.value)">' +
+                    '<div class="pf-desk-only" style="border-left: 1px solid #e2e8f0; height: 24px; margin: 0 4px;"></div>' +
+                    '<button onclick="Views.PruebasFormativas.prevMonth()" class="pf-icon-btn" title="Mes Anterior" style="flex-shrink:0;'+(prevDisabled ? 'opacity:0.3; pointer-events:none; cursor:not-allowed;' : '')+'" '+(prevDisabled ? 'disabled' : '')+'><i data-lucide="chevron-left" stroke-width="2.5" style="width:18px;height:18px;"></i></button>' +
+                    '<div class="pf-mes-pill-m" style="display:flex; align-items:center; background:rgba(0, 140, 168, 0.08); border:1.5px solid rgba(0, 140, 168, 0.28); padding:4px 12px; border-radius:99px; color:#0b4fa3; font-size:13px; font-weight:700; gap:6px; min-width:0;">' +
+                        '<i data-lucide="calendar" style="width:14px; height:14px; color:#008ca8; flex-shrink:0;"></i>' +
+                        '<select style="font-weight:800; color:#0b4fa3; border:none; background:transparent; cursor:pointer; outline:none; font-size:13px; padding-right: 4px; min-width:0;" onchange="Views.PruebasFormativas.changeMes(this.value)">' +
                             mesOptions +
                         '</select>' +
                     '</div>' +
-                    '<button onclick="Views.PruebasFormativas.nextMonth()" class="pf-icon-btn" title="Mes Siguiente" style="'+(nextDisabled ? 'opacity:0.3; pointer-events:none; cursor:not-allowed;' : '')+'" '+(nextDisabled ? 'disabled' : '')+'><i data-lucide="arrow-right" stroke-width="2.5" style="width:18px;height:18px;"></i></button>' +
+                    '<button onclick="Views.PruebasFormativas.nextMonth()" class="pf-icon-btn" title="Mes Siguiente" style="flex-shrink:0;'+(nextDisabled ? 'opacity:0.3; pointer-events:none; cursor:not-allowed;' : '')+'" '+(nextDisabled ? 'disabled' : '')+'><i data-lucide="chevron-right" stroke-width="2.5" style="width:18px;height:18px;"></i></button>' +
                 '</div>' +
-                '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                    '<button onclick="Views.PruebasFormativas.runRecoveryUI()" class="btn btn-sm btn-outline" style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; border-radius:8px; border-color:#f59e0b; color:#b45309; background:#fffbeb;" title="Escanear y recuperar datos de pruebas formativas huérfanos o desvinculados"><i data-lucide="life-buoy" style="width:14px; height:14px;"></i> Rescatar Datos</button>' +
-                    '<button onclick="window.print()" class="pf-icon-btn" title="Imprimir reporte"><i data-lucide="printer" stroke-width="2.2" style="width:16px;height:16px;"></i></button>' +
-                    '<button onclick="Views.PruebasFormativas.previewShare()" class="pf-icon-btn" title="Compartir reporte" style="background:#0ea5e9; color:#fff; border-color:#0284c7;"><i data-lucide="share-2" stroke-width="2.2" style="width:16px;height:16px;color:#fff;"></i></button>' +
-                    '<button onclick="Views.PruebasFormativas.openGroupAnalysisModal()" class="pf-icon-btn" title="Análisis Grupal de Escritura" style="background:linear-gradient(135deg, #0ea5e9, #3b82f6); color:#fff; border:none; box-shadow: 0 2px 6px rgba(14, 165, 233, 0.3);"><i data-lucide="sparkles" stroke-width="2.2" style="width:16px;height:16px;color:#fff;"></i></button>' +
-                    '<div style="border-left: 1px solid #e2e8f0; height: 24px; margin: 0 4px;"></div>' +
-                    '<button id="pf-toggle-right-btn" onclick="Views.PruebasFormativas.toggleRight()" class="pf-icon-btn '+(self.state.rightOpen ? 'active' : '')+'" title="Alternar panel de gráficos"><i data-lucide="panel-right" stroke-width="2.5" style="width:18px;height:18px;"></i></button>' +
+                '<div class="a360-icon-dock">' +
+                    '<button type="button" onclick="Views.PruebasFormativas.runRecoveryUI()" class="a360-icon-btn is-warn" data-tip="Rescatar Datos" aria-label="Rescatar Datos"><i data-lucide="life-buoy"></i></button>' +
+                    '<button type="button" onclick="window.print()" class="a360-icon-btn" data-tip="Imprimir Reporte" aria-label="Imprimir Reporte"><i data-lucide="printer"></i></button>' +
+                    '<button type="button" onclick="Views.PruebasFormativas.previewShare()" class="a360-icon-btn is-accent" data-tip="Compartir Reporte" aria-label="Compartir Reporte"><i data-lucide="share-2"></i></button>' +
+                    '<button type="button" onclick="Views.PruebasFormativas.openGroupAnalysisModal()" class="a360-icon-btn is-accent" data-tip="Análisis Grupal de Escritura" aria-label="Análisis Grupal"><i data-lucide="compass"></i></button>' +
+                    '<button type="button" id="pf-toggle-right-btn" onclick="Views.PruebasFormativas.toggleRight()" class="a360-icon-btn '+(self.state.rightOpen ? 'is-active' : '')+'" data-tip="Panel de Gráficos" aria-label="Panel de Gráficos"><i data-lucide="panel-right"></i></button>' +
                 '</div>' +
             '</div>' +
 
             '<div id="pf-layout-container" style="display:flex; gap:24px; flex-wrap:nowrap; align-items:flex-start; width:100%; transition: all 0.3s ease;">' +
                 '<!-- Left Column: Table -->' +
                 '<div id="pf-table-column" style="flex: 1.6; min-width: 320px; background:#fff; border-radius:16px; border:1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); overflow:hidden; padding: 24px; transition: all 0.3s ease;">' +
-                    '<div style="text-align:center; font-weight:800; font-size:15px; color:#0f172a; margin-bottom: 24px; letter-spacing:-0.01em;">TABULACIÓN DE PRUEBAS FORMATIVAS DE ESPAÑOL (' + self.state.mes.toUpperCase() + ')</div>' +
+                    '<div class="pf-m-title" style="text-align:center; font-weight:800; font-size:15px; color:#0f172a; margin-bottom: 24px; letter-spacing:-0.01em;">Pruebas Formativas &middot; ' + self.getSubjectCategory(c) + ' (' + self.state.mes + ')</div>' +
                     
-                    '<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:20px; margin-bottom: 24px; background:#f8fafc; padding:20px; border-radius:12px; border:1px solid #e2e8f0;">' +
+                    '<div class="pf-m-meta-box" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:20px; margin-bottom: 24px; background:#f8fafc; padding:20px; border-radius:12px; border:1px solid #e2e8f0;">' +
                         '<div style="display:flex; flex-direction:column; gap:12px;">' +
                             '<div style="display:flex; justify-content:space-between; border-bottom:1px dashed #cbd5e1; padding-bottom:6px;">' +
                                 '<span style="font-size:11px; color:#64748b; font-weight:600; letter-spacing:0.02em;">GRADO</span> <span style="font-size:13px; font-weight:700; color:#1e293b;">'+grado+'</span>' +
@@ -1496,20 +1829,20 @@ Views.PruebasFormativas = {
                         '</div>' +
                     '</div>' +
 
-                    '<div style="display:flex; flex-wrap:wrap; font-size:11px; font-weight:600; gap:10px; color:#475569; margin-bottom: 20px;">' +
-                        '<div style="padding: 6px 12px; display:flex; align-items:center; background:#f1f5f9; border-radius:8px; color:#334155; font-weight:700;">Simbología:</div>' +
+                    '<div class="pf-m-legend" style="display:flex; flex-wrap:wrap; font-size:11px; font-weight:600; gap:10px; color:#475569; margin-bottom: 20px;">' +
+                        '<div class="pf-desk-only" style="padding: 6px 12px; display:flex; align-items:center; background:#f1f5f9; border-radius:8px; color:#334155; font-weight:700;">Simbología:</div>' +
                         '<div style="background:#dcfce7; color:#166534; padding: 6px 14px; border-radius:8px; text-align:center; border:1px solid #bbf7d0;">Avanzado (A)</div>' +
                         '<div style="background:#ecfccb; color:#3f6212; padding: 6px 14px; border-radius:8px; text-align:center; border:1px solid #d9f99d;">Satisfactorio (S)</div>' +
                         '<div style="background:#fef9c3; color:#854d0e; padding: 6px 14px; border-radius:8px; text-align:center; border:1px solid #fef08a;">Debe Mejorar (DM)</div>' +
                         '<div style="background:#fee2e2; color:#991b1b; padding: 6px 14px; border-radius:8px; text-align:center; border:1px solid #fecaca;">Insatisfactorio (I)</div>' +
                     '</div>' +
                     
-                    '<div style="overflow-x:auto; border: 1px solid #cbd5e1; border-radius: 12px;">' +
+                    '<div style="overflow-x:auto; border: 1px solid #cbd5e1; border-radius: 10px; -webkit-overflow-scrolling:touch;">' +
                         '<table style="width:100%; border-collapse:collapse; text-align:left;">' +
                             '<thead>' +
                                 '<tr style="background:#f8fafc; border-bottom: 1px solid #cbd5e1;">' +
-                                    '<th rowspan="2" style="padding: 10px 6px; font-size:11px; text-align:center; color:#475569; font-weight:700; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;">N°</th>' +
-                                    '<th rowspan="2" style="padding: 10px 12px; font-size:11px; text-align:left; color:#475569; font-weight:700; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;">Nombre del estudiante</th>' +
+                                    '<th class="pf-col-num" rowspan="2" style="padding: 10px 6px; font-size:11px; text-align:center; color:#475569; font-weight:700; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;">N°</th>' +
+                                    '<th class="pf-col-name-m" rowspan="2" style="padding: 10px 10px; font-size:11px; text-align:left; color:#475569; font-weight:700; border-right: 1.5px solid #94a3b8; border-bottom: 1px solid #cbd5e1; background:#f8fafc;">Estudiante</th>' +
                                     '<th rowspan="2" style="padding: 10px 6px; font-size:11px; text-align:center; color:#475569; font-weight:700; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; width: 90px;">Lectura y Gramática</th>' +
                                     '<th colspan="4" style="background:#f1f5f9; padding: 6px; font-size:11px; text-align:center; color:#475569; font-weight:700; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1;">Desempeño Lectura y Gramática</th>' +
                                     '<th rowspan="2" style="padding: 10px 6px; font-size:11px; text-align:center; color:#475569; font-weight:700; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; width: 90px;">Escritura</th>' +

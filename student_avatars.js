@@ -136,7 +136,7 @@ var StudentAvatars = {
                         '<i data-lucide="camera" style="width:13px; height:13px;"></i> Subir Fotografía' +
                     '</button>' +
                     '<button type="button" class="btn btn-sm" onclick="StudentAvatars.suggestByGender(' + String.fromCharCode(39) + studentId + String.fromCharCode(39) + ')" style="background:#ffffff; color:#059669; border:1.5px solid #a7f3d0; font-size:11px; font-weight:800; padding:6px 11px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;">' +
-                        '<i data-lucide="sparkles" style="width:13px; height:13px;"></i> Sugerir Avatar' +
+                        '<i data-lucide="compass" style="width:13px; height:13px;"></i> Sugerir Avatar' +
                     '</button>' +
                     '<button type="button" class="btn btn-sm" onclick="StudentAvatars.resetToDefault(' + String.fromCharCode(39) + studentId + String.fromCharCode(39) + ')" style="background:#ffffff; color:#334155; border:1.5px solid #cbd5e1; font-size:11px; font-weight:800; padding:6px 11px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;" title="Usar el icono formal por defecto">' +
                         '<i data-lucide="user-check" style="width:13px; height:13px;"></i> Icono por Defecto' +

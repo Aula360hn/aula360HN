@@ -36,7 +36,7 @@
             // URL de Google Apps Script (/exec) vinculada a aula360.hn@gmail.com para recibir avisos y guardar registros en Sheets
             leadWebhookUrl: 'https://script.google.com/macros/s/AKfycbw7Iq6NwAUysWDthGTn1H1HXkDaAwwfAJGt1KSqJzDMrCIpRPvy7Y8Tum6kxJtrwA/exec',
             // Si es true, toda instalación nueva (sin sesión ni cursos previos) arranca automáticamente en Registro
-            requireAuthOnFreshInstall: true,
+            requireAuthOnFreshInstall: false,
             // Planes mostrados en el módulo visible "Hazte Pro" (puedes ajustar precios y etiquetas aquí)
             plans: [
                 { id: 'mensual', name: 'Mensual', price: 'L 120', period: '/ mes', badge: '', note: 'Flexible mes a mes' },
@@ -76,151 +76,33 @@
             } catch (_) {}
 
             if (this.isFirebaseConfigured()) {
-                this._initFirebaseSDK();
-            }
-
-            // Esperar a que termine el splash inicial y Store/UI estén listos
-            setTimeout(() => this.checkStartupGate(), 1650);
-        },
-
-        _isDemoMode() {
-            try {
-                const params = new URLSearchParams(global.location ? global.location.search : '');
-                return params.get('demo') === '1' || params.get('demo') === 'true';
-            } catch (_) {
-                return false;
-            }
-        },
-
-        _seedDemoDataIfEmpty() {
-            if (!global.Store || !Store.data) return;
-            if (Array.isArray(Store.data.cursos) && Store.data.cursos.length > 0) return;
-
-            const c1Id = 'demo_esp_8_1';
-            const c2Id = 'demo_ing_8_1';
-            const centro = 'CEBG José Cecilio del Valle';
-            const anio = 2026;
-
-            Store.data.configAcademica = Store.data.configAcademica || {};
-            Store.data.configAcademica.anioLectivo = anio;
-            Store.data.configAcademica.nombreCentro = centro;
-            Store.data.configAcademica.docente = 'Lic. Docente Demo';
-            Store.data.configAcademica.director = 'Lic. Dirección Académica';
-            Store.data.configAcademica.dimensions = [
-                { key: 'extraAula', nombre: 'Actividades Extra-Aula', porcentaje: 10, max: 5 },
-                { key: 'aula', nombre: 'Actividades de Aula', porcentaje: 25, max: 5 },
-                { key: 'actitudes', nombre: 'Valores y Actitudes', porcentaje: 10, max: 5 },
-                { key: 'expresiones', nombre: 'Expresiones Artísticas', porcentaje: 5, max: 5 },
-                { key: 'examenes', nombre: 'Examen Escrito o Práctico', porcentaje: 50, max: 5 }
-            ];
-
-            Store.data.centrosEducativos = [
-                { id: 'demo_centro_1', nombre: centro, departamento: 'Cortés', municipio: 'Omoa', codigoSace: '050600123B01' }
-            ];
-
-            Store.data.cursos = [
-                {
-                    id: c1Id, asignatura: 'Español', grado: '8vo', seccion: '1',
-                    centroEducativo: centro, centroId: 'demo_centro_1', jornadaP: 'vespertina',
-                    anio: anio, estado: 'ACTIVO', color: 'emerald'
-                },
-                {
-                    id: c2Id, asignatura: 'Inglés', grado: '8vo', seccion: '1',
-                    centroEducativo: centro, centroId: 'demo_centro_1', jornadaP: 'vespertina',
-                    anio: anio, estado: 'ACTIVO', color: 'blue'
+                const startFb = () => {
+                    if (typeof global.requestIdleCallback === 'function') {
+                        global.requestIdleCallback(() => this._initFirebaseSDK(), { timeout: 1500 });
+                    } else {
+                        setTimeout(() => this._initFirebaseSDK(), 150);
+                    }
+                };
+                if (document.getElementById('gdhn-splash')?.style.display === 'none') {
+                    startFb();
+                } else {
+                    global.addEventListener('a360:ready', startFb, { once: true });
+                    setTimeout(startFb, 2500);
                 }
-            ];
-            Store.data.activeCourseId = c1Id;
-
-            Store.data.parciales = [
-                { id: 'demo_p1', cursoId: c1Id, numero: 1, nombre: 'I Parcial', fechaInicio: '2026-02-02', fechaFin: '2026-04-17' },
-                { id: 'demo_p2', cursoId: c1Id, numero: 2, nombre: 'II Parcial', fechaInicio: '2026-04-20', fechaFin: '2026-06-26' },
-                { id: 'demo_p3', cursoId: c1Id, numero: 3, nombre: 'III Parcial', fechaInicio: '2026-06-29', fechaFin: '2026-09-04' },
-                { id: 'demo_p4', cursoId: c1Id, numero: 4, nombre: 'IV Parcial', fechaInicio: '2026-09-07', fechaFin: '2026-11-13' },
-                { id: 'demo_p1_ing', cursoId: c2Id, numero: 1, nombre: 'I Parcial', fechaInicio: '2026-02-02', fechaFin: '2026-04-17' },
-                { id: 'demo_p2_ing', cursoId: c2Id, numero: 2, nombre: 'II Parcial', fechaInicio: '2026-04-20', fechaFin: '2026-06-26' },
-                { id: 'demo_p3_ing', cursoId: c2Id, numero: 3, nombre: 'III Parcial', fechaInicio: '2026-06-29', fechaFin: '2026-09-04' },
-                { id: 'demo_p4_ing', cursoId: c2Id, numero: 4, nombre: 'IV Parcial', fechaInicio: '2026-09-07', fechaFin: '2026-11-13' }
-            ];
-
-            const demoStudents = [
-                { id: 'demo_s1', nombreCompleto: 'Sofía Valentina Castro Mejía', genero: 'F', fechaNacimiento: '2012-03-14', identidad: '0506-2012-00112' },
-                { id: 'demo_s2', nombreCompleto: 'Carlos Eduardo Hernández Paz', genero: 'M', fechaNacimiento: '2012-07-22', identidad: '0506-2012-00234' },
-                { id: 'demo_s3', nombreCompleto: 'Valeria Nicolle Zelaya Ramos', genero: 'F', fechaNacimiento: '2013-01-19', identidad: '0506-2013-00345' },
-                { id: 'demo_s4', nombreCompleto: 'Mateo Alejandro Flores Reyes', genero: 'M', fechaNacimiento: '2012-11-05', identidad: '0506-2012-00456' },
-                { id: 'demo_s5', nombreCompleto: 'María Victoria Alas Zamora', genero: 'F', fechaNacimiento: '2012-05-30', identidad: '0506-2012-00567' },
-                { id: 'demo_s6', nombreCompleto: 'Julio César Madrid Herrera', genero: 'M', fechaNacimiento: '2011-09-12', identidad: '0506-2011-00678' }
-            ];
-            Store.data.estudiantes = demoStudents.map(s => ({ ...s, cursoId: c1Id, estadoMatricula: 'Activo' }));
-            Store.data.matriculas = [];
-            demoStudents.forEach(s => {
-                Store.data.matriculas.push({ id: 'mat_1_' + s.id, estudianteId: s.id, cursoId: c1Id, estadoMatricula: 'Activo' });
-                Store.data.matriculas.push({ id: 'mat_2_' + s.id, estudianteId: s.id, cursoId: c2Id, estadoMatricula: 'Activo' });
-            });
-
-            const acts = [];
-            const califs = [];
-            const pIds = ['demo_p1', 'demo_p2', 'demo_p3', 'demo_p4'];
-            const dimDefs = [
-                { key: 'extraAula', nombre: 'Tarea en Casa', max: 10 },
-                { key: 'aula', nombre: 'Trabajo en Clase', max: 25 },
-                { key: 'actitudes', nombre: 'Valores y Actitudes', max: 10 },
-                { key: 'expresiones', nombre: 'Expresión Artística', max: 5 },
-                { key: 'examenes', nombre: 'Examen Escrito', max: 50 }
-            ];
-            const scoreProfiles = {
-                demo_s1: [0.95, 0.92, 0.96, 0.94],
-                demo_s2: [0.85, 0.88, 0.82, 0.86],
-                demo_s3: [0.76, 0.78, 0.74, 0.80],
-                demo_s4: [0.72, 0.75, 0.70, 0.74],
-                demo_s5: [0.68, 0.65, 0.62, 0.69], // En recuperación
-                demo_s6: [0.58, 0.60, 0.55, 0.62]  // En recuperación
-            };
-
-            pIds.forEach((pId, pIdx) => {
-                dimDefs.forEach(d => {
-                    const actId = `demo_act_${pId}_${d.key}`;
-                    acts.push({ id: actId, cursoId: c1Id, parcialId: pId, dimensionKey: d.key, nombre: d.nombre, puntajeMax: d.max, fecha: '2026-10-15' });
-                    demoStudents.forEach(s => {
-                        const factor = scoreProfiles[s.id][pIdx];
-                        const pts = Math.round(d.max * factor);
-                        califs.push({ id: `cal_${actId}_${s.id}`, actividadId: actId, estudianteId: s.id, cursoId: c1Id, puntajeObtenido: pts });
-                    });
-                });
-            });
-
-            // Actividades de recuperación para demo_s5 (aprobada con 70%) y demo_s6
-            acts.push({ id: 'demo_rec_guia', cursoId: c1Id, parcialId: 'recuperacion', dimensionKey: 'aula', nombre: 'Guía de Reforzamiento', puntajeMax: 40, fecha: '2026-11-15' });
-            acts.push({ id: 'demo_rec_exam', cursoId: c1Id, parcialId: 'recuperacion', dimensionKey: 'examenes', nombre: 'Examen de Recuperación', puntajeMax: 60, fecha: '2026-11-15' });
-            califs.push({ id: 'cal_rec_1', actividadId: 'demo_rec_guia', estudianteId: 'demo_s5', cursoId: c1Id, puntajeObtenido: 40 });
-            califs.push({ id: 'cal_rec_2', actividadId: 'demo_rec_exam', estudianteId: 'demo_s5', cursoId: c1Id, puntajeObtenido: 60 });
-
-            Store.data.actividades = acts;
-            Store.data.calificaciones = califs;
-
-            const today = new Date().toISOString().split('T')[0];
-            Store.data.asistencia = demoStudents.map((s, idx) => ({
-                id: 'demo_asis_' + s.id,
-                cursoId: c1Id,
-                estudianteId: s.id,
-                fecha: today,
-                estado: idx === 5 ? 'T' : 'P'
-            }));
-
-            if (typeof Store.save === 'function') Store.save();
-            try { localStorage.setItem('aula360_onboarding_completed', 'true'); } catch (_) {}
-            if (global.UI && typeof UI.updateHeader === 'function') UI.updateHeader();
-            if (global.UI && typeof UI.renderSidebar === 'function') UI.renderSidebar();
-            if (global.Router && typeof Router.navigate === 'function') {
-                Router.navigate(Router.current || 'panel');
             }
+
+            // Ejecutar compuerta de inicio en cuanto la primera ruta termine de pintar (sin espera fija de 1.65s)
+            let gateChecked = false;
+            const runGate = () => {
+                if (gateChecked) return;
+                gateChecked = true;
+                this.checkStartupGate();
+            };
+            global.addEventListener('a360:ready', () => setTimeout(runGate, 40), { once: true });
+            setTimeout(runGate, 900);
         },
 
         checkStartupGate() {
-            if (this._isDemoMode()) {
-                this._seedDemoDataIfEmpty();
-                return;
-            }
             if (!this.CONFIG.requireAuthOnFreshInstall) return;
             const u = this.getCurrentUser();
             const hasCourses = Boolean(global.Store && Store.data && Array.isArray(Store.data.cursos) && Store.data.cursos.length > 0);
@@ -513,6 +395,60 @@
         },
 
         async loginWithGoogle() {
+            const isNative = Boolean(global.Capacitor && typeof global.Capacitor.isNativePlatform === 'function' && global.Capacitor.isNativePlatform());
+            const nativePlugin = global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.FirebaseAuthentication;
+
+            if (isNative && nativePlugin && typeof nativePlugin.signInWithGoogle === 'function') {
+                try {
+                    const result = await nativePlugin.signInWithGoogle();
+                    const nativeUser = result && result.user;
+                    const idToken = result && result.credential && result.credential.idToken;
+
+                    // Sincronizar también la sesión con Firebase JS SDK (para Firestore)
+                    if (idToken && this._state.firebaseReady && global.firebase && global.firebase.auth) {
+                        try {
+                            const fbCred = global.firebase.auth.GoogleAuthProvider.credential(idToken);
+                            await global.firebase.auth().signInWithCredential(fbCred);
+                        } catch (syncErr) {
+                            console.warn('[AuthService] Aviso sincronizando credencial Google con Firebase Web:', syncErr);
+                        }
+                    }
+
+                    const fbUser = (global.firebase && global.firebase.auth && global.firebase.auth().currentUser) || null;
+                    const uid = (fbUser && fbUser.uid) || (nativeUser && nativeUser.uid) || ('google_' + Date.now());
+                    const email = (fbUser && fbUser.email) || (nativeUser && nativeUser.email) || '';
+                    const name = (fbUser && fbUser.displayName) || (nativeUser && nativeUser.displayName) || 'Docente';
+
+                    if (!email && !nativeUser && !fbUser) {
+                        return { ok: false, error: 'No se pudo obtener la cuenta de Google. Intenta nuevamente.' };
+                    }
+
+                    const userObj = {
+                        uid,
+                        name,
+                        email,
+                        emailVerified: true,
+                        provider: 'google.com',
+                        plan: 'trial',
+                        trialStartedAt: new Date().toISOString(),
+                        trialEndsAt: this._addDaysIso(this.CONFIG.trialDays),
+                        onboardingCompleted: localStorage.getItem('aula360_onboarding_completed') === 'true'
+                    };
+                    this._saveSession(userObj);
+                    this._notifyLeadRegistration(userObj);
+                    return { ok: true, needsVerification: false, user: userObj };
+                } catch (err) {
+                    const msg = String((err && (err.message || err.code)) || '');
+                    if (/cancel/i.test(msg) || /12501/.test(msg)) {
+                        return { ok: false, error: 'Inicio de sesión con Google cancelado.' };
+                    }
+                    if (/10:|DEVELOPER_ERROR|12500|default_web_client_id|google-services/i.test(msg)) {
+                        return { ok: false, error: 'Falta registrar la huella SHA-1 o el archivo google-services.json en Firebase Console para esta APK.' };
+                    }
+                    return { ok: false, error: this._mapFirebaseError(err) };
+                }
+            }
+
             if (global.location && global.location.protocol === 'file:') {
                 return {
                     ok: false,
@@ -625,6 +561,68 @@
             this.openAuthModal('login');
         },
 
+        async deleteAccount() {
+            const u = this.getCurrentUser();
+            if (!u) {
+                if (global.UI && UI.toast) UI.toast('No hay una cuenta activa para eliminar.', 'info');
+                return { ok: false };
+            }
+
+            let confirmed = false;
+            if (global.Swal && typeof global.Swal.fire === 'function') {
+                const res = await global.Swal.fire({
+                    icon: 'warning',
+                    title: '¿Eliminar tu cuenta?',
+                    html: 'Esta acción eliminará permanentemente tu cuenta de <b>Aula 360 HN</b> y desvinculará tu sesión en este dispositivo. No se puede deshacer.',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, eliminar mi cuenta',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#dc2626',
+                    reverseButtons: true
+                });
+                confirmed = Boolean(res && res.isConfirmed);
+            } else {
+                confirmed = global.confirm('¿Eliminar permanentemente tu cuenta de Aula 360 HN? Esta acción no se puede deshacer.');
+            }
+            if (!confirmed) return { ok: false, cancelled: true };
+
+            if (this._state.firebaseReady && global.firebase && global.firebase.auth) {
+                const fbUser = global.firebase.auth().currentUser;
+                if (fbUser) {
+                    try {
+                        if (global.firebase.firestore) {
+                            await global.firebase.firestore().collection('users').doc(fbUser.uid).delete().catch(() => {});
+                        }
+                        await fbUser.delete();
+                    } catch (err) {
+                        const code = (err && err.code) || '';
+                        if (code === 'auth/requires-recent-login') {
+                            const msg = 'Por seguridad, cierra sesión e inicia sesión nuevamente antes de eliminar tu cuenta.';
+                            if (global.UI && UI.toast) UI.toast(msg, 'warning');
+                            return { ok: false, error: msg };
+                        }
+                        const msg = this._mapFirebaseError(err);
+                        if (global.UI && UI.toast) UI.toast(msg, 'error');
+                        return { ok: false, error: msg };
+                    }
+                }
+            }
+
+            try {
+                const emailLower = (u.email || '').trim().toLowerCase();
+                const remaining = this._getLocalAccounts().filter(a => a.uid !== u.uid && (a.email || '').trim().toLowerCase() !== emailLower);
+                this._saveLocalAccounts(remaining);
+            } catch (_) {}
+
+            this._saveSession(null);
+            if (global.UI && typeof UI.closeModal === 'function') UI.closeModal();
+            if (global.UI && UI.toast) UI.toast('Tu cuenta fue eliminada permanentemente.', 'success');
+            if (global.Router && typeof global.Router.navigate === 'function') {
+                global.Router.navigate('home');
+            }
+            return { ok: true };
+        },
+
         _notifyLeadRegistration(payload) {
             const url = (this.CONFIG.leadWebhookUrl || '').trim();
             if (!url) return;
@@ -680,7 +678,9 @@
                 'auth/wrong-password': 'Contraseña incorrecta.',
                 'auth/invalid-credential': 'Correo o contraseña incorrectos.',
                 'auth/network-request-failed': 'Sin conexión a internet. Verifica tu red.',
-                'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos.'
+                'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos.',
+                'auth/operation-not-allowed': 'El proveedor de Google no está habilitado en Firebase Console.',
+                'auth/operation-not-supported-in-this-environment': 'Esta operación requiere el inicio de sesión nativo de Google en Android.'
             };
             return map[code] || (err && err.message) || 'Error de autenticación.';
         },
@@ -713,6 +713,20 @@
             box.style.color = isError ? '#b91c1c' : '#047857';
             box.style.borderColor = isError ? '#fecaca' : '#a7f3d0';
             box.textContent = msg;
+        },
+
+        _togglePwdVisibility(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            if (btn) {
+                btn.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                btn.setAttribute('title', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                btn.innerHTML = show
+                    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+                    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+            }
         },
 
         _updatePasswordChecklist(val) {
@@ -847,8 +861,9 @@
             } else if (mode === 'login') {
                 bodyHtml = `
                     <form onsubmit="AuthService.handleLoginSubmit(event)" style="display:flex; flex-direction:column; gap:12px;">
-                        <button type="button" onclick="AuthService.handleGoogleClick()" style="width:100%; height:44px; border-radius:12px; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer;">
-                            <i data-lucide="chrome" style="width:18px; height:18px; color:#2563eb;"></i> Continuar con Google
+                        <button type="button" onclick="AuthService.handleGoogleClick()" style="width:100%; height:44px; border-radius:12px; border:1.5px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28a7.21 7.21 0 0 1 0-4.56V6.62H1.26a12 12 0 0 0 0 10.76l4.01-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                            <span>Continuar con Google</span>
                         </button>
                         <div style="display:flex; align-items:center; gap:10px; color:#94a3b8; font-size:11.5px; font-weight:700;">
                             <span style="flex:1; height:1px; background:#e2e8f0;"></span> o con tu correo <span style="flex:1; height:1px; background:#e2e8f0;"></span>
@@ -860,7 +875,12 @@
                         </div>
                         <div>
                             <label style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Contraseña</label>
-                            <input id="auth-login-pwd" type="password" required placeholder="••••••••" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                            <div style="position:relative;">
+                                <input id="auth-login-pwd" type="password" required placeholder="••••••••" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 42px 0 12px; font-size:14px; box-sizing:border-box;">
+                                <button type="button" aria-label="Mostrar contraseña" title="Mostrar contraseña" onclick="AuthService._togglePwdVisibility('auth-login-pwd', this)" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); width:34px; height:34px; border:none; background:transparent; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
                         </div>
                         <button type="submit" style="width:100%; height:46px; border-radius:12px; border:none; background:#047857; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer;">
                             Iniciar sesión
@@ -873,8 +893,9 @@
             } else {
                 bodyHtml = `
                     <form onsubmit="AuthService.handleRegisterSubmit(event)" style="display:flex; flex-direction:column; gap:11px;">
-                        <button type="button" onclick="AuthService.handleGoogleClick()" style="width:100%; height:44px; border-radius:12px; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer;">
-                            <i data-lucide="chrome" style="width:18px; height:18px; color:#2563eb;"></i> Continuar con Google
+                        <button type="button" onclick="AuthService.handleGoogleClick()" style="width:100%; height:44px; border-radius:12px; border:1.5px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28a7.21 7.21 0 0 1 0-4.56V6.62H1.26a12 12 0 0 0 0 10.76l4.01-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                            <span>Continuar con Google</span>
                         </button>
                         <div style="display:flex; align-items:center; gap:10px; color:#94a3b8; font-size:11.5px; font-weight:700;">
                             <span style="flex:1; height:1px; background:#e2e8f0;"></span> o regístrate con tu correo <span style="flex:1; height:1px; background:#e2e8f0;"></span>
@@ -900,7 +921,12 @@
                         </div>
                         <div>
                             <label style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Contraseña</label>
-                            <input id="auth-reg-pwd" type="password" required oninput="AuthService._updatePasswordChecklist(this.value)" placeholder="Mínimo 8 caracteres" style="width:100%; height:40px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                            <div style="position:relative;">
+                                <input id="auth-reg-pwd" type="password" required oninput="AuthService._updatePasswordChecklist(this.value)" placeholder="Mínimo 8 caracteres" style="width:100%; height:40px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 42px 0 12px; font-size:14px; box-sizing:border-box;">
+                                <button type="button" aria-label="Mostrar contraseña" title="Mostrar contraseña" onclick="AuthService._togglePwdVisibility('auth-reg-pwd', this)" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); width:34px; height:34px; border:none; background:transparent; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; margin-top:6px; font-size:11.5px; color:#64748b; font-weight:600;">
                                 <span id="pwd-req-len"><span class="a360-pwd-dot">•</span> Mínimo 8 caracteres</span>
                                 <span id="pwd-req-upper"><span class="a360-pwd-dot">•</span> Una mayúscula</span>
@@ -908,10 +934,15 @@
                                 <span id="pwd-req-num"><span class="a360-pwd-dot">•</span> Un número</span>
                             </div>
                         </div>
-                        <label style="display:flex; align-items:flex-start; gap:8px; font-size:12px; color:#475569; cursor:pointer; line-height:1.4;">
-                            <input id="auth-terms" type="checkbox" style="margin-top:2px; width:16px; height:16px;">
-                            <span>Acepto los términos de uso de <strong>Aula 360 HN</strong> y la creación de mi prueba gratuita de ${this.CONFIG.trialDays} días.</span>
+                        <label style="display:flex; align-items:flex-start; gap:8px; font-size:12px; color:#475569; cursor:pointer; line-height:1.45;">
+                            <input id="auth-terms" type="checkbox" style="margin-top:2px; width:16px; height:16px; flex-shrink:0;">
+                            <span>
+                                Acepto los <button type="button" onclick="event.preventDefault(); event.stopPropagation(); AuthService.openLegalModal('terminos');" style="background:none; border:none; padding:0; color:#047857; font-weight:800; text-decoration:underline; cursor:pointer; font-size:12px;">Términos de Servicio</button> (incluyendo arbitraje), la <button type="button" onclick="event.preventDefault(); event.stopPropagation(); AuthService.openLegalModal('privacidad');" style="background:none; border:none; padding:0; color:#047857; font-weight:800; text-decoration:underline; cursor:pointer; font-size:12px;">Política de Privacidad</button>, el <button type="button" onclick="event.preventDefault(); event.stopPropagation(); AuthService.openLegalModal('ia');" style="background:none; border:none; padding:0; color:#047857; font-weight:800; text-decoration:underline; cursor:pointer; font-size:12px;">Aviso de Uso de IA</button> y la política <button type="button" onclick="event.preventDefault(); event.stopPropagation(); AuthService.openLegalModal('dmca');" style="background:none; border:none; padding:0; color:#047857; font-weight:800; text-decoration:underline; cursor:pointer; font-size:12px;">DMCA</button> para mi prueba gratuita de ${this.CONFIG.trialDays} días.
+                            </span>
                         </label>
+                        <div style="font-size:11px; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:7px 10px; line-height:1.35;">
+                            ℹ️ Esta aplicación utiliza <strong>Inteligencia Artificial</strong> (reglas locales de redacción y Google Gemini opcional con tu clave API).
+                        </div>
                         <button type="submit" style="width:100%; height:46px; border-radius:12px; border:none; background:#047857; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer;">
                             Crear mi cuenta gratis
                         </button>
@@ -926,8 +957,8 @@
                 <div style="max-width:440px; margin:0 auto; padding:4px 2px;">
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
                         <div style="display:flex; align-items:center; gap:10px;">
-                            <div style="width:36px; height:36px; border-radius:10px; background:#047857; color:#ffffff; display:grid; place-items:center; font-weight:900;">
-                                <i data-lucide="shield-check" style="width:18px; height:18px;"></i>
+                            <div style="width:38px; height:38px; border-radius:11px; background:#ffffff; border:1px solid #e2e8f0; padding:3px; box-sizing:border-box; display:grid; place-items:center; box-shadow:0 2px 6px rgba(15,23,42,0.06);">
+                                <img src="logo-192.png" alt="Aula 360 HN" style="width:100%; height:100%; object-fit:contain; border-radius:8px; display:block;">
                             </div>
                             <div>
                                 <div style="font-size:15px; font-weight:900; color:#0f172a;">Aula 360 HN</div>
@@ -937,14 +968,19 @@
                         ${this._state.locked ? '' : '<button type="button" onclick="UI.closeModal()" style="width:32px; height:32px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-weight:800; cursor:pointer;">✕</button>'}
                     </div>
                     ${bodyHtml}
-                    <div style="margin-top:14px; padding-top:10px; border-top:1px solid #e2e8f0; text-align:center; font-size:11px; color:#64748b;">
-                        Soporte y activación de licencias: <strong>${this.CONFIG.supportEmail}</strong>
+                    <div style="margin-top:14px; padding-top:10px; border-top:1px solid #e2e8f0; text-align:center; font-size:11px; color:#64748b; display:flex; flex-direction:column; gap:5px;">
+                        <div>Soporte y activación de licencias: <strong>${this.CONFIG.supportEmail}</strong></div>
+                        <div>
+                            <button type="button" onclick="AuthService.openLegalModal('terminos')" style="background:none; border:none; padding:0; color:#047857; font-weight:700; cursor:pointer; font-size:11px; text-decoration:underline;">
+                                Términos • Privacidad • Uso de IA • DMCA
+                            </button>
+                        </div>
                     </div>
                 </div>
             `;
 
             if (global.UI && UI.modal) {
-                UI.modal('', html);
+                UI.modal('', html, '', { dialog: true });
                 if (this._state.locked) {
                     const overlay = document.getElementById('modal-overlay');
                     if (overlay) {
@@ -974,6 +1010,118 @@
             } else {
                 console.log(`[AuthService ${type}]`, msg);
             }
+        },
+
+        openLegalModal(initialTab = 'terminos') {
+            const existing = document.getElementById('a360-legal-overlay');
+            if (existing) existing.remove();
+
+            const email = this.CONFIG.supportEmail || 'aula360.hn@gmail.com';
+            const wa = this.CONFIG.supportWhatsapp || '50433398700';
+
+            const tabs = [
+                { id: 'terminos', label: 'Términos y Arbitraje' },
+                { id: 'privacidad', label: 'Privacidad y Tiendas' },
+                { id: 'ia', label: 'Uso de IA' },
+                { id: 'dmca', label: 'DMCA / Copyright' }
+            ];
+
+            const sections = {
+                terminos: `
+                    <h4 style="margin:0 0 8px; font-size:14px; font-weight:900; color:#0f172a;">Términos de Servicio de Aula 360 HN</h4>
+                    <p style="margin:0 0 8px;">Al crear una cuenta o utilizar <strong>Aula 360 HN</strong> (operada por WIPIN), el usuario acepta estos Términos de Servicio:</p>
+                    <ul style="margin:0 0 10px; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+                        <li><strong>Independencia institucional:</strong> Aula 360 HN es una herramienta privada e independiente de apoyo docente; <strong>no es una aplicación oficial ni está afiliada a la Secretaría de Educación de Honduras</strong> ni a sus plataformas (SACE / SART).</li>
+                        <li><strong>Licencia de uso:</strong> Se otorga una licencia personal, intransferible y no exclusiva para gestión académica docente.</li>
+                        <li><strong>Contenido subido por el usuario:</strong> El docente es único responsable de las imágenes, videos, audios y documentos PDF que importe, almacene o comparta dentro de la aplicación, garantizando que cuenta con los derechos o permisos educativos correspondientes.</li>
+                        <li><strong>Disponibilidad y respaldos:</strong> Aunque la app opera offline mediante IndexedDB, el usuario es responsable de realizar respaldos periódicos (exportación local o Google Drive/Sheets).</li>
+                        <li><strong>Cláusula de Arbitraje y Resolución de Disputas:</strong> Cualquier controversia derivada del uso de la aplicación o sus licencias se resolverá primero mediante trato directo escribiendo a <strong>${email}</strong>. De no alcanzarse un acuerdo en 30 días, las partes acuerdan someter la disputa a <strong>arbitraje vinculante</strong> de derecho privado conforme a la legislación vigente de la República de Honduras, renunciando a demandas colectivas en la medida permitida por la ley.</li>
+                    </ul>
+                `,
+                privacidad: `
+                    <h4 style="margin:0 0 8px; font-size:14px; font-weight:900; color:#0f172a;">Política de Privacidad y Etiqueta para Tiendas (Google Play / Apple App Store)</h4>
+                    <p style="margin:0 0 8px;">Aula 360 HN sigue una arquitectura <strong>offline-first</strong> centrada en la privacidad del docente y sus estudiantes:</p>
+                    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:10px;">
+                        <div style="font-weight:800; color:#047857; margin-bottom:6px;">Resumen para Google Play Data Safety y Apple App Privacy:</div>
+                        <ul style="margin:0; padding-left:16px; display:flex; flex-direction:column; gap:5px;">
+                            <li><strong>Datos vinculados a la cuenta (Firebase Auth):</strong> Nombre y correo electrónico únicamente para autenticación, recuperación y gestión de licencia.</li>
+                            <li><strong>Datos académicos y multimedia (Locales):</strong> Matrícula, notas, asistencia, conducta y archivos (imágenes, audio, video, PDF) se guardan <strong>localmente en el dispositivo (IndexedDB)</strong>. No vendemos ni compartimos estos datos con terceros ni redes publicitarias.</li>
+                            <li><strong>Sincronización opcional:</strong> Solo si el usuario lo activa, los respaldos se envían a su propio Google Drive / Google Sheets.</li>
+                            <li><strong>Permisos nativos (Android / iOS):</strong> Cámara y almacenamiento se solicitan únicamente cuando el usuario elige capturar fotos, adjuntar recursos o exportar respaldos.</li>
+                            <li><strong>Eliminación de datos y cuenta:</strong> Puedes eliminar tu cuenta permanentemente desde <b>Mi Cuenta → Eliminar mi cuenta</b> o borrar los datos locales desde la app (también vía <strong>${email}</strong>).</li>
+                        </ul>
+                    </div>
+                `,
+                ia: `
+                    <h4 style="margin:0 0 8px; font-size:14px; font-weight:900; color:#0f172a;">Declaración Explícita de Uso de Inteligencia Artificial</h4>
+                    <p style="margin:0 0 8px;">En cumplimiento de transparencia tecnológica, informamos que <strong>Aula 360 HN</strong> integra dos mecanismos de asistencia inteligente:</p>
+                    <ul style="margin:0 0 10px; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+                        <li><strong>1. Motor local offline de observaciones pedagógicas:</strong> Analiza registros locales de asistencia y alertas SART dentro del propio dispositivo para redactar borradores de observaciones, sin enviar datos a servidores externos.</li>
+                        <li><strong>2. Google Gemini API (Opcional en Librería Digital):</strong> Cuando el usuario configura su propia API Key de Google Gemini y solicita analizar recortes o generar material, el fragmento consultado se envía directamente a los servidores de Google Gemini API bajo los términos del proveedor.</li>
+                        <li><strong>Supervisión humana obligatoria:</strong> Todo contenido generado o sugerido por IA es de apoyo orientativo; el docente debe revisarlo y validarlo antes de incluirlo en actas, reportes o evaluaciones oficiales.</li>
+                    </ul>
+                `,
+                dmca: `
+                    <h4 style="margin:0 0 8px; font-size:14px; font-weight:900; color:#0f172a;">Política de Derechos de Autor y Agente DMCA</h4>
+                    <p style="margin:0 0 8px;">Aula 360 HN respeta la propiedad intelectual de autores y editoriales (17 U.S.C. § 512 / DMCA). Los archivos de imagen, video, audio y PDF cargados por el usuario son de su exclusiva responsabilidad.</p>
+                    <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px; margin-bottom:8px;">
+                        <div style="font-weight:800; color:#92400e; margin-bottom:4px;">Agente Designado de Copyright / DMCA:</div>
+                        <div><strong>Responsable:</strong> Departamento Legal / Copyright — Aula 360 HN (WIPIN)</div>
+                        <div><strong>Correo oficial DMCA:</strong> ${email}</div>
+                        <div><strong>Contacto WhatsApp:</strong> +${wa}</div>
+                    </div>
+                    <p style="margin:0;">Para reportar una presunta infracción, envía un correo a <strong>${email}</strong> con: (1) identificación de la obra protegida, (2) descripción exacta del material cuestionado, (3) tus datos de contacto y (4) declaración de buena fe bajo protesta de decir verdad. El contenido reportado válidamente será retirado o bloqueado conforme a la ley.</p>
+                `
+            };
+
+            const overlay = document.createElement('div');
+            overlay.id = 'a360-legal-overlay';
+            overlay.style.cssText = 'position:fixed; inset:0; z-index:100020; background:rgba(15,23,42,0.68); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:12px; box-sizing:border-box;';
+
+            const activeTab = sections[initialTab] ? initialTab : 'terminos';
+            overlay.innerHTML = `
+                <div style="background:#ffffff; width:100%; max-width:520px; max-height:88vh; border-radius:18px; box-shadow:0 20px 50px rgba(15,23,42,0.3); display:flex; flex-direction:column; overflow:hidden; font-family:'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;">
+                    <div style="padding:14px 16px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:10px; background:#f8fafc;">
+                        <div>
+                            <div style="font-size:15px; font-weight:900; color:#0f172a;">Centro Legal, Privacidad e IA</div>
+                            <div style="font-size:11px; color:#64748b; font-weight:600;">Aula 360 HN · Cumplimiento Web, Google Play & App Store</div>
+                        </div>
+                        <button type="button" id="a360-legal-close" aria-label="Cerrar" style="width:32px; height:32px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:800; cursor:pointer; flex-shrink:0;">✕</button>
+                    </div>
+                    <div id="a360-legal-tabs" style="display:flex; gap:6px; padding:10px 14px; border-bottom:1px solid #e2e8f0; overflow-x:auto; background:#ffffff; flex-shrink:0;">
+                        ${tabs.map(t => `
+                            <button type="button" data-legal-tab="${t.id}" style="padding:6px 10px; border-radius:9px; border:1px solid ${t.id === activeTab ? '#047857' : '#cbd5e1'}; background:${t.id === activeTab ? '#047857' : '#f8fafc'}; color:${t.id === activeTab ? '#ffffff' : '#334155'}; font-size:11.5px; font-weight:800; white-space:nowrap; cursor:pointer;">
+                                ${t.label}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="a360-legal-body" style="padding:14px 16px; overflow-y:auto; font-size:12.5px; color:#334155; line-height:1.5;">
+                        ${sections[activeTab]}
+                    </div>
+                    <div style="padding:10px 16px; border-top:1px solid #e2e8f0; background:#f8fafc; display:flex; justify-content:flex-end;">
+                        <button type="button" id="a360-legal-ok" style="padding:8px 18px; border-radius:10px; border:none; background:#047857; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">Entendido</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(overlay);
+            const close = () => overlay.remove();
+            overlay.querySelector('#a360-legal-close').onclick = close;
+            overlay.querySelector('#a360-legal-ok').onclick = close;
+            overlay.onclick = (ev) => { if (ev.target === overlay) close(); };
+
+            overlay.querySelectorAll('[data-legal-tab]').forEach(btn => {
+                btn.onclick = () => {
+                    const id = btn.getAttribute('data-legal-tab');
+                    overlay.querySelector('#a360-legal-body').innerHTML = sections[id] || '';
+                    overlay.querySelectorAll('[data-legal-tab]').forEach(b => {
+                        const isAct = b.getAttribute('data-legal-tab') === id;
+                        b.style.background = isAct ? '#047857' : '#f8fafc';
+                        b.style.color = isAct ? '#ffffff' : '#334155';
+                        b.style.borderColor = isAct ? '#047857' : '#cbd5e1';
+                    });
+                };
+            });
         },
 
         openAccountOrLicense() {
@@ -1074,7 +1222,7 @@
 
             const badgeBg = lic.isPro ? '#ecfdf5' : (lic.isTrialActive ? '#eff6ff' : '#fef2f2');
             const badgeBorder = lic.isPro ? '#6ee7b7' : (lic.isTrialActive ? '#bfdbfe' : '#fecaca');
-            const badgeColor = lic.isPro ? '#047857' : (lic.isTrialActive ? '#1d4ed8' : '#b91c1c');
+            const badgeColor = lic.isPro ? '#047857' : (lic.isTrialActive ? '#008ca8' : '#b91c1c');
 
             const features = [
                 'Cursos y secciones ilimitados para todas tus asignaturas',
@@ -1126,9 +1274,14 @@
                                     <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${this._escapeHtml(u.uid)}'); UI && UI.toast && UI.toast('ID copiado', 'success');" style="border:none; background:none; color:#047857; font-weight:800; font-size:12px; cursor:pointer; padding:0;">Copiar ID</button>` : ''}
                                 </div>
                             </div>
-                            <button type="button" onclick="AuthService.logout().then(() => { Router && Router.navigate && Router.navigate('plan-pro'); })" style="padding:8px 14px; border-radius:10px; border:1px solid #fecaca; background:#fef2f2; color:#b91c1c; font-size:12.5px; font-weight:800; cursor:pointer;">
-                                Cerrar sesión
-                            </button>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" onclick="AuthService.logout()" style="padding:8px 14px; border-radius:10px; border:1px solid #fecaca; background:#fef2f2; color:#b91c1c; font-size:12.5px; font-weight:800; cursor:pointer;">
+                                    Cerrar sesión
+                                </button>
+                                <button type="button" onclick="AuthService.deleteAccount()" style="padding:8px 14px; border-radius:10px; border:1px solid #fca5a5; background:#ffffff; color:#991b1b; font-size:12.5px; font-weight:800; cursor:pointer;">
+                                    Eliminar mi cuenta
+                                </button>
+                            </div>
                         ` : `
                             <div>
                                 <div style="font-size:14px; font-weight:800; color:#0f172a;">Aún no has iniciado sesión en este dispositivo</div>
@@ -1219,7 +1372,7 @@
 
             const badgeBg = lic.isPro ? '#ecfdf5' : (lic.isTrialActive ? '#eff6ff' : '#fef2f2');
             const badgeBorder = lic.isPro ? '#6ee7b7' : (lic.isTrialActive ? '#bfdbfe' : '#fecaca');
-            const badgeColor = lic.isPro ? '#047857' : (lic.isTrialActive ? '#1d4ed8' : '#b91c1c');
+            const badgeColor = lic.isPro ? '#047857' : (lic.isTrialActive ? '#008ca8' : '#b91c1c');
             const limitCoursesText = lic.isPro ? `${cursos.length} / Ilimitados` : `${cursos.length} / ${lic.maxCourses}`;
             const limitCentersText = lic.isPro ? `${centersCount} / Ilimitados` : `${centersCount} / ${lic.maxCenters}`;
             const exportText = lic.canExportClean ? 'Oficial sin marca de agua' : 'Con marca de prueba';
@@ -1285,15 +1438,22 @@
                         <button type="button" onclick="AuthService.refreshLicenseFromCloud()" style="width:100%; height:44px; border-radius:12px; border:none; background:#047857; color:#ffffff; font-size:13.5px; font-weight:800; cursor:pointer;">
                             Verificar activación en la nube
                         </button>
-                        <button type="button" onclick="AuthService.logout().then(() => { UI && UI.closeModal && UI.closeModal(); })" style="width:100%; height:42px; border-radius:12px; border:1px solid #fecaca; background:#fef2f2; color:#b91c1c; font-size:13px; font-weight:800; cursor:pointer;">
+                        <button type="button" onclick="AuthService.openLegalModal('terminos')" style="width:100%; height:42px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:12.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                            <i data-lucide="scale" style="width:15px; height:15px; color:#047857;"></i>
+                            <span>Términos, Privacidad, IA y DMCA</span>
+                        </button>
+                        <button type="button" onclick="AuthService.logout()" style="width:100%; height:42px; border-radius:12px; border:1px solid #fecaca; background:#fef2f2; color:#b91c1c; font-size:13px; font-weight:800; cursor:pointer;">
                             Cerrar sesión
+                        </button>
+                        <button type="button" onclick="AuthService.deleteAccount()" style="width:100%; height:40px; border-radius:12px; border:1px solid #fca5a5; background:#ffffff; color:#991b1b; font-size:12.5px; font-weight:800; cursor:pointer;">
+                            Eliminar mi cuenta permanentemente
                         </button>
                     </div>
                 </div>
             `;
 
             if (global.UI && UI.modal) {
-                UI.modal('', html);
+                UI.modal('', html, '', { dialog: true });
                 if (global.lucide) setTimeout(() => global.lucide.createIcons(), 30);
             }
         },
@@ -1370,16 +1530,16 @@
             ];
 
             return `
-                <div class="fade-in" style="width:100%; max-width:100%; margin:0; padding:8px 4px 28px; box-sizing:border-box; display:flex; flex-direction:column; gap:18px;">
-                    <div style="width:100%; box-sizing:border-box; background:linear-gradient(135deg, #064e3b 0%, #047857 55%, #0d9488 100%); color:#ffffff; border-radius:20px; padding:24px 22px; box-shadow:0 12px 30px rgba(4,120,87,0.2);">
+                <div class="fade-in" style="max-width:920px; margin:0 auto; padding:8px 4px 28px; display:flex; flex-direction:column; gap:18px;">
+                    <div style="background:linear-gradient(135deg, #064e3b 0%, #047857 55%, #0d9488 100%); color:#ffffff; border-radius:20px; padding:24px 22px; box-shadow:0 12px 30px rgba(4,120,87,0.2);">
                         <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#a7f3d0;">Comunidad Docente</div>
                         <h2 style="margin:4px 0 6px; font-size:22px; font-weight:900; color:#ffffff; line-height:1.2;">Conecta con Aula 360 HN</h2>
-                        <p style="margin:0; font-size:13.5px; line-height:1.55; color:#ecfdf5;">
+                        <p style="margin:0; font-size:13.5px; line-height:1.55; color:#ecfdf5; max-width:680px;">
                             Ahorra tiempo en tu labor docente. Síguenos en nuestras redes oficiales para ver tutoriales, actualizaciones y novedades pensadas para maestros por un maestro.
                         </p>
                     </div>
 
-                    <div style="width:100%; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:14px;">
                         ${cards.map(c => {
                             const hasUrl = Boolean(c.url);
                             return `

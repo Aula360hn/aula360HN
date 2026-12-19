@@ -472,6 +472,7 @@ var AppGreeting = window.AppGreeting = {
         try {
             sessionStorage.removeItem('aula360_dismissed_slot');
             sessionStorage.removeItem('aula360_greeting_closed');
+            localStorage.setItem('a360_first_install_tour_seen', '1');
         } catch(e){}
         const el = document.getElementById('app-greeting-modal-backdrop');
         if (el) {
@@ -492,7 +493,9 @@ var AppGreeting = window.AppGreeting = {
     },
 
     showGreetingModal(force = false) {
-        if (!force && (typeof Store === 'undefined' || Store.data?.configPreferencias?.saludoOrientacionHoraria !== true)) {
+        let disabledByPref = false;
+        try { disabledByPref = localStorage.getItem('a360_greeting_disabled') === '1'; } catch (_) {}
+        if (!force && (disabledByPref || typeof Store === 'undefined' || Store.data?.configPreferencias?.saludoOrientacionHoraria !== true)) {
             return;
         }
         const data = this.getGreetingData();
@@ -515,6 +518,14 @@ var AppGreeting = window.AppGreeting = {
         const cId = data.cursoId || (effectiveCourse ? effectiveCourse.id : '');
         const hasCourse = !!data.cursoId;
         const nombreCurso = effectiveCourse ? (effectiveCourse.asignatura || effectiveCourse.nombre || 'Curso') : 'Curso';
+        const isLandingTour = (typeof window !== 'undefined') && (
+            Boolean(window.__a360LandingTourActive) ||
+            /[?&]tour=landing\b/i.test(window.location.search || '') ||
+            /tour=landing\b/i.test(window.location.hash || '')
+        );
+        const greetingBodyMsg = isLandingTour
+            ? '<strong>¡Bienvenido al Simulador Demo!</strong> Estás viendo la aplicación real con datos de ejemplo. Desde aquí puedes recorrer <b>Asistencia, Conducta, Cuadro Controlador SACE, Reportes, Jornalización, Planificación, Pizarra 360 y Evaluación HN</b>.'
+            : (data.mensajeAsistente || data.pregunta);
         const now = new Date();
         const horaStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -537,55 +548,55 @@ var AppGreeting = window.AppGreeting = {
             '</div>';
         } else {
             agendaHtml = '<div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:10px 14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
-                '<div style="font-size:11.5px; color:#64748B; display:flex; align-items:center; gap:7px;">' +
-                    '<span style="font-size:15px;">📅</span>' +
-                    '<span><b>Agenda al día:</b> Sin compromisos ni entregas pendientes registradas para hoy.</span>' +
+                '<div style="font-size:11px; color:#64748B; display:flex; align-items:center; gap:6px; min-width:0; flex:1;">' +
+                    '<i data-lucide="calendar" style="width:14px; height:14px; color:#059669; flex-shrink:0;"></i>' +
+                    '<span style="line-height:1.3;"><b>Agenda al día:</b> Sin pendientes hoy.</span>' +
                 '</div>' +
-                '<button type="button" onclick="AppGreeting.openAction(\'agenda\', \'' + cId + '\')" style="background:#ECFDF5; border:1px solid #A7F3D0; color:#059669; font-size:11px; font-weight:700; padding:5px 12px; border-radius:8px; cursor:pointer; transition:all 0.15s;">Abrir Agenda</button>' +
+                '<button type="button" onclick="AppGreeting.openAction(\'agenda\', \'' + cId + '\')" style="background:#ECFDF5; border:1px solid #A7F3D0; color:#059669; font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:all 0.15s;">Agenda</button>' +
             '</div>';
         }
 
         // 3 Acciones Más Comunes: Asistencia, Conducta y Cuadro Controlador (Siempre disponibles a 1 clic)
         const actionsGridHtml = 
-            '<div style="margin-bottom:12px;">' +
-                '<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">' +
-                    '<span style="font-size:10.5px; font-weight:800; color:#475569; letter-spacing:0.06em; text-transform:uppercase; display:flex; align-items:center; gap:6px;">' +
-                        '<span>⚡</span><span>Acciones Frecuentes del Aula</span>' +
+            '<div style="margin-bottom:8px;">' +
+                '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">' +
+                    '<span style="font-size:10px; font-weight:800; color:#475569; letter-spacing:0.05em; text-transform:uppercase; display:flex; align-items:center; gap:5px;">' +
+                        '<i data-lucide="zap" style="width:12px; height:12px; color:#059669;"></i><span>Acciones Frecuentes</span>' +
                     '</span>' +
-                    '<span style="font-size:10px; color:#059669; font-weight:700; background:#ECFDF5; padding:2px 9px; border-radius:10px; border:1px solid #A7F3D0;">Acceso directo 1 clic</span>' +
+                    '<span style="font-size:9.5px; color:#059669; font-weight:700; background:#ECFDF5; padding:2px 8px; border-radius:10px; border:1px solid #A7F3D0; white-space:nowrap;">1 clic</span>' +
                 '</div>' +
-                '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">' +
+                '<div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">' +
                     '<!-- 1. ASISTENCIA (Verde Esmeralda Fresco) -->' +
-                    '<div onclick="AppGreeting.openAction(\'asistencia\', \'' + cId + '\')" style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px; padding:12px 10px; cursor:pointer; transition:all 0.22s cubic-bezier(0.16,1,0.3,1); box-shadow:0 4px 14px -2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.02); display:flex; flex-direction:column; align-items:center; text-align:center; gap:7px;" onmouseover="this.style.borderColor=\'#A7F3D0\'; this.style.transform=\'translateY(-2px)\'; this.style.boxShadow=\'0 10px 22px -4px rgba(16,185,129,0.14)\';" onmouseout="this.style.borderColor=\'#E2E8F0\'; this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 14px -2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.02)\';">' +
-                        '<div style="width:38px; height:38px; border-radius:12px; background:#ECFDF5; border:1px solid #A7F3D0; color:#059669; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
-                            '<i data-lucide="user-check" style="width:19px; height:19px; stroke-width:2.2;"></i>' +
+                    '<div onclick="AppGreeting.openAction(\'asistencia\', \'' + cId + '\')" style="min-width:0; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:8px 6px; cursor:pointer; transition:all 0.22s cubic-bezier(0.16,1,0.3,1); box-shadow:0 2px 8px rgba(15,23,42,0.04); display:flex; flex-direction:column; align-items:center; text-align:center; gap:5px;" onmouseover="this.style.borderColor=\'#A7F3D0\';" onmouseout="this.style.borderColor=\'#E2E8F0\';">' +
+                        '<div style="width:32px; height:32px; border-radius:10px; background:#ECFDF5; border:1px solid #A7F3D0; color:#059669; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
+                            '<i data-lucide="user-check" style="width:16px; height:16px; stroke-width:2.2;"></i>' +
                         '</div>' +
                         '<div style="min-width:0; width:100%;">' +
-                            '<div style="font-size:12px; font-weight:800; color:#0F172A; line-height:1.2;">Asistencia</div>' +
-                            '<div style="font-size:9.5px; color:#64748B; font-weight:600; margin-top:2px;">Pase de lista</div>' +
+                            '<div style="font-size:11px; font-weight:800; color:#0F172A; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Asistencia</div>' +
+                            '<div style="font-size:9px; color:#64748B; font-weight:600; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pase de lista</div>' +
                         '</div>' +
                     '</div>' +
                     '<!-- 2. CONDUCTA (Rosa Discreto) -->' +
-                    '<div onclick="AppGreeting.openAction(\'conducta\', \'' + cId + '\')" style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px; padding:12px 10px; cursor:pointer; transition:all 0.22s cubic-bezier(0.16,1,0.3,1); box-shadow:0 4px 14px -2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.02); display:flex; flex-direction:column; align-items:center; text-align:center; gap:7px;" onmouseover="this.style.borderColor=\'#FBCFE8\'; this.style.transform=\'translateY(-2px)\'; this.style.boxShadow=\'0 10px 22px -4px rgba(236,72,153,0.14)\';" onmouseout="this.style.borderColor=\'#E2E8F0\'; this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 14px -2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.02)\';">' +
-                        '<div style="width:38px; height:38px; border-radius:12px; background:#FDF2F8; border:1px solid #FBCFE8; color:#DB2777; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
+                    '<div onclick="AppGreeting.openAction(\'conducta\', \'' + cId + '\')" style="min-width:0; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:8px 6px; cursor:pointer; transition:all 0.22s cubic-bezier(0.16,1,0.3,1); box-shadow:0 2px 8px rgba(15,23,42,0.04); display:flex; flex-direction:column; align-items:center; text-align:center; gap:5px;" onmouseover="this.style.borderColor=\'#FBCFE8\';" onmouseout="this.style.borderColor=\'#E2E8F0\';">' +
+                        '<div style="width:32px; height:32px; border-radius:10px; background:#FDF2F8; border:1px solid #FBCFE8; color:#DB2777; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
                             '<div style="display:flex; align-items:center; justify-content:center; gap:2px;">' +
-                                '<i data-lucide="star" style="width:13px; height:13px; fill:#EC4899; color:#EC4899; stroke-width:1.5;"></i>' +
-                                '<img src="mazo_juez.png" style="width:15px; height:15px; object-fit:contain;" onerror="this.style.display=\'none\'">' +
+                                '<i data-lucide="star" style="width:12px; height:12px; fill:#EC4899; color:#EC4899; stroke-width:1.5;"></i>' +
+                                '<img src="mazo_juez.png" style="width:13px; height:13px; object-fit:contain;" onerror="this.style.display=\'none\'">' +
                             '</div>' +
                         '</div>' +
                         '<div style="min-width:0; width:100%;">' +
-                            '<div style="font-size:12px; font-weight:800; color:#0F172A; line-height:1.2;">Conducta</div>' +
-                            '<div style="font-size:9.5px; color:#64748B; font-weight:600; margin-top:2px;">Méritos y faltas</div>' +
+                            '<div style="font-size:11px; font-weight:800; color:#0F172A; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Conducta</div>' +
+                            '<div style="font-size:9px; color:#64748B; font-weight:600; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Méritos y faltas</div>' +
                         '</div>' +
                     '</div>' +
                     '<!-- 3. CUADRO CONTROLADOR (Morado Discreto) -->' +
-                    '<div onclick="AppGreeting.openAction(\'cuadro\', \'' + cId + '\')" style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px; padding:12px 10px; cursor:pointer; transition:all 0.22s cubic-bezier(0.16,1,0.3,1); box-shadow:0 4px 14px -2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.02); display:flex; flex-direction:column; align-items:center; text-align:center; gap:7px;" onmouseover="this.style.borderColor=\'#DDD6FE\'; this.style.transform=\'translateY(-2px)\'; this.style.boxShadow=\'0 10px 22px -4px rgba(139,92,246,0.14)\';" onmouseout="this.style.borderColor=\'#E2E8F0\'; this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 14px -2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.02)\';">' +
-                        '<div style="width:38px; height:38px; border-radius:12px; background:#F5F3FF; border:1px solid #DDD6FE; color:#7C3AED; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
-                            '<i data-lucide="layout-grid" style="width:19px; height:19px; stroke-width:2.2;"></i>' +
+                    '<div onclick="AppGreeting.openAction(\'cuadro\', \'' + cId + '\')" style="min-width:0; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:8px 6px; cursor:pointer; transition:all 0.22s cubic-bezier(0.16,1,0.3,1); box-shadow:0 2px 8px rgba(15,23,42,0.04); display:flex; flex-direction:column; align-items:center; text-align:center; gap:5px;" onmouseover="this.style.borderColor=\'#DDD6FE\';" onmouseout="this.style.borderColor=\'#E2E8F0\';">' +
+                        '<div style="width:32px; height:32px; border-radius:10px; background:#F5F3FF; border:1px solid #DDD6FE; color:#7C3AED; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
+                            '<i data-lucide="layout-grid" style="width:16px; height:16px; stroke-width:2.2;"></i>' +
                         '</div>' +
                         '<div style="min-width:0; width:100%;">' +
-                            '<div style="font-size:12px; font-weight:800; color:#0F172A; line-height:1.2;">Cuadro Controlador</div>' +
-                            '<div style="font-size:9.5px; color:#64748B; font-weight:600; margin-top:2px;">Notas y actividades</div>' +
+                            '<div style="font-size:11px; font-weight:800; color:#0F172A; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cuadro</div>' +
+                            '<div style="font-size:9px; color:#64748B; font-weight:600; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Notas</div>' +
                         '</div>' +
                     '</div>' +
                 '</div>' +
@@ -593,57 +604,58 @@ var AppGreeting = window.AppGreeting = {
 
         const modalDiv = document.createElement('div');
         modalDiv.id = 'app-greeting-modal-backdrop';
-        modalDiv.style.cssText = 'position:fixed; inset:0; z-index:9999999; background:rgba(15, 23, 42, 0.45); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:16px; animation:fadeIn 0.25s ease;';
+        modalDiv.style.cssText = 'position:fixed; inset:0; z-index:9999999; background:rgba(15, 23, 42, 0.45); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:8px; animation:fadeIn 0.25s ease;';
         
-        modalDiv.innerHTML = '<div id="app-greeting-modal-card" style="background:#FFFFFF; border-radius:24px; box-shadow:0 28px 64px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px #E2E8F0; max-width:560px; width:100%; max-height:calc(100vh - 40px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(148,163,184,0.3) transparent; border:none; font-family:\'Inter\',system-ui,sans-serif; text-align:left; animation:premiumIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);">' +
+        modalDiv.innerHTML = '<div id="app-greeting-modal-card" style="background:#FFFFFF; border-radius:20px; box-shadow:0 28px 64px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px #E2E8F0; max-width:540px; width:100%; max-height:calc(100dvh - 16px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(148,163,184,0.3) transparent; border:none; font-family:\'Inter\',system-ui,sans-serif; text-align:left; animation:premiumIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);">' +
             '<!-- HERO HEADER CON TUTOR 360 (JERARQUÍA VERDE ESMERALDA FRESCO) -->' +
-            '<div style="background:linear-gradient(135deg, #065F46 0%, #059669 52%, #10B981 100%); color:#ffffff; padding:16px 20px; position:relative; overflow:hidden;">' +
+            '<div style="background:linear-gradient(135deg, #065F46 0%, #059669 52%, #10B981 100%); color:#ffffff; padding:11px 14px; position:relative; overflow:hidden;">' +
                 '<!-- Top Meta Bar -->' +
-                '<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">' +
-                    '<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.14); backdrop-filter:blur(8px); padding:3px 10px; border-radius:20px; font-size:10px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#ECFDF5; border:1px solid rgba(167,243,208,0.35);">' +
-                        '<span style="width:6px; height:6px; border-radius:50%; background:#6EE7B7; box-shadow:0 0 8px #6EE7B7;"></span>' +
-                        'TUTOR 360 &bull; COPILOTO DEL AULA' +
+                '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">' +
+                    '<div style="display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.14); backdrop-filter:blur(8px); padding:3px 9px; border-radius:20px; font-size:9.5px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; color:#ECFDF5; border:1px solid rgba(167,243,208,0.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">' +
+                        '<span style="width:6px; height:6px; border-radius:50%; background:#6EE7B7; box-shadow:0 0 8px #6EE7B7; flex-shrink:0;"></span>' +
+                        '<span style="overflow:hidden; text-overflow:ellipsis;">TUTOR 360 &bull; COPILOTO</span>' +
                     '</div>' +
-                    '<div style="display:flex; align-items:center; gap:8px;">' +
-                        '<div style="font-size:10.5px; font-weight:700; color:#ECFDF5; background:rgba(255,255,255,0.14); padding:3px 8px; border-radius:8px;">' +
-                            '🕐 ' + horaStr +
-                        '</div>' +
-                        '<button type="button" onclick="AppGreeting.closeModal()" title="Cerrar modal" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.26); border-radius:50%; width:30px; height:30px; color:#ffffff; font-size:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s;" onmouseover="this.style.background=\'rgba(255,255,255,0.28)\';" onmouseout="this.style.background=\'rgba(255,255,255,0.16)\';">' +
+                    '<div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">' +
+                        '<button type="button" id="app-greeting-disable-top-btn" onclick="AppGreeting.disableGreetingModal()" title="Desactivar esta pantalla al iniciar" style="background:rgba(15,23,42,0.28); border:1px solid rgba(255,255,255,0.34); border-radius:20px; height:26px; padding:0 9px; color:#ffffff; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; transition:all 0.15s;" onmouseover="this.style.background=\'rgba(15,23,42,0.48)\';" onmouseout="this.style.background=\'rgba(15,23,42,0.28)\';">' +
+                            '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>' +
+                            '<span>Apagar</span>' +
+                        '</button>' +
+                        '<button type="button" onclick="AppGreeting.closeModal()" title="Cerrar modal" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.26); border-radius:50%; width:26px; height:26px; color:#ffffff; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s;" onmouseover="this.style.background=\'rgba(255,255,255,0.28)\';" onmouseout="this.style.background=\'rgba(255,255,255,0.16)\';">' +
                             '✕' +
                         '</button>' +
                     '</div>' +
                 '</div>' +
 
                 '<!-- Avatar & Saludo Principal -->' +
-                '<div style="display:flex; align-items:center; gap:14px;">' +
+                '<div style="display:flex; align-items:center; gap:12px;">' +
                     '<div class="copilot-avatar-trigger" style="cursor:pointer; flex-shrink:0;" title="Tutor 360 - Copiloto del Aula" onclick="if(window.Tutor360) Tutor360.react(\'success\', 1800);">' +
-                        '<div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:52px; height:52px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div></div><span class="copilot-beacon" title="En línea"></span>' +
+                        '<div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:44px; height:44px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div></div><span class="copilot-beacon" title="En línea"></span>' +
                     '</div>' +
 
                     '<div style="flex:1; min-width:0;">' +
-                        '<h3 style="font-size:20px; font-weight:900; line-height:1.25; margin:0; color:#FFFFFF; letter-spacing:-0.03em;">' +
+                        '<h3 style="font-size:clamp(16px, 4.5vw, 19px); font-weight:900; line-height:1.2; margin:0; color:#FFFFFF; letter-spacing:-0.02em;">' +
                             data.titulo +
                         '</h3>' +
-                        '<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(255, 255, 255, 0.15); border:1px solid rgba(167, 243, 208, 0.38); padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; color:#ECFDF5; margin-top:6px;">' +
-                            '<span>📍</span><span>' + (data.subtituloHorario || data.badgeTexto) + '</span>' +
+                        '<div style="display:inline-flex; align-items:center; gap:5px; background:rgba(255, 255, 255, 0.15); border:1px solid rgba(167, 243, 208, 0.38); padding:2px 9px; border-radius:20px; font-size:10.5px; font-weight:700; color:#ECFDF5; margin-top:4px; max-width:100%;">' +
+                            '<i data-lucide="calendar-check" style="width:11px; height:11px; flex-shrink:0;"></i><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (data.subtituloHorario || data.badgeTexto) + '</span>' +
                         '</div>' +
                     '</div>' +
                 '</div>' +
             '</div>' +
 
             '<!-- CUERPO PRINCIPAL -->' +
-            '<div style="padding:14px 20px 10px;">' +
+            '<div style="padding:10px 14px 6px;">' +
                 '<!-- Briefing Card del Copiloto -->' +
-                '<div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:16px; padding:10px 14px; margin-bottom:12px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 6px rgba(15,23,42,0.02);">' +
-                    '<div style="width:28px; height:28px; border-radius:8px; background:#ECFDF5; border:1px solid #D1FAE5; color:#059669; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">' +
-                        '<i data-lucide="sparkles" style="width:15px; height:15px;"></i>' +
+                '<div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:8px 10px; margin-bottom:8px; display:flex; gap:8px; align-items:flex-start;">' +
+                    '<div style="width:26px; height:26px; border-radius:8px; background:#ECFDF5; border:1px solid #D1FAE5; color:#059669; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;">' +
+                        '<i data-lucide="compass" style="width:14px; height:14px;"></i>' +
                     '</div>' +
-                    '<div style="flex:1;">' +
-                        '<div style="font-size:10px; font-weight:800; color:#059669; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:2px;">' +
-                            'Orientación Pedagógica del Copiloto' +
+                    '<div style="flex:1; min-width:0;">' +
+                        '<div style="font-size:9.5px; font-weight:800; color:#059669; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:2px;">' +
+                            (isLandingTour ? 'Guía de Demostración · Tutor 360' : 'Orientación del Copiloto') +
                         '</div>' +
-                        '<div style="font-size:12px; color:#1E293B; line-height:1.45; font-weight:500;">' +
-                            (data.mensajeAsistente || data.pregunta) +
+                        '<div style="font-size:11.5px; color:#1E293B; line-height:1.35; font-weight:500;">' +
+                            greetingBodyMsg +
                         '</div>' +
                     '</div>' +
                 '</div>' +
@@ -656,22 +668,27 @@ var AppGreeting = window.AppGreeting = {
             '</div>' +
 
             '<!-- FOOTER BAR CON BOTONES VIP -->' +
-            '<div style="padding:10px 20px 16px; background:#F8FAFC; border-top:1px solid #E2E8F0; display:flex; flex-direction:column; gap:6px;">' +
-                '<button type="button" onclick="AppGreeting.closeModal(); window.openAssistant();" style="background:#F5F3FF; border:1px solid #DDD6FE; color:#6D28D9; font-weight:800; font-size:12px; padding:9px 14px; border-radius:12px; width:100%; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 1px 3px rgba(139,92,246,0.06); transition:all 0.15s;">' +
-                    '<span>🎓 Abrir Centro de Tutorías y Guías de Aula</span>' +
+            '<div style="padding:8px 14px 10px; background:#F8FAFC; border-top:1px solid #E2E8F0; display:flex; flex-direction:column; gap:6px;">' +
+                (isLandingTour ?
+                    '<button type="button" onclick="window.__a360LandingTourAutoLaunched=true; AppGreeting.closeModal(); if(window.DemoCopilot) setTimeout(function(){ DemoCopilot.start(0); }, 240);" style="background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); border:none; color:#ffffff; font-weight:800; font-size:12px; padding:8px 12px; border-radius:10px; width:100%; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 4px 12px rgba(0,140,168,0.24);">' +
+                        '<i data-lucide="sparkles" style="width:14px; height:14px;"></i><span>Iniciar Recorrido Completo (28 módulos)</span>' +
+                    '</button>'
+                    : '') +
+                '<button type="button" onclick="AppGreeting.closeModal(); window.openAssistant();" style="background:#F5F3FF; border:1px solid #DDD6FE; color:#6D28D9; font-weight:800; font-size:11.5px; padding:7px 12px; border-radius:10px; width:100%; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 1px 3px rgba(139,92,246,0.06); transition:all 0.15s;">' +
+                    '<i data-lucide="book-open" style="width:14px; height:14px;"></i><span>Centro de Tutorías y Guías</span>' +
                 '</button>' +
                 (hasCourse ? 
-                    '<button type="button" onclick="AppGreeting.openCourse(\'' + cId + '\')" style="background:linear-gradient(135deg, #059669 0%, #10B981 100%); color:#ffffff; font-weight:800; font-size:13px; padding:11px 18px; border-radius:12px; border:none; width:100%; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; box-shadow:0 4px 14px rgba(16,185,129,0.25); transition:all 0.18s;" onmouseover="this.style.transform=\'translateY(-1.5px)\'; this.style.boxShadow=\'0 6px 18px rgba(16,185,129,0.34)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 14px rgba(16,185,129,0.25)\';">' +
-                        '<span>Ingresar y Gestionar ' + nombreCurso + '</span>' +
-                        '<span style="font-size:15px;">→</span>' +
+                    '<button type="button" onclick="AppGreeting.openCourse(\'' + cId + '\')" style="background:linear-gradient(135deg, #059669 0%, #10B981 100%); color:#ffffff; font-weight:800; font-size:12.5px; padding:9px 14px; border-radius:10px; border:none; width:100%; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; box-shadow:0 4px 14px rgba(16,185,129,0.25); transition:all 0.18s;">' +
+                        '<span>Ingresar a ' + nombreCurso + '</span>' +
+                        '<span>→</span>' +
                     '</button>'
                     :
-                    '<button type="button" onclick="AppGreeting.closeModal()" style="background:linear-gradient(135deg, #059669 0%, #10B981 100%); color:#ffffff; font-weight:800; font-size:13px; padding:11px 18px; border-radius:12px; border:none; width:100%; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; box-shadow:0 4px 14px rgba(16,185,129,0.25); transition:all 0.18s;" onmouseover="this.style.transform=\'translateY(-1.5px)\'; this.style.boxShadow=\'0 6px 18px rgba(16,185,129,0.34)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 14px rgba(16,185,129,0.25)\';">' +
+                    '<button type="button" onclick="AppGreeting.closeModal()" style="background:linear-gradient(135deg, #059669 0%, #10B981 100%); color:#ffffff; font-weight:800; font-size:12.5px; padding:9px 14px; border-radius:10px; border:none; width:100%; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; box-shadow:0 4px 14px rgba(16,185,129,0.25); transition:all 0.18s;">' +
                         '<span>Ir al Centro de Control</span>' +
-                        '<span style="font-size:15px;">→</span>' +
+                        '<span>→</span>' +
                     '</button>'
                 ) +
-                '<div style="display:flex; align-items:center; justify-content:center; gap:4px; margin-top:6px; padding-top:8px; border-top:1px dashed #E2E8F0;">' +
+                '<div style="display:flex; align-items:center; justify-content:center; gap:4px; margin-top:2px; padding-top:4px; border-top:1px dashed #E2E8F0;">' +
                     '<button type="button" onclick="AppGreeting.openGreetingSettings()" title="Ir a Configuración" style="background:transparent; border:none; color:#64748B; font-weight:600; font-size:11.5px; padding:6px 10px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s;" onmouseover="this.style.background=\'#F1F5F9\'; this.style.color=\'#0F172A\';" onmouseout="this.style.background=\'transparent\'; this.style.color=\'#64748B\';">' +
                         '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' +
                         '<span>Ajustes</span>' +
@@ -703,14 +720,34 @@ var AppGreeting = window.AppGreeting = {
         }
     },
 
+    isWithinPedagogicalReminderPeriod(dateObj) {
+        const d = dateObj || new Date();
+        const m = d.getMonth(); // 0=Ene, 1=Feb ... 9=Oct
+        const day = d.getDate();
+        // Activo durante el año lectivo hasta el 30 de octubre
+        return m >= 1 && (m < 9 || (m === 9 && day <= 30));
+    },
+
+    isWithinAttendancePeriod(dateObj) {
+        const d = dateObj || new Date();
+        const m = d.getMonth(); // 0=Ene, 1=Feb ... 10=Nov, 11=Dic
+        const day = d.getDate();
+        // Activo durante el año lectivo (1 de febrero al 15 de noviembre)
+        return m >= 1 && (m < 10 || (m === 10 && day <= 15));
+    },
+
     showClassChangeReminder(currentClass, nextClass, minsRemaining) {
         if (typeof Store !== 'undefined' && Store.data?.configPreferencias?.recordatorioCambioClase === false) {
+            return;
+        }
+        if (!this.isWithinPedagogicalReminderPeriod(new Date())) {
             return;
         }
         const curCourse = currentClass.course;
         const curSlot = currentClass.slot;
         const nombreActual = curCourse.asignatura || curCourse.nombre || 'Curso actual';
-        const gradoActual = (curCourse.grado || '') + (curCourse.seccion ? ' Secc. ' + curCourse.seccion : '');
+        const gradoActual = (curCourse.grado || '') + (curCourse.seccion ? ', Sección ' + curCourse.seccion : '');
+        const minsLabel = minsRemaining === 1 ? '1 minuto' : (minsRemaining + ' minutos');
         
         let proximaInfoHtml = '';
         let accionBtnHtml = '';
@@ -719,15 +756,15 @@ var AppGreeting = window.AppGreeting = {
             const nextCourse = nextClass.course;
             const nextSlot = nextClass.slot;
             const nombreProx = nextCourse.asignatura || nextCourse.nombre || 'Próximo curso';
-            const gradoProx = (nextCourse.grado || '') + (nextCourse.seccion ? ' Secc. ' + nextCourse.seccion : '');
+            const gradoProx = (nextCourse.grado || '') + (nextCourse.seccion ? ', Sección ' + nextCourse.seccion : '');
             
-            proximaInfoHtml = '<div style="margin-top:10px; padding:9px 12px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; font-size:12px; color:#1E40AF; line-height:1.45; display:flex; align-items:center; gap:8px;">' +
-                '<span style="font-size:16px;">📚</span>' +
-                '<div><b>Próxima clase:</b> A las <b>' + nextSlot.inicioStr + '</b> corresponde impartir <b>' + nombreProx + '</b> (' + gradoProx + ').</div>' +
+            proximaInfoHtml = '<div style="margin-top:10px; padding:10px 12px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:11px; font-size:12.5px; color:#1E3A8A; line-height:1.4; display:flex; align-items:center; gap:9px;">' +
+                '<span style="width:28px; height:28px; border-radius:8px; background:#DBEAFE; color:#1D4ED8; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>' +
+                '<div><b>Próxima clase (' + nextSlot.inicioStr + '):</b> <b>' + nombreProx + '</b>' + (gradoProx ? ' (' + gradoProx + ')' : '') + '</div>' +
             '</div>';
 
-            accionBtnHtml = '<button type="button" onclick="AppGreeting.openCourse(\'' + nextCourse.id + '\')" style="background:linear-gradient(135deg, #0284C7 0%, #0369A1 100%); color:#FFFFFF; border:none; font-weight:800; font-size:12.5px; padding:10px 14px; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 3px 10px rgba(2,132,199,0.3);">' +
-                '<span>Preparar ' + nombreProx + ' (' + (nextCourse.grado || '') + ')</span>' +
+            accionBtnHtml = '<button type="button" onclick="AppGreeting.openCourse(\'' + nextCourse.id + '\')" style="width:100%; background:linear-gradient(135deg, #003399 0%, #1D4ED8 100%); color:#FFFFFF; border:none; font-weight:800; font-size:13px; padding:11px 14px; border-radius:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 4px 12px rgba(0,51,153,0.28);">' +
+                '<span>Preparar ' + nombreProx + (nextCourse.grado ? ' (' + nextCourse.grado + ')' : '') + '</span>' +
                 '<span>→</span>' +
             '</button>';
         }
@@ -739,9 +776,9 @@ var AppGreeting = window.AppGreeting = {
         try {
             if (window.Notification && Notification.permission === 'granted') {
                 const notifBody = nextClass 
-                    ? `En ${minsRemaining} min (${curSlot.finStr}) finaliza ${nombreActual}. Próxima clase: ${nextClass.course.asignatura} a las ${nextClass.slot.inicioStr}. Efectúa el cierre pedagógico.`
-                    : `En ${minsRemaining} min (${curSlot.finStr}) finaliza ${nombreActual}. Efectúa el cierre de actividades pedagógicas.`;
-                new Notification('⏰ Aula 360 · Cambio de Clase en ' + minsRemaining + ' min', {
+                    ? `En ${minsLabel} (${curSlot.finStr}) finaliza ${nombreActual}. Próxima clase: ${nextClass.course.asignatura} a las ${nextClass.slot.inicioStr}.`
+                    : `En ${minsLabel} (${curSlot.finStr}) finaliza ${nombreActual}.`;
+                new Notification('Aula 360 · Cambio de Clase en ' + minsLabel, {
                     body: notifBody,
                     icon: 'logo-192.png'
                 });
@@ -753,42 +790,27 @@ var AppGreeting = window.AppGreeting = {
 
         const card = document.createElement('div');
         card.id = 'app-class-change-reminder-card';
-        card.style.cssText = 'position:fixed; bottom:20px; right:20px; z-index:99999999; max-width:440px; width:calc(100% - 32px); background:#FFFFFF; border-radius:16px; box-shadow:0 20px 45px -10px rgba(15,23,42,0.35); border:1.5px solid #FCD34D; overflow:hidden; font-family:Inter,system-ui,sans-serif; animation:reminderSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);';
+        card.style.cssText = 'position:fixed; bottom:78px; left:16px; right:16px; margin:0 auto; z-index:99999999; max-width:400px; background:#FFFFFF; border-radius:16px; box-shadow:0 18px 40px -10px rgba(15,23,42,0.32); border:1.5px solid #BFDBFE; overflow:hidden; font-family:Inter,system-ui,sans-serif; animation:reminderSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);';
 
         card.innerHTML = 
-            '<!-- HEADER ALERTA PEDAGÓGICA (TUTOR 360) -->' +
-            '<div style="background:linear-gradient(135deg, #1E1B4B 0%, #312E81 52%, #3B82F6 100%); color:#FFFFFF; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
-                '<div style="display:flex; align-items:center; gap:10px;">' +
-                    '<div style="flex-shrink:0;">' +
-                        '<div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:36px; height:36px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div></div>' +
-                    '</div>' +
-                    '<div>' +
-                        '<div style="font-size:11px; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; color:#A7F3D0;">Tutor 360 &bull; Cierre Pedagógico</div>' +
-                        '<div style="font-size:13.5px; font-weight:800; line-height:1.2;">Cambio de Curso en ' + minsRemaining + ' min (' + curSlot.finStr + ')</div>' +
-                    '</div>' +
+            '<!-- HEADER CIERRE PEDAGÓGICO -->' +
+            '<div style="background:linear-gradient(135deg, #003399 0%, #1D4ED8 100%); color:#FFFFFF; padding:11px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+                '<div style="min-width:0; flex:1;">' +
+                    '<div style="font-size:10px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; color:#BFDBFE;">Cierre Pedagógico</div>' +
+                    '<div style="font-size:13.5px; font-weight:900; line-height:1.2;">Cambio de curso en ' + minsLabel + ' (' + curSlot.finStr + ')</div>' +
                 '</div>' +
-                '<button type="button" onclick="AppGreeting.closeReminder()" title="Descartar" style="background:rgba(255,255,255,0.2); border:none; border-radius:50%; width:28px; height:28px; color:#FFFFFF; font-size:14px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;">' +
+                '<button type="button" onclick="AppGreeting.closeReminder()" title="Cerrar" aria-label="Cerrar" style="background:#DC2626; border:none; border-radius:50%; width:30px; height:30px; min-width:30px; color:#FFFFFF; font-size:14px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 2px 8px rgba(220,38,38,0.35);">' +
                     '✕' +
                 '</button>' +
             '</div>' +
 
-            '<!-- CUERPO DE RECOMENDACIÓN PEDAGÓGICA -->' +
-            '<div style="padding:16px 18px 14px;">' +
-                '<div style="font-size:13px; color:#1E293B; line-height:1.5; font-weight:500;">' +
-                    'Profesor(a), restan <b>' + minsRemaining + ' minutos</b> para finalizar la clase de <b>' + nombreActual + '</b>' + (gradoActual ? ' (' + gradoActual + ')' : '') + '.' +
-                '</div>' +
-                '<div style="margin-top:10px; padding:10px 12px; background:#FEF3C7; border:1px solid #FDE68A; border-radius:10px; font-size:12px; color:#92400E; line-height:1.45;">' +
-                    '💡 <b>Sugerencia:</b> Proceda a efectuar el <b>cierre de actividades</b>, aclarar dudas de los estudiantes y asegurar el registro de asistencias o acumulativos de esta sesión.' +
+            '<!-- CUERPO COMPACTO -->' +
+            '<div style="padding:14px 16px;">' +
+                '<div style="font-size:13px; color:#1E293B; line-height:1.45; font-weight:600;">' +
+                    'Restan <b>' + minsLabel + '</b> para finalizar <b>' + nombreActual + '</b>' + (gradoActual ? ' (' + gradoActual + ')' : '') + '.' +
                 '</div>' +
                 proximaInfoHtml +
-            '</div>' +
-
-            '<!-- BOTONES DE ACCIÓN -->' +
-            '<div style="padding:10px 18px 14px; background:#F8FAFC; border-top:1px solid #F1F5F9; display:flex; flex-direction:column; gap:8px;">' +
-                accionBtnHtml +
-                '<button type="button" onclick="AppGreeting.closeReminder()" style="background:none; border:none; color:#64748B; font-weight:700; font-size:11.5px; padding:6px; cursor:pointer; text-align:center;">' +
-                    'Entendido, cerrando sesión con el curso actual' +
-                '</button>' +
+                (accionBtnHtml ? '<div style="margin-top:12px;">' + accionBtnHtml + '</div>' : '') +
             '</div>';
 
         document.body.appendChild(card);
@@ -796,6 +818,7 @@ var AppGreeting = window.AppGreeting = {
 
     getOmittedClassesToday(dateStr) {
         const now = new Date();
+        if (!this.isWithinAttendancePeriod(now)) return [];
         const currentMin = now.getHours() * 60 + now.getMinutes();
         const targetDate = dateStr || now.toISOString().split('T')[0];
         const todaysClasses = this.getTodaysClasses(now);
@@ -830,6 +853,10 @@ var AppGreeting = window.AppGreeting = {
     },
 
     showAttendanceOmissionAlert(dateStr) {
+        if (!this.isWithinAttendancePeriod(new Date())) {
+            this.closeOmissionAlert();
+            return;
+        }
         const omittedList = this.getOmittedClassesToday(dateStr);
         if (!omittedList || omittedList.length === 0) {
             this.closeOmissionAlert();
@@ -856,7 +883,7 @@ var AppGreeting = window.AppGreeting = {
 
         const card = document.createElement('div');
         card.id = 'app-attendance-omission-alert';
-        card.style.cssText = 'position:fixed; bottom:20px; left:20px; z-index:99999999; max-width:480px; width:calc(100% - 32px); background:#FFFFFF; border-radius:18px; box-shadow:0 22px 50px -10px rgba(185,28,28,0.35), 0 0 0 1px rgba(239,68,68,0.25); border:2px solid #EF4444; overflow:hidden; font-family:Inter,system-ui,sans-serif; animation:reminderSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);';
+        card.style.cssText = 'position:fixed; bottom:12px; left:12px; right:12px; z-index:99999999; max-width:460px; max-height:calc(100dvh - 24px); overflow-y:auto; margin:0 auto; background:#FFFFFF; border-radius:18px; box-shadow:0 22px 50px -10px rgba(185,28,28,0.35), 0 0 0 1px rgba(239,68,68,0.25); border:2px solid #EF4444; font-family:Inter,system-ui,sans-serif; animation:reminderSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);';
 
         let coursesListHtml = '';
         omittedList.forEach((item) => {
@@ -873,22 +900,27 @@ var AppGreeting = window.AppGreeting = {
             }
 
             coursesListHtml += `
-                <div id="omission-course-row-${cId}" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:#FEF2F2; border:1px solid #FECACA; border-radius:10px; margin-bottom:8px; transition:all 0.25s ease;">
-                    <div style="min-width:0; flex:1;">
-                        <div style="font-size:12.5px; font-weight:800; color:#0F172A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                <div id="omission-course-row-${cId}" style="display:flex; flex-direction:column; gap:10px; padding:12px; background:#FEF2F2; border:1px solid #FECACA; border-radius:12px; margin-bottom:8px; transition:all 0.25s ease;">
+                    <div style="min-width:0;">
+                        <div style="font-size:13px; font-weight:800; color:#0F172A; line-height:1.3;">
                             ${nombreCurso} <span style="font-size:11.5px; font-weight:600; color:#64748B;">(${gradoSec})</span>
                         </div>
-                        <div style="font-size:11px; font-weight:700; color:#DC2626; display:flex; align-items:center; gap:4px; margin-top:2px;">
-                            <span>🕐 ${horarioStr || 'Horario de hoy'}</span>
-                            <span style="font-size:9.5px; background:#FEE2E2; color:#991B1B; padding:1px 5px; border-radius:4px; font-weight:800;">Sin lista</span>
+                        <div style="font-size:11.5px; font-weight:700; color:#DC2626; display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:4px;">
+                            <span style="display:inline-flex; align-items:center; gap:4px;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                ${horarioStr || 'Horario de hoy'}
+                            </span>
+                            <span style="font-size:10px; background:#FEE2E2; color:#991B1B; padding:2px 7px; border-radius:6px; font-weight:800; white-space:nowrap;">Sin lista</span>
                         </div>
                     </div>
-                    <div style="display:flex; gap:6px; flex-shrink:0;">
-                        <button type="button" onclick="AppGreeting.resolveOmissionPassList('${cId}', '${item.dateStr}')" title="Abrir y pasar lista" style="background:#FFFFFF; color:#0F172A; border:1px solid #CBD5E1; font-weight:800; font-size:11px; padding:6px 9px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
-                            <span>📋 Pasar Lista</span>
+                    <div style="display:flex; gap:8px; width:100%;">
+                        <button type="button" onclick="AppGreeting.resolveOmissionPassList('${cId}', '${item.dateStr}')" title="Abrir y pasar lista" style="flex:1; background:#FFFFFF; color:#0F172A; border:1px solid #CBD5E1; font-weight:800; font-size:12px; padding:8px 10px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 1px 2px rgba(0,0,0,0.04); white-space:nowrap;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+                            <span>Pasar Lista</span>
                         </button>
-                        <button type="button" onclick="AppGreeting.resolveOmissionAllPresent('${cId}', '${item.dateStr}')" title="Marcar todos los alumnos como presentes en esta clase" style="background:#10B981; color:#FFFFFF; border:none; font-weight:800; font-size:11px; padding:6px 9px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:4px; box-shadow:0 2px 6px rgba(16,185,129,0.3);">
-                            <span>⚡ Presentes</span>
+                        <button type="button" onclick="AppGreeting.resolveOmissionAllPresent('${cId}', '${item.dateStr}')" title="Marcar todos los alumnos como presentes en esta clase" style="flex:1; background:#10B981; color:#FFFFFF; border:none; font-weight:800; font-size:12px; padding:8px 10px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 2px 6px rgba(16,185,129,0.3); white-space:nowrap;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Presentes</span>
                         </button>
                     </div>
                 </div>
@@ -899,29 +931,35 @@ var AppGreeting = window.AppGreeting = {
         if (totalPendientes > 1) {
             bulkActionsHtml = `
                 <button type="button" onclick="AppGreeting.resolveAllOmissionsAllPresent('${dateStr}')" style="background:linear-gradient(135deg, #10B981 0%, #059669 100%); color:#FFFFFF; border:none; font-weight:800; font-size:12px; padding:11px 14px; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 3px 10px rgba(16,185,129,0.35); width:100%;">
-                    <span>⚡ Marcar Todos Presentes en las ${totalPendientes} Clases</span>
+                    <span>Marcar Todos Presentes en las ${totalPendientes} Clases</span>
                 </button>
             `;
         }
 
         card.innerHTML = 
             '<!-- HEADER ALERTA OFICIAL SEDUC -->' +
-            '<div style="background:linear-gradient(135deg, #7F1D1D 0%, #991B1B 50%, #DC2626 100%); color:#FFFFFF; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
-                '<div style="display:flex; align-items:center; gap:10px;">' +
-                    '<div style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:20px;">' +
-                        '⚖️' +
+            '<div style="background:linear-gradient(135deg, #7F1D1D 0%, #991B1B 50%, #DC2626 100%); color:#FFFFFF; padding:14px 16px; display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">' +
+                '<div style="display:flex; align-items:flex-start; gap:10px; min-width:0; flex:1;">' +
+                    '<div style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">' +
+                        '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' +
                     '</div>' +
-                    '<div>' +
-                        '<div style="font-size:10.5px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; color:#FCA5A5;">Aviso Normativo SEDUC &bull; Estatuto Docente</div>' +
-                        '<div style="font-size:13.5px; font-weight:900; line-height:1.2; color:#FFFFFF; display:flex; align-items:center; gap:6px;">' +
+                    '<div style="min-width:0; flex:1;">' +
+                        '<div style="font-size:10px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; color:#FCA5A5; line-height:1.3;">Aviso Normativo SEDUC &bull; Estatuto Docente</div>' +
+                        '<div style="font-size:14px; font-weight:900; line-height:1.25; color:#FFFFFF; margin-top:3px; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">' +
                             '<span>Asistencia Pendiente (Falta Leve)</span>' +
-                            '<span id="omission-badge-count" style="font-size:11px; background:#EF4444; border:1px solid rgba(255,255,255,0.4); padding:1px 6px; border-radius:10px;">' + totalPendientes + ' ' + (totalPendientes === 1 ? 'curso' : 'cursos') + '</span>' +
+                            '<span id="omission-badge-count" style="font-size:11px; background:#EF4444; border:1px solid rgba(255,255,255,0.45); padding:2px 8px; border-radius:999px; white-space:nowrap; flex-shrink:0;">' + totalPendientes + ' ' + (totalPendientes === 1 ? 'curso' : 'cursos') + '</span>' +
                         '</div>' +
                     '</div>' +
                 '</div>' +
-                '<button type="button" onclick="AppGreeting.closeOmissionAlert()" title="Descartar" style="background:rgba(255,255,255,0.2); border:none; border-radius:50%; width:28px; height:28px; color:#FFFFFF; font-size:14px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;">' +
-                    '✕' +
-                '</button>' +
+                '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                    '<button type="button" onclick="AppGreeting.disableOmissionAlerts(true)" title="Apagar este aviso permanentemente" style="background:rgba(0,0,0,0.22); border:1px solid rgba(255,255,255,0.35); border-radius:999px; height:28px; padding:0 10px; color:#FFFFFF; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;">' +
+                        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' +
+                        '<span>Apagar</span>' +
+                    '</button>' +
+                    '<button type="button" onclick="AppGreeting.closeOmissionAlert()" title="Descartar por ahora" style="background:rgba(255,255,255,0.2); border:none; border-radius:50%; width:28px; height:28px; color:#FFFFFF; font-size:14px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
+                        '✕' +
+                    '</button>' +
+                '</div>' +
             '</div>' +
 
             '<!-- CUERPO DE LA ADVERTENCIA -->' +
@@ -932,8 +970,9 @@ var AppGreeting = window.AppGreeting = {
                 '<div style="max-height:220px; overflow-y:auto; padding-right:2px; margin-bottom:10px;" id="omission-courses-container">' +
                     coursesListHtml +
                 '</div>' +
-                '<div style="padding:8px 10px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; font-size:11px; color:#92400E; line-height:1.4;">' +
-                    '⚠️ <b>Obligación Formal:</b> Omitir el pase de lista está catalogado como <b>falta leve</b> en el régimen disciplinario docente hondureño. Registre la asistencia para evitar requerimientos.' +
+                '<div style="padding:9px 11px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:9px; font-size:11px; color:#92400E; line-height:1.4; display:flex; align-items:flex-start; gap:8px;">' +
+                    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+                    '<span><b>Obligación Formal:</b> Omitir el pase de lista está catalogado como <b>falta leve</b> en el régimen disciplinario docente hondureño. Registre la asistencia para evitar requerimientos.</span>' +
                 '</div>' +
             '</div>' +
 
@@ -978,7 +1017,7 @@ var AppGreeting = window.AppGreeting = {
         }, 260);
     },
 
-    disableOmissionAlerts() {
+    disableOmissionAlerts(direct = false) {
         const apply = () => {
             if (typeof Views !== 'undefined' && Views.Asistencia && typeof Views.Asistencia.saveConfig === 'function') {
                 Views.Asistencia.saveConfig({ alertarOmision: false });
@@ -988,6 +1027,10 @@ var AppGreeting = window.AppGreeting = {
                 UI.toast('Aviso de asistencia pendiente desactivado. Puede reactivarlo en Asistencia → Regla de Asistencia.', 'success');
             }
         };
+        if (direct) {
+            apply();
+            return;
+        }
         const msg = '¿Desea dejar de recibir el aviso de <b>Asistencia Pendiente</b>?<br><br><span style="color:#64748B; font-size:12.5px;">Podrá reactivarlo cuando quiera desde <b>Asistencia → Regla de Asistencia</b>.</span>';
         this.closeOmissionAlert();
         setTimeout(() => {
@@ -997,22 +1040,28 @@ var AppGreeting = window.AppGreeting = {
     },
 
     disableGreetingModal() {
-        const apply = () => {
-            if (typeof Store !== 'undefined' && Store.data) {
-                if (!Store.data.configPreferencias) Store.data.configPreferencias = {};
-                Store.data.configPreferencias.saludoOrientacionHoraria = false;
-                if (typeof Store.save === 'function') Store.save();
-            }
-            if (typeof UI !== 'undefined' && UI.toast) {
-                UI.toast('El Tutor 360 ya no se abrirá automáticamente al iniciar.', 'success');
-            }
-        };
-        const msg = '¿Desea que el <b>Tutor 360</b> ya no aparezca automáticamente al abrir la aplicación?<br><br><span style="color:#64748B; font-size:12.5px;">Podrá seguir abriéndolo desde su botón y reactivarlo en <b>Configuración → Automatización Inteligente</b>.</span>';
+        try {
+            localStorage.setItem('a360_greeting_disabled', '1');
+            localStorage.setItem('a360_demo_tour_dismissed', '1');
+            localStorage.setItem('a360_first_install_tour_seen', '1');
+        } catch (_) {}
+        if (typeof window !== 'undefined') {
+            window.__a360LandingTourActive = false;
+            window.__a360LandingTourAutoLaunched = true;
+            window.__a360LandingTourShown = true;
+        }
+        if (typeof Store !== 'undefined' && Store.data) {
+            if (!Store.data.configPreferencias) Store.data.configPreferencias = {};
+            Store.data.configPreferencias.saludoOrientacionHoraria = false;
+            if (typeof Store.save === 'function') Store.save();
+        }
+        if (typeof window !== 'undefined' && window.DemoCopilot && typeof window.DemoCopilot.stop === 'function') {
+            window.DemoCopilot.stop(true);
+        }
         this.closeModal();
-        setTimeout(() => {
-            if (typeof UI !== 'undefined' && typeof UI.confirm === 'function') UI.confirm(msg, apply);
-            else if (window.confirm('¿Desea que el Tutor 360 ya no aparezca al iniciar?')) apply();
-        }, 260);
+        if (typeof UI !== 'undefined' && UI.toast) {
+            UI.toast('Pantalla de inicio apagada. Puedes reactivarla en Ajustes.', 'success');
+        }
     },
 
     openGreetingSettings() {
@@ -1101,15 +1150,7 @@ var AppGreeting = window.AppGreeting = {
             ? Views.Asistencia.getConfig()
             : (Store.data && Store.data.configAsistencia ? Store.data.configAsistencia : { autoPresente: false, alertarOmision: true });
 
-        // 0. Si aún no se ha presentado la regla al docente, invocar la consulta de forma no intrusiva
-        if (!configAsistencia.promptShown && typeof Views !== 'undefined' && Views.Asistencia && typeof Views.Asistencia.promptAttendanceRuleModal === 'function') {
-            const modalOpen = document.getElementById('modal-overlay')?.classList.contains('open') || document.getElementById('app-greeting-modal-backdrop');
-            if (!modalOpen && !this._attendancePromptTimer) {
-                this._attendancePromptTimer = setTimeout(() => {
-                    Views.Asistencia.promptAttendanceRuleModal(false);
-                }, 1200);
-            }
-        }
+        // 0. Regla de asistencia disponible manualmente en Asistencia → Regla de Asistencia (sin modal intrusivo al refrescar)
 
         // 1. Detección automática al iniciar una nueva clase activa
         const currentClass = todaysClasses.find(cl => cl.isCurrent);
@@ -1136,19 +1177,21 @@ var AppGreeting = window.AppGreeting = {
             }
         }
 
-        // 2. Alerta 5 minutos antes del final de la clase (cierre pedagógico)
-        todaysClasses.forEach(cl => {
-            const s = cl.slot;
-            const minsRemaining = s.end - currentMin;
-            if (currentMin >= s.start && minsRemaining <= 5 && minsRemaining > 0) {
-                const reminderKey = todayStr + '_' + cl.course.id + '_' + s.end;
-                if (!this._notifiedReminders[reminderKey]) {
-                    this._notifiedReminders[reminderKey] = true;
-                    const nextClass = todaysClasses.find(other => other.slot.start >= s.end);
-                    this.showClassChangeReminder(cl, nextClass, minsRemaining);
+        // 2. Alerta 5 minutos antes del final de la clase (cierre pedagógico — activo hasta el 30 de octubre)
+        if (this.isWithinPedagogicalReminderPeriod(now)) {
+            todaysClasses.forEach(cl => {
+                const s = cl.slot;
+                const minsRemaining = s.end - currentMin;
+                if (currentMin >= s.start && minsRemaining <= 5 && minsRemaining > 0) {
+                    const reminderKey = todayStr + '_' + cl.course.id + '_' + s.end;
+                    if (!this._notifiedReminders[reminderKey]) {
+                        this._notifiedReminders[reminderKey] = true;
+                        const nextClass = todaysClasses.find(other => other.slot.start >= s.end);
+                        this.showClassChangeReminder(cl, nextClass, minsRemaining);
+                    }
                 }
-            }
-        });
+            });
+        }
 
         // 3. Alerta Normativa SEDUC (Falta Leve): Cursos atendidos que terminaron sin pasar asistencia
         if (configAsistencia.alertarOmision !== false) {
@@ -1207,7 +1250,15 @@ var AppGreeting = window.AppGreeting = {
         } catch (e) {}
 
         this.initScheduleWatcher();
-        if (typeof Store === 'undefined' || Store.data?.configPreferencias?.saludoOrientacionHoraria !== false) {
+        // Mostrar saludo automático únicamente en primera instalación (nunca de forma repetitiva)
+        let firstInstallSeen = false;
+        let disabled = false;
+        try {
+            firstInstallSeen = localStorage.getItem('a360_first_install_tour_seen') === '1';
+            disabled = localStorage.getItem('a360_greeting_disabled') === '1';
+        } catch (_) {}
+        if (!firstInstallSeen && !disabled && (typeof Store === 'undefined' || Store.data?.configPreferencias?.saludoOrientacionHoraria !== false)) {
+            try { localStorage.setItem('a360_first_install_tour_seen', '1'); } catch (_) {}
             this.showGreetingModal(false);
         }
     }

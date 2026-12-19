@@ -5,6 +5,12 @@
 // ==========================================================================
 
 window.Libreria = {
+    _notify: function (msg, type) {
+        // Procesos silenciosos en Librería Digital: solo mostrar errores críticos
+        if (type === 'error' && window.UI && typeof UI.toast === 'function') {
+            UI.toast(msg, 'error');
+        }
+    },
     triggerFilePicker: function () {
         const u = document.getElementById('pdf-uploader');
         if (u) u.click();
@@ -38,6 +44,10 @@ window.Libreria = {
 
     ensurePdfJs: async function () {
         if (window.pdfjsLib) return true;
+        if (window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
+            try { await window.Aula360Libs.ensure('pdfjs'); } catch (_) {}
+            if (window.pdfjsLib) return true;
+        }
         return new Promise(resolve => {
             let attempt = 0;
             const check = setInterval(() => {
@@ -165,73 +175,123 @@ window.Libreria = {
             document.head.appendChild(style);
         }
         style.textContent = `
-                /* LIBRERIA STYLES AL ESTILO LIBRERA APP */
-                .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; padding: 12px; }
+                /* LIBRERIA STYLES — AULA 360 HN UNIFIED */
+                /* Módulo independiente: ocultar selector de curso/centro educativo en Librería Digital */
+                body[data-a360-route^="libreria"] .course-selector { display: none !important; }
+                .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; padding: 6px 0 24px; }
                 .lib-book { 
-                    display: flex; flex-direction: column; background: #fff; 
-                    border: 1px solid #e0e0e0; border-radius: 4px; 
-                    overflow: hidden; cursor: pointer; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.1); 
+                    display: flex; flex-direction: column; background: #ffffff; 
+                    border: 1px solid #e2e8f0; border-radius: 14px; 
+                    overflow: hidden; cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; box-shadow: 0 2px 8px rgba(15,23,42,0.04); 
                 }
-                .lib-book:hover { box-shadow: 0 4px 6px rgba(0,0,0,0.15); transform: translateY(-2px); }
-                .lib-cover { height: 160px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; position: relative; border-bottom: 2px solid #e0e0e0; }
-                .lib-cover-text { font-size: 13px; font-weight: bold; color: #444; text-align: center; padding: 8px; font-family: serif; word-break: break-word; }
-                .lib-info { padding: 8px; display: flex; flex-direction: column; gap: 2px; position: relative; }
-                .lib-title { font-size: 11px; font-weight: 500; color: #333; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-bottom: 4px; }
-                .lib-meta { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #777; font-weight: bold; }
-                .lib-actions { display: flex; align-items: center; gap: 4px; }
-                .lib-actions i { width: 14px; height: 14px; color: #999; }
+                .lib-book:hover { box-shadow: 0 8px 20px rgba(15,23,42,0.09); border-color: #bae6fd; transform: translateY(-2px); }
+                .lib-cover { width: 100%; aspect-ratio: 3 / 4; padding: 6px; box-sizing: border-box; background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%); display: flex; align-items: center; justify-content: center; position: relative; border-bottom: 1px solid #f1f5f9; overflow: hidden; }
+                .lib-cover img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 6px; filter: drop-shadow(0 2px 6px rgba(15,23,42,0.10)); }
+                .lib-cover-badge { position: absolute; top: 8px; right: 8px; background: rgba(15,23,42,0.72); color: #ffffff; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; letter-spacing: 0.04em; backdrop-filter: blur(4px); }
+                .lib-cover-text { font-size: 12px; font-weight: 700; color: #334155; text-align: center; padding: 10px; line-height: 1.3; word-break: break-word; }
+                .lib-info { padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; position: relative; min-width: 0; }
+                .lib-title { font-size: 12px; font-weight: 700; color: #0f172a; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .lib-meta { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: #64748b; font-weight: 700; padding-top: 4px; border-top: 1px solid #f1f5f9; }
+                .lib-actions { display: flex; align-items: center; gap: 6px; }
+                .lib-act-btn { width: 26px; height: 26px; border-radius: 8px; border: none; background: #f8fafc; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: background 0.15s ease, transform 0.12s ease; }
+                .lib-act-btn:hover { background: #ecfeff; }
+                .lib-act-btn:active { transform: scale(0.92); }
+                .lib-act-btn i, .lib-act-btn svg { width: 14px; height: 14px; }
                 
                 /* VISTA DE LISTA */
-                .lib-grid.list-view { display: flex; flex-direction: column; gap: 0; padding: 0; }
-                .lib-grid.list-view .lib-book { flex-direction: row; height: 80px; align-items: center; padding: 0; border: none; border-bottom: 1px solid #e0e0e0; border-radius: 0; box-shadow: none; }
-                .lib-grid.list-view .lib-book:hover { transform: none; background: #f9f9f9; }
-                .lib-grid.list-view .lib-cover { height: 100%; width: 60px; border-bottom: none; border-right: 1px solid #eee; flex-shrink: 0; }
-                .lib-grid.list-view .lib-info { flex: 1; padding: 0 12px; }
+                .lib-grid.list-view { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 24px; }
+                .lib-grid.list-view .lib-book { flex-direction: row; height: 74px; align-items: center; padding: 6px; border-radius: 13px; }
+                .lib-grid.list-view .lib-book:hover { transform: none; }
+                .lib-grid.list-view .lib-cover { aspect-ratio: auto; height: 62px; width: 46px; padding: 2px; border-radius: 8px; border: 1px solid #e2e8f0; flex-shrink: 0; }
+                .lib-grid.list-view .lib-cover-badge { display: none; }
+                .lib-grid.list-view .lib-info { flex: 1; min-width: 0; padding: 0 6px 0 10px; gap: 2px; }
+                .lib-grid.list-view .lib-meta { border-top: none; padding-top: 2px; }
                 
-                /* TOOLBAR AL ESTILO LIBRERA */
-                .lib-header-bar { background: #3b4282; color: #fff; display: flex; align-items: center; padding: 0 8px; height: 48px; }
-                .lib-header-btn { background: transparent; border: none; color: #fff; height: 48px; padding: 0 16px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; opacity: 0.8; transition: opacity 0.2s; }
-                .lib-header-btn.active { opacity: 1; border-bottom: 3px solid #fff; }
-                .lib-header-btn i { width: 16px; height: 16px; }
+                /* SEGMENTED TABS & SUB-TOOLBAR */
+                .lib-top-banner { background: transparent; padding: 0; margin: 0 0 12px 0; flex-shrink: 0; z-index: 10; display: flex; flex-direction: column; gap: 10px; }
+                .lib-top-banner-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+                .lib-upload-btn { height: 42px; padding: 0 18px; border-radius: 13px; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color: #ffffff; border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 140, 168, 0.28); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+                .lib-upload-btn:active { transform: scale(0.98); }
+                .lib-seg-tabs { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 15px; padding: 4px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+                .h-tab-lib { height: 36px; padding: 0 6px; border: none; border-radius: 11px; background: transparent; color: #475569; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; transition: all 0.16s ease; white-space: nowrap; min-width: 0; outline: none; -webkit-tap-highlight-color: transparent; }
+                .h-tab-lib:hover:not(.active) { background: #f8fafc; color: #0f172a; }
+                .h-tab-lib.active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color: #ffffff; font-weight: 800; box-shadow: 0 3px 9px rgba(0, 140, 168, 0.24); }
+                .h-tab-lib i, .h-tab-lib svg { width: 14px; height: 14px; flex-shrink: 0; }
+                .lib-sub-toolbar { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; display: flex; align-items: center; padding: 8px; gap: 7px; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(15,23,42,0.03); margin-bottom: 10px; }
+                .lib-search-container { flex: 1 1 180px; min-width: 0; display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0 8px 0 10px; height: 36px; }
+                .lib-search-input { flex: 1; min-width: 0; border: none; padding: 0; font-size: 12.5px; font-weight: 600; color: #0f172a; outline: none; background: transparent; }
+                .lib-search-count { font-size: 11px; color: #0e7490; font-weight: 800; padding: 2px 8px; background: #ecfeff; border: 1px solid #cffafe; border-radius: 999px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+                .lib-toolbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+                .lib-sub-btn { background: #f8fafc; color: #0e7490; border: 1px solid #e2e8f0; padding: 0 10px; height: 34px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
+                .lib-sub-btn:hover { background: #ecfeff; border-color: #a5f3fc; }
+                .lib-icon-btn { background: #f8fafc; border: 1px solid #e2e8f0; color: #334155; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+                .lib-icon-btn:hover { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
+                .lib-sort-menu { position: absolute; top: 38px; right: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 5px; display: none; flex-direction: column; gap: 3px; z-index: 200; min-width: 124px; box-shadow: 0 12px 28px rgba(15,23,42,0.14); }
+                .lib-sort-menu.show { display: flex; }
+                .lib-sort-opt { padding: 7px 11px; font-size: 12px; font-weight: 700; color: #334155; border-radius: 8px; cursor: pointer; transition: background 0.14s; }
+                .lib-sort-opt:hover { background: #f8fafc; color: #0f172a; }
+                .lib-sort-opt.active { background: #ecfeff; color: #0e7490; font-weight: 800; }
+                .lib-empty-drop { text-align: center; padding: 28px 18px; background: #ffffff; border: 2px dashed #cbd5e1; border-radius: 18px; margin-top: 4px; cursor: pointer; transition: border-color 0.16s ease, background 0.16s ease; }
+                .lib-empty-drop:hover { border-color: #008ca8; background: #f8fafc; }
+                .lib-folders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+                .lib-mobile-upload { display: none; }
+                @media (max-width: 640px) {
+                    .lib-top-banner { gap: 6px !important; margin-bottom: 6px !important; }
+                    .lib-top-banner-row { display: none !important; }
+                    .lib-seg-tabs { padding: 3px !important; border-radius: 12px !important; gap: 3px !important; }
+                    .h-tab-lib { flex-direction: row !important; height: 32px !important; gap: 4px !important; font-size: 11px !important; padding: 0 4px !important; border-radius: 9px !important; }
+                    .h-tab-lib i, .h-tab-lib svg { width: 13px !important; height: 13px !important; }
+                    .lib-sub-toolbar { flex-wrap: nowrap !important; padding: 5px 6px !important; gap: 5px !important; border-radius: 12px !important; margin-bottom: 8px !important; }
+                    .lib-mobile-upload { display: inline-flex !important; height: 32px !important; padding: 0 9px !important; border-radius: 9px !important; font-size: 11.5px !important; font-weight: 800 !important; gap: 4px !important; flex-shrink: 0 !important; }
+                    .lib-search-container { flex: 1 1 auto !important; height: 32px !important; padding: 0 6px 0 8px !important; border-radius: 9px !important; }
+                    .lib-search-input { font-size: 12px !important; }
+                    .lib-search-count { font-size: 10px !important; padding: 1px 6px !important; }
+                    .lib-toolbar-actions { width: auto !important; gap: 4px !important; }
+                    .lib-sub-btn { padding: 0 7px !important; height: 32px !important; border-radius: 9px !important; }
+                    .lib-sub-btn span, .lib-sub-btn .lib-chevron { display: none !important; }
+                    .lib-icon-btn { width: 32px !important; height: 32px !important; border-radius: 9px !important; }
+                    .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px !important; padding: 2px 0 84px !important; }
+                    .lib-folders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px !important; }
+                    .reader-header { padding: calc(env(safe-area-inset-top, 0px) + 6px) 8px 6px !important; gap: 4px !important; min-height: 46px !important; }
+                    .reader-title { display: none !important; }
+                    .reader-controls { flex-wrap: nowrap !important; gap: 4px !important; justify-content: space-between !important; width: 100% !important; }
+                    .reader-controls .reader-btn { width: 34px !important; height: 34px !important; padding: 0 !important; border-radius: 9px !important; }
+                    .reader-controls .reader-btn-text span { display: none !important; }
+                    .reader-desktop-only { display: none !important; }
+                    #reader-body, .reader-body { padding: 6px !important; }
+                }
                 
-                .lib-sub-toolbar { background: #f0f0f0; border-bottom: 1px solid #ddd; display: flex; align-items: center; padding: 6px 8px; gap: 8px; }
-                .lib-search-container { flex: 1; display: flex; align-items: center; background: #fff; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
-                .lib-search-input { flex: 1; border: none; padding: 6px 10px; font-size: 13px; outline: none; background: transparent; }
-                .lib-search-count { font-size: 12px; color: #666; font-weight: bold; padding: 0 10px; background: #fff; border-left: 1px solid #eee; display: flex; align-items: center; justify-content: center; min-width: 40px; }
-                .lib-sub-btn { background: #3b4282; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-                .lib-icon-btn { background: transparent; border: none; color: #3b4282; cursor: pointer; padding: 6px; display: grid; place-items: center; }
-                
-                /* READER STYLES */
-                .reader-overlay { position: fixed; inset: 0; background: #060608; z-index: 9999; display: flex; flex-direction: column; color: #fff; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+                /* READER STYLES — AULA 360 HN LIGHT THEME */
+                .reader-overlay { position: fixed; inset: 0; background: #eef2f6; z-index: 9500; display: flex; flex-direction: column; color: #0f172a; opacity: 0; pointer-events: none; transition: opacity 0.25s; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; }
                 .reader-overlay.active { opacity: 1; pointer-events: auto; }
                 
-                /* ── HEADER ── */
-                .reader-header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px 12px; background: rgba(10,10,14,0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.06); min-height: 54px; height: auto; flex-shrink: 0; flex-wrap: wrap; gap: 8px; }
-                .reader-title { font-size: 12.5px; font-weight: 500; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 100%; color: rgba(255,255,255,0.45); letter-spacing: 0.03em; flex-shrink: 0; padding-top: 4px; }
-                .reader-controls { display: flex; align-items: center; justify-content: flex-start; gap: 8px 5px; flex-wrap: wrap; flex: 1 1 100%; margin-left: 0; }
+                /* ── HEADER (IDENTIDAD AULA 360 HN) ── */
+                .reader-header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px 12px; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); box-shadow: 0 4px 16px rgba(11, 79, 163, 0.22); min-height: 52px; height: auto; flex-shrink: 0; flex-wrap: wrap; gap: 8px; }
+                .reader-title { font-size: 13px; font-weight: 800; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 100%; color: rgba(255,255,255,0.95); letter-spacing: 0.01em; flex-shrink: 0; }
+                .reader-controls { display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex-wrap: wrap; flex: 1 1 100%; margin-left: 0; }
 
-                /* ── BUTTON BASE ── */
+                /* ── BUTTON BASE (FROSTED ON BRAND HEADER) ── */
                 .reader-btn {
-                    background: rgba(255,255,255,0.04);
-                    border: 1px solid rgba(255,255,255,0.08);
-                    color: rgba(255,255,255,0.55);
+                    background: rgba(255,255,255,0.16);
+                    border: 1px solid rgba(255,255,255,0.26);
+                    color: #ffffff;
                     width: 36px; height: 36px;
                     border-radius: 10px;
                     cursor: pointer;
                     display: grid; place-items: center;
                     font-size: 15px;
-                    transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.18s, box-shadow 0.18s;
+                    transition: background 0.16s, border-color 0.16s, color 0.16s, transform 0.14s, box-shadow 0.16s;
                     position: relative;
                     flex-shrink: 0;
+                    -webkit-tap-highlight-color: transparent;
                 }
                 .reader-btn:hover {
-                    background: rgba(255,255,255,0.1);
-                    border-color: rgba(255,255,255,0.22);
-                    color: #fff;
-                    transform: translateY(-1px);
-                    box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+                    background: rgba(255,255,255,0.28);
+                    border-color: rgba(255,255,255,0.45);
+                    color: #ffffff;
                 }
-                .reader-btn:active { transform: translateY(0); box-shadow: none; }
+                .reader-btn:active { transform: scale(0.93); }
+                .reader-btn.active { background: #ffffff; border-color: #ffffff; color: #0e7490; box-shadow: 0 3px 10px rgba(15,23,42,0.18); }
 
                 /* ── BUTTON TEXT (pill) ── */
                 .reader-btn-text {
@@ -242,89 +302,72 @@ window.Libreria = {
                     width: auto !important;
                     padding: 0 12px !important;
                     font-size: 12px !important;
-                    font-weight: 600 !important;
-                    letter-spacing: 0.02em !important;
+                    font-weight: 700 !important;
+                    letter-spacing: 0.01em !important;
                     border-radius: 10px !important;
                 }
-
-                /* ── MODE BUTTONS (Docente / Split / Explicar / Resolver) ── */
-                .reader-btn.btn-mode-docente       { border-color: rgba(74,222,128,0.25); color: #6ee7a0; }
-                .reader-btn.btn-mode-docente:hover { background: rgba(74,222,128,0.12); border-color: rgba(74,222,128,0.5); color: #4ade80; box-shadow: 0 0 16px rgba(74,222,128,0.2); }
-                .reader-btn.btn-mode-docente.active{ background: rgba(74,222,128,0.18); border-color: #4ade80; color: #4ade80; box-shadow: 0 0 14px rgba(74,222,128,0.35); }
-
-                .reader-btn.btn-mode-split       { border-color: rgba(167,139,250,0.25); color: #a78bfa; }
-                .reader-btn.btn-mode-split:hover { background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.5); color: #c4b5fd; box-shadow: 0 0 16px rgba(139,92,246,0.2); }
-                .reader-btn.btn-mode-split.active{ background: rgba(167,139,250,0.18); border-color: #a78bfa; color: #c4b5fd; box-shadow: 0 0 14px rgba(139,92,246,0.35); }
-
-                .reader-btn.btn-mode-explicar       { border-color: rgba(96,165,250,0.25); color: #93c5fd; }
-                .reader-btn.btn-mode-explicar:hover { background: rgba(96,165,250,0.12); border-color: rgba(96,165,250,0.5); color: #60a5fa; box-shadow: 0 0 16px rgba(59,130,246,0.2); }
-
-                .reader-btn.btn-mode-resolver       { border-color: rgba(251,191,36,0.22); color: #fcd34d; }
-                .reader-btn.btn-mode-resolver:hover { background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.5); color: #fbbf24; box-shadow: 0 0 16px rgba(251,191,36,0.2); }
-
-                /* ── IA GEMINI ── */
-                .reader-btn.btn-ia-gemini       { border-color: rgba(251,191,36,0.3); color: #fcd34d; }
-                .reader-btn.btn-ia-gemini:hover { background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.55); color: #fbbf24; box-shadow: 0 0 18px rgba(251,191,36,0.25); }
-                .reader-btn.btn-ia-gemini.active{ background: rgba(251,191,36,0.16); border-color: #fbbf24; color: #fde68a; box-shadow: 0 0 20px rgba(251,191,36,0.4); }
 
                 /* TextLayer PDF.js */
                 .textLayer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 1; line-height: 1.0; }
                 .textLayer > span { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
-                .textLayer ::selection { background: rgba(0,0,255, 0.3); }
+                .textLayer ::selection { background: rgba(0, 140, 168, 0.28); }
 
                 /* ── MODO LECTURA NOCTURNA Y PRESENTACIÓN ── */
+                .reader-body.reader-dark-mode { background: #0f172a !important; }
                 .reader-dark-mode canvas.reader-canvas { filter: invert(1) hue-rotate(180deg) brightness(0.95); }
                 .reader-dark-mode .html-layer { filter: invert(1) hue-rotate(180deg); }
                 
                 .reader-overlay.presentation-mode-active .reader-header,
                 .reader-overlay.presentation-mode-active .reader-footer,
                 .reader-overlay.presentation-mode-active .wb-toggle-btn,
-                .reader-overlay.presentation-mode-active .reader-wb-toolbar {
+                .reader-overlay.presentation-mode-active .reader-wb-toolbar,
+                .reader-overlay.immersive-mode .reader-header,
+                .reader-overlay.immersive-mode .reader-footer,
+                .reader-overlay.immersive-mode .wb-toggle-btn,
+                .reader-overlay.immersive-mode .reader-wb-toolbar,
+                .reader-overlay.immersive-mode .rs-search-pill {
                     display: none !important;
                 }
-                .reader-overlay.presentation-mode-active .reader-body {
+                .reader-overlay.presentation-mode-active .reader-body,
+                .reader-overlay.immersive-mode .reader-body {
                     padding: 0 !important;
-                    background: #060608 !important;
+                }
+                .reader-overlay.immersive-mode .reader-canvas-wrapper {
+                    margin: 0 !important;
+                    border-radius: 0 !important;
+                    box-shadow: none !important;
+                }
+                .reader-overlay.presentation-mode-active .reader-body {
+                    background: #0f172a !important;
                 }
                 
                 /* ── MINIMAPA ── */
-                .reader-minimap { position: absolute; bottom: 80px; right: 20px; width: 160px; max-height: 200px; background: rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; z-index: 1000; overflow: hidden; display: none; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+                .reader-minimap { position: absolute; bottom: 84px; right: 16px; width: 150px; max-height: 190px; background: rgba(255,255,255,0.92); border: 1px solid #cbd5e1; border-radius: 12px; z-index: 1000; overflow: hidden; display: none; box-shadow: 0 8px 24px rgba(15,23,42,0.14); }
                 .reader-minimap-content { position: relative; width: 100%; height: 100%; transform-origin: top left; }
-                .reader-minimap-viewport { position: absolute; border: 2px solid #ef4444; background: rgba(239,68,68,0.2); pointer-events: auto; cursor: move; box-sizing: border-box; }
+                .reader-minimap-viewport { position: absolute; border: 2px solid #008ca8; background: rgba(0,140,168,0.16); pointer-events: auto; cursor: move; box-sizing: border-box; }
                 .reader-minimap-preview { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 2px; padding: 4px; box-sizing: border-box; }
                 .reader-minimap-page { background: #fff; width: 100%; border-radius: 2px; }
 
+                .reader-btn.btn-regresar { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.34); color: #ffffff; }
+                .reader-btn.btn-regresar:hover { background: rgba(255,255,255,0.32); }
 
-                /* ── EVIDENCIAS ── */
-                .reader-btn.btn-evidencias       { border-color: rgba(236,72,153,0.25); color: #f9a8d4; }
-                .reader-btn.btn-evidencias:hover { background: rgba(236,72,153,0.12); border-color: rgba(236,72,153,0.5); color: #ec4899; box-shadow: 0 0 16px rgba(236,72,153,0.2); }
-                .reader-btn.btn-evidencias.active{ background: rgba(236,72,153,0.16); border-color: #ec4899; color: #f472b6; box-shadow: 0 0 18px rgba(236,72,153,0.35); }
+                .reader-controls-separator { width: 1px; height: 24px; background: rgba(255,255,255,0.24); margin: 0 3px; flex-shrink: 0; }
 
-                /* ── GUARDAR ── */
-                .reader-btn.btn-guardar       { border-color: rgba(16,185,129,0.28); color: #6ee7b7; }
-                .reader-btn.btn-guardar:hover { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.55); color: #10b981; box-shadow: 0 0 16px rgba(16,185,129,0.2); }
-
-                /* ── REGRESAR ── */
-                .reader-btn.btn-regresar       { border-color: rgba(239,68,68,0.25); color: #fca5a5; }
-                .reader-btn.btn-regresar:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.5); color: #ef4444; box-shadow: 0 0 16px rgba(239,68,68,0.2); }
-
-                .reader-controls-separator { width: 1px; height: 26px; background: rgba(255,255,255,0.1); margin: 0 3px; flex-shrink: 0; }
-
-                /* ── EVIDENCIAS DROPDOWN ── */
-                .ev-dropdown-dark { position:absolute; top:46px; right:0; background:rgba(18,18,24,0.96); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,0.1); border-radius:14px; box-shadow:0 16px 48px rgba(0,0,0,0.8); display:none; flex-direction:column; width:240px; z-index:9999; overflow:hidden; }
+                /* ── MENÚ DESPLEGABLE CLARO (AULA 360 HN) ── */
+                .ev-dropdown-dark { position:absolute; top:54px; left:10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; box-shadow:0 16px 40px rgba(15,23,42,0.18); display:none; flex-direction:column; width:235px; z-index:3000; overflow:hidden; padding: 6px 0; }
                 .ev-dropdown-dark.show { display:flex; }
-                .ev-section-title { padding:8px 14px 6px; font-size:10px; font-weight:700; letter-spacing:0.1em; color:rgba(255,255,255,0.3); text-transform:uppercase; }
-                .ev-dark-btn { display:flex; align-items:center; gap:10px; padding:10px 16px; border:none; background:transparent; color:rgba(255,255,255,0.7); font-size:13px; cursor:pointer; width:100%; text-align:left; transition:all 0.15s; }
-                .ev-dark-btn:hover { background:rgba(255,255,255,0.07); color:#fff; }
-                .ev-dark-btn i { width:15px; opacity:0.6; flex-shrink:0; }
-                .reader-select { color: rgba(255,255,255,0.75) !important; background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 10px !important; padding: 0 28px 0 12px !important; font-size: 13px !important; height: 36px !important; width: auto !important; cursor: pointer !important; appearance: none !important; -webkit-appearance: none !important; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e") !important; background-repeat: no-repeat !important; background-position: right 8px center !important; background-size: 14px !important; transition: all 0.18s ease; }
-                .reader-select:hover { background-color: rgba(255,255,255,0.1) !important; color: #fff !important; border-color: rgba(255,255,255,0.25) !important; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
-                .reader-select option { background: #111 !important; color: #eee !important; }
+                .ev-section-title { padding: 8px 14px 4px; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
+                .ev-dark-btn { display:flex; align-items:center; gap:10px; padding:10px 14px; border:none; background:transparent; color:#1e293b; font-size:13px; font-weight:600; cursor:pointer; width:100%; text-align:left; transition:background 0.14s, color 0.14s; }
+                .ev-dark-btn:hover { background:#ecfeff; color:#0e7490; }
+                .ev-dark-btn i, .ev-dark-btn svg { width:16px; height:16px; flex-shrink:0; color:#008ca8; }
+                .reader-select { color: #ffffff !important; background: rgba(255,255,255,0.16) !important; border: 1px solid rgba(255,255,255,0.28) !important; border-radius: 10px !important; padding: 0 28px 0 10px !important; font-size: 12.5px !important; font-weight: 700 !important; height: 36px !important; width: auto !important; cursor: pointer !important; appearance: none !important; -webkit-appearance: none !important; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e") !important; background-repeat: no-repeat !important; background-position: right 8px center !important; background-size: 14px !important; transition: all 0.16s ease; }
+                .reader-select:hover { background-color: rgba(255,255,255,0.26) !important; }
+                .reader-select option { background: #ffffff !important; color: #0f172a !important; }
                 
-                .reader-body { flex: 1; overflow: auto; background: #1a1a1a; display: block; text-align: center; position: relative; padding: 20px; touch-action: pan-x pan-y; }
+                .reader-body { flex: 1; overflow: auto; background: #eef2f6; display: block; text-align: center; position: relative; padding: 18px; touch-action: pan-x pan-y; transition: background 0.2s ease; }
                 
-                .reader-pages-container { display: inline-flex; gap: 20px; flex-wrap: wrap; justify-content: center; perspective: 2000px; transform-style: preserve-3d; touch-action: pan-x pan-y; transform-origin: center top; margin: 0 auto; text-align: left; vertical-align: top; }
-                .reader-canvas-wrapper { position: relative; box-shadow: 0 4px 20px rgba(0,0,0,0.5); background: #fff; transition: transform 0.3s ease-in, opacity 0.3s ease-in; }
+                .reader-pages-container { display: inline-flex; gap: 18px; flex-wrap: wrap; justify-content: center; perspective: 2000px; transform-style: preserve-3d; touch-action: pan-x pan-y; transform-origin: center top; margin: 0 auto; text-align: left; vertical-align: top; }
+                .reader-canvas-wrapper { position: relative; box-shadow: 0 8px 26px rgba(15,23,42,0.12), 0 0 0 1px rgba(15,23,42,0.06); border-radius: 6px; overflow: hidden; background: #fff; transition: transform 0.3s ease-in, opacity 0.3s ease-in; }
                 .reader-canvas { display: block; height: auto; }
                 
                 .turning-next .reader-canvas-wrapper { transform: translateX(-30px); opacity: 0; }
@@ -332,45 +375,108 @@ window.Libreria = {
                 
                 @keyframes in-next { 0% { transform: translateX(30px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
                 @keyframes in-prev { 0% { transform: translateX(-30px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
-                .in-from-next .reader-canvas-wrapper { animation: in-next 0.35s ease-out forwards; }
-                .in-from-prev .reader-canvas-wrapper { animation: in-prev 0.35s ease-out forwards; }
+                .in-from-next .reader-canvas-wrapper { animation: in-next 0.3s ease-out forwards; }
+                .in-from-prev .reader-canvas-wrapper { animation: in-prev 0.3s ease-out forwards; }
                 
-                .reader-footer { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: #111; border-top: 1px solid #333; height: 50px; position: relative; }
-                .reader-progress-bar { position: absolute; top: -1px; left: 0; height: 2px; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+                .reader-footer { display: flex; flex-direction: column; justify-content: center; padding: 7px 14px calc(7px + env(safe-area-inset-bottom, 0px)); background: #ffffff; border-top: 1px solid #e2e8f0; box-shadow: 0 -4px 14px rgba(15,23,42,0.05); position: relative; flex-shrink: 0; }
+                .reader-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+                .reader-footer .reader-btn { background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; width: 34px; height: 34px; border-radius: 10px; }
+                .reader-footer .reader-btn:hover { background: #ecfeff; border-color: #a5f3fc; color: #0e7490; }
+                .reader-progress-bar { position: absolute; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); width: 0%; transition: width 0.25s ease; border-radius: 0 3px 3px 0; }
                 .reader-page-info { font-size: 13px; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
-                .modern-page-nav { display: flex; align-items: center; background: rgba(255,255,255,0.08); border-radius: 20px; padding: 4px 12px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.2); backdrop-filter: blur(4px); transition: border-color 0.2s; }
-                .modern-page-nav:focus-within { border-color: #00C853; background: rgba(255,255,255,0.12); }
-                .modern-page-input { background: transparent; border: none; color: #fff; text-align: right; width: 40px; font-size: 14px; font-weight: 600; outline: none; padding: 0; font-variant-numeric: tabular-nums; }
+                .modern-page-nav { display: flex; align-items: center; background: #f8fafc; border-radius: 999px; padding: 4px 12px; border: 1px solid #e2e8f0; transition: border-color 0.2s; }
+                .modern-page-nav:focus-within { border-color: #008ca8; background: #ffffff; }
+                .modern-page-input { background: transparent; border: none; color: #0f172a; text-align: right; width: 38px; font-size: 13.5px; font-weight: 800; outline: none; padding: 0; font-variant-numeric: tabular-nums; }
                 .modern-page-input::-webkit-inner-spin-button, .modern-page-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-                .modern-page-divider { color: rgba(255,255,255,0.4); margin: 0 8px; font-weight: 300; font-size: 15px; }
-                .modern-page-total { color: rgba(255,255,255,0.6); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
-                .reader-percent { background: rgba(0, 200, 83, 0.12); color: #4ADE80; border: 1px solid rgba(0, 200, 83, 0.3); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-left: 8px; letter-spacing: 0.5px; }
-                .reader-nav { display: flex; align-items: center; gap: 10px; }
+                .modern-page-divider { color: #cbd5e1; margin: 0 6px; font-weight: 600; font-size: 13px; }
+                .modern-page-total { color: #64748b; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+                .reader-percent { background: #ecfeff; color: #0e7490; border: 1px solid #cffafe; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-left: 4px; }
+                .reader-nav { display: flex; align-items: center; gap: 8px; }
+                .reader-scrub-wrap { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; height: 36px; padding: 0 4px; }
+                .reader-page-scrubber { --scrub-pct: 0%; -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px; outline: none; cursor: pointer; touch-action: none; margin: 0;
+                    background: linear-gradient(90deg, #0b4fa3 0%, #008ca8 calc(var(--scrub-pct) * 0.6), #00b49c var(--scrub-pct), #e2e8f0 var(--scrub-pct), #e2e8f0 100%); }
+                .reader-page-scrubber::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #ffffff; border: 3px solid #008ca8; box-shadow: 0 2px 8px rgba(15,23,42,0.25); }
+                .reader-page-scrubber::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #ffffff; border: 3px solid #008ca8; box-shadow: 0 2px 8px rgba(15,23,42,0.25); }
+                .reader-page-scrubber:active::-webkit-slider-thumb { transform: scale(1.15); }
+                .reader-scrub-bubble { position: absolute; bottom: 34px; transform: translateX(-50%); background: #0f172a; color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 5; }
+                .reader-scrub-bubble.visible { opacity: 1; }
+
+                /* Menú inferior compacto y paneles flotantes (estilo lector móvil) */
+                .reader-quickbar { display: flex; align-items: center; justify-content: space-around; gap: 4px; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid #f1f5f9; }
+                .rq-btn { flex: 1; max-width: 56px; height: 34px; border: 1px solid transparent; background: transparent; color: #334155; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; }
+                .rq-btn:hover, .rq-btn:active { background: #ecfeff; color: #0e7490; }
+                .rq-btn.active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color: #ffffff; box-shadow: 0 3px 10px rgba(0,140,168,0.28); }
+
+                .reader-sheet-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.42); z-index: 2500; display: none; align-items: center; justify-content: center; padding: 14px; }
+                .reader-sheet-backdrop.open { display: flex; }
+                .reader-sheet-backdrop.floating-draw { background: transparent; pointer-events: none; align-items: flex-end; padding-bottom: 104px; }
+                .reader-sheet { width: 100%; max-width: 390px; max-height: 76vh; background: #1e293b; color: #f8fafc; border-radius: 16px; overflow: hidden; box-shadow: 0 18px 44px rgba(15,23,42,0.45); display: flex; flex-direction: column; pointer-events: auto; border: 1px solid rgba(255,255,255,0.1); }
+                .reader-sheet-hdr { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color: #ffffff; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
+                .reader-sheet-hdr-actions { display: flex; align-items: center; gap: 6px; }
+                .reader-sheet-close { background: rgba(255,255,255,0.16); border: none; color: #ffffff; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+                .reader-sheet-body { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+
+                /* Ir a página (cuadrícula de miniaturas) */
+                .rs-goto-row { display: flex; align-items: center; gap: 8px; }
+                .reader-sheet .rs-input { flex: 1; width: 100%; box-sizing: border-box; background: #0f172a !important; border: 1px solid #475569 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; caret-color: #5eead4 !important; border-radius: 10px; padding: 9px 12px; font-size: 15px; font-weight: 700; outline: none; }
+                .reader-sheet .rs-input::placeholder { color: #94a3b8 !important; -webkit-text-fill-color: #94a3b8 !important; opacity: 1 !important; }
+                .reader-sheet .rs-input:focus { border-color: #00b49c !important; }
+                .rs-action-btn { background: #008ca8; border: none; color: #ffffff; width: 42px; height: 42px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+                .rs-thumbs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 52vh; overflow-y: auto; padding-right: 2px; }
+                .rs-thumb-card { background: #334155; border: 2px solid transparent; border-radius: 10px; padding: 5px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: border-color 0.15s, transform 0.12s; }
+                .rs-thumb-card:active { transform: scale(0.97); }
+                .rs-thumb-card.active { border-color: #00b49c; background: #0e7490; }
+                .rs-thumb-canvas-box { width: 100%; aspect-ratio: 3 / 4; background: #ffffff; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 11px; font-weight: 700; }
+                .rs-thumb-canvas-box canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+                .rs-thumb-num { font-size: 12px; font-weight: 800; color: #f8fafc; }
+
+                /* Anotaciones y Dibujo */
+                .rs-draw-tools { display: flex; align-items: center; justify-content: space-between; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+                .rs-tool-btn { min-width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #0f172a; color: #99f6e4; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+                .rs-tool-btn.active { background: #008ca8; color: #ffffff; border-color: #5eead4; box-shadow: 0 0 0 2px rgba(94,234,212,0.35); }
+                .rs-draw-colors { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+                .rs-color-swatch { height: 28px; border-radius: 7px; border: 2px solid transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 13px; font-weight: 900; }
+                .rs-color-swatch.active { border-color: #ffffff; transform: scale(1.06); }
+                .rs-draw-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; color: #cbd5e1; }
+
+                /* Buscar, Marcadores y Vista */
+                .rs-list { display: flex; flex-direction: column; gap: 6px; max-height: 44vh; overflow-y: auto; }
+                .rs-item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; color: #f8fafc; }
+                .rs-item:hover { border-color: #00b49c; }
+                .rs-item.visited { border-color: #00b49c; background: rgba(0,140,168,0.22); }
+                .rs-search-pill { position: absolute; left: 50%; bottom: 102px; transform: translateX(-50%); z-index: 2400; display: none; align-items: center; gap: 4px; background: #0f172a; color: #f8fafc; border: 1px solid #00b49c; border-radius: 999px; padding: 4px 6px; box-shadow: 0 10px 26px rgba(15,23,42,0.38); max-width: calc(100% - 24px); }
+                .rs-search-pill.visible { display: inline-flex; }
+                .rs-pill-nav { background: rgba(255,255,255,0.1); border: none; color: #ffffff; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 800; }
+                .rs-pill-back { background: transparent; border: none; color: #5eead4; font-size: 12px; font-weight: 800; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+                .rs-pill-row { display: flex; gap: 8px; }
+                .rs-pill-btn { flex: 1; padding: 9px 10px; border-radius: 999px; border: 1px solid #00b49c; background: rgba(0,180,156,0.12); color: #5eead4; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase; }
+                .rs-view-opt { background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 11px 13px; border-radius: 10px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+                .rs-view-opt.active { border-color: #00b49c; background: rgba(0,140,168,0.28); }
                 
-                .reader-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(26,26,26,0.8); z-index: 10; font-size: 14px; color: #888; }
+                .reader-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(238,242,246,0.88); z-index: 10; font-size: 13.5px; font-weight: 700; color: #0e7490; }
                 
                 /* Layout selector popover */
-                .layout-popover { position: absolute; top: 50px; right: 80px; background: #222; border: 1px solid #444; border-radius: 8px; padding: 8px; display: none; flex-direction: column; gap: 4px; z-index: 10000; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+                .layout-popover { position: absolute; top: 52px; right: 16px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px; display: none; flex-direction: column; gap: 3px; z-index: 10000; box-shadow: 0 12px 32px rgba(15,23,42,0.16); color: #334155; }
                 .layout-popover.show { display: flex; }
-                .layout-option { padding: 8px 16px; font-size: 12px; cursor: pointer; border-radius: 4px; transition: background 0.1s; }
-                .layout-option:hover { background: #333; }
-                .layout-option.active { background: #00C853; color: #fff; }
+                .layout-option { padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 8px; transition: background 0.12s; }
+                .layout-option:hover { background: #f1f5f9; }
+                .layout-option.active { background: #ecfeff; color: #0e7490; }
 
-                /* WHITEBOARD (PIZARRA) STYLES */
-                .wb-toggle-btn { position: absolute; top: 90px; left: 18px; background: rgba(15,23,42,0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.12); width: 42px; height: 42px; border-radius: 50%; box-shadow: 0 4px 16px rgba(0,0,0,0.5); display: grid; place-items: center; z-index: 101; cursor: pointer; transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
-                .wb-toggle-btn:hover { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.5); color: #38bdf8; box-shadow: 0 0 20px rgba(56,189,248,0.25); transform: scale(1.06); }
-                .wb-toggle-btn.active { background: rgba(56,189,248,0.2); border-color: #38bdf8; color: #7dd3fc; box-shadow: 0 0 22px rgba(56,189,248,0.4); }
-                .reader-wb-toolbar { position: absolute; top: 140px; left: 18px; background: rgba(10,12,20,0.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-radius: 14px; padding: 8px 6px; display: flex; flex-direction: column; gap: 5px; z-index: 100; box-shadow: 0 8px 32px rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.08); transition: opacity 0.28s, transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: top left; max-height: calc(100vh - 160px); overflow-y: auto; overflow-x: visible; scrollbar-width: none; }
+                /* WHITEBOARD (PIZARRA) STYLES — LIGHT GLASS */
+                .wb-toggle-btn { position: absolute; top: 64px; left: 12px; background: #ffffff; color: #0e7490; border: 1.5px solid #cffafe; width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 6px 18px rgba(15,23,42,0.14); display: grid; place-items: center; z-index: 101; cursor: pointer; transition: all 0.2s ease; }
+                .wb-toggle-btn:hover { background: #ecfeff; border-color: #008ca8; transform: scale(1.06); }
+                .wb-toggle-btn.active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border-color: transparent; color: #ffffff; box-shadow: 0 6px 18px rgba(0,140,168,0.34); }
+                .reader-wb-toolbar { position: absolute; top: 112px; left: 12px; background: rgba(255,255,255,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 14px; padding: 8px 6px; display: flex; flex-direction: column; gap: 5px; z-index: 100; box-shadow: 0 12px 32px rgba(15,23,42,0.16); border: 1px solid #e2e8f0; transition: opacity 0.22s, transform 0.22s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: top left; max-height: calc(100dvh - 190px); overflow-y: auto; overflow-x: visible; scrollbar-width: none; }
                 .reader-wb-toolbar::-webkit-scrollbar { display: none; }
-                .reader-wb-toolbar.collapsed { opacity: 0; transform: scale(0.88) translateY(-18px); pointer-events: none; }
-                .wb-btn { width: 34px; height: 34px; border-radius: 9px; background: transparent; color: rgba(255,255,255,0.5); border: 1px solid transparent; cursor: pointer; display: grid; place-items: center; transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
-                .wb-btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.15); color: #fff; transform: translateY(-1px); }
-                .wb-btn:active { transform: translateY(0); }
-                .wb-btn.active { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.6); color: #38bdf8; box-shadow: 0 0 12px rgba(56,189,248,0.3); }
-                .wb-btn[title]:hover::after { content: attr(title); position: fixed; left: 72px; background: rgba(0,0,0,0.9); color: #fff; padding: 5px 10px; border-radius: 8px; font-size: 11px; white-space: nowrap; pointer-events: none; z-index: 99999; box-shadow: 0 4px 16px rgba(0,0,0,0.5); transform: translateY(-50%); margin-top: 17px; border: 1px solid rgba(255,255,255,0.1); }
-                .wb-colors { display: flex; flex-direction: row; flex-wrap: wrap; width: 56px; justify-content: center; gap: 6px; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px; align-items: center; }
-                .wb-color { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.15s, box-shadow 0.15s; flex-shrink: 0; }
-                .wb-color.active { border-color: #fff; transform: scale(1.18); box-shadow: 0 0 8px rgba(255,255,255,0.6); }
+                .reader-wb-toolbar.collapsed { opacity: 0; transform: scale(0.88) translateY(-14px); pointer-events: none; }
+                .wb-btn { width: 34px; height: 34px; border-radius: 9px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; cursor: pointer; display: grid; place-items: center; transition: all 0.16s ease; position: relative; }
+                .wb-btn:hover { background: #ecfeff; border-color: #a5f3fc; color: #0e7490; }
+                .wb-btn:active { transform: scale(0.94); }
+                .wb-btn.active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border-color: transparent; color: #ffffff; box-shadow: 0 3px 10px rgba(0,140,168,0.28); }
+                .wb-btn[title]:hover::after { content: attr(title); position: fixed; left: 72px; background: #0f172a; color: #fff; padding: 5px 10px; border-radius: 8px; font-size: 11px; white-space: nowrap; pointer-events: none; z-index: 99999; box-shadow: 0 4px 16px rgba(15,23,42,0.28); transform: translateY(-50%); margin-top: 17px; }
+                .wb-colors { display: flex; flex-direction: row; flex-wrap: wrap; width: 56px; justify-content: center; gap: 6px; margin-top: 4px; border-top: 1px solid #e2e8f0; padding-top: 10px; align-items: center; }
+                .wb-color { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid rgba(15,23,42,0.12); transition: transform 0.15s, box-shadow 0.15s; flex-shrink: 0; }
+                .wb-color.active { border-color: #008ca8; transform: scale(1.18); box-shadow: 0 0 0 2px rgba(0,140,168,0.3); }
                 
                 .html-layer { position: absolute; top:0; left:0; right:0; bottom:0; pointer-events: none; overflow: hidden; }
                 
@@ -445,8 +551,15 @@ window.Libreria = {
                 .reader-body.ai-open { margin-right: 360px; }
                 .reader-body.split-open { margin-right: 400px; }
                 
-                .split-panel { position: absolute; top: 50px; right: -400px; bottom: 50px; width: 400px; background: #f8fafc; color: #333; z-index: 2000; box-shadow: -4px 0 20px rgba(0,0,0,0.2); display: flex; flex-direction: column; transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-left: 1px solid #ddd; }
+                .split-panel { position: absolute; top: 50px; right: -400px; bottom: 50px; width: 400px; max-width: 100vw; background: #f8fafc; color: #333; z-index: 2000; box-shadow: -4px 0 20px rgba(0,0,0,0.2); display: flex; flex-direction: column; transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-left: 1px solid #ddd; }
                 .split-panel.open { right: 0; }
+                @media (max-width: 640px) {
+                    .reader-body.ai-open, .reader-body.split-open { margin-right: 0 !important; }
+                    .split-panel { width: 100vw !important; right: -100vw !important; top: 48px !important; bottom: 0 !important; }
+                    .split-panel.open { right: 0 !important; }
+                    .ai-panel { width: 100vw !important; right: -100vw !important; }
+                    .ai-panel.open { right: 0 !important; }
+                }
                 .split-header { background: #1e293b; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
                 .split-tabs { display: flex; background: #e2e8f0; border-bottom: 1px solid #cbd5e1; flex-wrap: wrap; }
                 .split-tab { flex: 1; text-align: center; padding: 10px 4px; font-size: 11px; font-weight: 600; cursor: pointer; color: #64748b; transition: all 0.2s; border-bottom: 2px solid transparent; min-width: 80px; }
@@ -515,54 +628,36 @@ window.Libreria = {
         // Add reader UI to DOM if not exists (always refresh it for latest updates)
         const oldReader = document.getElementById('gdhn-reader');
         if (oldReader) oldReader.remove();
+        this.gestureManagerInitialized = false;
 
         const readerHtml = `
             <div id="gdhn-reader" class="reader-overlay">
                 <div class="reader-header" id="reader-header">
                     <div class="reader-title" id="reader-title">Documento</div>
                     <div class="reader-controls">
+                        <!-- CERRAR / VOLVER DIRECTO -->
+                        <button class="reader-btn btn-regresar" onclick="Libreria.closeLector()" title="Volver a Librería">
+                            <i data-lucide="arrow-left" style="width:18px"></i>
+                        </button>
                         <!-- MENÚ PRINCIPAL DESPLEGABLE -->
-                        <button class="reader-btn reader-btn-text" id="btn-main-menu" onclick="Libreria.toggleMainMenu()" title="Menú Principal" style="border-color: rgba(56,189,248,0.3); color: #7dd3fc; height: 36px; margin-left: 4px;">
-                            <i data-lucide="menu" style="width:15px"></i>
-                            <span>Menú Principal</span>
+                        <button class="reader-btn reader-btn-text" id="btn-main-menu" onclick="Libreria.toggleMainMenu()" title="Menú del lector" style="height: 36px;">
+                            <i data-lucide="menu" style="width:16px"></i>
+                            <span>Menú</span>
+                        </button>
+                        <!-- ABRIR PIZARRA INDEPENDIENTE -->
+                        <button class="reader-btn reader-btn-text" id="btn-open-pizarra" onclick="Libreria.openPizarraModal()" title="Abrir Pizarra independiente" style="height: 36px;">
+                            <i data-lucide="presentation" style="width:16px"></i>
+                            <span>Pizarra</span>
                         </button>
                         <!-- Separator -->
-                        <div class="reader-controls-separator" style="margin-left: 6px; margin-right: 6px;"></div>
+                        <div class="reader-controls-separator reader-desktop-only" style="margin-left: 4px; margin-right: 4px;"></div>
 
-                        <!-- LUPA / ENFOCAR EJERCICIO HD -->
-                        <button class="reader-btn reader-btn-text" id="wb-crop" onclick="Libreria.setDrawMode('crop')" title="Lupa de Ejercicio: Arrastra un recuadro para enfocar cualquier ejercicio u imagen en HD" style="border-color: rgba(236,72,153,0.35); color: #f472b6; height: 36px;">
-                            <i data-lucide="crop" style="width:15px"></i>
-                            <span>Enfocar Ejercicio</span>
-                        </button>
-
-                        <!-- MODO PRESENTACIÓN PRO -->
-                        <button class="reader-btn reader-btn-text" id="btn-presentation-mode" onclick="Libreria.togglePresentationMode()" title="Modo Presentación Pro a Pantalla Completa" style="border-color: rgba(16,185,129,0.35); color: #34d399; height: 36px;">
-                            <i data-lucide="monitor" style="width:15px"></i>
-                            <span>Presentación</span>
-                        </button>
-
-                        <!-- MARCADOR RÁPIDO -->
-                        <button class="reader-btn" onclick="Libreria.quickBookmarkCurrentPage()" title="Marcar esta página como importante">
-                            <i data-lucide="bookmark" style="width:17px; color:#f59e0b;"></i>
-                        </button>
-
-                        <!-- Separator -->
-                        <div class="reader-controls-separator" style="margin-left: 6px; margin-right: 6px;"></div>
-
-                        <!-- TTS -->
-                        <button class="reader-btn" id="btn-tts" onclick="Libreria.toggleTTS()" title="Lector de voz (Text-To-Speech)">
-                            <i data-lucide="volume-2" style="width:17px"></i>
-                        </button>
-                        <!-- Smart Zoom -->
-                        <button class="reader-btn" onclick="Libreria.fitWidth()" title="Ajustar Ancho"><i data-lucide="move-horizontal" style="width:17px"></i></button>
-                        <button class="reader-btn" onclick="Libreria.fitHeight()" title="Ajustar Alto"><i data-lucide="move-vertical" style="width:17px"></i></button>
-                        
                         <!-- Zoom Out -->
                         <button class="reader-btn" onclick="Libreria.zoomOut()" title="Alejar (Lupa -)">
                             <i data-lucide="zoom-out" style="width:18px"></i>
                         </button>
                         <!-- Zoom Scale Selector -->
-                        <select class="reader-select" onchange="Libreria.setZoom(this.value)" id="reader-zoom-select">
+                        <select class="reader-select reader-desktop-only" onchange="Libreria.setZoom(this.value)" id="reader-zoom-select">
                             <option value="0.5">50%</option>
                             <option value="0.75">75%</option>
                             <option value="1.0" selected>100%</option>
@@ -573,10 +668,6 @@ window.Libreria = {
                         <!-- Zoom In -->
                         <button class="reader-btn" onclick="Libreria.zoomIn()" title="Acercar (Lupa +)">
                             <i data-lucide="zoom-in" style="width:18px"></i>
-                        </button>
-                        <!-- Multi-page toggle -->
-                        <button class="reader-btn" onclick="Libreria.toggleLayoutMenu()" title="Diseño de página (1,2,3,4)">
-                            <i data-lucide="layout-grid" style="width:18px"></i>
                         </button>
                         <div id="layout-popover" class="layout-popover">
                             <div class="layout-option active" onclick="Libreria.setLayout(1)">1 Página</div>
@@ -592,60 +683,6 @@ window.Libreria = {
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- BOTÓN FLOTANTE HERRAMIENTAS DOCENTES -->
-                <button id="wb-toggle-btn" class="wb-toggle-btn" onclick="document.getElementById('wb-toolbar').classList.toggle('collapsed')" title="Herramientas de Pizarra">
-                    <i data-lucide="pen-tool" style="width:20px;"></i>
-                </button>
-
-                <!-- HERRAMIENTAS DE PIZARRA DOCENTE -->
-                <div class="reader-wb-toolbar collapsed" id="wb-toolbar" style="max-height: 80vh; overflow-y: auto;">
-                    <div class="wb-toolbar-header" id="wb-toolbar-header" title="Arrastrar barra"></div>
-                    <div style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; padding:4px 2px; margin-bottom: 2px;">
-                        <button class="wb-btn" onclick="Libreria.wbUndo()" title="Deshacer última acción (Ctrl+Z)" style="border:1px solid #60a5fa; color:#60a5fa; background:rgba(96,165,250,0.12); border-radius:6px; width:34px; height:34px;"><i data-lucide="undo-2" style="width:16px"></i></button>
-                        <button class="wb-btn" onclick="Libreria.wbRedo()" title="Rehacer acción (Ctrl+Y)" style="border:1px solid #60a5fa; color:#60a5fa; background:rgba(96,165,250,0.12); border-radius:6px; width:34px; height:34px;"><i data-lucide="redo-2" style="width:16px"></i></button>
-                    </div>
-                    
-                    <div class="wb-btn-group" style="display:grid; grid-template-columns: 1fr 1fr; gap:4px; margin-top:8px;">
-                        <button class="wb-btn active" id="wb-none" onclick="Libreria.setDrawMode('none')" title="Seleccionar texto/gráfico"><i data-lucide="mouse-pointer-2" style="width:18px"></i></button>
-                        <button class="wb-btn" id="wb-pen" onclick="Libreria.setDrawMode('pen')" title="Lápiz / Bolígrafo"><i data-lucide="pen-tool" style="width:18px"></i></button>
-                        <button class="wb-btn" id="wb-highlighter" onclick="Libreria.setDrawMode('highlighter')" title="Resaltador"><i data-lucide="edit-3" style="width:18px"></i></button>
-                        <button class="wb-btn" id="wb-eraser" onclick="Libreria.setDrawMode('eraser')" title="Borrador Mágico"><i data-lucide="eraser" style="width:18px"></i></button>
-                    </div>
-
-                    <div class="wb-btn-group" style="display:grid; grid-template-columns: 1fr 1fr; gap:4px;">
-                        <button class="wb-btn" id="wb-text" onclick="Libreria.setDrawMode('text')" title="Insertar Cuadro de Texto"><i data-lucide="type" style="width:18px"></i></button>
-                        <button class="wb-btn" id="wb-laser" onclick="Libreria.setDrawMode('laser')" title="Puntero Láser (TV)"><i data-lucide="crosshair" style="width:18px; color:#f59e0b;"></i></button>
-                    </div>
-
-                    <div class="wb-btn-group" style="display:grid; grid-template-columns: 1fr 1fr; gap:4px;">
-                        <button class="wb-btn" id="wb-eye" onclick="Libreria.toggleAnnotations()" title="Mostrar/Ocultar Anotaciones"><i data-lucide="eye-off" style="width:18px"></i></button>
-                        <button class="wb-btn" id="wb-spot" onclick="Libreria.toggleSpotlight()" title="Herramienta de Enfoque (Spotlight)"><i data-lucide="focus" style="width:18px"></i></button>
-                    </div>
-
-                    <div style="display:flex; flex-direction:row; align-items:center; justify-content:center; margin-top:6px; border-top: 1px solid #444; padding-top:6px;">
-                        <button class="wb-btn" onclick="Libreria.wbClearAll()" title="Borrar TODOS los apuntes de la página" style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: auto; padding: 8px 4px; border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.1); gap: 4px; border-radius: 8px;"><i data-lucide="trash" style="width:18px; color: #ef4444;"></i> <span style="font-size: 11px; color: #ef4444; font-weight: 500; text-transform: uppercase;">Borrar todo</span></button>
-                    </div>
-
-                    <div style="display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:6px; border-top:1px solid #444; padding-top:8px;">
-                        <label style="font-size:9px;color:#888;text-transform:uppercase;">Grosor</label>
-                        <input type="range" min="1" max="20" value="3" style="width:60px; height:4px; accent-color:#00C853; margin-bottom:8px;" oninput="Libreria.state.drawSize=+this.value">
-                    </div>
-                    <div class="wb-colors">
-                        <div class="wb-color active" style="background:#ef4444;" onclick="Libreria.setDrawColor('#ef4444', this)"></div>
-                        <div class="wb-color" style="background:#3b82f6;" onclick="Libreria.setDrawColor('#3b82f6', this)"></div>
-                        <div class="wb-color" style="background:#10b981;" onclick="Libreria.setDrawColor('#10b981', this)"></div>
-                        <div class="wb-color" style="background:#f59e0b;" onclick="Libreria.setDrawColor('#f59e0b', this)"></div>
-                        <div class="wb-color" style="background:#000000;" onclick="Libreria.setDrawColor('#000000', this)"></div>
-                        <div class="wb-color" style="background:#ffffff;" onclick="Libreria.setDrawColor('#ffffff', this)"></div>
-                        <div style="display:flex; justify-content:center; width:100%; margin-top:4px; margin-bottom:4px;">
-                            <div class="wb-color" style="width: 22px; height: 22px; border-radius: 50%; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.3); background: #8b5cf6;" title="Color Personalizado">
-                                <input type="color" value="#8b5cf6" style="position: absolute; top: -10px; left: -10px; width: 44px; height: 44px; padding: 0; border: none; cursor: pointer; opacity: 0;" onchange="Libreria.setDrawColor(this.value, null); this.parentElement.style.background = this.value;">
-                            </div>
-                        </div>
-                    </div>
-                    <input type="file" id="wb-file-img" accept="image/*" style="display:none;" onchange="Libreria.insertImage(event)">
                 </div>
                 
                 <div class="reader-body" id="reader-body">
@@ -674,63 +711,60 @@ window.Libreria = {
                 
                 <div class="reader-footer">
                     <div id="reader-progress-bar" class="reader-progress-bar"></div>
-                    <div class="reader-nav">
-                        <button class="reader-btn" onclick="Libreria.prevPage()" title="Anterior"><i data-lucide="chevron-left" style="width:18px"></i></button>
-                        <button class="reader-btn" onclick="Libreria.nextPage()" title="Siguiente"><i data-lucide="chevron-right" style="width:18px"></i></button>
+                    <div class="reader-quickbar" id="reader-quickbar">
+                        <button class="rq-btn" id="rq-search" onclick="Libreria.openReaderSheet('search')" title="Buscar en el documento"><i data-lucide="search" style="width:18px"></i></button>
+                        <button class="rq-btn" id="rq-pizarra" onclick="Libreria.openPizarraModal()" title="Abrir Pizarra"><i data-lucide="presentation" style="width:18px"></i></button>
+                        <button class="rq-btn" id="rq-pages" onclick="Libreria.openReaderSheet('pages')" title="Ir a página (miniaturas)"><i data-lucide="layout-grid" style="width:18px"></i></button>
+                        <button class="rq-btn" id="rq-bookmarks" onclick="Libreria.openReaderSheet('bookmarks')" title="Marcadores"><i data-lucide="bookmark" style="width:18px"></i></button>
+                        <button class="rq-btn" id="rq-view" onclick="Libreria.openReaderSheet('view')" title="Modo de vista y páginas"><i data-lucide="book-open" style="width:18px"></i></button>
+                        <button class="rq-btn" id="rq-dark" onclick="Libreria.closeReaderSheets(); Libreria.toggleDarkMode();" title="Modo nocturno"><i data-lucide="moon" style="width:18px"></i></button>
                     </div>
-                    <div class="reader-page-info">
-                        <div class="modern-page-nav">
-                            <input type="number" id="reader-page-input" class="modern-page-input" value="1" min="1" onchange="Libreria.goToPage(this.value)" onkeyup="if(event.key === 'Enter') Libreria.goToPage(this.value)" title="Ir a página y dar Enter">
-                            <span class="modern-page-divider">/</span>
-                            <span id="reader-page-count" class="modern-page-total">--</span>
+                    <div class="reader-footer-row">
+                        <div class="reader-scrub-wrap">
+                            <span id="reader-scrub-bubble" class="reader-scrub-bubble">Pág. 1</span>
+                            <input type="range" id="reader-page-scrubber" class="reader-page-scrubber" min="1" max="1" value="1" step="1"
+                                aria-label="Desplazar páginas"
+                                oninput="Libreria.onScrubInput(this.value)"
+                                onchange="Libreria.onScrubCommit(this.value)"
+                                onpointerup="Libreria.onScrubCommit(this.value)"
+                                ontouchend="Libreria.onScrubCommit(this.value)">
                         </div>
-                        <span id="reader-percent" class="reader-percent">0%</span>
+                        <div class="reader-page-info">
+                            <div class="modern-page-nav" onclick="Libreria.openReaderSheet('pages')" style="cursor:pointer;" title="Tocar para abrir cuadrícula de páginas">
+                                <input type="number" id="reader-page-input" class="modern-page-input" value="1" min="1" onclick="event.stopPropagation()" onchange="Libreria.goToPage(this.value)" onkeyup="if(event.key === 'Enter') Libreria.goToPage(this.value)" title="Ir a página y dar Enter">
+                                <span class="modern-page-divider">/</span>
+                                <span id="reader-page-count" class="modern-page-total">--</span>
+                            </div>
+                            <span id="reader-percent" class="reader-percent">0%</span>
+                        </div>
                     </div>
                 </div>
-                
-                <!-- MINIATURAS STRIP -->
-                <button class="thumb-toggle-btn hidden" id="thumb-toggle-btn" onclick="Libreria.toggleThumbnailsStrip()"><i data-lucide="gallery-horizontal" style="width:14px"></i> Miniaturas</button>
-                <div class="reader-thumbnails-strip hidden" id="reader-thumbnails-strip">
-                    <!-- Thumbnails inyectados aquí -->
+
+                <!-- PÍLDORA RÁPIDA PARA VOLVER A RESULTADOS DE BÚSQUEDA -->
+                <div id="rs-search-pill" class="rs-search-pill"></div>
+
+                <!-- PANELES FLOTANTES DEL MENÚ INFERIOR -->
+                <div id="reader-sheet-backdrop" class="reader-sheet-backdrop" onclick="if(event.target === this) Libreria.closeReaderSheets()">
+                    <div id="reader-sheet-box" class="reader-sheet"></div>
                 </div>
                 
-                <div id="main-menu-dropdown" class="ev-dropdown-dark" style="position: absolute; width: 260px; top: 60px; left: 12px; max-height: calc(100vh - 80px); overflow-y: auto; z-index: 2147483647; box-shadow: 0 10px 40px rgba(0,0,0,0.9); padding-bottom: 10px;">
-                    <div class="ev-section-title">Acciones Principales</div>
-                    <button class="ev-dark-btn" style="color: #6ee7b7;" onclick="Libreria.saveAllDrawingsManual()"><i data-lucide="save"></i> Guardar Cambios Pizarra</button>
-                    <button class="ev-dark-btn" style="color: #fca5a5;" onclick="Libreria.closeLector()"><i data-lucide="log-out"></i> Regresar a Biblioteca</button>
-                    
-                    <div class="ev-section-title" style="margin-top:6px;">Modos de Vista</div>
-                    <button class="ev-dark-btn" onclick="Libreria.toggleDarkMode()"><i data-lucide="moon"></i> Modo Lectura Nocturna</button>
-                    <button class="ev-dark-btn" onclick="Libreria.toggleTeacherMode()"><i data-lucide="monitor-play"></i> Modo Docente</button>
-                    <button class="ev-dark-btn" onclick="Libreria.toggleSplitPanel()"><i data-lucide="layout-panel-right"></i> Vista Dividida</button>
-                    <button class="ev-dark-btn" onclick="Libreria.modoExplicar()"><i data-lucide="presentation"></i> Modo Explicar</button>
-                    <button class="ev-dark-btn" onclick="Libreria.modoResolver()"><i data-lucide="edit-3"></i> Modo Resolver</button>
+                <div id="main-menu-dropdown" class="ev-dropdown-dark" style="position: absolute; width: 230px; top: 54px; left: 10px; max-height: calc(100dvh - 80px); overflow-y: auto; z-index: 3000;" onclick="if(event.target.closest('button')) Libreria.closeMainMenu();">
+                    <div class="ev-section-title">Lectura y Apuntes</div>
+                    <button class="ev-dark-btn" onclick="Libreria.saveAllDrawingsManual()"><i data-lucide="save"></i> Guardar apuntes</button>
+                    <button id="btn-menu-darkmode" class="ev-dark-btn" onclick="Libreria.toggleDarkMode()"><i data-lucide="moon"></i> Modo nocturno</button>
+                    <button class="ev-dark-btn" onclick="Libreria.toggleTTS()"><i data-lucide="volume-2"></i> Lectura en voz alta</button>
+                    <button class="ev-dark-btn" onclick="Libreria.toggleAIPanel()"><i data-lucide="compass"></i> Asistente IA</button>
 
-                    <div class="ev-section-title" style="margin-top:6px;">Inteligencia Artificial</div>
-                    <button class="ev-dark-btn" style="color: #fcd34d;" onclick="Libreria.toggleAIPanel()"><i data-lucide="sparkles"></i> IA Gemini</button>
-
-                    <div class="ev-section-title" style="margin-top:6px;">Pizarra 360</div>
-                    <button class="ev-dark-btn" onclick="Views.Pizarra360.openFloatingTool('libreta')">📓 Libreta de Clase</button>
-                    <button class="ev-dark-btn" onclick="Views.Pizarra360.openFloatingTool('ruleta')">🎡 Ruleta de Estudiantes</button>
-                    <button class="ev-dark-btn" onclick="Views.Pizarra360.openFloatingTool('equipos')">👥 Formador de Equipos</button>
-                    <button class="ev-dark-btn" onclick="Views.Pizarra360.openFloatingTool('timer')">⏱ Temporizador</button>
-                    <button class="ev-dark-btn" onclick="Views.Pizarra360.openFloatingTool('participacion')">🙋 Participación</button>
-                    <button class="ev-dark-btn" onclick="Views.Pizarra360.openFloatingTool('dado')">🎲 Dado Virtual</button>
-                    <button class="ev-dark-btn" onclick="Views.Pizarra360.openFloatingTool('semaforo')">🚦 Semáforo</button>
-
-                    <div class="ev-section-title" style="margin-top:6px;">Evidencias y Compartir</div>
-                    <button class="ev-dark-btn" onclick="Libreria.toggleRecording()"><i data-lucide="video"></i> Iniciar Grabación</button>
-                    <button class="ev-dark-btn" onclick="Libreria.openClassHistory()"><i data-lucide="history"></i> Historial de Clases</button>
-                    <button class="ev-dark-btn" onclick="Libreria.exportCurrentPagePDF()"><i data-lucide="file-text"></i> Exportar Página Actual</button>
-                    <button class="ev-dark-btn" onclick="Libreria.exportFullPDF()"><i data-lucide="file-check-2"></i> Exportar Libro Completo</button>
-                    <button class="ev-dark-btn" onclick="Libreria.exportImageShare()"><i data-lucide="share-2"></i> Compartir Imagen</button>
+                    <div class="ev-section-title" style="border-top:1px solid #f1f5f9; margin-top:4px; padding-top:8px;">Compartir y Salir</div>
+                    <button class="ev-dark-btn" onclick="Libreria.exportImageShare()"><i data-lucide="share-2"></i> Compartir página</button>
+                    <button class="ev-dark-btn" style="color: #be123c;" onclick="Libreria.closeLector()"><i data-lucide="log-out" style="color:#be123c;"></i> Volver a Librería</button>
                 </div>
                 
                 <!-- AI PANEL -->
                 <div id="ai-panel" class="ai-panel">
                     <div id="ai-resizer" class="ai-resizer"></div>
                     <div class="ai-header">
-                        <h3><i data-lucide="sparkles" style="width:18px; color: #fbbf24;"></i> Asistente de IA</h3>
+                        <h3><i data-lucide="compass" style="width:18px; color: #fbbf24;"></i> Asistente de IA</h3>
                         <button class="ai-btn-close" onclick="Libreria.toggleAIPanel()"><i data-lucide="chevron-right" style="width:20px;"></i></button>
                     </div>
                     <!-- ACCORDION HEADER -->
@@ -922,71 +956,39 @@ window.Libreria = {
     renderTemplate(title, subtitle, content) {
         const currentId = Router.current;
 
-        // Estilo moderno adaptado al UI de Aula 360 HN
         const tabsHtml = `
-            <style>
-                .h-tab-lib {
-                    padding: 12px 18px;
-                    border: none;
-                    background: transparent;
-                    color: var(--text-muted);
-                    font-size: 14px;
-                    font-weight: 600;
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    border-bottom: 2px solid transparent;
-                    cursor: pointer;
-                    transition: all 0.2s;
-                    white-space: nowrap;
-                    outline: none;
-                }
-                .h-tab-lib:hover {
-                    color: var(--text-main);
-                    background: rgba(0, 0, 0, 0.02);
-                    border-top-left-radius: 8px;
-                    border-top-right-radius: 8px;
-                }
-                .h-tab-lib.active {
-                    color: var(--primary);
-                    border-bottom: 2px solid var(--primary);
-                    font-weight: 700;
-                }
-                .h-tab-lib i {
-                    width: 18px;
-                    height: 18px;
-                }
-            </style>
-            <div style="background: var(--surface); border-bottom: 1px solid var(--border-color); padding: 20px 24px 0 24px; margin: -24px -24px 24px -24px; flex-shrink: 0; z-index: 10;">
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
-                    <div>
-                        <h2 style="font-size: 20px; font-weight: 900; color: var(--text); display: flex; align-items: center; gap: 8px;">
-                            <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #00C853, #00E676); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,200,83,0.3);">
-                                <i data-lucide="book-open" style="width: 20px; height: 20px;"></i>
+            <div class="lib-top-banner">
+                <div class="lib-top-banner-row">
+                    <div class="lib-desktop-heading">
+                        <h2 class="lib-top-title" style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 9px;">
+                            <div style="width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,140,168,0.24); flex-shrink:0;">
+                                <i data-lucide="book-open" style="width: 18px; height: 18px;"></i>
                             </div>
-                            Aula 360 HN — Librería Digital
+                            <span>Librería</span>
                         </h2>
-                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px; padding-left: 46px;">Gestión y Lectura de Libros y Documentos Educativos</p>
+                        <p class="lib-top-sub" style="font-size: 12px; color: #64748b; margin: 3px 0 0; padding-left: 43px;">Carga y lee libros, guías y documentos PDF sin conexión</p>
                     </div>
 
-                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                        <!-- BOTÓN PARA EXPLORAR PDF DESDE DISPOSITIVO -->
-                        <button class="btn btn-primary" onclick="document.getElementById('pdf-uploader').click()" 
-                                style="height:40px; padding:0 18px; border-radius:12px; font-weight:800; font-size:13px; display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg, #00C853 0%, #00E676 100%); color:#fff; border:none; cursor:pointer; box-shadow:0 4px 12px rgba(0,200,83,0.25);" 
-                                title="Cargar y sincronizar archivos PDF de tu dispositivo">
-                            <i data-lucide="file-up" style="width:18px; height:18px;"></i>
-                            <span>📁 Cargar PDF</span>
+                    <div class="lib-upload-wrap" style="display: flex; align-items: center; gap: 8px;">
+                        <button type="button" class="lib-upload-btn" onclick="Libreria.openPizarraModal()"
+                                style="background:#ffffff; color:#0e7490; border:1px solid #a5f3fc; box-shadow:none;"
+                                title="Abrir Pizarra interactiva">
+                            <i data-lucide="presentation" style="width:17px; height:17px;"></i>
+                            <span>Pizarra</span>
+                        </button>
+                        <button type="button" class="lib-upload-btn" onclick="Libreria.triggerFilePicker()"
+                                title="Cargar archivos PDF desde tu dispositivo">
+                            <i data-lucide="file-up" style="width:17px; height:17px;"></i>
+                            <span>Cargar PDF</span>
                         </button>
                     </div>
                 </div>
-                
-                <div style="display:flex; align-items:center; justify-content:space-between; gap: 12px; overflow-x: auto; padding-bottom: 0px; margin-bottom: -1px; scrollbar-width: none; flex-wrap:wrap;">
-                    <div style="display:flex; gap: 4px;">
-                        <button class="h-tab-lib ${currentId === 'libreria-todas' ? 'active' : ''}" onclick="Router.navigate('libreria-todas')"><i data-lucide="book-open"></i> Todas las Portadas</button>
-                        <button class="h-tab-lib ${currentId === 'libreria-carpetas' ? 'active' : ''}" onclick="Router.navigate('libreria-carpetas')"><i data-lucide="folder"></i> Carpetas</button>
-                        <button class="h-tab-lib ${currentId === 'libreria-favoritos' ? 'active' : ''}" onclick="Router.navigate('libreria-favoritos')"><i data-lucide="star"></i> Favoritos</button>
-                        <button class="h-tab-lib ${currentId === 'libreria-recientes' ? 'active' : ''}" onclick="Router.navigate('libreria-recientes')"><i data-lucide="clock"></i> Recientes</button>
-                    </div>
+
+                <div class="lib-seg-tabs">
+                    <button type="button" class="h-tab-lib ${currentId === 'libreria-todas' ? 'active' : ''}" onclick="Router.navigate('libreria-todas')"><i data-lucide="book-open"></i><span>Todos</span></button>
+                    <button type="button" class="h-tab-lib ${currentId === 'libreria-carpetas' ? 'active' : ''}" onclick="Router.navigate('libreria-carpetas')"><i data-lucide="folder"></i><span>Carpetas</span></button>
+                    <button type="button" class="h-tab-lib ${currentId === 'libreria-favoritos' ? 'active' : ''}" onclick="Router.navigate('libreria-favoritos')"><i data-lucide="star"></i><span>Favoritos</span></button>
+                    <button type="button" class="h-tab-lib ${currentId === 'libreria-recientes' ? 'active' : ''}" onclick="Router.navigate('libreria-recientes')"><i data-lucide="clock"></i><span>Recientes</span></button>
                 </div>
             </div>
         `;
@@ -1005,48 +1007,42 @@ window.Libreria = {
     renderTodas: function () {
         this.init();
 
-        const fileInput = `
-            <input type="file" id="pdf-uploader" accept="application/pdf" multiple style="display:none;" onchange="Libreria.handleFileUpload(event)">
-        `;
-
         const driveUrl = Store?.data?.perfilDocente?.googleDriveUrl;
         const driveBtn = driveUrl ? `
-            <a href="${driveUrl}" target="_blank" class="lib-sub-btn" style="border: 1px solid rgba(37, 99, 235, 0.2); background: rgba(37, 99, 235, 0.05); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; color:#2563eb; font-weight:700; border-radius:8px; padding:0 12px; height:32px; font-size:12px;" title="Abrir mi carpeta de Google Drive">
-                <i data-lucide="cloud" style="width:14px; height:14px;"></i> Drive
+            <a href="${driveUrl}" target="_blank" class="lib-sub-btn" style="text-decoration:none; color:#0e7490; background:#ecfeff; border-color:#a5f3fc;" title="Abrir mi carpeta de Google Drive">
+                <i data-lucide="cloud" style="width:14px; height:14px;"></i>
+                <span>Drive</span>
             </a>
         ` : '';
 
+        const sortLabel = this.state.sortBy === 'name' ? 'Nombre' : this.state.sortBy === 'size' ? 'Tamaño' : 'Fecha';
+
         const subToolbar = `
-            <div class="lib-sub-toolbar">
-                <div class="lib-search-container">
-                    <input type="text" class="lib-search-input" placeholder="Buscar libro..." value="${this.state.searchQuery || ''}" onkeyup="Libreria.setSearch(this.value)">
-                    <div class="lib-search-count">${this.state.libros.length}</div>
-                </div>
-                <!-- Dropdown de Ordenar -->
-                <div style="position:relative;">
-                    <button class="lib-sub-btn" onclick="Libreria.toggleSortMenu(event)">
-                        ${this.state.sortBy === 'name' ? 'Nombre' : this.state.sortBy === 'size' ? 'Tamaño' : 'Fecha'} 
-                        <i data-lucide="chevron-down" style="width:14px"></i>
-                    </button>
-                    <!-- Popover flotante -->
-                    <div id="lib-sort-popover" class="layout-popover" style="top:32px; right:0; left:auto; width: 120px;">
-                        <div class="layout-option ${this.state.sortBy === 'date' ? 'active' : ''}" onclick="Libreria.setSort('date')">Fecha</div>
-                        <div class="layout-option ${this.state.sortBy === 'name' ? 'active' : ''}" onclick="Libreria.setSort('name')">Nombre</div>
-                        <div class="layout-option ${this.state.sortBy === 'size' ? 'active' : ''}" onclick="Libreria.setSort('size')">Tamaño</div>
+            <div class="lib-sub-toolbar" style="justify-content: space-between;">
+                <button type="button" class="lib-upload-btn lib-mobile-upload" onclick="Libreria.triggerFilePicker()" title="Cargar PDF">
+                    <i data-lucide="file-up" style="width:15px; height:15px;"></i>
+                    <span>Cargar PDF</span>
+                </button>
+                <div class="lib-toolbar-actions">
+                    <div class="lib-search-count" title="Total de documentos">${this.state.libros.length}</div>
+                    <div style="position:relative;">
+                        <button type="button" class="lib-sub-btn" onclick="Libreria.toggleSortMenu(event)" title="Ordenar por ${sortLabel}">
+                            <i data-lucide="arrow-up-down" style="width:14px; height:14px;"></i>
+                            <span>${sortLabel}</span>
+                            <i data-lucide="chevron-down" class="lib-chevron" style="width:13px; height:13px;"></i>
+                        </button>
+                        <div id="lib-sort-popover" class="lib-sort-menu">
+                            <div class="lib-sort-opt ${this.state.sortBy === 'date' ? 'active' : ''}" onclick="Libreria.setSort('date')">Más recientes</div>
+                            <div class="lib-sort-opt ${this.state.sortBy === 'name' ? 'active' : ''}" onclick="Libreria.setSort('name')">Nombre A–Z</div>
+                            <div class="lib-sort-opt ${this.state.sortBy === 'size' ? 'active' : ''}" onclick="Libreria.setSort('size')">Tamaño</div>
+                        </div>
                     </div>
+                    ${driveBtn}
+                    <button type="button" class="lib-icon-btn" title="Cambiar a vista de ${this.state.viewMode === 'grid' ? 'lista' : 'cuadrícula'}" onclick="Libreria.toggleViewMode()">
+                        <i data-lucide="${this.state.viewMode === 'list' ? 'layout-grid' : 'list'}" style="width:17px; height:17px;"></i>
+                    </button>
                 </div>
-                ${driveBtn}
-                <button class="lib-icon-btn" onclick="document.getElementById('pdf-uploader').click()" title="Sincronizar nuevos PDFs">
-                    <i data-lucide="refresh-cw" style="width:18px"></i>
-                </button>
-                <button class="lib-icon-btn" title="Cambiar a vista de ${this.state.viewMode === 'grid' ? 'lista' : 'cuadrícula'}" onclick="Libreria.toggleViewMode()">
-                    <i data-lucide="${this.state.viewMode === 'list' ? 'layout-grid' : 'list'}" style="width:18px"></i>
-                </button>
-                <button class="lib-icon-btn" title="Filtros avanzados" onclick="UI.toast('Filtros avanzados en desarrollo', 'info')">
-                    <i data-lucide="filter" style="width:18px"></i>
-                </button>
             </div>
-            ${fileInput}
         `;
 
         let displayLibros = [...this.state.libros];
@@ -1060,52 +1056,70 @@ window.Libreria = {
         if (this.state.sortBy === 'name') {
             displayLibros.sort((a, b) => a.name.localeCompare(b.name));
         } else if (this.state.sortBy === 'size') {
-            displayLibros.sort((a, b) => parseFloat(b.size) - parseFloat(a.size)); // de mayor a menor peso
+            displayLibros.sort((a, b) => parseFloat(b.size) - parseFloat(a.size));
         } else {
-            // Fecha - asumiremos que los mas recientes estan al final de la lista origen. Los invertimos.
             displayLibros.reverse();
         }
 
-        const grid = this.buildBookGrid(displayLibros, 'La biblioteca está vacía', 'Haz clic en el botón de recargar arriba para buscar archivos PDF.');
+        const grid = this.buildBookGrid(displayLibros, 'Tu librería está vacía', 'Toca aquí para cargar libros, guías o cuadernillos PDF desde tu dispositivo.', true);
 
-        return this.renderTemplate('Library', '', subToolbar + grid);
+        return this.renderTemplate('Librería Digital', '', subToolbar + grid);
     },
 
-    buildBookGrid: function (displayLibros, emptyTitle, emptyDesc) {
+    buildBookGrid: function (displayLibros, emptyTitle, emptyDesc, allowUploadCta) {
         let grid = '';
         if (displayLibros.length === 0) {
-            grid = `
-                <div style="text-align:center; padding: 60px 20px;">
-                    <i data-lucide="library" style="width: 50px; height: 50px; color: #ccc; margin-bottom: 20px; opacity:0.3;"></i>
-                    <h3 style="font-size: 16px; font-weight: bold; color: #555;">${emptyTitle}</h3>
-                    <p style="font-size: 13px; color: #888; margin: 10px auto;">${emptyDesc}</p>
-                </div>
-            `;
+            if (allowUploadCta) {
+                grid = `
+                    <div class="lib-empty-drop" onclick="Libreria.triggerFilePicker()">
+                        <div style="width:52px; height:52px; border-radius:16px; background:#ecfeff; border:1px solid #cffafe; color:#0e7490; display:inline-flex; align-items:center; justify-content:center; margin-bottom:12px;">
+                            <i data-lucide="file-up" style="width:24px; height:24px;"></i>
+                        </div>
+                        <h3 style="font-size:15px; font-weight:800; color:#0f172a; margin:0 0 5px;">${emptyTitle}</h3>
+                        <p style="font-size:12.5px; color:#64748b; margin:0 auto 14px; max-width:270px; line-height:1.45;">${emptyDesc}</p>
+                        <span style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:10px; background:#ecfeff; border:1px solid #a5f3fc; color:#0e7490; font-size:12px; font-weight:800;">
+                            <i data-lucide="plus" style="width:14px; height:14px;"></i> Seleccionar PDF
+                        </span>
+                    </div>
+                `;
+            } else {
+                grid = `
+                    <div style="text-align:center; padding: 40px 18px; background:#ffffff; border:1px solid #e2e8f0; border-radius:16px;">
+                        <i data-lucide="book-open" style="width: 38px; height: 38px; color: #94a3b8; margin-bottom: 10px; opacity:0.55;"></i>
+                        <h3 style="font-size: 14.5px; font-weight: 800; color: #334155; margin: 0 0 6px;">${emptyTitle}</h3>
+                        <p style="font-size: 12px; color: #64748b; margin: 0 auto; max-width: 260px; line-height: 1.45;">${emptyDesc}</p>
+                    </div>
+                `;
+            }
         } else {
             const folders = this.getFolders();
             const items = displayLibros.map(lib => {
                 const isFav = lib.favorito === true;
                 const folder = lib.carpetaId ? folders.find(f => f.id === lib.carpetaId) : null;
-                const badge = folder ? `<span style="background:${folder.color}22; color:${folder.color}; font-size:9px; padding:2px 6px; border-radius:4px; font-weight:700; border:1px solid ${folder.color}44; white-space:nowrap; max-width:90px; overflow:hidden; text-overflow:ellipsis; display:inline-block;" title="${folder.nombre}">${folder.nombre}</span>` : '';
+                const badge = folder ? `<span style="background:${folder.color}18; color:${folder.color}; font-size:9.5px; padding:2px 7px; border-radius:999px; font-weight:700; border:1px solid ${folder.color}38; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; display:inline-block;" title="${folder.nombre}">${folder.nombre}</span>` : '';
+                const safeName = String(lib.name || 'Documento').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 
                 return `
                 <div class="lib-book" onclick="Libreria.abrirLector('${lib.id}')">
                     <div class="lib-cover">
-                        ${lib.cover ? `<img src="${lib.cover}" style="width:100%; height:100%; object-fit: cover;">` : `<div class="lib-cover-text">${lib.name.substring(0, 40)}${lib.name.length > 40 ? '...' : ''}</div>`}
+                        ${lib.cover ? `<img src="${lib.cover}" alt="${safeName}">` : `<div class="lib-cover-text">${lib.name.substring(0, 42)}${lib.name.length > 42 ? '...' : ''}</div>`}
+                        <span class="lib-cover-badge">PDF</span>
                     </div>
                     <div class="lib-info">
-                        <div class="lib-title" title="${lib.name}" style="height: 32px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-bottom: 4px;">${lib.name}</div>
-                        <div style="margin-bottom:6px; display:flex; align-items:center; height:16px;">${badge}</div>
+                        <div class="lib-title" title="${lib.name}">${lib.name}</div>
+                        ${badge ? `<div style="display:flex; align-items:center;">${badge}</div>` : ''}
                         <div class="lib-meta">
-                            <span>PDF</span>
-                            <div class="lib-actions" style="display:flex; align-items:center; gap:6px;">
-                                ${isFav ? `
-                                    <i data-lucide="star" style="cursor: pointer; fill: #f59e0b; color: #f59e0b;" onclick="event.stopPropagation(); Libreria.toggleFavorite('${lib.id}')" title="Quitar de favoritos"></i>
-                                ` : `
-                                    <i data-lucide="star" style="cursor: pointer; color: #94a3b8;" onclick="event.stopPropagation(); Libreria.toggleFavorite('${lib.id}')" title="Marcar como favorito"></i>
-                                `}
-                                <i data-lucide="folder-input" style="cursor: pointer; color: #6366f1;" onclick="event.stopPropagation(); Libreria.abrirAsignarCarpeta('${lib.id}')" title="Mover a carpeta"></i>
-                                <i data-lucide="trash-2" style="cursor: pointer; color: #ef4444;" onclick="event.stopPropagation(); Libreria.borrarLibro('${lib.id}', '${lib.name}')" title="Eliminar documento"></i>
+                            <span>${lib.size || 'PDF'}</span>
+                            <div class="lib-actions">
+                                <button type="button" class="lib-act-btn" onclick="event.stopPropagation(); Libreria.toggleFavorite('${lib.id}')" title="${isFav ? 'Quitar de favoritos' : 'Marcar como favorito'}">
+                                    <i data-lucide="star" style="${isFav ? 'fill:#f59e0b; color:#f59e0b;' : 'color:#94a3b8;'}"></i>
+                                </button>
+                                <button type="button" class="lib-act-btn" onclick="event.stopPropagation(); Libreria.abrirAsignarCarpeta('${lib.id}')" title="Mover a carpeta">
+                                    <i data-lucide="folder-input" style="color:#008ca8;"></i>
+                                </button>
+                                <button type="button" class="lib-act-btn" onclick="event.stopPropagation(); Libreria.borrarLibro('${lib.id}', '${safeName}')" title="Eliminar documento">
+                                    <i data-lucide="trash-2" style="color:#e11d48;"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1119,7 +1133,7 @@ window.Libreria = {
     renderFavoritos: function () {
         this.init();
         const displayLibros = this.state.libros.filter(l => l.favorito === true);
-        const grid = this.buildBookGrid(displayLibros, 'No tienes libros favoritos', 'Haz clic en el icono de estrella en "Todas las Portadas" para agregarlos aquí.');
+        const grid = this.buildBookGrid(displayLibros, 'No tienes libros favoritos', 'Toca el ícono de estrella en "Todos" para agregarlos aquí.');
         return this.renderTemplate('Favoritos', 'Tus lecturas preferidas', grid);
     },
 
@@ -1128,7 +1142,7 @@ window.Libreria = {
         const displayLibros = this.state.libros.filter(l => l.lastOpened !== undefined && l.lastOpened !== null);
         // Ordenar por lastOpened descendente (más reciente primero)
         displayLibros.sort((a, b) => b.lastOpened - a.lastOpened);
-        const grid = this.buildBookGrid(displayLibros, 'No hay lecturas recientes', 'Selecciona un libro en "Todas las Portadas" para comenzar a leer.');
+        const grid = this.buildBookGrid(displayLibros, 'No hay lecturas recientes', 'Abre un libro en "Todos" para comenzar a leer.');
         return this.renderTemplate('Recientes', 'Documentos leídos recientemente', grid);
     },
 
@@ -1189,20 +1203,20 @@ window.Libreria = {
         const gridSinCarpeta = this.buildBookGrid(librosSinCarpeta, 'Todos los libros tienen carpeta', 'Usa los filtros de carpetas para organizarlos.');
 
         const content = `
-            <div style="margin-bottom:24px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                    <h3 style="font-size:15px; font-weight:800; color:var(--text);">Mis Carpetas</h3>
-                    <button class="btn btn-primary" onclick="Libreria.crearCarpeta()" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border:none; display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border-radius:8px; font-weight:700;">
-                        <i data-lucide="folder-plus" style="width:16px;"></i> + Nueva Carpeta
+            <div style="margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <h3 style="font-size:14.5px; font-weight:800; color:#0f172a; margin:0;">Mis Carpetas</h3>
+                    <button type="button" class="btn btn-primary" onclick="Libreria.crearCarpeta()" style="background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border:none; display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 13px; border-radius:10px; font-size:12px; font-weight:800; color:#fff; box-shadow:0 3px 9px rgba(0,140,168,0.22);">
+                        <i data-lucide="folder-plus" style="width:15px; height:15px;"></i> Nueva Carpeta
                     </button>
                 </div>
-                <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap:16px;">
+                <div class="lib-folders-grid">
                     ${folderCards}
                 </div>
             </div>
             
-            <div style="border-top: 1px solid var(--border-soft); padding-top:20px; margin-top:20px;">
-                <h3 style="font-size:15px; font-weight:800; color:var(--text); margin-bottom:12px;">Sin carpeta (${librosSinCarpeta.length})</h3>
+            <div style="border-top: 1px solid #e2e8f0; padding-top:16px; margin-top:16px;">
+                <h3 style="font-size:14px; font-weight:800; color:#0f172a; margin:0 0 10px;">Sin carpeta (${librosSinCarpeta.length})</h3>
                 ${gridSinCarpeta}
             </div>
         `;
@@ -1295,7 +1309,7 @@ window.Libreria = {
                             </div>
                         </div>
                         <div style="display:flex; gap:10px;">
-                            <a href="${driveUrl}" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); border:none; display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 16px; border-radius:8px; font-weight:700; text-decoration:none; color:#fff; font-size:13px;">
+                            <a href="${driveUrl}" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border:none; display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 16px; border-radius:8px; font-weight:700; text-decoration:none; color:#fff; font-size:13px;">
                                 <i data-lucide="external-link" style="width:16px;"></i> Abrir Unidad Drive
                             </a>
                             <button class="btn btn-secondary" onclick="Libreria.desconectarDrive()" style="height:38px; border-radius:8px; font-size:13px;">Desconectar</button>
@@ -1368,7 +1382,7 @@ window.Libreria = {
                         <input id="drive-url-input" type="url" class="form-control" placeholder="https://drive.google.com/drive/folders/..." style="height:42px; border-radius:10px; font-weight:700; font-size:13px; padding:0 12px;">
                     </div>
                     
-                    <button class="btn btn-primary" onclick="Libreria.conectarDrive()" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); border:none; width:100%; height:42px; border-radius:10px; font-weight:700;">
+                    <button class="btn btn-primary" onclick="Libreria.conectarDrive()" style="background: linear-gradient(135deg, #3b82f6 0%, #008ca8 100%); border:none; width:100%; height:42px; border-radius:10px; font-weight:700;">
                         Conectar Google Drive
                     </button>
                 </div>
@@ -1381,7 +1395,7 @@ window.Libreria = {
         const input = document.getElementById('drive-url-input');
         const url = input ? input.value.trim() : '';
         if (!url || !url.startsWith('http')) {
-            UI.toast('Por favor ingresa un enlace de Google Drive válido', 'error');
+            Libreria._notify('Por favor ingresa un enlace de Google Drive válido', 'error');
             return;
         }
 
@@ -1390,7 +1404,7 @@ window.Libreria = {
         Store.save();
         
         Router.navigate('libreria-nube');
-        UI.toast('Google Drive conectado ✓', 'success');
+        Libreria._notify('Google Drive conectado ✓', 'success');
     },
 
     desconectarDrive: function() {
@@ -1400,7 +1414,7 @@ window.Libreria = {
                 Store.save();
             }
             Router.navigate('libreria-nube');
-            UI.toast('Google Drive desconectado', 'info');
+            Libreria._notify('Google Drive desconectado', 'info');
         });
     },
 
@@ -1487,11 +1501,11 @@ trailer <</Size 6/Root 1 0 R>>
             });
             Libreria.save();
             
-            UI.toast(`¡Archivo "${title}" importado con éxito a tu biblioteca!`, 'success');
+            Libreria._notify(`¡Archivo "${title}" importado con éxito a tu biblioteca!`, 'success');
             Router.navigate('libreria-todas');
         } catch(e) {
             console.error(e);
-            UI.toast('Error al importar archivo de Drive', 'error');
+            Libreria._notify('Error al importar archivo de Drive', 'error');
         }
     },
 
@@ -1520,7 +1534,7 @@ trailer <</Size 6/Root 1 0 R>>
             lib.favorito = !lib.favorito;
             this.save();
             Router.navigate(Router.current);
-            UI.toast(lib.favorito ? 'Agregado a favoritos ★' : 'Quitado de favoritos ☆', 'success');
+            Libreria._notify(lib.favorito ? 'Agregado a favoritos ★' : 'Quitado de favoritos ☆', 'success');
         }
     },
 
@@ -1550,7 +1564,7 @@ trailer <</Size 6/Root 1 0 R>>
                     ${currentFolderId ? `
                         <button class="btn btn-secondary" onclick="Libreria.asignarCarpeta('${bookId}', null)" style="flex:1;">Quitar de Carpeta</button>
                     ` : ''}
-                    <button class="btn btn-primary" onclick="Libreria.crearCarpetaYAsignar('${bookId}')" style="flex:1; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border:none;">+ Nueva Carpeta</button>
+                    <button class="btn btn-primary" onclick="Libreria.crearCarpetaYAsignar('${bookId}')" style="flex:1; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border:none;">+ Nueva Carpeta</button>
                 </div>
             </div>
         `);
@@ -1563,7 +1577,7 @@ trailer <</Size 6/Root 1 0 R>>
             this.save();
             UI.closeModal();
             Router.navigate(Router.current);
-            UI.toast('Documento movido con éxito', 'success');
+            Libreria._notify('Documento movido con éxito', 'success');
         }
     },
 
@@ -1606,7 +1620,7 @@ trailer <</Size 6/Root 1 0 R>>
         this.saveFolders(folders);
 
         Router.navigate('libreria-carpetas');
-        UI.toast('Carpeta creada con éxito 📁', 'success');
+        Libreria._notify('Carpeta creada con éxito 📁', 'success');
     },
 
     eliminarCarpeta: function(folderId, nombre) {
@@ -1624,7 +1638,7 @@ trailer <</Size 6/Root 1 0 R>>
             this.save();
 
             Router.navigate('libreria-carpetas');
-            UI.toast('Carpeta eliminada', 'info');
+            Libreria._notify('Carpeta eliminada', 'info');
         });
     },
 
@@ -1644,7 +1658,7 @@ trailer <</Size 6/Root 1 0 R>>
                 const bookId = 'book_red_' + Date.now();
                 
                 // Generar PDF enriquecido de múltiples páginas
-                UI.toast('Generando páginas del libro digital...', 'info');
+                Libreria._notify('Generando páginas del libro digital...', 'info');
                 const buf = await Libreria.generateTextbookPDF(rec);
                 
                 // Extraer portada real del PDF generado
@@ -1688,11 +1702,11 @@ trailer <</Size 6/Root 1 0 R>>
                 
                 Libreria.save();
                 
-                UI.toast(`¡Recurso "${rec.nombre}" importado con éxito!`, 'success');
+                Libreria._notify(`¡Recurso "${rec.nombre}" importado con éxito!`, 'success');
                 Router.navigate('libreria-red');
             } catch(e) {
                 console.error(e);
-                UI.toast('Error al importar el recurso', 'error');
+                Libreria._notify('Error al importar el recurso', 'error');
                 if (btn) {
                     btn.innerHTML = `Importar a Pizarra`;
                     btn.style.opacity = '1';
@@ -2225,7 +2239,7 @@ trailer <</Size 6/Root 1 0 R>>
         } else if (materia === 'Matemáticas') {
             gradient = ctx.createLinearGradient(0, 0, 0, 160);
             gradient.addColorStop(0, '#3b82f6');
-            gradient.addColorStop(1, '#1d4ed8');
+            gradient.addColorStop(1, '#008ca8');
         } else if (materia === 'Ciencias Naturales') {
             gradient = ctx.createLinearGradient(0, 0, 0, 160);
             gradient.addColorStop(0, '#10b981');
@@ -2381,19 +2395,19 @@ trailer <</Size 6/Root 1 0 R>>
 
                     added++;
                     if (added === fileList.length) {
-                        UI.toast('¡Documento(s) cargado(s) exitosamente!', 'success');
+                        Libreria._notify('¡Documento(s) cargado(s) exitosamente!', 'success');
                         Router.navigate('libreria-todas');
                     }
                 } catch (error) {
                     console.error("No se pudo guardar PDF:", error);
-                    UI.toast('Error cargando documento: ' + file.name, 'error');
+                    Libreria._notify('Error cargando documento: ' + file.name, 'error');
                 }
             };
 
             reader.readAsArrayBuffer(file);
         });
 
-        UI.toast('Procesando documentos y extrayendo portadas...', 'info');
+        Libreria._notify('Procesando documentos y extrayendo portadas...', 'info');
     },
 
     borrarLibro: async function (bookId, bookName) {
@@ -2407,7 +2421,7 @@ trailer <</Size 6/Root 1 0 R>>
                 const db = await window.Libreria.db.connect();
                 const txn = db.transaction('pdfs', 'readwrite');
                 txn.objectStore('pdfs').delete(bookId);
-                UI.toast('El archivo ha sido eliminado.', 'info');
+                Libreria._notify('El archivo ha sido eliminado.', 'info');
             } catch (e) {
                 console.error('Libreria: No se pudo borrar de DB', e);
             }
@@ -2423,13 +2437,13 @@ trailer <</Size 6/Root 1 0 R>>
 
     abrirLector: async function (bookId) {
         const book = this.state.libros.find(b => b.id === bookId);
-        if (!book) { UI.toast('Libro no encontrado', 'error'); return; }
+        if (!book) { Libreria._notify('Libro no encontrado', 'error'); return; }
 
         book.lastOpened = Date.now();
         this.save();
         this.state.libroActual = book;
 
-        UI.toast('Cargando libro PDF...', 'info');
+        Libreria._notify('Cargando libro PDF...', 'info');
 
         let reader = document.getElementById('gdhn-reader');
         if (!reader) {
@@ -2440,17 +2454,22 @@ trailer <</Size 6/Root 1 0 R>>
         try {
             const arrayBuffer = await this.db.getPdf(bookId);
             if (!arrayBuffer) {
-                UI.toast('No se encontraron los datos del PDF en el almacenamiento local', 'error');
+                Libreria._notify('No se encontraron los datos del PDF en el almacenamiento local', 'error');
                 return;
             }
 
             await this.ensurePdfJs();
 
-            const bytes = new Uint8Array(arrayBuffer);
+            const bytes = arrayBuffer instanceof ArrayBuffer
+                ? new Uint8Array(arrayBuffer.slice(0))
+                : (arrayBuffer instanceof Uint8Array ? new Uint8Array(arrayBuffer) : new Uint8Array(arrayBuffer));
             const pdf = await window.pdfjsLib.getDocument({ data: bytes }).promise;
 
             this.state.pdfDoc = pdf;
+            this.state.bookId = book.id;
+            this.state.lectorAbierto = true;
             this.state.pageNum = 1;
+            this.state.layout = 1;
 
             const titleEl = document.getElementById('reader-title');
             if (titleEl) titleEl.textContent = book.name || book.title || 'Documento PDF';
@@ -2461,30 +2480,607 @@ trailer <</Size 6/Root 1 0 R>>
             if (reader) {
                 reader.style.display = 'flex';
                 reader.classList.add('active');
-                reader.style.zIndex = '999999';
+                reader.style.zIndex = '9500';
             }
+            document.body.classList.add('a360-reader-open');
+
+            // Ajustar la escala exactamente al área visible del lector (sin recortes ni espacio desperdiciado)
+            try {
+                const firstPage = await pdf.getPage(1);
+                const baseVp = firstPage.getViewport({ scale: 1.0 });
+                const bodyEl = document.getElementById('reader-body');
+                const padX = window.innerWidth <= 640 ? 14 : 40;
+                const padY = window.innerWidth <= 640 ? 14 : 36;
+                const availW = Math.max(240, (bodyEl ? bodyEl.clientWidth : window.innerWidth) - padX);
+                const availH = Math.max(240, (bodyEl ? bodyEl.clientHeight : (window.innerHeight - 108)) - padY);
+                const scaleW = availW / baseVp.width;
+                const scaleH = availH / baseVp.height;
+                const ideal = window.innerWidth <= 768 ? Math.min(scaleW, scaleH) : scaleW;
+                this.state.scale = Math.max(0.3, Math.min(2.0, ideal));
+                this.state.fitScale = this.state.scale;
+                this.baseScale = this.state.scale;
+            } catch (_) {}
 
             const loadingEl = document.getElementById('reader-loading');
-            if (loadingEl) loadingEl.style.display = 'block';
+            if (loadingEl) loadingEl.style.display = 'flex';
 
             await this.renderLayout();
 
             if (window.lucide) lucide.createIcons();
-            UI.toast('¡Libro abierto exitosamente!', 'success');
         } catch (err) {
             console.error('Error abriendo lector PDF:', err);
-            UI.toast('Error al procesar y abrir el libro PDF', 'error');
+            Libreria._notify('No se pudo abrir este PDF. Intenta cargarlo de nuevo.', 'error');
         }
     },
 
     closeLector: function () {
+        this.closeMainMenu();
+        document.body.classList.remove('a360-reader-open');
         const reader = document.getElementById('gdhn-reader');
         if (reader) {
             reader.classList.remove('active');
             reader.style.display = 'none';
         }
+        this.state.lectorAbierto = false;
         this.state.pdfDoc = null;
         this.state.libroActual = null;
+    },
+
+    updateScrubberUI: function (pageNum, total) {
+        const scrubber = document.getElementById('reader-page-scrubber');
+        if (!scrubber) return;
+        const maxP = Math.max(1, total || (this.state.pdfDoc ? this.state.pdfDoc.numPages : 1));
+        const curP = Math.max(1, Math.min(maxP, parseInt(pageNum, 10) || 1));
+        scrubber.max = maxP;
+        scrubber.value = curP;
+        const pct = maxP > 1 ? (((curP - 1) / (maxP - 1)) * 100) : 100;
+        scrubber.style.setProperty('--scrub-pct', pct.toFixed(1) + '%');
+    },
+
+    onScrubInput: function (val) {
+        const total = this.state.pdfDoc ? this.state.pdfDoc.numPages : 1;
+        const p = Math.max(1, Math.min(total, parseInt(val, 10) || 1));
+        this.updateScrubberUI(p, total);
+        const pageInput = document.getElementById('reader-page-input');
+        if (pageInput) pageInput.value = p;
+        const pct = Math.round((p / total) * 100);
+        const percentEl = document.getElementById('reader-percent');
+        if (percentEl) percentEl.textContent = pct + '%';
+        const bubble = document.getElementById('reader-scrub-bubble');
+        if (bubble) {
+            const ratio = total > 1 ? ((p - 1) / (total - 1)) : 0.5;
+            bubble.textContent = `Pág. ${p} / ${total}`;
+            bubble.style.left = `calc(${(ratio * 100).toFixed(1)}%)`;
+            bubble.classList.add('visible');
+        }
+        clearTimeout(this._scrubTimer);
+        this._scrubTimer = setTimeout(() => {
+            if (this.state.pageNum !== p) this.goToPage(p);
+        }, 160);
+    },
+
+    onScrubCommit: function (val) {
+        clearTimeout(this._scrubTimer);
+        const bubble = document.getElementById('reader-scrub-bubble');
+        if (bubble) bubble.classList.remove('visible');
+        const total = this.state.pdfDoc ? this.state.pdfDoc.numPages : 1;
+        const p = Math.max(1, Math.min(total, parseInt(val, 10) || 1));
+        if (this.state.pageNum !== p) this.goToPage(p);
+    },
+
+    openPizarraModal: function () {
+        let modal = document.getElementById('a360-pizarra-modal');
+        if (modal) modal.remove();
+        modal = document.createElement('div');
+        modal.id = 'a360-pizarra-modal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:99995;background:#eef2f6;display:flex;flex-direction:column;';
+        modal.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top, 0px) + 8px) 14px 8px;background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);color:#ffffff;box-shadow:0 4px 14px rgba(11,79,163,0.2);flex-shrink:0;">
+                <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;">
+                    <i data-lucide="presentation" style="width:18px;height:18px;"></i>
+                    <span>Pizarra</span>
+                </div>
+                <button type="button" onclick="Libreria.closePizarraModal()" aria-label="Cerrar Pizarra" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.34);color:#ffffff;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                    <i data-lucide="x" style="width:18px;height:18px;"></i>
+                </button>
+            </div>
+            <div id="a360-pizarra-modal-body" style="position:relative;flex:1;min-height:0;overflow:hidden;background:#ffffff;"></div>
+        `;
+        document.body.appendChild(modal);
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => {
+            if (window.PizarraStudio && PizarraStudio.initInContainer) {
+                PizarraStudio.initInContainer('a360-pizarra-modal-body');
+            } else if (window.Views && Views.Pizarra360 && typeof Views.Pizarra360.render === 'function') {
+                const body = document.getElementById('a360-pizarra-modal-body');
+                if (body) body.innerHTML = Views.Pizarra360.render();
+            }
+        }, 40);
+    },
+
+    closePizarraModal: function () {
+        const modal = document.getElementById('a360-pizarra-modal');
+        if (modal) modal.remove();
+    },
+
+    // ==========================================
+    // MENÚ INFERIOR COMPACTO & PANELES FLOTANTES
+    // ==========================================
+    closeReaderSheets: function () {
+        if (this._thumbObserver) {
+            try { this._thumbObserver.disconnect(); } catch (_) {}
+            this._thumbObserver = null;
+        }
+        const backdrop = document.getElementById('reader-sheet-backdrop');
+        const box = document.getElementById('reader-sheet-box');
+        if (backdrop) {
+            backdrop.classList.remove('open', 'floating-draw');
+        }
+        if (box) box.innerHTML = '';
+
+        // Cerrar también cualquier menú flotante secundario para que nada quede fijo en pantalla
+        if (typeof this.closeMainMenu === 'function') this.closeMainMenu();
+        const layoutPop = document.getElementById('layout-popover');
+        if (layoutPop) layoutPop.classList.remove('show');
+        const wbToolbar = document.getElementById('wb-toolbar');
+        if (wbToolbar) wbToolbar.classList.add('collapsed');
+
+        const isDark = !!document.querySelector('.reader-body.reader-dark-mode');
+        document.querySelectorAll('#reader-quickbar .rq-btn').forEach(b => {
+            if (b.id === 'rq-dark') b.classList.toggle('active', isDark);
+            else b.classList.remove('active');
+        });
+        this._activeReaderSheet = null;
+    },
+
+    openReaderSheet: function (type) {
+        if (this._activeReaderSheet === type) {
+            this.closeReaderSheets();
+            return;
+        }
+        this.closeReaderSheets();
+        const backdrop = document.getElementById('reader-sheet-backdrop');
+        const box = document.getElementById('reader-sheet-box');
+        if (!backdrop || !box) return;
+
+        this._activeReaderSheet = type;
+        const btn = document.getElementById('rq-' + type);
+        if (btn) btn.classList.add('active');
+
+        if (type === 'draw') {
+            backdrop.classList.add('floating-draw');
+            this.renderDrawSheet(box);
+        } else if (type === 'pages') {
+            this.renderGoToPageSheet(box);
+        } else if (type === 'search') {
+            this.renderSearchSheet(box);
+        } else if (type === 'bookmarks') {
+            this.renderBookmarksSheet(box);
+        } else if (type === 'view') {
+            this.renderViewSheet(box);
+        }
+
+        backdrop.classList.add('open');
+        if (window.lucide) lucide.createIcons();
+    },
+
+    renderGoToPageSheet: function (box) {
+        const total = this.state.pdfDoc ? this.state.pdfDoc.numPages : 1;
+        const cur = this.state.pageNum || 1;
+        box.innerHTML = `
+            <div class="reader-sheet-hdr">
+                <span>Ir a página</span>
+                <button class="reader-sheet-close" onclick="Libreria.closeReaderSheets()" title="Cerrar"><i data-lucide="x" style="width:18px"></i></button>
+            </div>
+            <div class="reader-sheet-body">
+                <div class="rs-goto-row">
+                    <input type="number" id="rs-goto-input" class="rs-input" min="1" max="${total}" value="${cur}" placeholder="1 - ${total}" onkeyup="if(event.key==='Enter') Libreria.jumpFromGoToSheet()">
+                    <button class="rs-action-btn" onclick="Libreria.jumpFromGoToSheet()" title="Ir a página"><i data-lucide="check" style="width:20px"></i></button>
+                </div>
+                <div id="rs-thumbs-grid" class="rs-thumbs-grid"></div>
+            </div>
+        `;
+        const grid = document.getElementById('rs-thumbs-grid');
+        if (!grid || !this.state.pdfDoc) return;
+
+        const frag = document.createDocumentFragment();
+        for (let i = 1; i <= total; i++) {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'rs-thumb-card' + (i === cur ? ' active' : '');
+            card.dataset.page = String(i);
+            card.innerHTML = `<div class="rs-thumb-canvas-box" data-rendered="0">Pág. ${i}</div><span class="rs-thumb-num">${i}</span>`;
+            card.onclick = () => {
+                this.goToPage(i);
+                this.closeReaderSheets();
+            };
+            frag.appendChild(card);
+        }
+        grid.appendChild(frag);
+
+        // Desplazar automáticamente hacia la página actual
+        const activeCard = grid.querySelector('.rs-thumb-card.active');
+        if (activeCard) {
+            setTimeout(() => activeCard.scrollIntoView({ block: 'center', behavior: 'instant' }), 20);
+        }
+
+        // Renderizado progresivo de miniaturas al entrar en pantalla
+        const pdfDoc = this.state.pdfDoc;
+        const renderThumb = (card) => {
+            const boxEl = card.querySelector('.rs-thumb-canvas-box');
+            if (!boxEl || boxEl.dataset.rendered === '1' || !pdfDoc) return;
+            boxEl.dataset.rendered = '1';
+            const pNum = parseInt(card.dataset.page, 10);
+            pdfDoc.getPage(pNum).then(page => {
+                if (this._activeReaderSheet !== 'pages') return;
+                const baseVp = page.getViewport({ scale: 1 });
+                const scale = Math.min(0.32, 130 / Math.max(1, baseVp.width));
+                const vp = page.getViewport({ scale });
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.floor(vp.width));
+                canvas.height = Math.max(1, Math.floor(vp.height));
+                const ctx = canvas.getContext('2d');
+                return page.render({ canvasContext: ctx, viewport: vp }).promise.then(() => {
+                    boxEl.innerHTML = '';
+                    boxEl.appendChild(canvas);
+                });
+            }).catch(() => {});
+        };
+
+        if ('IntersectionObserver' in window) {
+            this._thumbObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        renderThumb(entry.target);
+                        this._thumbObserver.unobserve(entry.target);
+                    }
+                });
+            }, { root: grid, rootMargin: '140px 0px' });
+            grid.querySelectorAll('.rs-thumb-card').forEach(c => this._thumbObserver.observe(c));
+        } else {
+            Array.from(grid.querySelectorAll('.rs-thumb-card')).slice(0, 18).forEach(renderThumb);
+        }
+    },
+
+    jumpFromGoToSheet: function () {
+        const inp = document.getElementById('rs-goto-input');
+        if (!inp) return;
+        const total = this.state.pdfDoc ? this.state.pdfDoc.numPages : 1;
+        const p = Math.max(1, Math.min(total, parseInt(inp.value, 10) || 1));
+        this.goToPage(p);
+        this.closeReaderSheets();
+    },
+
+    renderDrawSheet: function (box) {
+        const mode = this.state.drawMode || 'none';
+        const curColor = (this.state.drawColor || '#ef4444').toLowerCase();
+        const curSize = this.state.drawSize || 3;
+        const tools = [
+            { id: 'none', icon: 'mouse-pointer-2', title: 'Deslizar / Seleccionar' },
+            { id: 'pen', icon: 'pen-tool', title: 'Trazo libre' },
+            { id: 'highlighter', icon: 'highlighter', title: 'Resaltador' },
+            { id: 'arrow', icon: 'arrow-up-right', title: 'Flecha' },
+            { id: 'rect', icon: 'square', title: 'Rectángulo' },
+            { id: 'circle', icon: 'circle', title: 'Círculo' },
+            { id: 'crop', icon: 'crop', title: 'Recortar / Enfocar' },
+            { id: 'eraser', icon: 'eraser', title: 'Borrador' }
+        ];
+        const colors = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#9333ea', '#ec4899', '#0f172a'];
+        box.innerHTML = `
+            <div class="reader-sheet-hdr">
+                <span>Anotaciones y dibujo</span>
+                <div class="reader-sheet-hdr-actions">
+                    <button class="reader-sheet-close" onclick="Libreria.wbUndo()" title="Deshacer"><i data-lucide="undo-2" style="width:16px"></i></button>
+                    <button class="reader-sheet-close" onclick="Libreria.wbClearAll()" title="Borrar página"><i data-lucide="trash-2" style="width:16px"></i></button>
+                    <button class="reader-sheet-close" onclick="Libreria.closeReaderSheets()" title="Cerrar"><i data-lucide="x" style="width:18px"></i></button>
+                </div>
+            </div>
+            <div class="reader-sheet-body">
+                <div class="rs-draw-tools">
+                    ${tools.map(t => `<button type="button" class="rs-tool-btn${mode === t.id ? ' active' : ''}" data-rs-tool="${t.id}" onclick="Libreria.setDrawMode('${t.id}')" title="${t.title}"><i data-lucide="${t.icon}" style="width:18px"></i></button>`).join('')}
+                </div>
+                <div class="rs-draw-colors">
+                    ${colors.map(c => `<button type="button" class="rs-color-swatch${curColor === c ? ' active' : ''}" data-rs-color="${c}" style="background:${c};" onclick="Libreria.setDrawColor('${c}', this)">${curColor === c ? '✓' : ''}</button>`).join('')}
+                </div>
+                <div class="rs-draw-meta">
+                    <span>Grosor: <strong id="rs-size-val">${curSize}px</strong></span>
+                    <input type="range" min="1" max="18" value="${curSize}" style="flex:1; accent-color:#00b49c;" oninput="Libreria.state.drawSize=+this.value; var el=document.getElementById('rs-size-val'); if(el) el.textContent=this.value+'px';">
+                </div>
+            </div>
+        `;
+    },
+
+    syncDrawSheetUI: function () {
+        const mode = this.state.drawMode || 'none';
+        const curColor = (this.state.drawColor || '#ef4444').toLowerCase();
+        document.querySelectorAll('[data-rs-tool]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.rsTool === mode);
+        });
+        document.querySelectorAll('[data-rs-color]').forEach(sw => {
+            const isAct = (sw.dataset.rsColor || '').toLowerCase() === curColor;
+            sw.classList.toggle('active', isAct);
+            sw.textContent = isAct ? '✓' : '';
+        });
+    },
+
+    renderSearchSheet: function (box) {
+        const curBookId = this.state.libroActual ? this.state.libroActual.id : null;
+        const hasPrev = !!(this._lastSearch && this._lastSearch.bookId === curBookId && this._lastSearch.query);
+        const prevQuery = hasPrev ? this._lastSearch.query : '';
+
+        box.innerHTML = `
+            <div class="reader-sheet-hdr">
+                <span>Buscar en el documento</span>
+                <div class="reader-sheet-hdr-actions">
+                    ${hasPrev ? `<button class="reader-sheet-close" onclick="Libreria.clearPdfSearch()" title="Limpiar búsqueda"><i data-lucide="rotate-ccw" style="width:16px"></i></button>` : ''}
+                    <button class="reader-sheet-close" onclick="Libreria.closeReaderSheets()" title="Cerrar"><i data-lucide="x" style="width:18px"></i></button>
+                </div>
+            </div>
+            <div class="reader-sheet-body">
+                <div class="rs-goto-row">
+                    <input type="text" id="rs-search-input" class="rs-input" value="${prevQuery.replace(/"/g, '&quot;')}" placeholder="Escribe palabra o frase..." onkeyup="if(event.key==='Enter') Libreria.runPdfSearch()">
+                    <button class="rs-action-btn" onclick="Libreria.runPdfSearch()" title="Buscar"><i data-lucide="search" style="width:19px"></i></button>
+                </div>
+                <div id="rs-search-status" style="font-size:12px; color:#94a3b8;">Escribe un término y presiona la lupa para buscar en todas las páginas.</div>
+                <div id="rs-search-results" class="rs-list"></div>
+            </div>
+        `;
+        if (hasPrev && Array.isArray(this._lastSearch.results)) {
+            this.renderSearchResultsList();
+        } else {
+            setTimeout(() => { const el = document.getElementById('rs-search-input'); if (el) el.focus(); }, 60);
+        }
+    },
+
+    clearPdfSearch: function () {
+        this._lastSearch = null;
+        this.hideSearchPill();
+        const box = document.getElementById('reader-sheet-box');
+        if (box && this._activeReaderSheet === 'search') {
+            this.renderSearchSheet(box);
+            if (window.lucide) lucide.createIcons();
+        }
+    },
+
+    renderSearchResultsList: function () {
+        const status = document.getElementById('rs-search-status');
+        const list = document.getElementById('rs-search-results');
+        if (!list || !this._lastSearch) return;
+        const results = this._lastSearch.results || [];
+        const activeIdx = this._lastSearch.activeIdx;
+        list.innerHTML = '';
+
+        if (status) {
+            status.textContent = results.length > 0
+                ? `${results.length} coincidencia${results.length === 1 ? '' : 's'} para "${this._lastSearch.query}".`
+                : `No se encontraron coincidencias para "${this._lastSearch.query}".`;
+        }
+
+        results.forEach((r, idx) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'rs-item' + (idx === activeIdx ? ' visited' : '');
+            item.innerHTML = `<div style="min-width:0;"><div style="font-size:12px; font-weight:800; color:#5eead4;">Página ${r.page}${idx === activeIdx ? ' · Actual' : ''}</div><div style="font-size:12px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">…${r.snippet}…</div></div><i data-lucide="chevron-right" style="width:16px; flex-shrink:0;"></i>`;
+            item.onclick = () => this.selectSearchResult(idx);
+            list.appendChild(item);
+        });
+
+        if (window.lucide) lucide.createIcons();
+        const visitedEl = list.querySelector('.rs-item.visited');
+        if (visitedEl) setTimeout(() => visitedEl.scrollIntoView({ block: 'center', behavior: 'instant' }), 20);
+    },
+
+    selectSearchResult: function (idx) {
+        if (!this._lastSearch || !this._lastSearch.results || !this._lastSearch.results[idx]) return;
+        this._lastSearch.activeIdx = idx;
+        const hit = this._lastSearch.results[idx];
+        this.goToPage(hit.page);
+        this.closeReaderSheets();
+        this.showSearchPill();
+    },
+
+    stepSearchResult: function (delta) {
+        if (!this._lastSearch || !this._lastSearch.results || !this._lastSearch.results.length) return;
+        const total = this._lastSearch.results.length;
+        const cur = typeof this._lastSearch.activeIdx === 'number' ? this._lastSearch.activeIdx : 0;
+        const nextIdx = (cur + delta + total) % total;
+        this.selectSearchResult(nextIdx);
+    },
+
+    showSearchPill: function () {
+        const pill = document.getElementById('rs-search-pill');
+        if (!pill || !this._lastSearch || !this._lastSearch.results || !this._lastSearch.results.length) return;
+        const total = this._lastSearch.results.length;
+        const idx = typeof this._lastSearch.activeIdx === 'number' ? this._lastSearch.activeIdx : 0;
+        pill.innerHTML = `
+            <button type="button" class="rs-pill-nav" onclick="Libreria.stepSearchResult(-1)" title="Resultado anterior">‹</button>
+            <button type="button" class="rs-pill-back" onclick="Libreria.openReaderSheet('search')" title="Volver a los resultados">${idx + 1}/${total} · Volver a búsqueda</button>
+            <button type="button" class="rs-pill-nav" onclick="Libreria.stepSearchResult(1)" title="Siguiente resultado">›</button>
+            <button type="button" class="rs-pill-nav" onclick="Libreria.hideSearchPill()" title="Ocultar barra">×</button>
+        `;
+        pill.classList.add('visible');
+    },
+
+    hideSearchPill: function () {
+        const pill = document.getElementById('rs-search-pill');
+        if (pill) {
+            pill.classList.remove('visible');
+            pill.innerHTML = '';
+        }
+    },
+
+    runPdfSearch: async function () {
+        const inp = document.getElementById('rs-search-input');
+        const status = document.getElementById('rs-search-status');
+        const list = document.getElementById('rs-search-results');
+        if (!inp || !list || !this.state.pdfDoc) return;
+        const rawQ = (inp.value || '').trim();
+        const q = rawQ.toLowerCase();
+        if (q.length < 2) {
+            if (status) status.textContent = 'Escribe al menos 2 letras para buscar.';
+            return;
+        }
+        const total = this.state.pdfDoc.numPages;
+        const curBookId = this.state.libroActual ? this.state.libroActual.id : null;
+        this._lastSearch = { bookId: curBookId, query: rawQ, results: [], activeIdx: -1 };
+        this.hideSearchPill();
+        list.innerHTML = '';
+        let found = 0;
+        const token = Date.now();
+        this._searchToken = token;
+
+        for (let i = 1; i <= total; i++) {
+            if (this._searchToken !== token || this._activeReaderSheet !== 'search') return;
+            if (status && (i === 1 || i % 10 === 0 || i === total)) {
+                status.textContent = `Buscando... página ${i} de ${total} (${found} resultados)`;
+            }
+            try {
+                const page = await this.state.pdfDoc.getPage(i);
+                const tc = await page.getTextContent();
+                const fullText = tc.items.map(it => it.str).join(' ');
+                const idx = fullText.toLowerCase().indexOf(q);
+                if (idx !== -1) {
+                    const start = Math.max(0, idx - 32);
+                    const snippet = fullText.substring(start, Math.min(fullText.length, idx + q.length + 52)).trim();
+                    const hitIdx = this._lastSearch.results.length;
+                    this._lastSearch.results.push({ page: i, snippet });
+                    found++;
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'rs-item';
+                    item.innerHTML = `<div style="min-width:0;"><div style="font-size:12px; font-weight:800; color:#5eead4;">Página ${i}</div><div style="font-size:12px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">…${snippet}…</div></div><i data-lucide="chevron-right" style="width:16px; flex-shrink:0;"></i>`;
+                    item.onclick = () => this.selectSearchResult(hitIdx);
+                    list.appendChild(item);
+                    if (found >= 60) break;
+                }
+            } catch (_) {}
+        }
+        if (status) {
+            status.textContent = found > 0
+                ? `${found} coincidencia${found === 1 ? '' : 's'} para "${rawQ}".`
+                : `No se encontraron coincidencias para "${rawQ}".`;
+        }
+        if (window.lucide) lucide.createIcons();
+    },
+
+    getBookBookmarksKey: function () {
+        const id = this.state.libroActual ? this.state.libroActual.id : 'default';
+        return 'a360_pdf_bookmarks_' + id;
+    },
+
+    getBookBookmarks: function () {
+        try {
+            return JSON.parse(localStorage.getItem(this.getBookBookmarksKey()) || '[]');
+        } catch (_) { return []; }
+    },
+
+    saveBookBookmarks: function (arr) {
+        try { localStorage.setItem(this.getBookBookmarksKey(), JSON.stringify(arr)); } catch (_) {}
+    },
+
+    renderBookmarksSheet: function (box) {
+        const p = this.state.pageNum || 1;
+        box.innerHTML = `
+            <div class="reader-sheet-hdr">
+                <span>Marcadores</span>
+                <button class="reader-sheet-close" onclick="Libreria.closeReaderSheets()" title="Cerrar"><i data-lucide="x" style="width:18px"></i></button>
+            </div>
+            <div class="reader-sheet-body">
+                <input type="text" id="rs-bm-filter" class="rs-input" placeholder="Buscar marcador..." oninput="Libreria.refreshBookmarksList(this.value)">
+                <div class="rs-pill-row">
+                    <button type="button" class="rs-pill-btn" onclick="Libreria.toggleBookmarkNoteForm()">Añadir con nota</button>
+                    <button type="button" class="rs-pill-btn" onclick="Libreria.addBookmarkFromSheet(false)">Marcador rápido</button>
+                </div>
+                <div id="rs-bm-note-form" class="rs-goto-row" style="display:none;">
+                    <input type="text" id="rs-bm-note-input" class="rs-input" placeholder="Nota para pág. ${p}..." onkeyup="if(event.key==='Enter') Libreria.saveBookmarkWithNote()">
+                    <button type="button" class="rs-action-btn" onclick="Libreria.saveBookmarkWithNote()" title="Guardar marcador"><i data-lucide="check" style="width:19px"></i></button>
+                </div>
+                <div id="rs-bm-list" class="rs-list"></div>
+            </div>
+        `;
+        this.refreshBookmarksList('');
+    },
+
+    toggleBookmarkNoteForm: function () {
+        const form = document.getElementById('rs-bm-note-form');
+        const inp = document.getElementById('rs-bm-note-input');
+        if (!form) return;
+        const show = form.style.display === 'none';
+        form.style.display = show ? 'flex' : 'none';
+        if (show && inp) {
+            inp.value = '';
+            setTimeout(() => inp.focus(), 40);
+        }
+    },
+
+    saveBookmarkWithNote: function () {
+        const inp = document.getElementById('rs-bm-note-input');
+        const p = this.state.pageNum || 1;
+        const label = (inp && inp.value.trim()) ? inp.value.trim() : `Página ${p}`;
+        const list = this.getBookBookmarks();
+        list.unshift({ id: Date.now(), page: p, label });
+        this.saveBookBookmarks(list);
+        const form = document.getElementById('rs-bm-note-form');
+        if (form) form.style.display = 'none';
+        if (inp) inp.value = '';
+        this.refreshBookmarksList(document.getElementById('rs-bm-filter')?.value || '');
+    },
+
+    addBookmarkFromSheet: function (askNote) {
+        if (askNote) {
+            this.toggleBookmarkNoteForm();
+            return;
+        }
+        const p = this.state.pageNum || 1;
+        const list = this.getBookBookmarks();
+        list.unshift({ id: Date.now(), page: p, label: `Página ${p}` });
+        this.saveBookBookmarks(list);
+        this.refreshBookmarksList(document.getElementById('rs-bm-filter')?.value || '');
+    },
+
+    deleteBookmarkFromSheet: function (bmId) {
+        const list = this.getBookBookmarks().filter(b => b.id !== bmId);
+        this.saveBookBookmarks(list);
+        this.refreshBookmarksList(document.getElementById('rs-bm-filter')?.value || '');
+    },
+
+    refreshBookmarksList: function (filterText) {
+        const el = document.getElementById('rs-bm-list');
+        if (!el) return;
+        const q = (filterText || '').trim().toLowerCase();
+        const items = this.getBookBookmarks().filter(b => !q || (b.label || '').toLowerCase().includes(q) || String(b.page).includes(q));
+        if (!items.length) {
+            el.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12.5px; padding:18px 8px;">No hay marcadores guardados en este libro.</div>`;
+            return;
+        }
+        el.innerHTML = items.map(b => `
+            <div class="rs-item" onclick="Libreria.goToPage(${b.page}); Libreria.closeReaderSheets();">
+                <div style="min-width:0;">
+                    <div style="font-size:13px; font-weight:800; color:#f8fafc;">${b.label}</div>
+                    <div style="font-size:11px; color:#5eead4;">Página ${b.page}</div>
+                </div>
+                <button type="button" class="reader-sheet-close" style="background:rgba(239,68,68,0.18); color:#fca5a5;" onclick="event.stopPropagation(); Libreria.deleteBookmarkFromSheet(${b.id})" title="Eliminar"><i data-lucide="trash-2" style="width:15px"></i></button>
+            </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+    },
+
+    renderViewSheet: function (box) {
+        const layout = this.state.layout || 1;
+        box.innerHTML = `
+            <div class="reader-sheet-hdr">
+                <span>Modo de vista</span>
+                <button class="reader-sheet-close" onclick="Libreria.closeReaderSheets()" title="Cerrar"><i data-lucide="x" style="width:18px"></i></button>
+            </div>
+            <div class="reader-sheet-body">
+                <button type="button" class="rs-view-opt${layout === 1 ? ' active' : ''}" onclick="Libreria.setLayout(1); Libreria.closeReaderSheets();"><i data-lucide="file" style="width:18px"></i> Una página</button>
+                <button type="button" class="rs-view-opt${layout === 2 ? ' active' : ''}" onclick="Libreria.setLayout(2); Libreria.closeReaderSheets();"><i data-lucide="columns-2" style="width:18px"></i> Dos páginas</button>
+                <button type="button" class="rs-view-opt${layout === 3 ? ' active' : ''}" onclick="Libreria.setLayout(3); Libreria.closeReaderSheets();"><i data-lucide="columns-3" style="width:18px"></i> Tres páginas</button>
+                <button type="button" class="rs-view-opt" onclick="Libreria.fitWidth(); Libreria.closeReaderSheets();"><i data-lucide="move-horizontal" style="width:18px"></i> Ajustar al ancho</button>
+                <button type="button" class="rs-view-opt" onclick="Libreria.fitHeight(); Libreria.closeReaderSheets();"><i data-lucide="move-vertical" style="width:18px"></i> Ajustar al alto</button>
+                <button type="button" class="rs-view-opt" onclick="Libreria.toggleTTS(); Libreria.closeReaderSheets();"><i data-lucide="volume-2" style="width:18px"></i> Lectura en voz alta</button>
+            </div>
+        `;
     },
 
     updateThumbnailsActive: function() {
@@ -2596,12 +3192,8 @@ trailer <</Size 6/Root 1 0 R>>
 
         let endPage = Math.min(startPage + targetPages - 1, total);
 
-        // Guardar página actual en localStorage por curso
+        // Guardar página actual en localStorage a nivel global del libro (sin vincular a curso)
         if (this.state.libroActual) {
-            const activeCourse = typeof Store !== 'undefined' ? Store.getActiveCourse() : null;
-            const courseId = activeCourse ? activeCourse.id : 'global';
-            localStorage.setItem('gdhn_pdf_page_' + this.state.libroActual.id + '_course_' + courseId, startPage);
-            // También guardar en el general por retrocompatibilidad
             localStorage.setItem('gdhn_pdf_page_' + this.state.libroActual.id, startPage);
         }
 
@@ -2615,10 +3207,10 @@ trailer <</Size 6/Root 1 0 R>>
 
         const barEl = document.getElementById('reader-progress-bar');
         if (barEl) barEl.style.width = pct + '%';
+
+        this.updateScrubberUI(startPage, total);
         
-        this.renderThumbnailsStrip();
-        this.updateThumbnailsActive();
-        this.initGestureManager();
+        try { this.initGestureManager(); } catch (gErr) { console.warn('GestureManager:', gErr); }
     },
 
     renderPageNode: function (num, container) {
@@ -2782,13 +3374,15 @@ trailer <</Size 6/Root 1 0 R>>
         if (readerBody) {
             readerBody.style.cursor = mode === 'none' ? 'grab' : 'auto';
         }
+        if (typeof this.syncDrawSheetUI === 'function') this.syncDrawSheetUI();
     },
 
     setDrawColor: function (color, element) {
         this.state.drawColor = color;
         const allColors = document.querySelectorAll('.wb-color');
         allColors.forEach(c => c.classList.remove('active'));
-        if (element) element.classList.add('active');
+        if (element && element.classList.contains('wb-color')) element.classList.add('active');
+        if (typeof this.syncDrawSheetUI === 'function') this.syncDrawSheetUI();
     },
 
     savePageNotes: async function(canvas, htmlLayer, pageNum) {
@@ -3194,7 +3788,7 @@ trailer <</Size 6/Root 1 0 R>>
         const key = pageNum;
 
         const stack = this.state.undoStack[key] || [];
-        if (stack.length === 0) { UI.toast('No hay acciones que deshacer', 'info'); return; }
+        if (stack.length === 0) { Libreria._notify('No hay acciones que deshacer', 'info'); return; }
 
         // Guardar estado actual en redo antes de deshacer
         if (!this.state.redoStack[key]) this.state.redoStack[key] = [];
@@ -3217,7 +3811,7 @@ trailer <</Size 6/Root 1 0 R>>
         htmlLayer.querySelectorAll('.wb-note').forEach(el => this.makeDraggable(el, el.querySelector('.wb-note-header')));
         htmlLayer.querySelectorAll('.wb-image-container').forEach(el => this.makeDraggable(el, el.querySelector('.wb-img-drag-handle')));
 
-        UI.toast('Acción deshecha', 'info');
+        Libreria._notify('Acción deshecha', 'info');
         this.savePageNotes(canvas, htmlLayer, pageNum);
     },
 
@@ -3230,7 +3824,7 @@ trailer <</Size 6/Root 1 0 R>>
         const key = pageNum;
 
         const stack = this.state.redoStack[key] || [];
-        if (stack.length === 0) { UI.toast('No hay acciones que rehacer', 'info'); return; }
+        if (stack.length === 0) { Libreria._notify('No hay acciones que rehacer', 'info'); return; }
 
         // Guardar estado actual en undo antes de rehacer
         if (!this.state.undoStack[key]) this.state.undoStack[key] = [];
@@ -3253,7 +3847,7 @@ trailer <</Size 6/Root 1 0 R>>
         htmlLayer.querySelectorAll('.wb-note').forEach(el => this.makeDraggable(el, el.querySelector('.wb-note-header')));
         htmlLayer.querySelectorAll('.wb-image-container').forEach(el => this.makeDraggable(el, el.querySelector('.wb-img-drag-handle')));
 
-        UI.toast('Acción rehecha', 'success');
+        Libreria._notify('Acción rehecha', 'success');
         this.savePageNotes(canvas, htmlLayer, pageNum);
     },
 
@@ -3271,7 +3865,7 @@ trailer <</Size 6/Root 1 0 R>>
         const htmls = document.querySelectorAll('.html-layer');
         htmls.forEach(h => h.innerHTML = '');
 
-        UI.toast('Pizarra limpiada.', 'success');
+        Libreria._notify('Pizarra limpiada.', 'success');
     },
 
     wbCapture: function () {
@@ -3279,7 +3873,7 @@ trailer <</Size 6/Root 1 0 R>>
         const wrapper = document.querySelector('.reader-canvas-wrapper');
         if (!wrapper) return;
 
-        UI.toast('Generando captura de pantalla... por favor espera', 'info');
+        Libreria._notify('Generando captura de pantalla... por favor espera', 'info');
 
         setTimeout(() => {
             try {
@@ -3309,11 +3903,11 @@ trailer <</Size 6/Root 1 0 R>>
                 a.href = dataUrl;
                 a.download = `Apunte-${this.state.libroActual.name}-Pag${this.state.pageNum}.png`;
                 a.click();
-                UI.toast('Captura descargada con éxito', 'success');
+                Libreria._notify('Captura descargada con éxito', 'success');
 
             } catch (e) {
                 console.error("No se pudo capturar", e);
-                UI.toast('Error al capturar. Quizás las imágenes son externas.', 'warning');
+                Libreria._notify('Error al capturar. Quizás las imágenes son externas.', 'warning');
             }
         }, 100);
     },
@@ -3325,7 +3919,7 @@ trailer <</Size 6/Root 1 0 R>>
             const htmlLayer = wrapper.querySelector('.html-layer');
 
             if (!pdfCanvas) {
-                UI.toast('No se encontró el lienzo de la página', 'error');
+                Libreria._notify('No se encontró el lienzo de la página', 'error');
                 return;
             }
 
@@ -3361,10 +3955,10 @@ trailer <</Size 6/Root 1 0 R>>
             // Abrir automáticamente el Inspector Lightbox HD del Ejercicio / Imagen
             this.openHDExerciseLightbox(dataUrl, w, h, this.state.pageNum);
 
-            UI.toast('¡Ejercicio/Imagen enfocado en HD con éxito!', 'success');
+            Libreria._notify('¡Ejercicio/Imagen enfocado en HD con éxito!', 'success');
         } catch(e) {
             console.error("Error al recortar ejercicio:", e);
-            UI.toast('Error al procesar el recorte HD', 'error');
+            Libreria._notify('Error al procesar el recorte HD', 'error');
         }
     },
 
@@ -3464,7 +4058,7 @@ trailer <</Size 6/Root 1 0 R>>
                 </button>
 
                 <button class="hd-btn hd-btn-ai" onclick="Libreria.sendCropToGeminiAI('${dataUrl}')">
-                    <i data-lucide="sparkles" style="width:16px;"></i> ✨ Explicar / Resolver con IA
+                    <i data-lucide="compass" style="width:16px;"></i> ✨ Explicar / Resolver con IA
                 </button>
 
                 <button class="hd-btn hd-btn-primary" onclick="Libreria.downloadCropImage('${dataUrl}')">
@@ -3507,7 +4101,7 @@ trailer <</Size 6/Root 1 0 R>>
         // Pegar el recorte en el lienzo de la Pizarra Auxiliar
         setTimeout(() => {
             this.pasteToAuxWhiteboard(dataUrl);
-            UI.toast('¡Ejercicio insertado en la Pizarra Auxiliar! Listo para resolver con los alumnos.', 'success');
+            Libreria._notify('¡Ejercicio insertado en la Pizarra Auxiliar! Listo para resolver con los alumnos.', 'success');
         }, 150);
     },
 
@@ -3528,54 +4122,36 @@ trailer <</Size 6/Root 1 0 R>>
         a.href = dataUrl;
         a.download = `Ejercicio_Recortado_Pag${this.state.pageNum}.png`;
         a.click();
-        UI.toast('Imagen HD descargada ✓', 'success');
+        Libreria._notify('Imagen HD descargada ✓', 'success');
     },
 
-    togglePresentationMode: function() {
-        this.state.isPresentationMode = !this.state.isPresentationMode;
+    toggleImmersiveMode: function (tryFullscreen = false) {
         const reader = document.getElementById('gdhn-reader');
         if (!reader) return;
-
-        if (this.state.isPresentationMode) {
-            reader.classList.add('presentation-mode-active');
-            
-            // Añadir barra flotante mínima de presentación
-            let presBar = document.getElementById('reader-presentation-bar');
-            if (!presBar) {
-                presBar = document.createElement('div');
-                presBar.id = 'reader-presentation-bar';
-                presBar.style.cssText = `
-                    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-                    background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(16px);
-                    border: 1.5px solid rgba(255,255,255,0.2); border-radius: 40px;
-                    padding: 8px 20px; display: flex; align-items: center; gap: 16px;
-                    z-index: 1000000; box-shadow: 0 16px 40px rgba(0,0,0,0.6);
-                    color: #fff; font-size: 13px; font-weight: 800;
-                `;
-                reader.appendChild(presBar);
+        const willHide = !reader.classList.contains('immersive-mode');
+        if (willHide) {
+            this.closeReaderSheets();
+            reader.classList.add('immersive-mode');
+            if (tryFullscreen && reader.requestFullscreen && !document.fullscreenElement) {
+                reader.requestFullscreen().catch(() => {});
             }
-
-            presBar.innerHTML = `
-                <button onclick="Libreria.prevPage()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; border-radius:50%; width:36px; height:36px; cursor:pointer; display:grid; place-items:center;">
-                    <i data-lucide="chevron-left" style="width:20px;"></i>
-                </button>
-                <span>Página ${this.state.pageNum} de ${this.state.pdfDoc ? this.state.pdfDoc.numPages : '--'}</span>
-                <button onclick="Libreria.nextPage()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; border-radius:50%; width:36px; height:36px; cursor:pointer; display:grid; place-items:center;">
-                    <i data-lucide="chevron-right" style="width:20px;"></i>
-                </button>
-                <div style="width:1px; height:24px; background:rgba(255,255,255,0.2);"></div>
-                <button onclick="Libreria.togglePresentationMode()" style="background:#ef4444; border:none; color:#fff; border-radius:20px; padding:6px 14px; font-size:12px; font-weight:900; cursor:pointer; display:flex; align-items:center; gap:6px;">
-                    <i data-lucide="x" style="width:14px;"></i> Salir (ESC)
-                </button>
-            `;
-            
-            if (window.lucide) lucide.createIcons();
-            UI.toast('🖥️ Modo Presentación Pantalla Completa Activado', 'info');
         } else {
-            reader.classList.remove('presentation-mode-active');
+            reader.classList.remove('immersive-mode', 'presentation-mode-active');
             document.getElementById('reader-presentation-bar')?.remove();
-            UI.toast('Modo Presentación Desactivado', 'info');
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
         }
+        // Reajustar la página al instante al nuevo espacio libre (100% pantalla, sin retraso)
+        const refitNow = () => {
+            if (typeof this.fitPage === 'function') this.fitPage(true, true);
+        };
+        requestAnimationFrame(refitNow);
+        setTimeout(refitNow, 180);
+    },
+
+    togglePresentationMode: function () {
+        this.toggleImmersiveMode(true);
     },
 
     quickBookmarkCurrentPage: function() {
@@ -3585,7 +4161,7 @@ trailer <</Size 6/Root 1 0 R>>
         if (!label) return;
 
         this.saveTeacherBookmarkCustom(pageNum, label);
-        UI.toast(`Marcador "${label}" guardado en Pág ${pageNum} ★`, 'success');
+        Libreria._notify(`Marcador "${label}" guardado en Pág ${pageNum} ★`, 'success');
     },
 
     makeDraggable: function (el, dragHandle = null, ignoreScale = false) {
@@ -3820,7 +4396,7 @@ trailer <</Size 6/Root 1 0 R>>
                         ` : ''}
                         
                         <div style="background: #eff6ff; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 11px; border: 1.5px solid #bfdbfe; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
-                            <strong style="color: #1e40af; display:block; margin-bottom:4px; font-weight:800; font-size:10px; text-transform:uppercase; letter-spacing:0.3px;">💡 Sugerencia Pedagógica:</strong>
+                            <strong style="color: #0e7490; display:block; margin-bottom:4px; font-weight:800; font-size:10px; text-transform:uppercase; letter-spacing:0.3px;">💡 Sugerencia Pedagógica:</strong>
                             <span style="color: #1e3a8a; line-height:1.45; display:block; font-weight:600;">${def.uso}</span>
                         </div>
                         
@@ -4064,7 +4640,7 @@ trailer <</Size 6/Root 1 0 R>>
         if (!canvases.length) return;
         const isHidden = canvases[0].style.opacity === '0';
         canvases.forEach(c => c.style.opacity = isHidden ? '1' : '0');
-        UI.toast(isHidden ? 'PDF visible' : 'Modo Pizarra en Blanco', 'success');
+        Libreria._notify(isHidden ? 'PDF visible' : 'Modo Pizarra en Blanco', 'success');
         
         const wrapper = document.getElementById('reader-pages-container');
         if (wrapper) {
@@ -4084,7 +4660,7 @@ trailer <</Size 6/Root 1 0 R>>
         if (btn) btn.classList.toggle('active', isTeacher);
         
         if (isTeacher) {
-            UI.toast('Modo Docente Activado', 'success');
+            Libreria._notify('Modo Docente Activado', 'success');
             // Intentar pantalla completa
             try {
                 if (document.documentElement.requestFullscreen) {
@@ -4092,7 +4668,7 @@ trailer <</Size 6/Root 1 0 R>>
                 }
             } catch(e) {}
         } else {
-            UI.toast('Modo Docente Desactivado');
+            Libreria._notify('Modo Docente Desactivado');
             try {
                 if (document.exitFullscreen) {
                     document.exitFullscreen();
@@ -4118,7 +4694,7 @@ trailer <</Size 6/Root 1 0 R>>
         const spot = document.getElementById('spotlight-overlay');
         if (spot && spot.style.display === 'block') spot.style.display = 'none';
         
-        UI.toast('Modo Explicar: Puntero Láser activado, pizarra limpia.', 'info');
+        Libreria._notify('Modo Explicar: Puntero Láser activado, pizarra limpia.', 'info');
     },
 
     modoResolver: function() {
@@ -4128,7 +4704,7 @@ trailer <</Size 6/Root 1 0 R>>
         }
         
         this.setDrawMode('pen');
-        UI.toast('Modo Resolver: Lápiz activado para escribir.', 'success');
+        Libreria._notify('Modo Resolver: Lápiz activado para escribir.', 'success');
     },
 
     // --- SPLIT PANEL & DOCENTE ADVANCED ---
@@ -4151,7 +4727,7 @@ trailer <</Size 6/Root 1 0 R>>
         if (btn) btn.classList.toggle('active', panel.classList.contains('open'));
         
         if (panel.classList.contains('open')) {
-            UI.toast('Panel Docente abierto', 'success');
+            Libreria._notify('Panel Docente abierto', 'success');
             this.initAuxWhiteboard();
             this.loadTeacherDataForCurrentPage();
         }
@@ -4258,7 +4834,7 @@ trailer <</Size 6/Root 1 0 R>>
                 const y = (canvas.height - h) / 2;
                 
                 ctx.drawImage(img, x, y, w, h);
-                UI.toast('Recorte pegado en la Pizarra Auxiliar', 'success');
+                Libreria._notify('Recorte pegado en la Pizarra Auxiliar', 'success');
             };
             img.src = imgSrc;
         };
@@ -4283,12 +4859,12 @@ trailer <</Size 6/Root 1 0 R>>
                             }
                         }
                     }
-                    UI.toast('No hay ningún recorte en el portapapeles', 'info');
+                    Libreria._notify('No hay ningún recorte en el portapapeles', 'info');
                 }).catch(() => {
-                    UI.toast('Primero realiza un recorte usando la herramienta de tijeras', 'info');
+                    Libreria._notify('Primero realiza un recorte usando la herramienta de tijeras', 'info');
                 });
             } else {
-                UI.toast('Primero realiza un recorte usando la herramienta de tijeras', 'info');
+                Libreria._notify('Primero realiza un recorte usando la herramienta de tijeras', 'info');
             }
         }
     },
@@ -4342,12 +4918,12 @@ trailer <</Size 6/Root 1 0 R>>
             this.wbSaveSnapshot(canvas, htmlLayer, pageNum);
             this.savePageNotes(canvas, htmlLayer, pageNum);
         }
-        UI.toast('Recorte pegado en la pizarra', 'success');
+        Libreria._notify('Recorte pegado en la pizarra', 'success');
     },
 
     pasteLastCropToActivePage: function() {
         if (!this.state.lastCropDataUrl) {
-            UI.toast('Primero realiza un recorte usando la herramienta de tijeras', 'info');
+            Libreria._notify('Primero realiza un recorte usando la herramienta de tijeras', 'info');
             return;
         }
         this.pasteToActivePage(this.state.lastCropDataUrl);
@@ -4404,7 +4980,7 @@ trailer <</Size 6/Root 1 0 R>>
             homework: document.getElementById('sp-note-homework').value
         };
         await this.db.saveGeneric('teacher_notes', id, data);
-        UI.toast('Notas del docente guardadas', 'success');
+        Libreria._notify('Notas del docente guardadas', 'success');
     },
 
     saveTeacherBookmark: async function() {
@@ -4417,7 +4993,7 @@ trailer <</Size 6/Root 1 0 R>>
             comment: document.getElementById('sp-bm-comment').value
         };
         await this.db.saveGeneric('teacher_bookmarks', id, data);
-        UI.toast('Marcador pedagógico guardado', 'success');
+        Libreria._notify('Marcador pedagógico guardado', 'success');
     },
 
     saveTeacherBookmarkCustom: async function(pageNum, label) {
@@ -4442,11 +5018,11 @@ trailer <</Size 6/Root 1 0 R>>
 
     addResourceLink: function() {
         const link = document.getElementById('sp-res-link').value;
-        if (!link) return UI.toast('Ingresa un enlace válido', 'error');
+        if (!link) return Libreria._notify('Ingresa un enlace válido', 'error');
         this.currentResources.push({ type: 'link', url: link, name: link });
         document.getElementById('sp-res-link').value = '';
         this.saveCurrentResources();
-        UI.toast('Enlace añadido', 'success');
+        Libreria._notify('Enlace añadido', 'success');
     },
 
     addResourceFile: function(e) {
@@ -4456,7 +5032,7 @@ trailer <</Size 6/Root 1 0 R>>
         reader.onload = (ev) => {
             this.currentResources.push({ type: 'file', url: ev.target.result, name: file.name });
             this.saveCurrentResources();
-            UI.toast('Archivo añadido a la página', 'success');
+            Libreria._notify('Archivo añadido a la página', 'success');
         };
         reader.readAsDataURL(file);
     },
@@ -4511,10 +5087,10 @@ trailer <</Size 6/Root 1 0 R>>
         reader.classList.toggle('hide-annotations');
         if (reader.classList.contains('hide-annotations')) {
             if(btn) btn.classList.add('active');
-            UI.toast('Anotaciones ocultas', 'info');
+            Libreria._notify('Anotaciones ocultas', 'info');
         } else {
             if(btn) btn.classList.remove('active');
-            UI.toast('Anotaciones visibles', 'success');
+            Libreria._notify('Anotaciones visibles', 'success');
         }
     },
 
@@ -4549,7 +5125,7 @@ trailer <</Size 6/Root 1 0 R>>
         if (spot.style.display === 'block') {
             spot.style.display = 'none';
             if(btn) btn.classList.remove('active');
-            UI.toast('Enfoque desactivado');
+            Libreria._notify('Enfoque desactivado');
         } else {
             spot.style.display = 'block';
             if(btn) btn.classList.add('active');
@@ -4557,7 +5133,7 @@ trailer <</Size 6/Root 1 0 R>>
             const x = window.innerWidth / 2;
             const y = window.innerHeight / 2;
             spot.style.background = `radial-gradient(circle 150px at ${x}px ${y}px, transparent 0%, rgba(0,0,0,0.85) 100%)`;
-            UI.toast('Enfoque activado. Mueve el ratón o desliza.', 'success');
+            Libreria._notify('Enfoque activado. Mueve el ratón o desliza.', 'success');
         }
     },
 
@@ -4619,11 +5195,11 @@ trailer <</Size 6/Root 1 0 R>>
         if (mag.style.display === 'block') {
             mag.style.display = 'none';
             if(btn) btn.classList.remove('active');
-            UI.toast('Lupa desactivada');
+            Libreria._notify('Lupa desactivada');
         } else {
             mag.style.display = 'block';
             if(btn) btn.classList.add('active');
-            UI.toast('Lupa activada', 'success');
+            Libreria._notify('Lupa activada', 'success');
         }
     },
 
@@ -4659,12 +5235,12 @@ trailer <</Size 6/Root 1 0 R>>
         if (cur.style.display === 'flex') {
             cur.style.display = 'none';
             if(btn) btn.classList.remove('active');
-            UI.toast('Cortina desactivada');
+            Libreria._notify('Cortina desactivada');
         } else {
             cur.style.display = 'flex';
             if(btn) btn.classList.add('active');
             cur.style.height = (window.innerHeight / 2) + 'px'; // Half screen initially
-            UI.toast('Cortina activada', 'success');
+            Libreria._notify('Cortina activada', 'success');
         }
     },
 
@@ -4715,17 +5291,50 @@ trailer <</Size 6/Root 1 0 R>>
         const body = document.querySelector('.reader-body');
         if (body) {
             body.classList.toggle('reader-dark-mode');
-            const btn = document.querySelector('.ev-dark-btn i[data-lucide="moon"]');
-            if(btn && btn.parentElement) {
-                if(body.classList.contains('reader-dark-mode')) {
-                    btn.parentElement.style.color = '#fbbf24';
-                    btn.parentElement.innerHTML = '<i data-lucide="sun"></i> Modo Lectura Diurna';
-                } else {
-                    btn.parentElement.style.color = '';
-                    btn.parentElement.innerHTML = '<i data-lucide="moon"></i> Modo Lectura Nocturna';
-                }
+            const isDark = body.classList.contains('reader-dark-mode');
+            const btn = document.getElementById('btn-menu-darkmode');
+            if (btn) {
+                btn.style.color = isDark ? '#d97706' : '';
+                btn.innerHTML = isDark
+                    ? '<i data-lucide="sun" style="color:#d97706;"></i> Modo diurno'
+                    : '<i data-lucide="moon"></i> Modo nocturno';
                 if (window.lucide) lucide.createIcons();
             }
+            const rqDark = document.getElementById('rq-dark');
+            if (rqDark) rqDark.classList.toggle('active', isDark);
+        }
+    },
+
+    saveAllDrawingsManual: async function() {
+        const wrappers = document.querySelectorAll('.reader-canvas-wrapper');
+        if (!wrappers.length || !this.state.libroActual) {
+            Libreria._notify('No hay páginas activas para guardar', 'info');
+            return;
+        }
+        let saved = 0;
+        for (const w of wrappers) {
+            const canvas = w.querySelector('.drawing-layer');
+            const htmlLayer = w.querySelector('.html-layer');
+            const pNum = parseInt((w.id || '').replace('page-wrapper-', ''), 10) || this.state.pageNum;
+            if (canvas && htmlLayer) {
+                await this.savePageNotes(canvas, htmlLayer, pNum);
+                saved++;
+            }
+        }
+        Libreria._notify(saved > 0 ? 'Cambios de la pizarra guardados ✓' : 'Sin cambios pendientes', 'success');
+    },
+
+    openPizarraTool: function(toolName) {
+        this.closeMainMenu();
+        if (typeof Views !== 'undefined' && Views.Pizarra360 && typeof Views.Pizarra360.openFloatingTool === 'function') {
+            Views.Pizarra360.openFloatingTool(toolName);
+            setTimeout(() => {
+                document.querySelectorAll('.p360-floating-win, .p360-float-modal, [id^="p360-float-"]').forEach(el => {
+                    el.style.zIndex = '9800';
+                });
+            }, 60);
+        } else {
+            Libreria._notify('Herramienta de Pizarra 360 no disponible en esta vista', 'info');
         }
     },
 
@@ -4777,11 +5386,11 @@ trailer <</Size 6/Root 1 0 R>>
     },
 
     zoomIn: function () {
-        this.applyFluidZoom(Math.min(3.0, this.state.scale + 0.25));
+        this.applyFluidZoom(Math.min(3.5, Number((this.state.scale * 1.25).toFixed(3))));
     },
 
     zoomOut: function () {
-        this.applyFluidZoom(Math.max(0.25, this.state.scale - 0.25));
+        this.applyFluidZoom(Math.max(0.25, Number((this.state.scale / 1.25).toFixed(3))));
     },
 
     updateZoomSelect: function() {
@@ -4808,55 +5417,71 @@ trailer <</Size 6/Root 1 0 R>>
 
     fitWidth: function() {
         if (!this.state.pdfDoc) return;
-        const container = document.getElementById('reader-pages-container');
-        if (!container) return;
+        const body = document.getElementById('reader-body');
+        if (!body) return;
         
         this.state.pdfDoc.getPage(this.state.pageNum).then(page => {
             const viewport = page.getViewport({ scale: 1.0 });
-            const availableWidth = container.clientWidth - 80; // margins
+            const pad = window.innerWidth <= 640 ? 18 : 64;
+            const availableWidth = Math.max(240, body.clientWidth - pad);
             const totalRequiredWidth = (viewport.width * this.state.layout) + (20 * (this.state.layout - 1));
             let newScale = availableWidth / totalRequiredWidth;
             this.setZoom(Math.min(Math.max(newScale, 0.25), 3.0));
             this.updateZoomSelect();
-            UI.toast('Ajustado al ancho');
         });
     },
 
     fitHeight: function() {
-        if (!this.state.pdfDoc) return;
-        const container = document.getElementById('reader-pages-container');
-        if (!container) return;
-        
-        this.state.pdfDoc.getPage(this.state.pageNum).then(page => {
-            const viewport = page.getViewport({ scale: 1.0 });
-            const availableHeight = container.clientHeight - 80; 
-            let newScale = availableHeight / viewport.height;
-            this.setZoom(Math.min(Math.max(newScale, 0.25), 3.0));
-            this.updateZoomSelect();
-            UI.toast('Ajustado al alto');
-        });
-    },
-
-    fitPage: function(silent = false) {
         if (!this.state.pdfDoc) return;
         const body = document.getElementById('reader-body');
         if (!body) return;
         
         this.state.pdfDoc.getPage(this.state.pageNum).then(page => {
             const viewport = page.getViewport({ scale: 1.0 });
-            
-            const availableWidth = body.clientWidth - 60; // Margen de seguridad
-            const availableHeight = body.clientHeight - 60;
-            
-            const totalRequiredWidth = (viewport.width * this.state.layout) + (20 * (this.state.layout - 1));
-            
-            const scaleW = availableWidth / totalRequiredWidth;
-            const scaleH = availableHeight / viewport.height;
-            
-            let newScale = Math.min(scaleW, scaleH);
+            const pad = window.innerWidth <= 640 ? 14 : 36;
+            const availableHeight = Math.max(240, body.clientHeight - pad);
+            let newScale = availableHeight / viewport.height;
             this.setZoom(Math.min(Math.max(newScale, 0.25), 3.0));
             this.updateZoomSelect();
-            if (!silent === true) UI.toast('Vista ajustada a la pantalla');
+        });
+    },
+
+    fitPage: function(silent = false, instant = false) {
+        if (!this.state.pdfDoc) return;
+        const body = document.getElementById('reader-body');
+        if (!body) return;
+
+        const isImmersive = !!document.getElementById('gdhn-reader')?.classList.contains('immersive-mode');
+        const padX = isImmersive ? 0 : (window.innerWidth <= 640 ? 12 : 24);
+        const padY = isImmersive ? 0 : (window.innerWidth <= 640 ? 12 : 24);
+
+        this.state.pdfDoc.getPage(this.state.pageNum).then(page => {
+            const viewport = page.getViewport({ scale: 1.0 });
+            const availableWidth = Math.max(200, body.clientWidth - padX);
+            const availableHeight = Math.max(200, body.clientHeight - padY);
+            const totalRequiredWidth = (viewport.width * this.state.layout) + (20 * (this.state.layout - 1));
+
+            const scaleW = availableWidth / totalRequiredWidth;
+            const scaleH = availableHeight / viewport.height;
+            const newScale = Math.min(Math.max(Math.min(scaleW, scaleH), 0.25), 3.0);
+
+            if (instant) {
+                if (this.zoomDebounceTimer) clearTimeout(this.zoomDebounceTimer);
+                const container = document.getElementById('reader-pages-container');
+                if (container) {
+                    container.style.transition = 'none';
+                    container.style.transform = 'none';
+                }
+                this.state.scale = newScale;
+                this.state.fitScale = newScale;
+                this.baseScale = newScale;
+                this.updateZoomSelect();
+                this.renderLayout(false);
+            } else {
+                this.state.fitScale = newScale;
+                this.setZoom(newScale);
+                this.updateZoomSelect();
+            }
         });
     },
 
@@ -4948,12 +5573,13 @@ trailer <</Size 6/Root 1 0 R>>
     // MODULE: CENTRAL GESTURE MANAGER & TOUCH ENGINE
     // ==========================================
     initGestureManager: function () {
-        if (this.gestureManagerInitialized) return;
-        this.gestureManagerInitialized = true;
-        this.initMinimap();
-
-        const body = document.querySelector('.reader-body');
+        const body = document.getElementById('reader-body') || document.querySelector('.reader-body');
         if (!body) return;
+        // Evitar doble registro sobre el MISMO elemento (el lector se reconstruye al abrir cada libro)
+        if (this.gestureManagerInitialized && body.dataset.gesturesBound === '1') return;
+        this.gestureManagerInitialized = true;
+        body.dataset.gesturesBound = '1';
+        try { this.initMinimap(); } catch (mErr) { console.warn('Minimap:', mErr); }
 
         // FSM States
         const STATES = {
@@ -5027,11 +5653,27 @@ trailer <</Size 6/Root 1 0 R>>
         };
 
         // ─── POINTER / TOUCH DOWN ───
+        const extractPts = (e) => {
+            if (e.touches && e.touches.length) {
+                return Array.from(e.touches).map(t => ({ id: t.identifier, clientX: t.clientX, clientY: t.clientY, screenX: t.screenX, screenY: t.screenY }));
+            }
+            if (e.changedTouches && e.changedTouches.length) {
+                return Array.from(e.changedTouches).map(t => ({ id: t.identifier, clientX: t.clientX, clientY: t.clientY, screenX: t.screenX, screenY: t.screenY }));
+            }
+            return [{ id: e.pointerId || 1, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY }];
+        };
+
         const onDown = (e) => {
+            this.closeMainMenu();
+            this._closedSheetOnDown = false;
+            if (this._activeReaderSheet && (!this.state.drawMode || this.state.drawMode === 'none')) {
+                this.closeReaderSheets();
+                this._closedSheetOnDown = true;
+            }
             // Check if manipulating interactive object handles
-            if (e.target.closest('.wb-hl-resizer') || e.target.closest('.wb-hl-drag-handle') ||
+            if (e.target && e.target.closest && (e.target.closest('.wb-hl-resizer') || e.target.closest('.wb-hl-drag-handle') ||
                 e.target.closest('.wb-img-drag-handle') || e.target.closest('.wb-text-drag-handle') ||
-                e.target.closest('.wb-note-header') || e.target.closest('.wb-btn') || e.target.closest('button')) {
+                e.target.closest('.wb-note-header') || e.target.closest('.wb-btn') || e.target.closest('button'))) {
                 currentState = STATES.OBJECT_MANIPULATION;
                 return;
             }
@@ -5042,8 +5684,8 @@ trailer <</Size 6/Root 1 0 R>>
                 return;
             }
 
-            // Store pointer info
-            pointers.set(e.pointerId || 1, { clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY });
+            // Store pointer info (handles both TouchEvent and MouseEvent cleanly)
+            extractPts(e).forEach(p => pointers.set(p.id, { clientX: p.clientX, clientY: p.clientY, screenX: p.screenX, screenY: p.screenY }));
 
             if (pointers.size === 1) {
                 const pt = Array.from(pointers.values())[0];
@@ -5088,9 +5730,11 @@ trailer <</Size 6/Root 1 0 R>>
         const onMove = (e) => {
             if (currentState === STATES.INK || currentState === STATES.OBJECT_MANIPULATION) return;
 
-            if (pointers.has(e.pointerId || 1)) {
-                pointers.set(e.pointerId || 1, { clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY });
-            }
+            extractPts(e).forEach(p => {
+                if (pointers.has(p.id)) {
+                    pointers.set(p.id, { clientX: p.clientX, clientY: p.clientY, screenX: p.screenX, screenY: p.screenY });
+                }
+            });
 
             // 1. PINCH-ZOOM MODE (2 fingers)
             if (currentState === STATES.PINCH_ZOOM && pointers.size >= 2) {
@@ -5100,18 +5744,18 @@ trailer <</Size 6/Root 1 0 R>>
                 const currentDist = getDistance(pts[0], pts[1]);
                 if (initialPinchDist > 0) {
                     const ratio = currentDist / initialPinchDist;
-                    const newScale = Math.min(Math.max(initialScale * ratio, 0.5), 5.0);
+                    const newScale = Math.min(Math.max(initialScale * ratio, 0.3), 4.0);
 
                     const container = document.getElementById('reader-pages-container');
                     if (container) {
-                        container.style.transform = `scale(${newScale / initialScale})`;
-                        container.style.transformOrigin = `${focalX}px ${focalY}px`;
+                        container.style.transform = `scale(${(newScale / initialScale).toFixed(3)})`;
+                        container.style.transformOrigin = 'center top';
                     }
                 }
                 return;
             }
 
-            // 2. PAN MODE (1 finger)
+            // 2. PAN / SWIPE MODE (1 finger)
             if (pointers.size === 1) {
                 const pt = Array.from(pointers.values())[0];
                 const dx = pt.clientX - startTouchX;
@@ -5135,27 +5779,27 @@ trailer <</Size 6/Root 1 0 R>>
                     lastTouchX = pt.clientX;
                     lastTouchY = pt.clientY;
 
-                    // IF AT FIT SCALE (<= 1.05): Check for Horizontal Page Swipe
-                    if (this.state.scale <= 1.05) {
-                        const isAtLeftEdge = body.scrollLeft <= 2;
-                        const maxScrollLeft = body.scrollWidth - body.clientWidth;
-                        const isAtRightEdge = body.scrollLeft >= maxScrollLeft - 2;
+                    // Horizontal Page Swipe when at or near fit scale (or at left/right scroll edge)
+                    const fitRef = this.state.fitScale || 1.0;
+                    const isNearFit = this.state.scale <= (fitRef * 1.12);
+                    const maxScrollLeft = Math.max(0, body.scrollWidth - body.clientWidth);
+                    const isAtLeftEdge = body.scrollLeft <= 3;
+                    const isAtRightEdge = body.scrollLeft >= maxScrollLeft - 3;
 
-                        if (!isSwipingPage && Math.abs(dx) > 15 && Math.abs(dx) > Math.abs(dy) && (isAtLeftEdge || isAtRightEdge)) {
-                            isSwipingPage = true;
-                        }
-
-                        if (isSwipingPage) {
-                            const container = document.getElementById('reader-pages-container');
-                            if (container) {
-                                container.style.transition = 'none';
-                                container.style.transform = `translateX(${dx * 0.75}px)`;
-                            }
-                            return;
-                        }
+                    if (!isSwipingPage && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.15 && (isNearFit || (dx > 0 && isAtLeftEdge) || (dx < 0 && isAtRightEdge))) {
+                        isSwipingPage = true;
                     }
 
-                    // NORMAL 1:1 SCROLL PAN
+                    if (isSwipingPage) {
+                        const container = document.getElementById('reader-pages-container');
+                        if (container) {
+                            container.style.transition = 'none';
+                            container.style.transform = `translateX(${dx * 0.7}px)`;
+                        }
+                        return;
+                    }
+
+                    // NORMAL 1:1 SCROLL PAN when zoomed in
                     body.scrollLeft = startScrollLeft - dx;
                     body.scrollTop = startScrollTop - dy;
                     updateRefitBtnVisibility();
@@ -5167,7 +5811,11 @@ trailer <</Size 6/Root 1 0 R>>
         const onUp = (e) => {
             if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
 
-            pointers.delete(e.pointerId || 1);
+            if (e.changedTouches && e.changedTouches.length) {
+                Array.from(e.changedTouches).forEach(t => pointers.delete(t.identifier));
+            } else {
+                pointers.delete(e.pointerId || 1);
+            }
 
             // Finish PINCH-ZOOM
             if (currentState === STATES.PINCH_ZOOM && pointers.size < 2) {
@@ -5179,10 +5827,11 @@ trailer <</Size 6/Root 1 0 R>>
 
                     const match = currentTransform.match(/scale\(([^)]+)\)/);
                     let ratio = match ? parseFloat(match[1]) : 1.0;
-                    let targetScale = Math.min(Math.max(initialScale * ratio, 0.5), 4.0);
+                    let targetScale = Math.min(Math.max(initialScale * ratio, 0.3), 4.0);
 
-                    if (Math.abs(targetScale - this.state.scale) > 0.05) {
-                        this.setZoom(Math.round(targetScale * 4) / 4);
+                    if (Math.abs(targetScale - this.state.scale) > 0.04) {
+                        this.baseScale = this.state.scale;
+                        this.setZoom(Number(targetScale.toFixed(3)));
                         this.updateZoomSelect();
                     }
                 }
@@ -5192,26 +5841,26 @@ trailer <</Size 6/Root 1 0 R>>
                 return;
             }
 
-            // Finish PAN or TAP
+            // Finish PAN or TAP: un toque simple oculta/muestra las barras y ajusta al 100% al instante
             if (currentState === STATES.TAP_PENDING) {
-                const now = performance.now();
-                if (now - lastTapTime < 300) {
-                    this.toggleDoubleTapZoom(startTouchX, startTouchY);
-                    lastTapTime = 0;
-                } else {
-                    lastTapTime = now;
+                lastTapTime = performance.now();
+                if (!this._closedSheetOnDown && (!this.state.drawMode || this.state.drawMode === 'none')) {
+                    this.toggleImmersiveMode(true);
                 }
             } else if (currentState === STATES.PAN && isSwipingPage) {
                 const container = document.getElementById('reader-pages-container');
-                if (container) container.style.transform = '';
+                if (container) {
+                    container.style.transform = '';
+                    container.style.transition = '';
+                }
 
                 const pt = e.changedTouches ? e.changedTouches[0] : e;
                 const dx = (pt.clientX || lastTouchX) - startTouchX;
-                const threshold = body.clientWidth * 0.18;
+                const threshold = Math.min(90, body.clientWidth * 0.15);
 
-                if (dx > threshold || velocityX > 0.4) {
+                if (dx > threshold || velocityX > 0.35) {
                     this.prevPage();
-                } else if (dx < -threshold || velocityX < -0.4) {
+                } else if (dx < -threshold || velocityX < -0.35) {
                     this.nextPage();
                 }
                 isSwipingPage = false;
@@ -5222,30 +5871,34 @@ trailer <</Size 6/Root 1 0 R>>
         };
 
         // Attach listeners using PointerEvents & TouchEvents
+        let lastTouchTs = 0;
         body.style.touchAction = 'none';
-        body.addEventListener('touchstart', onDown, { passive: false });
-        body.addEventListener('touchmove', onMove, { passive: false });
-        body.addEventListener('touchend', onUp, { passive: true });
-        body.addEventListener('touchcancel', onUp, { passive: true });
+        body.addEventListener('touchstart', (e) => { lastTouchTs = performance.now(); onDown(e); }, { passive: false });
+        body.addEventListener('touchmove', (e) => { lastTouchTs = performance.now(); onMove(e); }, { passive: false });
+        body.addEventListener('touchend', (e) => { lastTouchTs = performance.now(); onUp(e); }, { passive: true });
+        body.addEventListener('touchcancel', (e) => { lastTouchTs = performance.now(); onUp(e); }, { passive: true });
 
         body.addEventListener('mousedown', (e) => {
+            if (performance.now() - lastTouchTs < 600) return;
             if (e.pointerType === 'mouse' || !e.pointerType) {
                 onDown({ pointerId: 1, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, target: e.target });
             }
         });
         body.addEventListener('mousemove', (e) => {
+            if (performance.now() - lastTouchTs < 600) return;
             if (pointers.has(1)) {
                 onMove({ pointerId: 1, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, target: e.target, cancelable: true, preventDefault: () => e.preventDefault() });
             }
         });
         window.addEventListener('mouseup', (e) => {
+            if (performance.now() - lastTouchTs < 600) return;
             if (pointers.has(1)) {
                 onUp({ pointerId: 1, clientX: e.clientX, clientY: e.clientY });
             }
         });
 
         body.addEventListener('scroll', () => {
-            this.updateMinimap();
+            if (typeof this.updateMinimap === 'function') this.updateMinimap();
             updateRefitBtnVisibility();
         }, { passive: true });
     },
@@ -5256,7 +5909,6 @@ trailer <</Size 6/Root 1 0 R>>
 
         if (this.state.scale > 1.1) {
             this.fitWidth();
-            UI.toast('Vista ajustada', 'info');
         } else {
             const targetScale = 1.75;
             this.setZoom(targetScale);
@@ -5266,7 +5918,7 @@ trailer <</Size 6/Root 1 0 R>>
                 body.scrollLeft = (x * targetScale) - (body.clientWidth / 2);
                 body.scrollTop = (y * targetScale) - (body.clientHeight / 2);
             }, 100);
-            UI.toast('Zoom 175% enfocado', 'info');
+            Libreria._notify('Zoom 175% enfocado', 'info');
         }
     },
 
@@ -5281,6 +5933,14 @@ trailer <</Size 6/Root 1 0 R>>
             } else {
                 menu.classList.add('show');
             }
+        }
+    },
+
+    closeMainMenu: function () {
+        const menu = document.getElementById('main-menu-dropdown');
+        if (menu) {
+            menu.style.display = 'none';
+            menu.classList.remove('show');
         }
     },
 
@@ -5315,11 +5975,11 @@ trailer <</Size 6/Root 1 0 R>>
         if (this.state.isSpeaking) {
             this.stopTTS();
             btn.classList.remove('active');
-            UI.toast('Lector de voz pausado');
+            Libreria._notify('Lector de voz pausado');
         } else {
             this.state.isSpeaking = true;
             btn.classList.add('active');
-            UI.toast('Lector de voz iniciado', 'success');
+            Libreria._notify('Lector de voz iniciado', 'success');
             this.readCurrentPages();
         }
     },
@@ -5391,7 +6051,7 @@ trailer <</Size 6/Root 1 0 R>>
         }
 
         if (!fullText.trim()) {
-            UI.toast('No se encontró texto en esta página para leer.', 'warning');
+            Libreria._notify('No se encontró texto en esta página para leer.', 'warning');
             this.stopTTS();
             return;
         }
@@ -5408,7 +6068,7 @@ trailer <</Size 6/Root 1 0 R>>
                     this.nextPage();
                 } else {
                     this.stopTTS();
-                    UI.toast('Fin del documento.', 'success');
+                    Libreria._notify('Fin del documento.', 'success');
                 }
             }
         };
@@ -5435,9 +6095,14 @@ trailer <</Size 6/Root 1 0 R>>
             clearInterval(this.recordingState.timer);
             
             this.recordingState.active = false;
-            btnRec.innerHTML = '<i data-lucide="video" style="width:16px"></i> Iniciar Grabación';
+            if (btnRec) btnRec.innerHTML = '<i data-lucide="video" style="width:16px"></i> Iniciar Grabación';
             if (window.lucide) lucide.createIcons();
-            UI.toast('Grabación finalizada', 'success');
+            Libreria._notify('Grabación finalizada', 'success');
+            return;
+        }
+
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+            Libreria._notify('La grabación de pantalla solo está disponible en navegador de escritorio', 'info');
             return;
         }
 
@@ -5488,12 +6153,12 @@ trailer <</Size 6/Root 1 0 R>>
             this.recordingState.active = true;
             this.recordingState.startTime = Date.now();
             
-            btnRec.innerHTML = '<span class="rec-indicator"></span> Detener Grabación';
-            UI.toast('Grabación iniciada', 'success');
+            if (btnRec) btnRec.innerHTML = '<span class="rec-indicator"></span> Detener Grabación';
+            Libreria._notify('Grabación iniciada', 'success');
 
         } catch (err) {
             console.error(err);
-            UI.toast('Error al iniciar grabación: ' + err.message, 'error');
+            Libreria._notify('Error al iniciar grabación: ' + err.message, 'error');
         }
     },
 
@@ -5529,12 +6194,7 @@ trailer <</Size 6/Root 1 0 R>>
         }
         html += '</div>';
 
-        Swal.fire({
-            title: 'Historial de Clases',
-            html: html,
-            confirmButtonText: 'Cerrar',
-            confirmButtonColor: '#00C853'
-        });
+        UI.modal('Historial de Clases', html, '', { dialog: true, maxWidth: '460px', bodyPadding: '14px' });
     },
 
     loadHtml2Canvas: function() {
@@ -5549,7 +6209,7 @@ trailer <</Size 6/Root 1 0 R>>
 
     exportImageShare: async function() {
         try {
-            UI.toast('Capturando vista...', 'info');
+            Libreria._notify('Capturando vista...', 'info');
             await this.loadHtml2Canvas();
             const container = document.getElementById('reader-pages-container');
             const canvas = await html2canvas(container, { scale: 2, useCORS: true });
@@ -5559,25 +6219,25 @@ trailer <</Size 6/Root 1 0 R>>
                     try {
                         const item = new ClipboardItem({ "image/png": blob });
                         await navigator.clipboard.write([item]);
-                        UI.toast('¡Imagen copiada al portapapeles!', 'success');
+                        Libreria._notify('¡Imagen copiada al portapapeles!', 'success');
                     } catch(e) {
                         this.downloadBlob(blob, 'Evidencia_Clase.png');
-                        UI.toast('Imagen descargada', 'success');
+                        Libreria._notify('Imagen descargada', 'success');
                     }
                 } else {
                     this.downloadBlob(blob, 'Evidencia_Clase.png');
-                    UI.toast('Imagen descargada', 'success');
+                    Libreria._notify('Imagen descargada', 'success');
                 }
             });
         } catch(e) {
             console.error(e);
-            UI.toast('Error al capturar', 'error');
+            Libreria._notify('Error al capturar', 'error');
         }
     },
 
     exportCurrentPagePDF: async function() {
         try {
-            UI.toast('Generando PDF...', 'info');
+            Libreria._notify('Generando PDF...', 'info');
             await this.loadHtml2Canvas();
             const container = document.getElementById('reader-pages-container');
             const canvas = await html2canvas(container, { scale: 2, useCORS: true });
@@ -5597,42 +6257,34 @@ trailer <</Size 6/Root 1 0 R>>
                     const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
                     pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
                     pdf.save(opt.filename);
-                    UI.toast('PDF generado exitosamente', 'success');
+                    Libreria._notify('PDF generado exitosamente', 'success');
                 } else {
                     this.downloadBlob(await (await fetch(imgData)).blob(), 'Pagina_Anotada.jpg');
-                    UI.toast('Exportado como imagen (jsPDF no disponible)', 'success');
+                    Libreria._notify('Exportado como imagen (jsPDF no disponible)', 'success');
                 }
             } else {
                  this.downloadBlob(await (await fetch(imgData)).blob(), 'Pagina_Anotada.jpg');
-                 UI.toast('Exportado como imagen (Librería PDF no cargada)', 'success');
+                 Libreria._notify('Exportado como imagen (Librería PDF no cargada)', 'success');
             }
         } catch(e) {
             console.error(e);
-            UI.toast('Error al exportar PDF', 'error');
+            Libreria._notify('Error al exportar PDF', 'error');
         }
     },
 
     exportFullPDF: async function() {
-        Swal.fire({
-            title: 'Exportar Libro Completo',
-            text: 'Debido al tamaño del archivo original y las anotaciones generadas en tiempo real, procesar todo el documento puede demorar y requerir alta memoria. ¿Deseas exportar una versión de resumen (solo la vista actual) o intentar el libro completo en segundo plano?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#00C853',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Exportar Vista Actual (Rápido)',
-            cancelButtonText: 'Completo (Lento / Experimental)'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                this.exportCurrentPagePDF(); 
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                UI.toast('Procesando PDF en segundo plano... Por favor espere.', 'info');
-                setTimeout(()=> {
-                    this.exportCurrentPagePDF(); 
-                    UI.toast('Por limitaciones de memoria web, se exportó la sesión activa. La compilación completa nativa requiere el backend.', 'warning');
-                }, 1000);
-            }
-        });
+        const html = `
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <p style="margin:0; font-size:13px; color:#475569; line-height:1.45;">
+                    Puedes exportar la vista actual con tus anotaciones de forma inmediata en PDF o imagen.
+                </p>
+                <div style="display:flex; gap:8px; justify-content:flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="UI.closeModal()">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="UI.closeModal(); Libreria.exportCurrentPagePDF();">Exportar Vista Actual</button>
+                </div>
+            </div>
+        `;
+        UI.modal('Exportar Libro / Sesión', html, '', { dialog: true, maxWidth: '420px', bodyPadding: '16px' });
     },
 
     downloadBlob: function(blob, filename) {

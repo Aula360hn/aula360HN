@@ -1,10 +1,56 @@
 const Router = {
     current: 'panel',
     _history: [],          // navigation history stack (max 6)
+    _scrollPositions: {},  // App Shell scroll memory per route
     routes: {
         // To be filled
     },
+    _handleSubBack() {
+        if (this.current === 'asistencia' && window.innerWidth <= 768 && window.Views && Views.Asistencia && Views.Asistencia._mobileViewMode === 'table') {
+            Views.Asistencia._mobileViewMode = 'list';
+            this._skipHistory = true;
+            this.navigate('asistencia');
+            return true;
+        }
+        if (this.current === 'planificacion-hn' && window.Views && Views.Planificacion) {
+            const vp = Views.Planificacion;
+            if (vp.viewMode === 'history' || vp.viewMode === 'result') {
+                vp.viewMode = 'wizard';
+                vp.render();
+                const cont = document.getElementById('content');
+                if (cont) cont.scrollTop = 0;
+                return true;
+            }
+            if (vp.viewMode === 'wizard' && vp.step > 1) {
+                vp.goStep(vp.step - 1);
+                return true;
+            }
+        }
+        if (this.current === 'jornalizacion-hn' && window.Views && Views.Jornalizacion) {
+            const vj = Views.Jornalizacion;
+            if (vj.viewMode === 'history' || vj.viewMode === 'preview') {
+                vj._previewExpanded = false;
+                vj.viewMode = 'editor';
+                vj.render();
+                const cont = document.getElementById('content');
+                if (cont) cont.scrollTop = 0;
+                return true;
+            }
+            if (vj.viewMode === 'editor' && vj.draft) {
+                if (vj.draft.activeTab === 'evaluacion') {
+                    vj.setTab('matriz');
+                    return true;
+                }
+                if (vj.draft.activeTab === 'matriz') {
+                    vj.setTab('config');
+                    return true;
+                }
+            }
+        }
+        return false;
+    },
     goBack() {
+        if (this._handleSubBack()) return;
         if (this._history.length === 0) return;
         const prev = this._history.pop();
         this._skipHistory = true;  // don't push current onto stack again
@@ -55,7 +101,7 @@ const Router = {
                         </p>
 
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px;">
-                            <button onclick="Router.navigate('panel')" class="btn" style="background: #2563eb; color: #ffffff; border: none; border-radius: 12px; padding: 12px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(37,99,235,0.2);">
+                            <button onclick="Router.navigate('panel')" class="btn" style="#008ca8; color: #ffffff; border: none; border-radius: 12px; padding: 12px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(37,99,235,0.2);">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                                 Ir al Centro de Control
                             </button>
@@ -136,12 +182,16 @@ const Router = {
     },
     navigate(routeId) {
         if ((this.current === 'cuadro' || this.current === 'evaluacion') && routeId !== this.current && !this._skipExitCheck && (typeof Store === 'undefined' || Store.data?.configPreferencias?.avisoPendientesCuadro !== false) && typeof Views !== 'undefined' && Views.Cuadro && typeof Views.Cuadro.checkPendingRemindersOnExit === 'function') {
-            Views.Cuadro.checkPendingRemindersOnExit(() => {
-                this._skipExitCheck = true;
-                this.navigate(routeId);
-                this._skipExitCheck = false;
-            });
-            return;
+            try {
+                Views.Cuadro.checkPendingRemindersOnExit(() => {
+                    this._skipExitCheck = true;
+                    this.navigate(routeId);
+                    this._skipExitCheck = false;
+                });
+                return;
+            } catch (exitErr) {
+                console.error('[Router] Error en verificación al salir de vista, continuando navegación:', exitErr);
+            }
         }
         // Auto-save silently in background if Store is available (no-bloqueante)
         if (typeof Store !== 'undefined' && typeof Store.save === 'function') {
@@ -152,7 +202,7 @@ const Router = {
 
 
         // Guard: if no course, force 'cursos' unless global module
-        const globalModules = ['panel', 'cursos', 'estudiantes', 'asistencia', 'conducta', 'evaluacion', 'cuadro', 'sart', 'reportes', 'horario', 'config', 'respaldo', 'agenda', 'pruebas-diagnosticas', 'pruebas-formativas', 'cuadro1', 'libreria-todas', 'libreria-carpetas', 'libreria-recientes', 'libreria-sincronizar', 'libreria-favoritos', 'libreria-marcadores', 'libreria-red', 'libreria-nube', 'libreria-prefs', 'libreria-lector', 'banco-curricular', 'formalizacion', 'archivos', 'banco-rubricas', 'bitacora', 'equipos-trabajo', 'horario-aseo', 'organizacion-grado'];
+        const globalModules = ['panel', 'cursos', 'estudiantes', 'asistencia', 'conducta', 'evaluacion', 'cuadro', 'sart', 'reportes', 'horario', 'config', 'respaldo', 'agenda', 'pruebas-diagnosticas', 'pruebas-formativas', 'cuadro1', 'libreria-todas', 'libreria-carpetas', 'libreria-recientes', 'libreria-sincronizar', 'libreria-favoritos', 'libreria-marcadores', 'libreria-red', 'libreria-nube', 'libreria-prefs', 'libreria-lector', 'pizarra', 'jornalizacion-hn', 'planificacion-hn', 'evaluacion-hn', 'banco-curricular', 'formalizacion', 'archivos', 'banco-rubricas', 'bitacora', 'equipos-trabajo', 'horario-aseo', 'organizacion-grado'];
         if (!Store.data.activeCourseId && !globalModules.includes(routeId)) {
             if (Store.data.cursos.length === 0) {
                 UI.toast('Crea un curso primero', 'warning');
@@ -164,12 +214,25 @@ const Router = {
             }
         }
 
+        // Guardar posición de scroll de la vista saliente (App Shell persistente)
+        const prevContainer = document.getElementById('content');
+        const prevRouteForScroll = this.current;
+        const isReturningBack = !!this._skipHistory;
+        if (prevContainer && prevRouteForScroll) {
+            this._scrollPositions[prevRouteForScroll] = prevContainer.scrollTop || 0;
+        }
+
         // Track navigation history
         if (!this._skipHistory && this.current && this.current !== routeId) {
             this._history.push(this.current);
             if (this._history.length > 6) this._history.shift();
         }
         this._skipHistory = false;
+
+        // Al entrar a Asistencia desde otra pantalla en móvil, iniciar siempre en la vista móvil principal
+        if (routeId === 'asistencia' && this.current !== 'asistencia' && window.innerWidth <= 768 && window.Views && Views.Asistencia) {
+            Views.Asistencia._mobileViewMode = 'list';
+        }
 
         this.current = routeId;
 
@@ -191,24 +254,35 @@ const Router = {
         }
 
         if (window.autoCloseSidebar) window.autoCloseSidebar();
+        const hdrMenu = document.getElementById('header-tools-dropdown');
+        if (hdrMenu) hdrMenu.classList.remove('is-open');
+        const hdrMenuBtn = document.getElementById('header-tools-menu-btn');
+        if (hdrMenuBtn) hdrMenuBtn.classList.remove('is-open');
+        const selOv = document.getElementById('a360-select-overlay');
+        if (selOv) selOv.remove();
         UI.renderSidebar();
-        if (typeof UI !== 'undefined' && typeof UI.updateHeader === 'function') UI.updateHeader();
 
-        // Setup container
+        // Setup container (sin borrar antes de tiempo ni disparar spinner bloqueante: App Shell fluido)
         const container = document.getElementById('content');
-        container.innerHTML = '';
-        container.style.setProperty('max-width', '100%', 'important');
-        container.style.setProperty('width', '100%', 'important');
-        container.style.setProperty('margin', '0', 'important');
-        container.style.setProperty('box-sizing', 'border-box', 'important');
-        if (routeId === 'conducta' || routeId === 'cuadro' || routeId === 'sace' || routeId === 'cuadro1' || routeId === 'horario-aseo' || routeId === 'organizacion-grado') {
+        if (routeId === 'conducta' || routeId === 'cuadro' || routeId === 'sace' || routeId === 'cuadro1' || routeId === 'horario-aseo' || routeId === 'organizacion-grado' || routeId === 'equipos-trabajo') {
+            container.style.setProperty('max-width', '100%', 'important');
+            container.style.setProperty('width', '100%', 'important');
+            container.style.setProperty('margin', '0', 'important');
             container.style.setProperty('padding', '4px 8px', 'important');
+            container.style.setProperty('box-sizing', 'border-box', 'important');
         } else {
-            container.style.setProperty('padding', '8px 14px', 'important');
+            container.style.removeProperty('max-width');
+            container.style.removeProperty('width');
+            container.style.removeProperty('margin');
+            container.style.removeProperty('padding');
         }
 
-        // Show spinner
-        UI.showSpinner();
+        // Estado visual del App Shell persistente (Inicio expandido vs. Módulos compactos)
+        const panelCatNow = (window.Views && Views.Panel && Views.Panel.activeCategory) ? Views.Panel.activeCategory : 'all';
+        const isHomeHeroRoute = (routeId === 'panel' || routeId === 'inicio') && panelCatNow === 'all';
+        document.body.classList.toggle('a360-route-home', isHomeHeroRoute);
+        document.body.dataset.a360Route = routeId;
+        if (window.UI && typeof UI.updateShellHero === 'function') UI.updateShellHero();
 
         // Watchdog Anti-Pantalla en Blanco (Rescata al usuario si la vista se traba o queda vacía)
         if (this._watchdogTimer) clearTimeout(this._watchdogTimer);
@@ -225,36 +299,55 @@ const Router = {
             }
         }, 2800);
 
-        // Defer actual render by one frame so spinner paints first
+        // Render fluido en un solo frame dentro del App Shell persistente
         requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
                 try {
                 const titleMap = {
-                    'plan-pro': 'Hazte Pro · Cuenta y Licencia',
-                    'redes-sociales': 'Redes Sociales y Comunidad',
-                    panel: 'Centro de Control', 
-                    cursos: 'Mis Cursos', 
-                    estudiantes: 'Control de Matrícula',
-                    asistencia: 'Registro de Asistencia', 
-                    conducta: 'Control de Conducta',
-                    config: 'Configuración Académica', 
-                    evaluacion: 'Sistema de Evaluación',
-                    sart: 'Sistema SART', 
-                    reportes: 'Centro de Reportes', 
-                    horario: 'Horario de Clases',
+                    'plan-pro': 'Hazte Pro',
+                    'redes-sociales': 'Redes Sociales',
+                    panel: 'Inicio',
+                    inicio: 'Inicio',
+                    cuadro: 'Cuadro Controlador',
+                    cursos: 'Mis Cursos',
+                    estudiantes: 'Matrícula',
+                    asistencia: 'Asistencia',
+                    conducta: 'Conducta',
+                    'reporte-conducta': 'Reporte Conducta',
+                    config: 'Ajustes Generales',
+                    evaluacion: 'Evaluación',
+                    dimensiones: 'Dimensiones',
+                    'plano-clase': 'Plano de Clase',
+                    sace: 'Módulo SACE',
+                    'estadistica-condensado': 'Estadísticas',
+                    'parte-mensual': 'Parte Mensual',
+                    sart: 'SART',
+                    reportes: 'Reportes',
+                    horario: 'Horarios',
                     agenda: 'Agenda Escolar',
                     respaldo: 'Respaldo de Datos',
-                    planificador: 'Teacher Lab HN', 
+                    onboarding: 'Asistente de Inicio',
+                    'banco-rubricas': 'Banco de Rúbricas',
+                    'libreria-todas': 'Librería',
+                    'libreria-carpetas': 'Librería',
+                    'libreria-favoritos': 'Librería',
+                    'libreria-recientes': 'Librería',
+                    'pizarra': 'Pizarra',
+                    'jornalizacion-hn': 'Jornalización HN',
+                    'planificacion-hn': 'Planificación HN',
+                    'evaluacion-hn': 'Evaluación HN',
+                    'enlace-familiar': 'Enlace Familiar',
+                    'notas-rapidas': 'Bloc de Notas',
+                    planificador: 'Teacher Lab HN',
                     'pruebas-diagnosticas': 'Pruebas Diagnósticas',
                     'pruebas-formativas': 'Pruebas Formativas',
-                    'cuadro1': 'Calificaciones SACE',
-                    'bitacora': 'Bitácora de Incidencias',
-                                        'formalizacion': 'Formalización Académica',
-                    'banco-curricular': 'Banco Curricular HN',
+                    'cuadro1': 'Cuadro N° 1 SACE',
+                    'bitacora': 'Bitácora',
+                    'formalizacion': 'Formalización',
+                    'banco-curricular': 'Banco Curricular',
                     'equipos-trabajo': 'Equipos de Trabajo',
-                    'horario-aseo': 'Rol de Aseo Semanal',
+                    'horario-aseo': 'Horario de Aseo',
                     'organizacion-grado': 'Organización de Grado',
-                    'reporte-parcial': 'Reporte del Parcial'
+                    'reporte-parcial': 'Reporte Parcial'
                 };
 
                 const subtitleMap = {
@@ -282,91 +375,117 @@ const Router = {
                     'equipos-trabajo': 'Gestión de Grupos Colaborativos',
                     'horario-aseo': 'Organización y Comisiones de Limpieza del Aula',
                     'organizacion-grado': 'Directivas de Estudiantes y Padres de Familia',
-                    'reporte-parcial': 'Consolidador y Análisis de Rendimiento Académico'
+                    'reporte-parcial': 'Consolidador y Análisis de Rendimiento Académico',
+                    'pizarra': 'Pizarra Digital y Plan Pizarra en Vivo',
+                    'jornalizacion-hn': 'Temporalidad y Distribución Curricular SEDUC',
+                    'planificacion-hn': 'Plan de Clases Diario y Semanal DCNB',
+                    'evaluacion-hn': 'Rúbricas, Listas de Cotejo, Cuestionarios y Exámenes'
                 };
 
                 const titleEl = document.getElementById('page-title');
                 const subEl = document.getElementById('page-subtitle');
-                if (titleEl) titleEl.innerText = titleMap[routeId] || 'Aula 360 HN';
+                const panelCatLabels = {
+                    all: 'Inicio',
+                    evaluacion: 'Evaluación',
+                    personalidad: 'Personalidad',
+                    gestion: 'Gestión',
+                    cursos: 'Cursos',
+                    herramientas: 'Herramientas'
+                };
+                const resolvedTitle = (routeId === 'panel' || routeId === 'inicio')
+                    ? (panelCatLabels[panelCatNow] || 'Inicio')
+                    : (titleMap[routeId] || 'Aula 360 HN');
+                if (titleEl) titleEl.innerText = resolvedTitle;
                 if (subEl) subEl.innerText = subtitleMap[routeId] || 'Gestión Académica Profesional';
+
+                // Sincronizar los 5 grupos de la barra inferior móvil con la ruta o categoría activa
+                const bnavRouteGroup = {
+                    asistencia: 'personalidad', conducta: 'personalidad', 'reporte-conducta': 'personalidad',
+                    'evaluacion-hn': 'evaluacion', cuadro: 'evaluacion', evaluacion: 'evaluacion', dimensiones: 'evaluacion',
+                    cuadro1: 'evaluacion', sace: 'evaluacion', 'pruebas-formativas': 'evaluacion', 'pruebas-diagnosticas': 'evaluacion',
+                    'jornalizacion-hn': 'gestion', 'planificacion-hn': 'gestion', pizarra: 'gestion', agenda: 'gestion',
+                    'equipos-trabajo': 'gestion', 'horario-aseo': 'gestion', 'organizacion-grado': 'gestion',
+                    'libreria-todas': 'gestion', 'libreria-carpetas': 'gestion', 'libreria-favoritos': 'gestion', 'libreria-recientes': 'gestion',
+                    'enlace-familiar': 'gestion', planificador: 'gestion', 'plano-clase': 'gestion',
+                    cursos: 'cursos', estudiantes: 'cursos', horario: 'cursos', sart: 'cursos', bitacora: 'cursos',
+                    reportes: 'herramientas', 'estadistica-condensado': 'herramientas', 'parte-mensual': 'herramientas',
+                    'reporte-parcial': 'herramientas', 'banco-rubricas': 'herramientas', respaldo: 'herramientas',
+                    onboarding: 'herramientas', config: 'herramientas', 'redes-sociales': 'herramientas', 'plan-pro': 'herramientas'
+                };
+                const activeBnavCat = (routeId === 'panel' || routeId === 'inicio')
+                    ? (panelCatNow === 'all' ? '' : panelCatNow)
+                    : (bnavRouteGroup[routeId] || '');
+                document.querySelectorAll('#a360-mobile-bottom-nav .bottom-nav-item').forEach(b => {
+                    b.classList.toggle('active', !!(activeBnavCat && b.dataset && b.dataset.bnavCat === activeBnavCat));
+                });
 
                 // Inject back-pill in top header — always on 'cuadro', conditional elsewhere
                 const backPillId = 'nav-back-pill';
                 const existingPill = document.getElementById(backPillId);
                 if (existingPill) existingPill.remove();
 
-                const prevRoute = this._history.length > 0 ? this._history[this._history.length - 1] : null;
-                const isCuadro = routeId === 'cuadro';
-                // On cuadro: always show, fallback to 'inicio'. On others: only if history exists.
-                const showPill = ((prevRoute && prevRoute !== routeId) || isCuadro) && (typeof Store === 'undefined' || Store.data?.configPreferencias?.pildoraVolver !== false);
+                const reportGroup = new Set(['reportes', 'estadistica-condensado', 'reporte-conducta']);
+                let prevRoute = null;
+                for (let i = this._history.length - 1; i >= 0; i--) {
+                    const candidate = this._history[i];
+                    if (!candidate || candidate === routeId) continue;
+                    if (reportGroup.has(routeId) && reportGroup.has(candidate)) continue;
+                    prevRoute = candidate;
+                    break;
+                }
+                const isNotHome = routeId !== 'panel' && routeId !== 'inicio';
+                // Always show back/home pill on any module outside Centro de Control ('panel')
+                const showPill = isNotHome && (typeof Store === 'undefined' || Store.data?.configPreferencias?.pildoraVolver !== false);
 
                 if (showPill) {
-                    const prevLabel = titleMap[prevRoute] || (isCuadro ? 'Inicio' : prevRoute);
-                    const targetRoute = prevRoute && prevRoute !== routeId ? prevRoute : 'inicio';
+                    const isAsisMobTable = (routeId === 'asistencia' && window.innerWidth <= 768 && window.Views && Views.Asistencia && Views.Asistencia._mobileViewMode === 'table');
+                    const prevLabel = isAsisMobTable ? 'Asistencia' : ((prevRoute && titleMap[prevRoute]) ? titleMap[prevRoute] : 'Centro de Control');
+                    const targetRoute = prevRoute || 'panel';
+                    const isBackToHome = !isAsisMobTable && (targetRoute === 'inicio' || targetRoute === 'panel' || prevLabel === 'Inicio' || prevLabel === 'Centro de Control');
+                    const shortMobileLabel = isBackToHome ? 'Inicio' : 'Atrás';
                     const pill = document.createElement('button');
                     pill.id = backPillId;
                     pill.title = 'Volver a ' + prevLabel;
+                    pill.setAttribute('aria-label', 'Volver a ' + prevLabel);
                     pill.onclick = () => {
-                        const doLeave = () => {
-                            if (prevRoute && prevRoute !== routeId) Router.goBack();
-                            else Router.navigate(targetRoute);
-                        };
-                        if (Router.current === 'cuadro' && (typeof Store === 'undefined' || Store.data?.configPreferencias?.avisoPendientesCuadro !== false) && typeof Views !== 'undefined' && Views.Cuadro && typeof Views.Cuadro.checkPendingRemindersOnExit === 'function') {
-                            Views.Cuadro.checkPendingRemindersOnExit(doLeave);
-                        } else {
-                            doLeave();
-                        }
+                        if (Router._handleSubBack()) return;
+                        Router._skipHistory = true;
+                        Router.navigate(targetRoute);
                     };
                     pill.innerHTML = `
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="15 18 9 12 15 6"/></svg>
-                        <span>Volver a: <strong>${prevLabel}</strong></span>`;
+                        <svg class="nav-back-pill-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                        <span class="nav-back-pill-desktop">Volver a: <strong>${prevLabel}</strong></span>`;
 
-                    // Place in top header (before course-selector so expanded sidebar never overlaps it)
+                    // Place in top header right after settings/menu button on the left for clear hierarchy
                     const header = document.querySelector('.gdhn-header');
+                    const settingsBtn = document.getElementById('header-settings-btn');
+                    const toggleBtn = header ? header.querySelector('.sidebar-toggle-btn') : null;
                     const courseSelector = header ? header.querySelector('.course-selector') : null;
+                    const pillBaseCss = [
+                        'display:inline-flex', 'align-items:center', 'justify-content:center', 'gap:5px',
+                        'background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%)',
+                        'color:#ffffff', 'border:1.5px solid rgba(255,255,255,0.28)', 'border-radius:10px',
+                        'padding:0 11px 0 8px', 'height:36px',
+                        'font-size:12px', 'font-weight:800', 'letter-spacing:0.01em',
+                        'cursor:pointer', 'box-shadow:0 2px 8px rgba(0, 140, 168, 0.28)',
+                        'transition:all 0.2s cubic-bezier(0.4,0,0.2,1)',
+                        'animation:pillIn 0.25s cubic-bezier(0.16,1,0.3,1)',
+                        'white-space:nowrap', 'flex-shrink:0',
+                        'max-width:240px', 'overflow:hidden', 'text-overflow:ellipsis'
+                    ].join(';');
 
-                    if (header && courseSelector) {
-                        pill.style.cssText = [
-                            'display:inline-flex', 'align-items:center', 'gap:6px',
-                            'background:linear-gradient(135deg,#1e293b,#0f172a)',
-                            'color:#fff', 'border:none', 'border-radius:999px',
-                            'padding:6px 14px 6px 10px',
-                            'font-size:12px', 'font-weight:600', 'letter-spacing:0.01em',
-                            'cursor:pointer', 'box-shadow:0 2px 6px rgba(15,23,42,0.15)',
-                            'transition:all 0.2s cubic-bezier(0.4,0,0.2,1)',
-                            'animation:pillIn 0.25s cubic-bezier(0.16,1,0.3,1)',
-                            'white-space:nowrap', 'flex-shrink:0', 'margin-right:8px',
-                            'max-width:240px', 'overflow:hidden', 'text-overflow:ellipsis'
-                        ].join(';');
+                    if (header && (settingsBtn || toggleBtn)) {
+                        pill.style.cssText = pillBaseCss;
+                        (settingsBtn || toggleBtn).insertAdjacentElement('afterend', pill);
+                    } else if (header && courseSelector) {
+                        pill.style.cssText = pillBaseCss + ';margin-right:8px;';
                         courseSelector.insertAdjacentElement('beforebegin', pill);
                     } else if (header) {
-                        pill.style.cssText = [
-                            'display:inline-flex', 'align-items:center', 'gap:6px',
-                            'background:linear-gradient(135deg,#1e293b,#0f172a)',
-                            'color:#fff', 'border:none', 'border-radius:999px',
-                            'padding:6px 14px 6px 10px',
-                            'font-size:12px', 'font-weight:600', 'letter-spacing:0.01em',
-                            'cursor:pointer', 'box-shadow:0 2px 6px rgba(15,23,42,0.15)',
-                            'transition:all 0.2s cubic-bezier(0.4,0,0.2,1)',
-                            'animation:pillIn 0.25s cubic-bezier(0.16,1,0.3,1)',
-                            'white-space:nowrap', 'flex-shrink:0', 'margin-left:auto', 'margin-right:8px',
-                            'max-width:240px', 'overflow:hidden', 'text-overflow:ellipsis'
-                        ].join(';');
+                        pill.style.cssText = pillBaseCss + ';margin-left:auto;margin-right:8px;';
                         header.appendChild(pill);
                     } else {
                         // Fallback fixed at top right
-                        pill.style.cssText = [
-                            'position:fixed', 'top:12px', 'right:20px', 'z-index:9000',
-                            'display:flex', 'align-items:center', 'gap:6px',
-                            'background:linear-gradient(135deg,#1e293b,#0f172a)',
-                            'color:#fff', 'border:none', 'border-radius:999px',
-                            'padding:6px 14px 6px 10px',
-                            'font-size:12px', 'font-weight:600', 'letter-spacing:0.01em',
-                            'cursor:pointer', 'box-shadow:0 4px 16px rgba(0,0,0,0.25)',
-                            'transition:all 0.2s cubic-bezier(0.4,0,0.2,1)',
-                            'animation:pillIn 0.25s cubic-bezier(0.16,1,0.3,1)',
-                            'white-space:nowrap', 'max-width:240px', 'overflow:hidden', 'text-overflow:ellipsis'
-                        ].join(';');
+                        pill.style.cssText = pillBaseCss + ';position:fixed;top:12px;right:20px;z-index:9000;';
                         document.body.appendChild(pill);
                     }
 
@@ -376,8 +495,24 @@ const Router = {
                         st.id = 'nav-pill-styles';
                         st.textContent = `
                             @keyframes pillIn { from { opacity:0; transform:translateY(-6px) scale(0.95); } to { opacity:1; transform:translateY(0) scale(1); } }
-                            #nav-back-pill:hover { background:linear-gradient(135deg,#00C853,#009624) !important; transform:translateY(-1px) scale(1.02); box-shadow:0 4px 12px rgba(0,200,83,0.35) !important; }
+                            #nav-back-pill:hover { background:linear-gradient(135deg,#fbbf24,#f97316) !important; transform:translateY(-1px) scale(1.04); box-shadow:0 5px 14px rgba(234,88,12,0.45) !important; }
+                            #nav-back-pill:active { transform:scale(0.94); }
                             #nav-back-pill strong { font-weight:800; }
+                            @media (max-width: 900px) {
+                                #nav-back-pill {
+                                    width: 36px !important;
+                                    min-width: 36px !important;
+                                    max-width: 36px !important;
+                                    height: 36px !important;
+                                    padding: 0 !important;
+                                    gap: 0 !important;
+                                    border-radius: 50% !important;
+                                    justify-content: center !important;
+                                    align-items: center !important;
+                                }
+                                #nav-back-pill .nav-back-pill-desktop { display:none !important; }
+                                #nav-back-pill .nav-back-pill-icon { width:18px !important; height:18px !important; }
+                            }
                         `;
                         document.head.appendChild(st);
                     }
@@ -386,8 +521,21 @@ const Router = {
                 // Render route
                 try {
                     if (this.routes[routeId]) {
+                        container.classList.remove('a360-view-enter');
                         container.innerHTML = this.routes[routeId]();
-                        
+                        void container.offsetWidth;
+                        container.classList.add('a360-view-enter');
+                        if (this._viewEnterTimer) clearTimeout(this._viewEnterTimer);
+                        this._viewEnterTimer = setTimeout(() => {
+                            container.classList.remove('a360-view-enter');
+                        }, 180);
+
+                        // Restaurar scroll al regresar o iniciar arriba al entrar de frente
+                        const targetScroll = (isReturningBack && typeof this._scrollPositions[routeId] === 'number')
+                            ? this._scrollPositions[routeId]
+                            : 0;
+                        container.scrollTop = targetScroll;
+
                         // Improved view finding for onMount (handles hyphens like equipos-trabajo -> EquiposTrabajo)
                         const viewKey = routeId.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('');
                         if (Views[viewKey] && typeof Views[viewKey].onMount === 'function') {
@@ -424,6 +572,10 @@ const Router = {
 
                 // Initialize icons then hide spinner
                 if (window.lucide) window.lucide.createIcons();
+                if (typeof window.syncGlobalHeaderArcs === 'function') {
+                    window.syncGlobalHeaderArcs();
+                    requestAnimationFrame(() => window.syncGlobalHeaderArcs());
+                }
 
                 // Update Mobile Sub Nav and Bottom Nav active states
                 const updateMobileNavs = (routeId) => {
@@ -436,11 +588,11 @@ const Router = {
                     });
 
                     const bottomNavItems = document.querySelectorAll('.mobile-bottom-nav .bottom-nav-item');
+                    const activeCat = (routeId === 'panel' || routeId === 'inicio')
+                        ? ((window.Views && Views.Panel && Views.Panel.activeCategory && Views.Panel.activeCategory !== 'all') ? Views.Panel.activeCategory : '')
+                        : (bnavRouteGroup[routeId] || '');
                     bottomNavItems.forEach(btn => {
-                        btn.classList.remove('active');
-                        if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(routeId)) {
-                            btn.classList.add('active');
-                        }
+                        btn.classList.toggle('active', !!(activeCat && btn.dataset && btn.dataset.bnavCat === activeCat));
                     });
                 };
                 updateMobileNavs(routeId);
@@ -470,21 +622,7 @@ const Router = {
                         <div class="fab-arc-nav-content">
                             <button type="button" id="fab-nav-trigger" onclick="UI.toggleFloatingNavMenu(event)" title="Aula 360 - Herramientas y Navegación (Arrastrable)">
                                 <span class="fab-trigger-icon fab-icon-isotype">
-                                    <svg viewBox="0 0 200 200" width="23" height="23" style="width:23px; height:23px; display:block;">
-                                        <defs>
-                                            <linearGradient id="grad360fabTrigger" x1="0%" y1="100%" x2="100%" y2="0%">
-                                                <stop offset="0%"   stop-color="#FF7A00" />
-                                                <stop offset="25%"  stop-color="#FFC300" />
-                                                <stop offset="45%"  stop-color="#00C853" />
-                                                <stop offset="75%"  stop-color="#2979FF" />
-                                                <stop offset="100%" stop-color="#7B1FA2" />
-                                            </linearGradient>
-                                        </defs>
-                                        <circle cx="100" cy="100" r="76" fill="none" stroke="url(#grad360fabTrigger)" stroke-width="20" stroke-linecap="round" stroke-dasharray="385 100" />
-                                        <circle cx="158.2" cy="51.2" r="16" fill="#FF7A00" />
-                                        <path d="M 55 145 L 100 55 L 145 145" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
-                                        <path d="M 70 112 L 130 112" fill="none" stroke="url(#grad360fabTrigger)" stroke-width="24" stroke-linecap="round" />
-                                    </svg>
+                                    <img src="logo-192.png" alt="Aula 360 HN" style="width:32px; height:32px; border-radius:50%; background:#ffffff; object-fit:contain; display:block; padding:2px; box-sizing:border-box;" />
                                 </span>
                                 <span class="fab-trigger-icon fab-icon-close">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -652,7 +790,7 @@ const Router = {
                             box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28), inset 0 0 0 1px #2563eb;
                         }
                         .fab-arc-btn.active:hover {
-                            background: #2563eb;
+                            #008ca8;
                             color: #ffffff;
                         }
                         /* Etiqueta emergente formal al pasar el cursor */
@@ -775,9 +913,11 @@ const Router = {
                 } finally {
                     if (this._watchdogTimer) clearTimeout(this._watchdogTimer);
                     UI.hideSpinner();
+                    if (typeof window.__a360FinishSplash === 'function') {
+                        window.__a360FinishSplash();
+                    }
                 }
-            }); // inner rAF
-        }); // outer rAF
+        }); // single rAF App Shell render
     }
 };
 
@@ -895,6 +1035,42 @@ window.addEventListener('DOMContentLoaded', async () => {
         'libreria-nube': () => window.Libreria.renderNube(),
         'libreria-prefs': () => window.Libreria.renderPlaceholder('Preferencias'),
         'libreria-lector': () => window.Libreria.renderLector(),
+        'pizarra': () => (window.Views && Views.Pizarra360 && typeof Views.Pizarra360.render === 'function')
+            ? Views.Pizarra360.render()
+            : '<div class="empty-state">Cargando Pizarra Digital...</div>',
+        'jornalizacion-hn': () => {
+            setTimeout(() => { if (window.Views && Views.Jornalizacion) Views.Jornalizacion.render(); }, 0);
+            return '<div style="padding:18px;text-align:center;color:#64748b;">Cargando Jornalización HN...</div>';
+        },
+        'planificacion-hn': () => {
+            setTimeout(() => { if (window.Views && Views.Planificacion) Views.Planificacion.render(); }, 0);
+            return '<div style="padding:18px;text-align:center;color:#64748b;">Cargando Planificación y Jornalización HN...</div>';
+        },
+        'evaluacion-hn': () => {
+            setTimeout(() => {
+                if (window.Views && Views.Planificacion && typeof Views.Planificacion.renderEvalHub === 'function') {
+                    if (Views.Planificacion._evalPrefillPending) {
+                        Views.Planificacion._evalPrefillPending = false;
+                        Views.Planificacion.renderEvalHub();
+                    } else {
+                        Views.Planificacion._evalPickerPending = false;
+                        Views.Planificacion.activePlan = null;
+                        Views.Planificacion.evalForm = null;
+                        Views.Planificacion.activeEvalTab = '';
+                        Views.Planificacion.evalViewMode = 'form';
+                        Views.Planificacion._seducLegendOpen = false;
+                        Views.Planificacion._evalDdOpen = '';
+                        Views.Planificacion._critTooltipOpen = false;
+                        Views.Planificacion.renderEvalHub();
+                    }
+                }
+            }, 0);
+            return '<div style="padding:18px;text-align:center;color:#64748b;">Cargando Evaluación HN...</div>';
+        },
+        'enlace-familiar': () => {
+            setTimeout(() => { if (window.Views && Views.ComunicadosPadres) Views.ComunicadosPadres.render(); }, 0);
+            return '<div style="padding:18px;text-align:center;color:#64748b;">Cargando Enlace Familiar...</div>';
+        },
         'banco-curricular': () => Views.BancoCurricular.render(),
         'formalizacion': () => { Views.Formalizacion.onMount(); return Views.Formalizacion.render(); },
         'archivos': () => Views.Archivos.render(),
@@ -924,6 +1100,94 @@ window.addEventListener('DOMContentLoaded', async () => {
     // Helper to re-render current route (used by Bitácora and other modules)
     Router.render = function() { Router.navigate(Router.current); };
 
+    // Sistema global de arcos de encabezado alineados en toda la aplicación
+    window.syncGlobalHeaderArcs = function () {
+        const hdrRings = document.querySelector('.a360-shell-bg-rings');
+        const contRings = document.getElementById('a360-shell-cont-rings');
+        const mainEl = document.getElementById('main');
+        const contentEl = document.getElementById('content');
+        const rH = hdrRings ? hdrRings.getBoundingClientRect() : null;
+        if (!rH || rH.width <= 0 || !mainEl) {
+            if (contRings) contRings.style.display = 'none';
+            if (contentEl) contentEl.querySelectorAll('.a360-card-arc-bg').forEach(s => { s.style.display = 'none'; });
+            return;
+        }
+        if (contRings) {
+            const rM = mainEl.getBoundingClientRect();
+            contRings.style.display = 'block';
+            contRings.style.width = rH.width + 'px';
+            contRings.style.height = rH.height + 'px';
+            contRings.style.left = (rH.left - rM.left) + 'px';
+            contRings.style.top = (rH.top - rM.top) + 'px';
+            contRings.style.right = 'auto';
+        }
+        if (!contentEl) return;
+        const sc = contentEl.scrollTop || 0;
+        const alignSvg = (card, svg) => {
+            if (!card || !svg) return;
+            const rC = card.getBoundingClientRect();
+            const cs = getComputedStyle(card);
+            const bl = parseFloat(cs.borderLeftWidth) || 0;
+            const bt = parseFloat(cs.borderTopWidth) || 0;
+            svg.style.display = 'block';
+            svg.style.width = rH.width + 'px';
+            svg.style.height = rH.height + 'px';
+            svg.style.left = (rH.left - (rC.left + bl)) + 'px';
+            svg.style.top = (rH.top - (rC.top + bt + sc)) + 'px';
+            svg.style.right = 'auto';
+        };
+        contentEl.querySelectorAll('.jn-top .jn-arc-bg, .pl-hero .pl-arc-bg, .ev-top-hero .ev-top-arc-bg, .a360-card-arc-bg').forEach(svg => {
+            alignSvg(svg.parentElement, svg);
+        });
+        const topCandidates = contentEl.querySelectorAll('.mc-hdr-v2, .a360-header:has(button, a, select, input), .view-header, .card:first-child, .a360-card:first-child');
+        topCandidates.forEach(card => {
+            if (!card || card.closest('.ev-card') || card.querySelector('.jn-arc-bg, .pl-arc-bg, .ev-top-arc-bg')) return;
+            const rect = card.getBoundingClientRect();
+            const docTop = rect.top + sc;
+            if (rect.width < 120 || rect.height <= 0 || rect.height > 180) return;
+            if (docTop > rH.bottom + 24 || rect.right < rH.left + 12) return;
+            const bg = getComputedStyle(card).backgroundColor || '';
+            if (bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') return;
+            if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+            card.style.overflow = 'hidden';
+            Array.from(card.children).forEach(ch => {
+                if (!ch.classList.contains('a360-card-arc-bg') && (!ch.style.zIndex || ch.style.zIndex === 'auto')) {
+                    if (getComputedStyle(ch).position === 'static') ch.style.position = 'relative';
+                    ch.style.zIndex = '1';
+                }
+            });
+            let svg = card.querySelector(':scope > .a360-card-arc-bg');
+            if (!svg) {
+                svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('class', 'a360-card-arc-bg');
+                svg.setAttribute('viewBox', '0 0 180 180');
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('aria-hidden', 'true');
+                svg.innerHTML = '<circle cx="118" cy="92" r="68" stroke="rgba(0,140,168,0.13)" stroke-width="15" stroke-dasharray="310 120" stroke-linecap="round"/><circle cx="118" cy="92" r="44" stroke="rgba(11,79,163,0.09)" stroke-width="9" stroke-dasharray="210 80" stroke-linecap="round"/>';
+                card.insertBefore(svg, card.firstChild);
+            }
+            alignSvg(card, svg);
+        });
+    };
+
+    const _contentObsTarget = document.getElementById('content');
+    if (_contentObsTarget && !window._a360ArcObserver) {
+        let _arcRaf = 0;
+        const scheduleArcSync = () => {
+            if (_arcRaf) return;
+            _arcRaf = requestAnimationFrame(() => {
+                _arcRaf = 0;
+                if (typeof window.syncGlobalHeaderArcs === 'function') window.syncGlobalHeaderArcs();
+            });
+        };
+        window._a360ArcObserver = new MutationObserver(scheduleArcSync);
+        window._a360ArcObserver.observe(_contentObsTarget, { childList: true, subtree: false });
+        window.addEventListener('resize', scheduleArcSync);
+    }
+    if (typeof window.syncGlobalHeaderArcs === 'function') {
+        requestAnimationFrame(() => window.syncGlobalHeaderArcs());
+    }
+
     UI.updateHeader();
 
     // Auto-switch Horario view on orientation change (Portrait -> Hoy)
@@ -938,37 +1202,14 @@ window.addEventListener('DOMContentLoaded', async () => {
     window.addEventListener('resize', handleOrientationHorario);
     handleOrientationHorario();
 
-    //  SPLASH SCREEN ANIMATION 
-    const splashArc = document.getElementById('splash-arc');
-    const splashPct = document.getElementById('splash-pct');
-    const splashEl = document.getElementById('gdhn-splash');
-    const CIRCUM = 2 * Math.PI * 54; // 339.29
-    let progress = 0;
-    const DURATION = 1800; // ms total
-    const STEP_MS = 30;   // update interval
-    const INCREMENT = 100 / (DURATION / STEP_MS);
-
-    const splashTimer = setInterval(function () {
-        progress = Math.min(100, progress + INCREMENT + (Math.random() * 1.5));
-        const offset = CIRCUM - (progress / 100) * CIRCUM;
-        if (splashArc) splashArc.style.strokeDashoffset = offset;
-        if (splashPct) splashPct.textContent = Math.round(progress) + '%';
-        if (progress >= 100) {
-            clearInterval(splashTimer);
-            if (splashPct) splashPct.textContent = '100%';
-            setTimeout(function () {
-                if (splashEl) splashEl.classList.add('splash-hide');
-                setTimeout(function () { if (splashEl) splashEl.style.display = 'none'; }, 650);
-            }, 250);
-        }
-    }, STEP_MS);
-    // 
+    // Splash screen is now unified in aula360.html and closes cleanly once Router.navigate finishes rendering.
 
     // Initial Route Check: First-run Intelligent Setup Wizard
     const courses = (typeof Store !== 'undefined' && Store.get) ? (Store.get('cursos') || []) : [];
     const onboardingDone = localStorage.getItem('aula360_onboarding_completed') === 'true';
+    const guestBypass = !(window.AuthService && AuthService.CONFIG && AuthService.CONFIG.requireAuthOnFreshInstall);
 
-    if (courses.length === 0 && !onboardingDone) {
+    if (courses.length === 0 && !onboardingDone && !guestBypass) {
         Router.navigate('config');
         setTimeout(() => {
             if (typeof Views !== 'undefined' && Views.Onboarding) {
@@ -977,6 +1218,9 @@ window.addEventListener('DOMContentLoaded', async () => {
         }, 1200);
     } else {
         Router.navigate('panel');
+        if (window.UI && typeof UI.applyPreferences === 'function') {
+            UI.applyPreferences();
+        }
         setTimeout(() => {
             if (typeof Tour360 !== 'undefined') {
                 Tour360.start('tour-inicio');
@@ -984,10 +1228,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             if (typeof AppGreeting !== 'undefined') {
                 AppGreeting.checkAndPromptOnStartup();
             }
-            if (window.UI && typeof UI.applyPreferences === 'function') {
-                UI.applyPreferences();
-            }
-        }, 1500);
+        }, 600);
     }
 });
 

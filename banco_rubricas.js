@@ -49,7 +49,7 @@ Views.BancoRubricas = {
                                 <input type="text" class="form-control" placeholder="Buscar rúbrica..." style="padding-left: 40px;" 
                                     value="${this.filters.search}" oninput="Views.BancoRubricas.handleFilter('search', this.value)">
                             </div>
-                            <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; max-width: 100%;">
+                            <div class="a360-desktop-pills" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; max-width: 100%;">
                                 ${categories.map(cat => `
                                     <button class="gdhn-pill ${this.filters.category === cat ? 'active' : ''}" 
                                         onclick="Views.BancoRubricas.handleFilter('category', '${cat}')"
@@ -57,6 +57,14 @@ Views.BancoRubricas = {
                                         ${cat}
                                     </button>
                                 `).join('')}
+                            </div>
+                            <div class="a360-mobile-select-wrap">
+                                <select class="a360-mobile-select" aria-label="Filtrar por categoría de rúbrica"
+                                    onchange="Views.BancoRubricas.handleFilter('category', this.value)">
+                                    ${categories.map(cat => `
+                                        <option value="${cat}" ${this.filters.category === cat ? 'selected' : ''}>Categoría: ${cat}</option>
+                                    `).join('')}
+                                </select>
                             </div>
                         </div>
 
@@ -84,16 +92,16 @@ Views.BancoRubricas = {
         const color = r.tipoRubrica === 'analitica' ? '#8b5cf6' : '#10b981';
         
         return `
-            <div class="stat-card" style="display: flex; flex-direction: column; padding: 20px; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;" onclick="Views.BancoRubricas.showDetail('${r.id}')">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+            <div class="stat-card" style="display: flex; flex-direction: column; align-items: stretch; text-align: left; padding: 20px; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;" onclick="Views.BancoRubricas.showDetail('${r.id}')">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px;">
                     <span class="badge" style="background: ${color}1A; color: ${color}; font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
                         ${typeLabel}
                     </span>
-                    <div class="dropdown" style="position: relative;">
-                        <button class="btn-icon" onclick="event.stopPropagation(); Views.BancoRubricas.toggleMenu(event, '${r.id}')">
+                    <div class="dropdown" style="position: relative; flex-shrink: 0;">
+                        <button class="btn-icon" aria-label="Opciones de rúbrica" onclick="event.stopPropagation(); Views.BancoRubricas.toggleMenu(event, '${r.id}')">
                             <i data-lucide="more-vertical" style="width:16px"></i>
                         </button>
-                        <div id="drop-rubric-${r.id}" class="course-dropdown" style="right: 0; top: 30px; z-index: 100;">
+                        <div id="drop-rubric-${r.id}" class="course-dropdown" style="right: 0; left: auto; top: 36px; z-index: 100;">
                             <button onclick="event.stopPropagation(); Views.BancoRubricas.showForm('${r.id}')">
                                 <i data-lucide="pencil" style="width:14px"></i> Editar
                             </button>
@@ -109,11 +117,11 @@ Views.BancoRubricas = {
                         </div>
                     </div>
                 </div>
-                <div style="flex: 1;">
+                <div style="flex: 1; width: 100%;">
                     <div class="font-bold text-lg mb-1 leading-tight">${r.nombre}</div>
                     <div class="text-xs text-muted mb-3 line-clamp-2">${r.descripcion || 'Sin descripción'}</div>
                 </div>
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 12px; border-top: 1px solid #f1f5f9;">
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: auto; padding-top: 12px; border-top: 1px solid #f1f5f9;">
                     <div style="display: flex; align-items: center; gap: 4px;">
                         <i data-lucide="target" style="width:14px; color: var(--primary);"></i>
                         <span class="text-sm font-black">${r.puntajeTotal} pts</span>
@@ -240,7 +248,7 @@ Views.BancoRubricas = {
         const categories = ['Tarea', 'Exposición', 'Proyecto', 'Ensayo', 'Maqueta', 'Cuaderno de práctica', 'Huerto escolar', 'Producción escrita', 'Laboratorio'];
 
         UI.modal(id ? 'Editar Rúbrica' : 'Crear Nueva Rúbrica', `
-            <form id="rubric-form" style="max-height: 80vh; overflow-y: auto; padding: 4px;">
+            <form id="rubric-form" style="padding: 4px;">
                 <div class="grid grid-2" style="gap: 12px;">
                     <div class="form-group" style="grid-column: span 2">
                         <label class="form-label">Nombre de la Rúbrica</label>
@@ -276,7 +284,7 @@ Views.BancoRubricas = {
                     </div>
                 </div>
 
-                <div style="margin-top: 24px;">
+                <div style="margin-top: 20px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <div class="font-bold">Criterios e Indicadores</div>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="Views.BancoRubricas.addCriterion()">
@@ -287,54 +295,63 @@ Views.BancoRubricas = {
                         ${r.criterios.map((c, idx) => this.renderCriterionForm(c, idx, r.tipoRubrica)).join('')}
                     </div>
                 </div>
-
-                <div style="display: flex; gap: 12px; margin-top: 32px; position: sticky; bottom: 0; background: white; padding: 12px 0; border-top: 1px solid #f1f5f9; z-index: 10;">
-                    <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="UI.closeModal()">Cancelar</button>
-                    <button type="button" class="btn btn-primary" style="flex: 1;" onclick="Views.BancoRubricas.save('${r.id}')">Guardar Rúbrica</button>
-                </div>
             </form>
+        `, `
+            <div style="display: flex; gap: 10px; width: 100%;">
+                <button type="button" class="btn btn-secondary" style="flex: 1; white-space: nowrap;" onclick="UI.closeModal()">Cancelar</button>
+                <button type="button" class="btn btn-primary" style="flex: 1; white-space: nowrap;" onclick="Views.BancoRubricas.save('${r.id}')">Guardar Rúbrica</button>
+            </div>
         `);
         if (window.lucide) window.lucide.createIcons();
     },
 
+    renderLevelBoxHtml(n, type, requireMinTwo = true) {
+        const removeAction = requireMinTwo
+            ? "if(this.closest('.levels-container').querySelectorAll('.level-box').length > 2) this.closest('.level-box').remove()"
+            : "this.closest('.level-box').remove()";
+        return `
+            <div class="level-box" style="background: white; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <input type="text" class="form-control level-name" value="${n.nombre}" placeholder="Nivel" style="flex: 1; min-width: 0; font-size: 12px; height: 32px; padding: 4px 8px; font-weight: 800; border-color: transparent; background: #f1f5f9;">
+                    <div style="display: flex; align-items: center; gap: 4px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0 6px; height: 32px; flex-shrink: 0;">
+                        <span style="font-size: 10px; font-weight: 800; color: #64748b;">Pts</span>
+                        <input type="number" class="level-value" value="${n.valor}" step="any" required style="width: 44px; border: none; background: transparent; font-size: 12.5px; font-weight: 800; text-align: center; color: #0f172a; outline: none; padding: 0;">
+                    </div>
+                    <button type="button" class="btn-icon" title="Eliminar nivel" style="color: #ef4444; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; flex-shrink: 0;" onclick="${removeAction}">
+                        <i data-lucide="x" style="width:14px; height:14px;"></i>
+                    </button>
+                </div>
+                ${type === 'analitica' ? `
+                    <textarea class="form-control level-desc" rows="2" placeholder="Descriptor del nivel..."
+                        oninput="this.style.height='auto';this.style.height=Math.max(54,this.scrollHeight)+'px';"
+                        style="font-size: 12px; line-height: 1.4; min-height: 54px; padding: 8px 10px; resize: none; overflow-y: hidden;">${n.descriptor || ''}</textarea>
+                ` : ''}
+            </div>
+        `;
+    },
+
     renderCriterionForm(c, idx, type) {
         return `
-            <div class="criterion-item card" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 12px;" data-id="${c.id}">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 12px;">
-                    <div style="flex: 1">
+            <div class="criterion-item card" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 12px;" data-id="${c.id}">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 10px;">
+                    <div style="flex: 1; min-width: 0;">
                         <label class="text-[10px] font-black text-muted uppercase">Nombre del Criterio</label>
                         <input type="text" class="form-control crit-name" value="${c.nombre}" placeholder="Ej: Contenido" required>
                     </div>
-                    <div style="width: 80px;">
+                    <div style="width: 76px; flex-shrink: 0;">
                         <label class="text-[10px] font-black text-muted uppercase">Peso Max</label>
                         <input type="number" class="form-control crit-weight" value="${c.peso}" step="any" required>
                     </div>
-                    <button type="button" class="btn-icon delete" style="margin-top: 20px;" onclick="this.closest('.criterion-item').remove()">
+                    <button type="button" class="btn-icon delete" style="margin-top: 20px; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; flex-shrink: 0;" onclick="this.closest('.criterion-item').remove()">
                         <i data-lucide="trash-2" style="width:16px"></i>
                     </button>
                 </div>
                 
-                <div class="levels-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
-                    ${c.niveles.map((n, nidx) => `
-                        <div class="level-box" style="background: white; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 10px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                <input type="text" class="form-control level-name" value="${n.nombre}" placeholder="Nivel" style="font-size: 11px; height: 24px; padding: 2px 8px; font-weight: bold; border-color: transparent; background: #f1f5f9;">
-                                <button type="button" class="btn-icon" style="color: #ef4444; width: 20px; height: 20px;" onclick="if(this.closest('.levels-container').children.length > 2) this.closest('.level-box').remove()">
-                                    <i data-lucide="x" style="width:12px"></i>
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-2 mb-2">
-                                <span class="text-[10px] font-bold">Valor:</span>
-                                <input type="number" class="form-control level-value" value="${n.valor}" step="any" required style="font-size: 11px; height: 24px; padding: 2px 8px;">
-                            </div>
-                            ${type === 'analitica' ? `
-                                <textarea class="form-control level-desc" placeholder="Descriptor..." style="font-size: 10px; min-height: 40px; padding: 4px;">${n.descriptor || ''}</textarea>
-                            ` : ''}
-                        </div>
-                    `).join('')}
-                    <button type="button" class="btn bg-white border-dashed border-2 flex flex-col items-center justify-center p-2 rounded-lg opacity-60 hover:opacity-100" onclick="Views.BancoRubricas.addLevel(this)">
+                <div class="levels-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;">
+                    ${c.niveles.map(n => this.renderLevelBoxHtml(n, type, true)).join('')}
+                    <button type="button" class="btn bg-white border-dashed border-2 flex flex-col items-center justify-center p-2 rounded-lg opacity-70 hover:opacity-100" onclick="Views.BancoRubricas.addLevel(this)">
                         <i data-lucide="plus-circle" style="width:20px; color: var(--primary);"></i>
-                        <span class="text-[9px] font-bold mt-1">Nuevo Nivel</span>
+                        <span class="text-[10px] font-bold mt-1">Nuevo Nivel</span>
                     </button>
                 </div>
             </div>
@@ -365,24 +382,8 @@ Views.BancoRubricas = {
         const container = btn.closest('.levels-container');
         const type = document.querySelector('[name="tipoRubrica"]').value;
         const temp = document.createElement('div');
-        temp.className = 'level-box';
-        temp.style = 'background: white; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 10px;';
-        temp.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <input type="text" class="form-control level-name" value="Nuevo" placeholder="Nivel" style="font-size: 11px; height: 24px; padding: 2px 8px; font-weight: bold; border-color: transparent; background: #f1f5f9;">
-                <button type="button" class="btn-icon" style="color: #ef4444; width: 20px; height: 20px;" onclick="this.closest('.level-box').remove()">
-                    <i data-lucide="x" style="width:12px"></i>
-                </button>
-            </div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="text-[10px] font-bold">Valor:</span>
-                <input type="number" class="form-control level-value" value="0" step="any" required style="font-size: 11px; height: 24px; padding: 2px 8px;">
-            </div>
-            ${type === 'analitica' ? `
-                <textarea class="form-control level-desc" placeholder="Descriptor..." style="font-size: 10px; min-height: 40px; padding: 4px;"></textarea>
-            ` : ''}
-        `;
-        container.insertBefore(temp, btn);
+        temp.innerHTML = this.renderLevelBoxHtml({ nombre: 'Nuevo', valor: 0, descriptor: '' }, type, false).trim();
+        container.insertBefore(temp.firstElementChild, btn);
         if (window.lucide) window.lucide.createIcons();
     },
 
