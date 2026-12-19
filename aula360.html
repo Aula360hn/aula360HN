@@ -358,9 +358,10 @@
 
     <!-- PWA Service Worker Registration -->
     <script>
-        // Register Service Worker for PWA only (skip on file:// and native Capacitor APK where assets are local)
+        // Register Service Worker for HTTPS/HTTP (including Capacitor remote server.url), skip only on file:// or local capacitor:// bundle
         var __isNativeCapacitor = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-        if (__isNativeCapacitor) {
+        var __isLocalBundledCapacitor = __isNativeCapacitor && window.location.protocol !== 'https:' && window.location.protocol !== 'http:';
+        if (__isLocalBundledCapacitor) {
             // Limpiar cualquier Service Worker / caché residual en Android WebView
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.getRegistrations().then(function(regs) {
@@ -373,7 +374,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261219210600';
+            window.__A360_BUILD_VERSION = 'aula360-20261219212931';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -395,7 +396,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261219210600') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261219212931') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {

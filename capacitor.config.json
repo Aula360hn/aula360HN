@@ -3,7 +3,12 @@
     "appName": "Aula 360 HN",
     "webDir": "www",
     "server": {
-        "androidScheme": "capacitor"
+        "url": "https://aula360hn.github.io/aula360HN/",
+        "androidScheme": "https",
+        "cleartext": false,
+        "allowNavigation": [
+            "aula360hn.github.io"
+        ]
     },
     "plugins": {
         "FirebaseAuthentication": {
