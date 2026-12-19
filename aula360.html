@@ -373,6 +373,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+            window.__A360_BUILD_VERSION = 'aula360-20261219210600';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -392,19 +393,38 @@
                         return choice && choice.outcome === 'accepted';
                     }).catch(function() { return false; });
                 },
+                checkRemoteVersion: function() {
+                    var current = window.__A360_BUILD_VERSION;
+                    if (!current || current === 'aula360-20261219210600') return Promise.resolve(false);
+                    return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+                        .then(function(r) { return r.ok ? r.json() : null; })
+                        .then(function(data) {
+                            if (data && data.version && data.version !== current) {
+                                window.Aula360PWA.showUpdateModal(data.version);
+                                return true;
+                            }
+                            return false;
+                        })
+                        .catch(function() { return false; });
+                },
                 applyUpdateNow: function() {
                     var b = document.getElementById('pwa-update-banner');
                     if (b) b.remove();
-                    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
-                        navigator.serviceWorker.getRegistration().then(function(reg) {
+                    var clearCaches = ('caches' in window)
+                        ? caches.keys().then(function(keys) { return Promise.all(keys.map(function(k) { return caches.delete(k); })); }).catch(function() {})
+                        : Promise.resolve();
+                    var updateSw = (navigator.serviceWorker && navigator.serviceWorker.getRegistration)
+                        ? navigator.serviceWorker.getRegistration().then(function(reg) {
                             if (reg && reg.waiting) {
                                 reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                            } else if (reg) {
+                                return reg.update().catch(function() {});
                             }
-                            setTimeout(function() { window.location.reload(); }, 180);
-                        }).catch(function() { window.location.reload(); });
-                    } else {
+                        }).catch(function() {})
+                        : Promise.resolve();
+                    Promise.all([clearCaches, updateSw]).then(function() {
                         window.location.reload();
-                    }
+                    });
                 },
                 showInstalledModal: function() {
                     if (document.getElementById('a360-pwa-installed-modal')) return;
@@ -488,13 +508,17 @@
                     if (registration.waiting && navigator.serviceWorker.controller) {
                         window.Aula360PWA.showUpdateModal();
                     }
-                    // Verificar actualizaciones al volver a la app, al reconectar internet y cada 15 min
-                    var checkUpdate = function() { registration.update().catch(function() {}); };
+                    // Verificar actualizaciones (SW + version.json) al abrir, al volver, al reconectar y cada 5 min
+                    var checkUpdate = function() {
+                        registration.update().catch(function() {});
+                        window.Aula360PWA.checkRemoteVersion();
+                    };
+                    setTimeout(function() { window.Aula360PWA.checkRemoteVersion(); }, 1500);
                     document.addEventListener('visibilitychange', function() {
                         if (document.visibilityState === 'visible') checkUpdate();
                     });
                     window.addEventListener('online', checkUpdate);
-                    setInterval(checkUpdate, 15 * 60 * 1000);
+                    setInterval(checkUpdate, 5 * 60 * 1000);
                     registration.addEventListener('updatefound', function() {
                         var newWorker = registration.installing;
                         if (!newWorker) return;
