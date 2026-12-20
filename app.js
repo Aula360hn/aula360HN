@@ -11560,449 +11560,178 @@ ${st.observaciones}`;
             }
         },
 
-        render() {
-            Views.Config.activeTab = Views.Config.activeTab || 'general';
+        _escCfg(v) {
+            return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        },
+
+        _getInitials(name) {
+            const clean = String(name || 'Docente').replace(/^(Lic|Prof|Profa|Ing|Dr|Dra|Msc)\.?\s+/i, '').trim();
+            const parts = clean.split(/\s+/).filter(Boolean);
+            if (!parts.length) return 'A3';
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        },
+
+        _renderChevronRow({ icon, iconBg, iconColor, label, value, onclick, badge, last }) {
+            return `
+                <button type="button" class="a360-cfg-row" onclick="${onclick}" style="border-bottom:${last ? 'none' : '1px solid #f1f5f9'};">
+                    <span class="a360-cfg-row-ico" style="background:${iconBg || '#f1f5f9'};color:${iconColor || '#475569'};">
+                        <i data-lucide="${icon}" style="width:17px;height:17px;"></i>
+                    </span>
+                    <span class="a360-cfg-row-body">
+                        <span class="a360-cfg-row-lbl">${label}</span>
+                        ${value ? `<span class="a360-cfg-row-val">${value}</span>` : ''}
+                    </span>
+                    ${badge ? `<span class="a360-cfg-row-badge">${badge}</span>` : ''}
+                    <i data-lucide="chevron-right" class="a360-cfg-chev" style="width:18px;height:18px;"></i>
+                </button>
+            `;
+        },
+
+        openPerfilFieldModal(field) {
+            const pd = Store.data.perfilDocente || {};
+            const meta = {
+                nombre: { title: 'Nombre completo', label: 'Nombre del Docente', type: 'text', val: pd.nombre || '', placeholder: 'Ej: Lic. Alexis Raúl Hernández Mejía' },
+                titulo: { title: 'Cargo / Especialidad', label: 'Cargo o Especialidad Docente', type: 'text', val: pd.titulo || '', placeholder: 'Ej: Docente de Educación Básica' },
+                correo: { title: 'Correo electrónico', label: 'Correo Electrónico', type: 'email', val: pd.correo || '', placeholder: 'docente@gmail.com' },
+                telefono: { title: 'Teléfono / WhatsApp', label: 'Número de Teléfono', type: 'tel', val: pd.telefono || '', placeholder: 'Ej: 3339-8700' },
+                googleDriveUrl: { title: 'Carpeta Google Drive', label: 'Enlace de carpeta Google Drive (Respaldos y Libros)', type: 'url', val: pd.googleDriveUrl || '', placeholder: 'https://drive.google.com/drive/folders/...' }
+            }[field];
+            if (!meta) return;
+            UI.modal(meta.title, `
+                <form onsubmit="event.preventDefault(); Views.Config.savePerfilField('${field}');">
+                    <div class="form-group" style="margin-bottom:16px;">
+                        <label style="font-size:12px;font-weight:800;color:#475569;display:block;margin-bottom:6px;">${meta.label}</label>
+                        <input id="cfg-quick-field" type="${meta.type}" class="form-control" value="${Views.Config._escCfg(meta.val)}" placeholder="${Views.Config._escCfg(meta.placeholder)}"
+                            style="width:100%;padding:11px 13px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:14.5px;box-sizing:border-box;">
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:10px;">
+                        <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="border-radius:10px;">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" style="background:linear-gradient(135deg,#0b4fa3,#008ca8);border:none;color:#fff;border-radius:10px;font-weight:800;padding:9px 18px;">Guardar</button>
+                    </div>
+                </form>
+            `);
+            setTimeout(() => { const el = document.getElementById('cfg-quick-field'); if (el) el.focus(); }, 60);
+        },
+
+        savePerfilField(field) {
+            const el = document.getElementById('cfg-quick-field');
+            if (!el) return;
+            if (!Store.data.perfilDocente) Store.data.perfilDocente = {};
+            Store.data.perfilDocente[field] = el.value.trim();
+            Store.save();
+            UI.closeModal();
+            UI.toast('Dato actualizado correctamente', 'success');
+            Router.navigate('config');
+        },
+
+        uploadPerfilPhoto(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (!Store.data.perfilDocente) Store.data.perfilDocente = {};
+                Store.data.perfilDocente.foto = e.target.result;
+                Store.save();
+                UI.toast('Foto de perfil actualizada', 'success');
+                Router.navigate('config');
+            };
+            reader.readAsDataURL(file);
+        },
+
+        shareAppWithColleague() {
+            const txt = 'Te recomiendo Aula 360 HN: tu cuaderno docente digital con Jornalización, Planificación SEDUC, Cuadro Controlador SACE y Asistencia para maestros de Honduras.';
+            if (navigator.share) {
+                navigator.share({ title: 'Aula 360 HN', text: txt, url: window.location.origin }).catch(() => {});
+            } else {
+                window.open(`https://wa.me/?text=${encodeURIComponent(txt + ' ' + window.location.origin)}`, '_blank', 'noopener');
+            }
+        },
+
+        openSoporteModal(tipo) {
+            if (tipo === 'sugerencias') {
+                UI.modal('Enviar Sugerencias', `
+                    <p style="font-size:13px;color:#475569;margin-top:0;">Cuéntanos qué función o mejora te gustaría ver en Aula 360 HN:</p>
+                    <textarea id="cfg-sug-txt" rows="4" class="form-control" placeholder="Escribe tu sugerencia aquí..." style="width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:13.5px;box-sizing:border-box;margin-bottom:14px;"></textarea>
+                    <div style="display:flex;justify-content:flex-end;gap:10px;">
+                        <button type="button" class="btn btn-secondary" onclick="UI.closeModal()">Cerrar</button>
+                        <button type="button" class="btn btn-primary" style="background:#0b4fa3;border:none;color:#fff;font-weight:800;" onclick="const t=(document.getElementById('cfg-sug-txt')?.value||'').trim(); if(!t){UI.toast('Escribe tu sugerencia primero','warning');return;} window.open('https://wa.me/?text='+encodeURIComponent('Sugerencia Aula 360 HN: '+t),'_blank','noopener'); UI.closeModal();">Enviar</button>
+                    </div>
+                `);
+            } else if (tipo === 'tutoriales') {
+                UI.modal('Ayuda y Tutoriales', `
+                    <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:#334155;">
+                        <div style="padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+                            <div style="font-weight:800;color:#0b4fa3;margin-bottom:3px;">1. Asistente de Inicio</div>
+                            <div>Configura tu centro educativo, cursos y parcial activo paso a paso.</div>
+                            <button type="button" class="btn btn-sm" style="margin-top:8px;background:#0b4fa3;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;" onclick="UI.closeModal(); Views.Onboarding.start();">Abrir Asistente</button>
+                        </div>
+                        <div style="padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+                            <div style="font-weight:800;color:#0b4fa3;margin-bottom:3px;">2. Respaldo en la Nube</div>
+                            <div>Agrega tu carpeta de Google Drive en <strong>Información personal</strong> para mantener tus cursos y planes siempre seguros.</div>
+                        </div>
+                    </div>
+                `);
+            } else {
+                UI.modal('Centro de Soporte', `
+                    <div style="font-size:13.5px;color:#334155;line-height:1.55;">
+                        <p style="margin-top:0;">¿Necesitas ayuda técnica con tu cuenta, cuadros SACE o planificación?</p>
+                        <div style="padding:12px 14px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;font-weight:700;color:#0b4fa3;">
+                            Soporte Aula 360 HN · Atención a docentes de Honduras
+                        </div>
+                    </div>
+                `);
+            }
+        },
+
+        openSectionModal(sectionKey) {
             const cfg = Store.data.configAcademica;
             const total = cfg.dimensions.reduce((s, d) => s + Number(d.porcentaje), 0);
             const isValid = total === 100;
 
-            const dimColors = [
-                'var(--color-aula)',
-                'var(--color-extra)',
-                'var(--color-actitud)',
-                'var(--color-expresion)',
-                'var(--color-examen)',
-            ];
-
-            return `
-            <style>
-                .hide-scrollbar::-webkit-scrollbar { display: none; }
-                .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-                .config-tab-btn {
-                    border: none;
-                    outline: none;
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    font-family: var(--font-main);
-                    font-size: 13px;
-                    padding: 10px 18px;
-                    border-radius: 12px;
-                    cursor: pointer;
-                    white-space: nowrap;
-                    transition: all 0.2s ease;
-                }
-            </style>
-
-            <!--  Descripción del módulo (REFINED)  -->
-            <div class="a360-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
-                <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-                    <div class="a360-header-icon" style="background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);"><i data-lucide="settings" style="width:20px; height:20px;"></i></div>
-                    <div>
-                        <h2 class="a360-header-title" style="font-size: 20px; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em;">Parámetros Operativos</h2>
-                        <p class="a360-header-subtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Configuración de Períodos, Cursos y Metodología Académica</p>
-                    </div>
-                </div>
-                <style>
-                    #content .a360-header > div.a360-cfg-top3 {
-                        display: grid !important;
-                        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-                        gap: 10px !important;
-                        width: 100% !important;
-                        margin-top: 2px !important;
-                    }
-                    @media (min-width: 901px) {
-                        #content .a360-header > div.a360-cfg-top3 {
-                            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-                            max-width: 540px !important;
-                        }
-                    }
-                    #content .a360-cfg-top3 .a360-cfg-action {
-                        position: relative !important;
-                        display: flex !important;
-                        flex-direction: column !important;
-                        align-items: center !important;
-                        justify-content: center !important;
-                        gap: 6px !important;
-                        padding: 11px 8px !important;
-                        min-height: 76px !important;
-                        border-radius: 15px !important;
-                        cursor: pointer !important;
-                        text-align: center !important;
-                        font-family: inherit !important;
-                        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
-                        -webkit-tap-highlight-color: transparent !important;
-                        box-sizing: border-box !important;
-                    }
-                    #content .a360-cfg-top3 .a360-cfg-action:hover {
-                        transform: translateY(-2px) !important;
-                    }
-                    #content .a360-cfg-top3 .a360-cfg-action:active {
-                        transform: scale(0.97) !important;
-                    }
-                    #content .a360-cfg-top3 .a360-cfg-ico {
-                        width: 32px !important;
-                        height: 32px !important;
-                        border-radius: 10px !important;
-                        display: inline-flex !important;
-                        align-items: center !important;
-                        justify-content: center !important;
-                        flex-shrink: 0 !important;
-                    }
-                    #content .a360-cfg-top3 .a360-cfg-lbl {
-                        font-size: 11.5px !important;
-                        font-weight: 800 !important;
-                        line-height: 1.15 !important;
-                        letter-spacing: -0.01em !important;
-                    }
-                    #content .a360-cfg-top3 .a360-cfg-sub {
-                        font-size: 10.5px !important;
-                        font-weight: 600 !important;
-                        line-height: 1.15 !important;
-                        color: #64748b !important;
-                        opacity: 1 !important;
-                    }
-                </style>
-                <div class="a360-cfg-top3">
-                    <button type="button" class="a360-cfg-action" onclick="window.AuthService && AuthService.openAccountOrLicense()" style="background:#ffffff; border:1px solid #e2e8f0; color:#0f172a; box-shadow:0 2px 8px rgba(15,23,42,0.05);">
-                        <span class="a360-cfg-ico" style="background:#eff6ff; color:#0b4fa3; border:1px solid #bfdbfe;">
-                            <i data-lucide="user-check" style="width:16px; height:16px;"></i>
-                        </span>
-                        <span class="a360-cfg-lbl" style="color:#0f172a !important;">Cuenta y Licencia</span>
-                        <span class="a360-cfg-sub">Perfil y plan</span>
-                    </button>
-                    <button type="button" class="a360-cfg-action" onclick="Views.Onboarding.start()" style="background:#ffffff; border:1px solid #e2e8f0; color:#0f172a; box-shadow:0 2px 8px rgba(15,23,42,0.05);">
-                        <span class="a360-cfg-ico" style="background:#ecfeff; color:#0e7490; border:1px solid #a5f3fc;">
-                            <i data-lucide="compass" style="width:16px; height:16px;"></i>
-                        </span>
-                        <span class="a360-cfg-lbl" style="color:#0f172a !important;">Asistente de Inicio</span>
-                        <span class="a360-cfg-sub">Guía rápida</span>
-                    </button>
-                    <button type="button" class="a360-cfg-action" onclick="Router.navigate('cursos')" style="background:#ffffff; border:1px solid #e2e8f0; color:#0f172a; box-shadow:0 2px 8px rgba(15,23,42,0.05);">
-                        <span class="a360-cfg-ico" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;">
-                            <i data-lucide="book-open" style="width:16px; height:16px;"></i>
-                        </span>
-                        <span class="a360-cfg-lbl" style="color:#0f172a !important;">Mis Cursos</span>
-                        <span class="a360-cfg-sub">Grados y aulas</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Segmented Control Tab Bar (Premium Design with Arrows) -->
-            <div style="max-width: 1024px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 16px;">
-                
-                <div class="a360-desktop-pills" style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px;">
-                    <button onclick="document.getElementById('config-carousel').scrollBy({left:-document.getElementById('config-carousel').offsetWidth/2, behavior:'smooth'})" class="btn btn-sm" style="border: 1px solid #cbd5e1; background: #fff; border-radius: 50%; width: 36px; height: 36px; padding: 0; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: var(--shadow-sm); transition: all 0.2s;" onmouseover="this.style.background='#f8fafc'; this.style.transform='scale(1.05)';" onmouseout="this.style.background='#fff'; this.style.transform='none';">
-                        <i data-lucide="chevron-left" style="width: 20px; height: 20px; color: #475569;"></i>
-                    </button>
-                    
-                    <div style="display: flex; gap: 6px; padding: 6px; background: #e2e8f0; border-radius: 16px; border: 1px solid rgba(15, 23, 42, 0.05); overflow-x: auto; box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.03); max-width: calc(100% - 92px);" class="hide-scrollbar">
-                        <button class="config-tab-btn" data-tab="general" onclick="Views.Config.scrollToTab('general', this)" style="background: ${Views.Config.activeTab === 'general' ? '#ffffff' : 'transparent'}; color: ${Views.Config.activeTab === 'general' ? 'var(--primary)' : '#475569'}; box-shadow: ${Views.Config.activeTab === 'general' ? '0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03)' : 'none'}; transform: ${Views.Config.activeTab === 'general' ? 'scale(1.02)' : 'none'};" onmouseover="if(Views.Config.activeTab !== 'general') this.style.background='rgba(255,255,255,0.45)';" onmouseout="if(Views.Config.activeTab !== 'general') this.style.background='transparent';">
-                            <i data-lucide="user" style="width: 15px; height: 15px;"></i> Perfil y Drive
-                        </button>
-                        
-                        <button class="config-tab-btn" data-tab="dimensiones" onclick="Views.Config.scrollToTab('dimensiones', this)" style="background: ${Views.Config.activeTab === 'dimensiones' ? '#ffffff' : 'transparent'}; color: ${Views.Config.activeTab === 'dimensiones' ? 'var(--primary)' : '#475569'}; box-shadow: ${Views.Config.activeTab === 'dimensiones' ? '0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03)' : 'none'}; transform: ${Views.Config.activeTab === 'dimensiones' ? 'scale(1.02)' : 'none'};" onmouseover="if(Views.Config.activeTab !== 'dimensiones') this.style.background='rgba(255,255,255,0.45)';" onmouseout="if(Views.Config.activeTab !== 'dimensiones') this.style.background='transparent';">
-                            <i data-lucide="percent" style="width: 15px; height: 15px;"></i> Criterios de Evaluación
-                        </button>
-                        
-                        <button class="config-tab-btn" data-tab="centros" onclick="Views.Config.scrollToTab('centros', this)" style="background: ${Views.Config.activeTab === 'centros' ? '#ffffff' : 'transparent'}; color: ${Views.Config.activeTab === 'centros' ? 'var(--primary)' : '#475569'}; box-shadow: ${Views.Config.activeTab === 'centros' ? '0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03)' : 'none'}; transform: ${Views.Config.activeTab === 'centros' ? 'scale(1.02)' : 'none'};" onmouseover="if(Views.Config.activeTab !== 'centros') this.style.background='rgba(255,255,255,0.45)';" onmouseout="if(Views.Config.activeTab !== 'centros') this.style.background='transparent';">
-                            <i data-lucide="school" style="width: 15px; height: 15px;"></i> Centros de Trabajo
-                        </button>
-                        
-                        <button class="config-tab-btn" data-tab="parciales" onclick="Views.Config.scrollToTab('parciales', this)" style="background: ${Views.Config.activeTab === 'parciales' ? '#ffffff' : 'transparent'}; color: ${Views.Config.activeTab === 'parciales' ? 'var(--primary)' : '#475569'}; box-shadow: ${Views.Config.activeTab === 'parciales' ? '0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03)' : 'none'}; transform: ${Views.Config.activeTab === 'parciales' ? 'scale(1.02)' : 'none'};" onmouseover="if(Views.Config.activeTab !== 'parciales') this.style.background='rgba(255,255,255,0.45)';" onmouseout="if(Views.Config.activeTab !== 'parciales') this.style.background='transparent';">
-                            <i data-lucide="calendar" style="width: 15px; height: 15px;"></i> Periodos / Parciales
-                        </button>
-                        
-                        <button class="config-tab-btn" data-tab="calendario" onclick="Views.Config.scrollToTab('calendario', this)" style="background: ${Views.Config.activeTab === 'calendario' ? '#ffffff' : 'transparent'}; color: ${Views.Config.activeTab === 'calendario' ? 'var(--primary)' : '#475569'}; box-shadow: ${Views.Config.activeTab === 'calendario' ? '0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03)' : 'none'}; transform: ${Views.Config.activeTab === 'calendario' ? 'scale(1.02)' : 'none'};" onmouseover="if(Views.Config.activeTab !== 'calendario') this.style.background='rgba(255,255,255,0.45)';" onmouseout="if(Views.Config.activeTab !== 'calendario') this.style.background='transparent';">
-                            <i data-lucide="calendar-days" style="width: 15px; height: 15px;"></i> Días No Lectivos
-                        </button>
-                    </div>
-
-                    <button onclick="document.getElementById('config-carousel').scrollBy({left:document.getElementById('config-carousel').offsetWidth/2, behavior:'smooth'})" class="btn btn-sm" style="border: 1px solid #cbd5e1; background: #fff; border-radius: 50%; width: 36px; height: 36px; padding: 0; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: var(--shadow-sm); transition: all 0.2s;" onmouseover="this.style.background='#f8fafc'; this.style.transform='scale(1.05)';" onmouseout="this.style.background='#fff'; this.style.transform='none';">
-                        <i data-lucide="chevron-right" style="width: 20px; height: 20px; color: #475569;"></i>
-                    </button>
-                </div>
-                <div class="a360-mobile-select-wrap" style="margin-bottom: 8px;">
-                    <select class="a360-mobile-select" aria-label="Sección de configuración" style="border: 1.5px solid #bfdbfe; border-radius: 12px; background: #ffffff; color: #0b4fa3; font-weight: 800; font-size: 13px; min-height: 42px;"
-                        onchange="Views.Config.scrollToTab(this.value, document.querySelector('.config-tab-btn[data-tab=\'' + this.value + '\']'))">
-                        <option value="general" ${Views.Config.activeTab === 'general' ? 'selected' : ''}>Perfil y Drive</option>
-                        <option value="dimensiones" ${Views.Config.activeTab === 'dimensiones' ? 'selected' : ''}>Criterios de Evaluación (%)</option>
-                        <option value="centros" ${Views.Config.activeTab === 'centros' ? 'selected' : ''}>Centros de Trabajo</option>
-                        <option value="parciales" ${Views.Config.activeTab === 'parciales' ? 'selected' : ''}>Periodos y Parciales</option>
-                        <option value="calendario" ${Views.Config.activeTab === 'calendario' ? 'selected' : ''}>Días No Lectivos</option>
-                    </select>
-                </div>
-
-                <!-- CAROUSEL CONTAINER -->
-                <div id="config-carousel" onscroll="Views.Config.handleCarouselScroll(this)" style="position: relative; width: 100%; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; gap: 32px; padding: 8px 4px; align-items: stretch; min-height: 450px;" class="hide-scrollbar">
-                    
-                    <!-- Tarjeta 1: Perfil y Drive -->
-                    <div id="card-config-general" style="flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
-                        
-                        <div style="background: rgba(124, 58, 237, 0.04); border-left: 3px solid var(--color-actitud); padding: 14px 18px; border-radius: 12px; font-size: 13px; color: var(--text-soft); line-height: 1.5; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-sm); border: 1px solid rgba(124, 58, 237, 0.08);">
-                            <div style="width: 28px; height: 28px; border-radius: 50%; background: rgba(124, 58, 237, 0.1); display: grid; place-items: center; flex-shrink: 0; color: var(--color-actitud);">
-                                <i data-lucide="info" style="width: 15px; height: 15px;"></i>
-                            </div>
-                            <span>Ajustes de la interfaz de usuario, sonidos de alerta y cuenta de Google Drive para copias de seguridad de sus cursos.</span>
-                        </div>
-
-                        <!-- Centro de Navegación Fluida, Automatización y Módulos -->
-                        <div class="card" id="card-config-fluidez" style="margin-bottom: 24px; border-left: 4px solid #10b981;">
-                            <div class="card-h" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-                                <div>
-                                    <span class="title" style="display:flex; align-items:center; gap:8px;">
-                                        <i data-lucide="settings" style="width:20px; color:#10b981;"></i> Navegación Fluida, Automatización y Módulos
-                                    </span>
-                                    <div class="subtitle" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:3px;">
-                                        <span>Activa o desactiva accesos rápidos, recordatorios inteligentes y módulos del menú lateral</span>
-                                        <span style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; color:#059669; background:#ecfdf5; border:1px solid #a7f3d0; padding:2px 8px; border-radius:999px;">
-                                            <i data-lucide="mouse-pointer-click" style="width:12px; height:12px;"></i> Haz clic en cualquier opción para ver su explicación
-                                        </span>
-                                    </div>
-                                </div>
-                                <div style="display:flex; flex-direction:column; gap:6px; width:100%; max-width:420px;">
-                                    <span style="font-size:10.5px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Modo Rápido</span>
-                                    <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:4px; background:#f1f5f9; padding:4px; border-radius:12px; border:1px solid #e2e8f0; width:100%; box-sizing:border-box;">
-                                        <button type="button" onclick="Views.Config.applyPreset('completo')" style="border:1px solid ${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#a7f3d0' : 'transparent'}; background:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#ffffff' : 'transparent'}; color:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#065f46' : '#475569'}; font-size:11px; font-weight:700; padding:6px 4px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; transition:all 0.18s; min-width:0; box-shadow:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};" title="Activa todas las herramientas de fluidez y todos los módulos">
-                                            <i data-lucide="layers" style="width:13px; height:13px; color:#10b981; flex-shrink:0;"></i> <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Completo</span>
-                                        </button>
-                                        <button type="button" onclick="Views.Config.applyPreset('esencial')" style="border:1px solid ${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#bfdbfe' : 'transparent'}; background:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#ffffff' : 'transparent'}; color:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#0e7490' : '#475569'}; font-size:11px; font-weight:700; padding:6px 4px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; transition:all 0.18s; min-width:0; box-shadow:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};" title="Mantiene solo Asistencia, Evaluación, Cuadro #1/SACE y Matrícula en el menú">
-                                            <i data-lucide="check-circle-2" style="width:13px; height:13px; color:#3b82f6; flex-shrink:0;"></i> <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Esencial</span>
-                                        </button>
-                                        <button type="button" onclick="Views.Config.applyPreset('concentracion')" style="border:1px solid ${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#ddd6fe' : 'transparent'}; background:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#ffffff' : 'transparent'}; color:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#5b21b6' : '#475569'}; font-size:11px; font-weight:700; padding:6px 4px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; transition:all 0.18s; min-width:0; box-shadow:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};" title="Silencia sonidos, avisos emergentes de horario y botones flotantes">
-                                            <i data-lucide="bell-off" style="width:13px; height:13px; color:#8b5cf6; flex-shrink:0;"></i> <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Enfoque</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-b" style="display:flex; flex-direction:column; gap:18px;">
-                                <!-- 1. NAVEGACIÓN FLUIDA E INTERFAZ -->
-                                <div>
-                                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                        <span style="width:26px; height:26px; border-radius:8px; background:linear-gradient(135deg, #ecfdf5, #d1fae5); border:1px solid #a7f3d0; color:#059669; display:inline-flex; align-items:center; justify-content:center;"><i data-lucide="compass" style="width:14px; height:14px;"></i></span>
-                                        <span style="font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase; letter-spacing:0.04em;">1. Navegación Fluida y Accesos Rápidos</span>
-                                    </div>
-                                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap:8px; width:100%; box-sizing:border-box;">
-                                        ${Views.Config._renderSwitchItem(
-                                            'fabRadialMenu',
-                                            Store.data.configPreferencias?.fabRadialMenu !== false,
-                                            `Views.Config.togglePref('fabRadialMenu', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'pildoraVolver',
-                                            Store.data.configPreferencias?.pildoraVolver !== false,
-                                            `Views.Config.togglePref('pildoraVolver', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'saltosRapidosCentros',
-                                            Store.data.configPreferencias?.saltosRapidosCentros !== false,
-                                            `Views.Config.togglePref('saltosRapidosCentros', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'autoColapsarMenu',
-                                            Store.data.configPreferencias?.autoColapsarMenu !== false,
-                                            `Views.Config.togglePref('autoColapsarMenu', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'acordeonMenuLateral',
-                                            Store.data.configPreferencias?.acordeonMenuLateral !== false,
-                                            `Views.Config.togglePref('acordeonMenuLateral', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'mostrarTutorHeader',
-                                            Store.data.configPreferencias?.mostrarTutorHeader !== false,
-                                            `Views.Config.togglePref('mostrarTutorHeader', this.checked, this)`
-                                        )}
-                                    </div>
-                                </div>
-
-                                <!-- 2. AUTOMATIZACIÓN INTELIGENTE Y ALERTAS -->
-                                <div style="border-top:1px solid #f1f5f9; padding-top:14px;">
-                                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                        <span style="width:26px; height:26px; border-radius:8px; background:linear-gradient(135deg, #eff6ff, #dbeafe); border:1px solid #bfdbfe; display:inline-flex; align-items:center; justify-content:center;">${UI.getAiSparkleIconSvg(16, false)}</span>
-                                        <span style="font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase; letter-spacing:0.04em;">2. Automatización Inteligente y Alertas</span>
-                                    </div>
-                                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap:8px; width:100%; box-sizing:border-box;">
-                                        ${Views.Config._renderSwitchItem(
-                                            'saludoOrientacionHoraria',
-                                            Store.data.configPreferencias?.saludoOrientacionHoraria !== false,
-                                            `Views.Config.togglePref('saludoOrientacionHoraria', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'recordatorioCambioClase',
-                                            Store.data.configPreferencias?.recordatorioCambioClase !== false,
-                                            `Views.Config.togglePref('recordatorioCambioClase', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'sincronizarCursosParalelos',
-                                            Store.data.configPreferencias?.sincronizarCursosParalelos !== false,
-                                            `Views.Config.togglePref('sincronizarCursosParalelos', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'autoPresente',
-                                            Boolean(Store.data.configAsistencia?.autoPresente || Store.data.configPreferencias?.autoPresente),
-                                            `Views.Config.togglePref('autoPresente', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'avisoPendientesCuadro',
-                                            Store.data.configPreferencias?.avisoPendientesCuadro !== false,
-                                            `Views.Config.togglePref('avisoPendientesCuadro', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'sonidosHabilitados',
-                                            Store.data.configPreferencias?.sonidosHabilitados !== false,
-                                            `Views.Config.togglePref('sonidosHabilitados', this.checked, this)`
-                                        )}
-                                    </div>
-                                </div>
-
-                                <!-- 3. VISIBILIDAD DE MÓDULOS EN EL MENÚ LATERAL -->
-                                <div style="border-top:1px solid #f1f5f9; padding-top:14px;">
-                                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                                        <div style="display:flex; align-items:center; gap:8px;">
-                                            <span style="width:26px; height:26px; border-radius:8px; background:linear-gradient(135deg, #f0f9ff, #e0f2fe); border:1px solid #bae6fd; color:#0284c7; display:inline-flex; align-items:center; justify-content:center;"><i data-lucide="layout-dashboard" style="width:14px; height:14px;"></i></span>
-                                            <span style="font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase; letter-spacing:0.04em;">3. Visibilidad de Módulos en el Menú Lateral</span>
-                                        </div>
-                                        <span style="font-size:11px; color:#475569; font-weight:600; background:#f8fafc; padding:3px 10px; border-radius:999px; border:1px solid #e2e8f0; display:inline-flex; align-items:center; gap:5px;">
-                                            <i data-lucide="shield-check" style="width:13px; height:13px; color:#10b981;"></i> Ocultar un módulo simplifica el menú sin borrar ningún dato
-                                        </span>
-                                    </div>
-                                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap:8px; width:100%; box-sizing:border-box;">
-                                        ${Views.Config._renderSwitchItem(
-                                            'conducta',
-                                            Store.data.configPreferencias?.modulosVisibles?.conducta !== false,
-                                            `Views.Config.toggleModuloVisible('conducta', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'sace',
-                                            Store.data.configPreferencias?.modulosVisibles?.sace !== false,
-                                            `Views.Config.toggleModuloVisible('sace', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'pruebas',
-                                            Store.data.configPreferencias?.modulosVisibles?.pruebas !== false,
-                                            `Views.Config.toggleModuloVisible('pruebas', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'sartBitacora',
-                                            Store.data.configPreferencias?.modulosVisibles?.sartBitacora !== false,
-                                            `Views.Config.toggleModuloVisible('sartBitacora', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'maestroGuia',
-                                            Store.data.configPreferencias?.modulosVisibles?.maestroGuia !== false,
-                                            `Views.Config.toggleModuloVisible('maestroGuia', this.checked, this)`
-                                        )}
-                                        ${Views.Config._renderSwitchItem(
-                                            'complementarios',
-                                            Store.data.configPreferencias?.modulosVisibles?.complementarios !== false,
-                                            `Views.Config.toggleModuloVisible('complementarios', this.checked, this)`
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-            <!-- Perfil del Docente -->
-            <div class="card" id="perfil-docente-card" style="margin-bottom: 24px; border-left: 4px solid var(--color-actitud);">
-                <div class="card-h">
-                    <div>
-                        <span class="title" style="display:flex; align-items:center; gap:8px;">
-                            <i data-lucide="user-cog" style="width:20px; color:var(--color-actitud);"></i> Perfil del Docente & Respaldo en la Nube
-                        </span>
-                        <div class="subtitle">Datos de identificación personal y configuración de Google Drive</div>
-                    </div>
-                </div>
-                <div class="card-b" style="padding: 20px;">
-                    <p style="font-size: 13px; color: var(--text-soft); margin-top:0; margin-bottom: 16px;">
-                        Configure sus datos personales y el enlace de su carpeta de Google Drive. Esto le permitirá guardar copias de seguridad de sus cursos y enlazar recursos/libros PDF sin comprometer la memoria física local de su dispositivo.
-                    </p>
-                    
-                    <form id="perfil-docente-form" onsubmit="event.preventDefault(); Views.Config.savePerfilDocente();">
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px;">
-                            <div class="form-group">
-                                <label style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 6px;">Nombre del Docente</label>
-                                <div style="position:relative;">
-                                    <input type="text" id="prof-nombre" class="form-control" style="width: 100%; padding: 10px 12px 10px 36px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; box-sizing: border-box;" value="${Store.data.perfilDocente?.nombre || ''}" placeholder="Ej: Lic. Carlos Gómez">
-                                    <i data-lucide="user" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:#94a3b8;"></i>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 6px;">Correo Electrónico</label>
-                                <div style="position:relative;">
-                                    <input type="email" id="prof-correo" class="form-control" style="width: 100%; padding: 10px 12px 10px 36px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; box-sizing: border-box;" value="${Store.data.perfilDocente?.correo || ''}" placeholder="carlos.gomez@gmail.com">
-                                    <i data-lucide="mail" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:#94a3b8;"></i>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 6px;">Teléfono / WhatsApp</label>
-                                <div style="position:relative;">
-                                    <input type="tel" id="prof-telefono" class="form-control" style="width: 100%; padding: 10px 12px 10px 36px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; box-sizing: border-box;" value="${Store.data.perfilDocente?.telefono || ''}" placeholder="Ej: +504 9999-9999">
-                                    <i data-lucide="phone" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:#94a3b8;"></i>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 6px;">Carpeta Google Drive (Respaldos y Libros)</label>
-                                <div style="position:relative;">
-                                    <input type="url" id="prof-drive" class="form-control" style="width: 100%; padding: 10px 12px 10px 36px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; box-sizing: border-box;" value="${Store.data.perfilDocente?.googleDriveUrl || ''}" placeholder="https://drive.google.com/drive/folders/...">
-                                    <i data-lucide="cloud" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:#94a3b8;"></i>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ═══ ASIGNACIÓN OFICIAL DE MAESTRO(A) GUÍA (SECCIÓN PLANA SIN TARJETAS ANIDADAS) ═══ -->
-                        <div id="config-maestro-guia-card" style="border-top: 1px solid #e2e8f0; padding-top: 18px; margin-top: 4px; margin-bottom: 22px;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom: 12px; flex-wrap:wrap;">
-                                <div style="min-width:0; flex:1;">
-                                    <div style="font-size:13.5px; font-weight:800; color:#0f172a;">Grados de Maestro(a) Guía</div>
-                                    <div style="font-size:11.5px; color:#64748b; margin-top:2px; line-height:1.35;">
-                                        Vincula los grados donde eres guía para habilitar Parte Mensual, Rol de Aseo, Conducta y Directivas.
-                                    </div>
-                                </div>
-                                <button type="button" onclick="Views.Config.addGuiaRow()" style="display:inline-flex; align-items:center; gap:6px; background:#0f172a; color:#fff; border:none; padding:8px 13px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; flex-shrink:0;">
-                                    <i data-lucide="plus" style="width:14px; height:14px;"></i> Agregar grado
-                                </button>
-                            </div>
-
-                            <datalist id="guia-centros-list">
-                                ${[...new Set([...(Store.data.centrosEducativos || []).map(c => c.nombre), ...(Store.data.cursos || []).map(c => c.centroEducativo)].filter(Boolean))].map(n => `<option value="${n}"></option>`).join('')}
-                            </datalist>
-
-                            <div id="guias-rows" style="display:flex; flex-direction:column; gap:10px;">
-                                ${(Store.getMaestroGuias ? Store.getMaestroGuias() : []).map(g => Views.Config._guiaRowHtml(g)).join('')}
-                            </div>
-                            <div id="guias-empty" style="display:${(Store.getMaestroGuias ? Store.getMaestroGuias() : []).length ? 'none' : 'flex'}; align-items:center; gap:8px; padding:12px 14px; border:1px dashed #cbd5e1; border-radius:10px; font-size:12px; color:#64748b; background:#f8fafc;">
-                                <i data-lucide="info" style="width:15px; height:15px;"></i> Aún no ha registrado grados guía. Use <strong>Agregar grado</strong>.
-                            </div>
-                        </div>
-                        
-                        <div style="display:flex; justify-content:flex-end;">
-                            <button type="submit" class="btn btn-primary" style="background:var(--color-actitud); border-color:var(--color-actitud); color:#fff; display:flex; align-items:center; gap:8px; font-weight:700; border-radius:10px; padding:10px 20px;">
-                                <i data-lucide="save" style="width:16px;"></i> Guardar Datos del Perfil
+            if (sectionKey === 'guias') {
+                UI.modal('Grados de Maestro(a) Guía', `
+                    <form id="perfil-docente-form" onsubmit="event.preventDefault(); Views.Config.savePerfilDocente(); UI.closeModal();">
+                        <input type="hidden" id="prof-nombre" value="${Views.Config._escCfg(Store.data.perfilDocente?.nombre || '')}">
+                        <input type="hidden" id="prof-correo" value="${Views.Config._escCfg(Store.data.perfilDocente?.correo || '')}">
+                        <input type="hidden" id="prof-telefono" value="${Views.Config._escCfg(Store.data.perfilDocente?.telefono || '')}">
+                        <input type="hidden" id="prof-drive" value="${Views.Config._escCfg(Store.data.perfilDocente?.googleDriveUrl || '')}">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+                            <div style="font-size:12.5px;color:#475569;flex:1;min-width:180px;">Vincula los grados donde eres guía para habilitar Parte Mensual, Rol de Aseo, Conducta y Directivas.</div>
+                            <button type="button" onclick="Views.Config.addGuiaRow()" style="display:inline-flex;align-items:center;gap:6px;background:#0f172a;color:#fff;border:none;padding:8px 13px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;">
+                                <i data-lucide="plus" style="width:14px;height:14px;"></i> Agregar grado
                             </button>
                         </div>
+                        <datalist id="guia-centros-list">
+                            ${[...new Set([...(Store.data.centrosEducativos || []).map(c => c.nombre), ...(Store.data.cursos || []).map(c => c.centroEducativo)].filter(Boolean))].map(n => `<option value="${Views.Config._escCfg(n)}"></option>`).join('')}
+                        </datalist>
+                        <div id="guias-rows" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+                            ${(Store.getMaestroGuias ? Store.getMaestroGuias() : []).map(g => Views.Config._guiaRowHtml(g)).join('')}
+                        </div>
+                        <div id="guias-empty" style="display:${(Store.getMaestroGuias ? Store.getMaestroGuias() : []).length ? 'none' : 'flex'};align-items:center;gap:8px;padding:12px 14px;border:1px dashed #cbd5e1;border-radius:10px;font-size:12px;color:#64748b;background:#f8fafc;margin-bottom:14px;">
+                            <i data-lucide="info" style="width:15px;height:15px;"></i> Aún no ha registrado grados guía. Use <strong>Agregar grado</strong>.
+                        </div>
+                        <div style="display:flex;justify-content:flex-end;gap:10px;">
+                            <button type="button" class="btn btn-secondary" onclick="UI.closeModal()">Cerrar</button>
+                            <button type="submit" class="btn btn-primary" style="background:linear-gradient(135deg,#0b4fa3,#008ca8);border:none;color:#fff;font-weight:800;border-radius:10px;padding:9px 18px;">Guardar cambios</button>
+                        </div>
                     </form>
-                </div>
-            </div>
+                `);
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
 
-            <!-- 🔒 Contraseña de Seguridad -->
-            <div class="card" style="margin-bottom: 24px;">
-                <div class="card-h">
-                    <div>
-                        <span class="title">Contraseña de Seguridad</span>
-                        <div class="subtitle">Protege las operaciones críticas de eliminación de datos</div>
-                    </div>
-                </div>
-                <div class="card-b">
-                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; gap:12px;">
-                        <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:200px;">
+            if (sectionKey === 'seguridad') {
+                UI.modal('Contraseña de Seguridad', `
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;gap:12px;">
+                        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:190px;">
                             <div style="width:40px;height:40px;border-radius:10px;background:rgba(220,38,38,0.08);display:grid;place-items:center;flex-shrink:0;">
                                 <i data-lucide="lock" style="width:18px;height:18px;color:#dc2626;"></i>
                             </div>
                             <div style="flex:1;">
-                                <div style="font-weight:700; font-size:14px; color:#1e293b; margin-bottom:2px;">Contraseña activa</div>
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <span id="sec-pwd-display" style="font-family:monospace; font-size:15px; font-weight:800; color:#475569; letter-spacing:2px;">••••••••</span>
+                                <div style="font-weight:700;font-size:14px;color:#1e293b;margin-bottom:2px;">Contraseña activa</div>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <span id="sec-pwd-display" style="font-family:monospace;font-size:15px;font-weight:800;color:#475569;letter-spacing:2px;">••••••••</span>
                                     <button id="sec-pwd-eye" onclick="(function(btn,sp){const pwd=Store.data.securityPassword||'Aula360';const hidden=sp.textContent.includes('•');sp.textContent=hidden?pwd:'••••••••';btn.innerHTML=hidden?'<i data-lucide=\\'eye-off\\' style=\\'width:14px;\\'></i>':'<i data-lucide=\\'eye\\' style=\\'width:14px;\\'></i>';if(window.lucide)lucide.createIcons();})(this,document.getElementById('sec-pwd-display'))"
                                         style="background:none;border:none;cursor:pointer;color:#94a3b8;padding:4px;display:flex;align-items:center;" title="Mostrar/ocultar">
                                         <i data-lucide="eye" style="width:14px;height:14px;"></i>
@@ -12011,229 +11740,314 @@ ${st.observaciones}`;
                                 <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Requerida para eliminar cursos y estudiantes.</div>
                             </div>
                         </div>
-                        <button onclick="Views.Config.changeSecurityPassword()"
-                            style="background:#0b4fa3;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;margin-left:auto;">
+                        <button onclick="Views.Config.changeSecurityPassword()" style="background:#0b4fa3;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
                             <i data-lucide="key" style="width:14px;height:14px;"></i> Cambiar
                         </button>
                     </div>
-                </div>
-            </div>
-                    </div>
+                `);
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
 
-                    <!-- Tarjeta 2: Criterios de Evaluación -->
-                    <div id="card-config-dimensiones" style="flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
-                        
-                        <div style="background: rgba(16, 185, 129, 0.04); border-left: 3px solid var(--primary); padding: 14px 18px; border-radius: 12px; font-size: 13px; color: var(--text-soft); line-height: 1.5; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-sm); border: 1px solid rgba(16, 185, 129, 0.08);">
-                            <div style="width: 28px; height: 28px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); display: grid; place-items: center; flex-shrink: 0; color: var(--primary);">
-                                <i data-lucide="info" style="width: 15px; height: 15px;"></i>
+            if (sectionKey === 'fluidez') {
+                UI.modal('Navegación Fluida, Alertas y Módulos', `
+                    <div style="display:flex;flex-direction:column;gap:16px;max-height:72vh;overflow-y:auto;padding-right:2px;">
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <span style="font-size:10.5px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;">Modo Rápido</span>
+                            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#f1f5f9;padding:4px;border-radius:12px;border:1px solid #e2e8f0;">
+                                <button type="button" onclick="Views.Config.applyPreset('completo'); Views.Config.openSectionModal('fluidez');" style="border:1px solid ${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#a7f3d0' : 'transparent'};background:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#ffffff' : 'transparent'};color:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#065f46' : '#475569'};font-size:11.5px;font-weight:700;padding:7px 4px;border-radius:9px;cursor:pointer;">Completo</button>
+                                <button type="button" onclick="Views.Config.applyPreset('esencial'); Views.Config.openSectionModal('fluidez');" style="border:1px solid ${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#bfdbfe' : 'transparent'};background:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#ffffff' : 'transparent'};color:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#0e7490' : '#475569'};font-size:11.5px;font-weight:700;padding:7px 4px;border-radius:9px;cursor:pointer;">Esencial</button>
+                                <button type="button" onclick="Views.Config.applyPreset('concentracion'); Views.Config.openSectionModal('fluidez');" style="border:1px solid ${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#ddd6fe' : 'transparent'};background:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#ffffff' : 'transparent'};color:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#5b21b6' : '#475569'};font-size:11.5px;font-weight:700;padding:7px 4px;border-radius:9px;cursor:pointer;">Enfoque</button>
                             </div>
-                            <span>Defina los pesos para Aula, Extra-aula, Valores y Exámenes. El total de los porcentajes debe ser exactamente 100%.</span>
                         </div>
-
-                        <!--  Dimensiones  -->
-            <div class="card">
-                <div class="card-h" style="flex-wrap:wrap; gap:10px;">
-                    <div>
-                        <span class="title">Dimensiones de Evaluación Oficiales</span>
-                        <div class="subtitle">Ponderación porcentual por parcial conforme a la normativa SEDUC / SACE</div>
+                        <div>
+                            <div style="font-size:11.5px;font-weight:800;color:#0f172a;text-transform:uppercase;margin-bottom:8px;">1. Navegación Fluida</div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px;">
+                                ${Views.Config._renderSwitchItem('fabRadialMenu', Store.data.configPreferencias?.fabRadialMenu !== false, `Views.Config.togglePref('fabRadialMenu', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('pildoraVolver', Store.data.configPreferencias?.pildoraVolver !== false, `Views.Config.togglePref('pildoraVolver', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('saltosRapidosCentros', Store.data.configPreferencias?.saltosRapidosCentros !== false, `Views.Config.togglePref('saltosRapidosCentros', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('autoColapsarMenu', Store.data.configPreferencias?.autoColapsarMenu !== false, `Views.Config.togglePref('autoColapsarMenu', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('acordeonMenuLateral', Store.data.configPreferencias?.acordeonMenuLateral !== false, `Views.Config.togglePref('acordeonMenuLateral', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('mostrarTutorHeader', Store.data.configPreferencias?.mostrarTutorHeader !== false, `Views.Config.togglePref('mostrarTutorHeader', this.checked, this)`)}
+                            </div>
+                        </div>
+                        <div style="border-top:1px solid #f1f5f9;padding-top:12px;">
+                            <div style="font-size:11.5px;font-weight:800;color:#0f172a;text-transform:uppercase;margin-bottom:8px;">2. Automatización y Alertas</div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px;">
+                                ${Views.Config._renderSwitchItem('saludoOrientacionHoraria', Store.data.configPreferencias?.saludoOrientacionHoraria !== false, `Views.Config.togglePref('saludoOrientacionHoraria', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('recordatorioCambioClase', Store.data.configPreferencias?.recordatorioCambioClase !== false, `Views.Config.togglePref('recordatorioCambioClase', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('sincronizarCursosParalelos', Store.data.configPreferencias?.sincronizarCursosParalelos !== false, `Views.Config.togglePref('sincronizarCursosParalelos', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('autoPresente', Boolean(Store.data.configAsistencia?.autoPresente || Store.data.configPreferencias?.autoPresente), `Views.Config.togglePref('autoPresente', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('avisoPendientesCuadro', Store.data.configPreferencias?.avisoPendientesCuadro !== false, `Views.Config.togglePref('avisoPendientesCuadro', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('sonidosHabilitados', Store.data.configPreferencias?.sonidosHabilitados !== false, `Views.Config.togglePref('sonidosHabilitados', this.checked, this)`)}
+                            </div>
+                        </div>
+                        <div style="border-top:1px solid #f1f5f9;padding-top:12px;">
+                            <div style="font-size:11.5px;font-weight:800;color:#0f172a;text-transform:uppercase;margin-bottom:8px;">3. Visibilidad de Módulos</div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px;">
+                                ${Views.Config._renderSwitchItem('conducta', Store.data.configPreferencias?.modulosVisibles?.conducta !== false, `Views.Config.toggleModuloVisible('conducta', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('sace', Store.data.configPreferencias?.modulosVisibles?.sace !== false, `Views.Config.toggleModuloVisible('sace', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('pruebas', Store.data.configPreferencias?.modulosVisibles?.pruebas !== false, `Views.Config.toggleModuloVisible('pruebas', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('sartBitacora', Store.data.configPreferencias?.modulosVisibles?.sartBitacora !== false, `Views.Config.toggleModuloVisible('sartBitacora', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('maestroGuia', Store.data.configPreferencias?.modulosVisibles?.maestroGuia !== false, `Views.Config.toggleModuloVisible('maestroGuia', this.checked, this)`)}
+                                ${Views.Config._renderSwitchItem('complementarios', Store.data.configPreferencias?.modulosVisibles?.complementarios !== false, `Views.Config.toggleModuloVisible('complementarios', this.checked, this)`)}
+                            </div>
+                        </div>
                     </div>
-                    <span style="padding:4px 14px; border-radius:20px; font-size:13px; font-weight:800;
-                        background:${isValid ? 'rgba(22,163,74,0.1)' : 'rgba(220,38,38,0.1)'};
-                        border:1px solid ${isValid ? 'rgba(22,163,74,0.3)' : 'rgba(220,38,38,0.3)'};
-                        color:${isValid ? 'var(--success)' : 'var(--danger)'};">
-                        Suma Total: ${total}%
-                    </span>
+                `);
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            if (sectionKey === 'dimensiones') {
+                UI.modal('Dimensiones de Evaluación (SEDUC)', `
+                    <div style="display:flex;flex-direction:column;gap:14px;max-height:72vh;overflow-y:auto;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                            <span style="font-size:12px;color:#475569;">Ponderación porcentual por parcial (debe sumar 100%).</span>
+                            <span style="padding:4px 12px;border-radius:20px;font-size:12.5px;font-weight:800;background:${isValid ? 'rgba(22,163,74,0.1)' : 'rgba(220,38,38,0.1)'};color:${isValid ? 'var(--success)' : 'var(--danger)'};">Suma Total: ${total}%</span>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                            <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('basica_1_ciclo'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'basica_1_ciclo' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'basica_1_ciclo' ? '#fff' : '#334155'};border:1px solid #cbd5e1;font-weight:700;border-radius:8px;font-size:11.5px;padding:5px 10px;">I Ciclo (1°-3°) 70/30</button>
+                            <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('basica_2_ciclo'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'basica_2_ciclo' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'basica_2_ciclo' ? '#fff' : '#334155'};border:1px solid #cbd5e1;font-weight:700;border-radius:8px;font-size:11.5px;padding:5px 10px;">II Ciclo (4°-6°) 60/40</button>
+                            <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('basica_3_ciclo'); Views.Config.openSectionModal('dimensiones');" style="background:${(!cfg.nivelEducativo || cfg.nivelEducativo === 'basica_3_ciclo' || cfg.nivelEducativo === 'basica_3') ? '#0b4fa3' : '#f8fafc'};color:${(!cfg.nivelEducativo || cfg.nivelEducativo === 'basica_3_ciclo' || cfg.nivelEducativo === 'basica_3') ? '#fff' : '#334155'};border:1px solid #cbd5e1;font-weight:700;border-radius:8px;font-size:11.5px;padding:5px 10px;">III Ciclo (7°-9°) 50/50</button>
+                            <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('tecnica_talleres'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'tecnica_talleres' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'tecnica_talleres' ? '#fff' : '#334155'};border:1px solid #cbd5e1;font-weight:700;border-radius:8px;font-size:11.5px;padding:5px 10px;">III Técnico 50/50</button>
+                            <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('media_bch'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'media_bch' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'media_bch' ? '#fff' : '#334155'};border:1px solid #cbd5e1;font-weight:700;border-radius:8px;font-size:11.5px;padding:5px 10px;">Media BCH 50/50</button>
+                            <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('media_btp_especializacion'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'media_btp_especializacion' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'media_btp_especializacion' ? '#fff' : '#334155'};border:1px solid #cbd5e1;font-weight:700;border-radius:8px;font-size:11.5px;padding:5px 10px;">Media BTP 12° 80/20</button>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+                            ${cfg.dimensions.map((d, idx) => {
+                                const theme = Utils.getDimensionTheme(d.nombre, idx);
+                                const color = theme.text;
+                                return `
+                                <div style="background:#fff;border:1px solid #e2e8f0;border-top:3px solid ${color};border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:center;">
+                                    <input style="width:100%;background:transparent;border:none;font-weight:800;color:#0f172a;font-size:13px;outline:none;text-align:center;" value="${Views.Config._escCfg(d.nombre)}" onchange="Views.Config.update(${idx}, 'nombre', this.value); Views.Config.openSectionModal('dimensiones');">
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                                        <div>
+                                            <label style="display:block;font-size:9.5px;font-weight:800;color:#64748b;">PESO (%)</label>
+                                            <input type="number" min="0" max="100" style="width:100%;box-sizing:border-box;text-align:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px;font-size:13px;font-weight:800;" value="${d.porcentaje}" onchange="Views.Config.update(${idx}, 'porcentaje', this.value); Views.Config.openSectionModal('dimensiones');">
+                                        </div>
+                                        <div>
+                                            <label style="display:block;font-size:9.5px;font-weight:800;color:#64748b;">MÁX. ART.</label>
+                                            <input type="number" min="1" max="50" style="width:100%;box-sizing:border-box;text-align:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px;font-size:13px;font-weight:800;" value="${d.max || 5}" onchange="Views.Config.update(${idx}, 'max', this.value); Views.Config.openSectionModal('dimensiones');">
+                                        </div>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `);
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            if (sectionKey === 'extraordinarias') {
+                const activeCourse = Store.getActiveCourse();
+                const center = activeCourse ? activeCourse.centroEducativo : (cfg?.centroEducativo || 'default_center');
+                const year = cfg?.anioLectivo || new Date().getFullYear();
+                const partial = cfg?.parcialActivo || 'I Parcial';
+                const extraSetting = Store.getExtraordinarySettings(center, year, partial);
+                const isEnabled = extraSetting.enabled !== false;
+                const allowAbove100 = extraSetting.allow_above_100 === true;
+                UI.modal('Actividades Extraordinarias', `
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#f8fafc;padding:12px 14px;border-radius:12px;border:1px solid #e2e8f0;">
+                            <div style="flex:1;min-width:180px;">
+                                <div style="font-size:13.5px;font-weight:800;color:#0f172a;">Activar Actividades Extraordinarias</div>
+                                <div style="font-size:11.5px;color:#64748b;">Muestra u oculta la columna complementaria en Evaluación y Cuadro Controlador.</div>
+                            </div>
+                            <select onchange="Views.Config.toggleExtraordinaryModule(this.value === '1'); Router.navigate('config');" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #cbd5e1;font-weight:800;">
+                                <option value="1" ${isEnabled ? 'selected' : ''}>Sí (Activado)</option>
+                                <option value="0" ${!isEnabled ? 'selected' : ''}>No (Desactivado)</option>
+                            </select>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#f8fafc;padding:12px 14px;border-radius:12px;border:1px solid #e2e8f0;">
+                            <div style="flex:1;min-width:180px;">
+                                <div style="font-size:13.5px;font-weight:800;color:#0f172a;">Permitir superar 100 puntos</div>
+                                <div style="font-size:11.5px;color:#64748b;">Define si la Nota Reportable se topa a 100% o refleja el total acumulado.</div>
+                            </div>
+                            <select onchange="Views.Config.toggleAllowAbove100(this.value === '1'); Router.navigate('config');" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700;">
+                                <option value="0" ${!allowAbove100 ? 'selected' : ''}>No (Topar a 100)</option>
+                                <option value="1" ${allowAbove100 ? 'selected' : ''}>Sí (Permitir &gt;100)</option>
+                            </select>
+                        </div>
+                    </div>
+                `);
+                return;
+            }
+
+            if (sectionKey === 'centros') {
+                UI.modal('Centros Educativos', `<div style="max-height:72vh;overflow-y:auto;">${Views.Config.renderCentrosEducativos()}</div>`);
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            if (sectionKey === 'parciales') {
+                UI.modal('Periodos y Parciales', `<div style="max-height:72vh;overflow-y:auto;">${Views.Config.renderParciales()}</div>`);
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            if (sectionKey === 'calendario') {
+                UI.modal('Calendario y Días No Lectivos', `<div style="max-height:72vh;overflow-y:auto;">${Views.Config.renderCalendarioEscolar()}</div>`);
+                if (window.lucide) lucide.createIcons();
+            }
+        },
+
+        render() {
+            const cfg = Store.data.configAcademica || { dimensions: [] };
+            const pd = Store.data.perfilDocente || {};
+            const authU = (window.AuthService && AuthService.getCurrentUser) ? AuthService.getCurrentUser() : null;
+            const nombreDoc = pd.nombre || (authU && (authU.name || authU.nombre)) || 'Docente';
+            const tituloDoc = pd.titulo || 'Docente de Educación Básica';
+            const correoDoc = pd.correo || (authU && authU.email) || 'Agregar correo';
+            const telDoc = pd.telefono || 'Agregar teléfono';
+            const driveDoc = pd.googleDriveUrl ? 'Carpeta vinculada' : 'Sin configurar';
+            const guiasCount = (Store.getMaestroGuias ? Store.getMaestroGuias() : []).length;
+            const centros = Store.data.centrosEducativos || [];
+            const centrosSub = centros.length ? `${centros[0].nombre}${centros.length > 1 ? ` (+${centros.length - 1})` : ''}` : 'Sin centros registrados';
+            const total = (cfg.dimensions || []).reduce((s, d) => s + Number(d.porcentaje || 0), 0);
+            const nivelMap = {
+                basica_1_ciclo: 'I Ciclo 70/30',
+                basica_2_ciclo: 'II Ciclo 60/40',
+                basica_3_ciclo: 'III Ciclo 50/50',
+                basica_3: 'III Ciclo 50/50',
+                tecnica_talleres: 'III Técnico 50/50',
+                media_bch: 'Media BCH 50/50',
+                media_btp_especializacion: 'Media BTP 80/20'
+            };
+            const dimSub = `${nivelMap[cfg.nivelEducativo] || 'III Ciclo 50/50'} · Suma ${total}%`;
+            const activeCourse = Store.getActiveCourse ? Store.getActiveCourse() : null;
+            const extraCfg = Store.getExtraordinarySettings
+                ? Store.getExtraordinarySettings(activeCourse ? activeCourse.centroEducativo : (cfg.centroEducativo || 'default_center'), cfg.anioLectivo || new Date().getFullYear(), cfg.parcialActivo || 'I Parcial')
+                : { enabled: true, allow_above_100: false };
+            const extraSub = extraCfg.enabled !== false ? (extraCfg.allow_above_100 ? 'Activado · Sin tope 100' : 'Activado · Tope 100') : 'Desactivado';
+            const presetActivo = (Store.data.configPreferencias && Store.data.configPreferencias.presetActivo) || 'completo';
+            const presetLbl = presetActivo === 'esencial' ? 'Modo Esencial' : (presetActivo === 'concentracion' ? 'Modo Enfoque' : 'Modo Completo');
+            const diasNoLectCount = Array.isArray(Store.data.calendarioEscolar) ? Store.data.calendarioEscolar.length : (Array.isArray(Store.data.diasNoLectivos) ? Store.data.diasNoLectivos.length : 0);
+            const initials = Views.Config._getInitials(nombreDoc);
+
+            return `
+            <style>
+                .a360-cfg-wrap { max-width: 640px; margin: 0 auto; padding: 6px 2px 32px; display: flex; flex-direction: column; gap: 16px; }
+                .a360-cfg-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 12px 6px; }
+                .a360-cfg-avatar-wrap { position: relative; width: 88px; height: 88px; margin-bottom: 10px; }
+                .a360-cfg-avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color: #fff; font-size: 30px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 4px solid #fff; box-shadow: 0 8px 22px rgba(11,79,163,0.22); overflow: hidden; }
+                .a360-cfg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+                .a360-cfg-cam { position: absolute; right: 0; bottom: 0; width: 28px; height: 28px; border-radius: 50%; background: #f97316; color: #fff; border: 2.5px solid #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 8px rgba(249,115,22,0.35); padding: 0; }
+                .a360-cfg-name { font-size: 19px; font-weight: 900; color: #0f172a; letter-spacing: -0.02em; line-height: 1.2; }
+                .a360-cfg-role { font-size: 13px; color: #64748b; font-weight: 600; margin-top: 3px; cursor: pointer; }
+                .a360-cfg-group { background: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(15,23,42,0.04); overflow: hidden; }
+                .a360-cfg-group-h { font-size: 13px; font-weight: 800; color: #0b4fa3; padding: 13px 16px 8px; }
+                .a360-cfg-row { width: 100%; background: #fff; border: none; padding: 12px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; font-family: inherit; transition: background 0.15s ease; -webkit-tap-highlight-color: transparent; }
+                .a360-cfg-row:hover { background: #f8fafc; }
+                .a360-cfg-row:active { background: #f1f5f9; }
+                .a360-cfg-row-ico { width: 36px; height: 36px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+                .a360-cfg-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+                .a360-cfg-row-lbl { font-size: 11.5px; font-weight: 700; color: #64748b; line-height: 1.2; }
+                .a360-cfg-row-val { font-size: 14px; font-weight: 800; color: #0f172a; line-height: 1.3; overflow-wrap: anywhere; word-break: normal; }
+                .a360-cfg-row-badge { font-size: 11px; font-weight: 800; color: #0b4fa3; background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 999px; flex-shrink: 0; }
+                .a360-cfg-chev { color: #cbd5e1; flex-shrink: 0; }
+                .a360-cfg-support-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 14px 14px; }
+                .a360-cfg-sup-card { border-radius: 14px; padding: 13px 12px; border: 1px solid #e2e8f0; background: #f8fafc; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font-family: inherit; }
+                .a360-cfg-sup-card:hover { filter: brightness(0.98); }
+            </style>
+
+            <div class="a360-cfg-wrap">
+                <!-- Cabecera de Perfil -->
+                <div class="a360-cfg-hero">
+                    <div class="a360-cfg-avatar-wrap">
+                        <div class="a360-cfg-avatar">
+                            ${pd.foto ? `<img src="${pd.foto}" alt="Foto de perfil">` : Views.Config._escCfg(initials)}
+                        </div>
+                        <input type="file" id="cfg-photo-input" accept="image/*" style="display:none;" onchange="Views.Config.uploadPerfilPhoto(this)">
+                        <button type="button" class="a360-cfg-cam" title="Cambiar foto" onclick="document.getElementById('cfg-photo-input').click()">
+                            <i data-lucide="camera" style="width:14px;height:14px;"></i>
+                        </button>
+                    </div>
+                    <div class="a360-cfg-name">${Views.Config._escCfg(nombreDoc)}</div>
+                    <div class="a360-cfg-role" onclick="Views.Config.openPerfilFieldModal('titulo')">${Views.Config._escCfg(tituloDoc)}</div>
                 </div>
 
-                <!-- Barra de Presets Oficiales SEDUC (6 Tablas Oficiales) -->
-                <div style="padding: 16px 20px 0 20px;">
-                    <div style="font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
-                        <i data-lucide="compass" style="width:14px; height:14px; color:#10B981;"></i> Aplicar Tabla Oficial Normativa SEDUC:
-                    </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-                        <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('basica_1_ciclo')" style="background:${Store.data.configAcademica?.nivelEducativo === 'basica_1_ciclo' ? '#10B981' : '#f8fafc'}; color:${Store.data.configAcademica?.nivelEducativo === 'basica_1_ciclo' ? '#fff' : '#334155'}; border:1px solid #cbd5e1; font-weight:700; border-radius:8px; font-size:11.5px; padding:5px 10px;">
-                            🏫 I Ciclo (1°-3°) 70/30
-                        </button>
-                        <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('basica_2_ciclo')" style="background:${Store.data.configAcademica?.nivelEducativo === 'basica_2_ciclo' ? '#10B981' : '#f8fafc'}; color:${Store.data.configAcademica?.nivelEducativo === 'basica_2_ciclo' ? '#fff' : '#334155'}; border:1px solid #cbd5e1; font-weight:700; border-radius:8px; font-size:11.5px; padding:5px 10px;">
-                            📖 II Ciclo (4°-6°) 60/40
-                        </button>
-                        <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('basica_3_ciclo')" style="background:${(!Store.data.configAcademica?.nivelEducativo || Store.data.configAcademica?.nivelEducativo === 'basica_3_ciclo' || Store.data.configAcademica?.nivelEducativo === 'basica_3') ? '#10B981' : '#f8fafc'}; color:${(!Store.data.configAcademica?.nivelEducativo || Store.data.configAcademica?.nivelEducativo === 'basica_3_ciclo' || Store.data.configAcademica?.nivelEducativo === 'basica_3') ? '#fff' : '#334155'}; border:1px solid #cbd5e1; font-weight:700; border-radius:8px; font-size:11.5px; padding:5px 10px;">
-                            🎒 III Ciclo (7°-9°) 50/50
-                        </button>
-                        <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('tecnica_talleres')" style="background:${Store.data.configAcademica?.nivelEducativo === 'tecnica_talleres' ? '#10B981' : '#f8fafc'}; color:${Store.data.configAcademica?.nivelEducativo === 'tecnica_talleres' ? '#fff' : '#334155'}; border:1px solid #cbd5e1; font-weight:700; border-radius:8px; font-size:11.5px; padding:5px 10px;">
-                            🛠️ III Técnico / Tecnología 50/50
-                        </button>
-                        <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('media_bch')" style="background:${Store.data.configAcademica?.nivelEducativo === 'media_bch' ? '#10B981' : '#f8fafc'}; color:${Store.data.configAcademica?.nivelEducativo === 'media_bch' ? '#fff' : '#334155'}; border:1px solid #cbd5e1; font-weight:700; border-radius:8px; font-size:11.5px; padding:5px 10px;">
-                            🎓 Media BCH 10°-11° 50/50
-                        </button>
-                        <button type="button" class="btn btn-sm" onclick="Views.Config.applyNivelPreset('media_btp_especializacion')" style="background:${Store.data.configAcademica?.nivelEducativo === 'media_btp_especializacion' ? '#10B981' : '#f8fafc'}; color:${Store.data.configAcademica?.nivelEducativo === 'media_btp_especializacion' ? '#fff' : '#334155'}; border:1px solid #cbd5e1; font-weight:700; border-radius:8px; font-size:11.5px; padding:5px 10px;">
-                            🏆 Media BTP 12° Espec. 80/20
-                        </button>
-                    </div>
+                <!-- 1. Información personal -->
+                <div class="a360-cfg-group">
+                    <div class="a360-cfg-group-h">Información personal</div>
+                    ${Views.Config._renderChevronRow({ icon: 'user', iconBg: '#eff6ff', iconColor: '#0b4fa3', label: 'Nombre completo', value: Views.Config._escCfg(nombreDoc), onclick: "Views.Config.openPerfilFieldModal('nombre')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'mail', iconBg: '#ecfeff', iconColor: '#0e7490', label: 'Correo electrónico', value: Views.Config._escCfg(correoDoc), onclick: "Views.Config.openPerfilFieldModal('correo')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'phone', iconBg: '#ecfdf5', iconColor: '#047857', label: 'Teléfono / WhatsApp', value: Views.Config._escCfg(telDoc), onclick: "Views.Config.openPerfilFieldModal('telefono')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'cloud', iconBg: '#f0f9ff', iconColor: '#0284c7', label: 'Carpeta Google Drive (Respaldos)', value: Views.Config._escCfg(driveDoc), onclick: "Views.Config.openPerfilFieldModal('googleDriveUrl')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'graduation-cap', iconBg: '#fff7ed', iconColor: '#ea580c', label: 'Grados de Maestro(a) Guía', value: guiasCount ? `${guiasCount} grado${guiasCount > 1 ? 's' : ''} vinculado${guiasCount > 1 ? 's' : ''}` : 'Sin grados asignados', onclick: "Views.Config.openSectionModal('guias')", last: true })}
                 </div>
 
-                ${!isValid ? `
-                <div style="margin:0 20px 0;padding:10px 14px;background:rgba(220,38,38,0.07);border-left:3px solid var(--danger);border-bottom:1px solid rgba(220,38,38,0.15);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <i data-lucide="alert-circle" style="width:15px;height:15px;color:var(--danger);flex-shrink:0;"></i>
-                        <span style="font-size:12px;color:var(--danger);font-weight:600;">Los porcentajes suman ${total}% — deben sumar exactamente 100%.</span>
-                    </div>
-                    <button class="btn btn-sm" style="background:var(--danger);color:#fff;border:none;flex-shrink:0;" onclick="Logic.fixConfig()">
-                        <i data-lucide="rotate-ccw" style="width:12px;height:12px;"></i> Restaurar estándar
+                <!-- 2. Configuración Académica -->
+                <div class="a360-cfg-group">
+                    <div class="a360-cfg-group-h">Configuración académica</div>
+                    ${Views.Config._renderChevronRow({ icon: 'school', iconBg: '#eff6ff', iconColor: '#2563eb', label: 'Centros Educativos', value: Views.Config._escCfg(centrosSub), onclick: "Views.Config.openSectionModal('centros')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'percent', iconBg: '#ecfdf5', iconColor: '#059669', label: 'Dimensiones de Evaluación (SEDUC)', value: Views.Config._escCfg(dimSub), badge: total === 100 ? 'OK' : `${total}%`, onclick: "Views.Config.openSectionModal('dimensiones')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'calendar-check', iconBg: '#eef2ff', iconColor: '#4f46e5', label: 'Actividades Extraordinarias', value: Views.Config._escCfg(extraSub), onclick: "Views.Config.openSectionModal('extraordinarias')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'calendar', iconBg: '#fffbeb', iconColor: '#d97706', label: 'Periodos y Parciales', value: Views.Config._escCfg(cfg.parcialActivo || 'I Parcial') + ' · 4 parciales', onclick: "Views.Config.openSectionModal('parciales')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'calendar-days', iconBg: '#fdf2f8', iconColor: '#db2777', label: 'Calendario y Días No Lectivos', value: diasNoLectCount ? `${diasNoLectCount} fechas registradas` : 'Gestionar feriados y asuetos', onclick: "Views.Config.openSectionModal('calendario')", last: true })}
+                </div>
+
+                <!-- 3. Preferencias y Seguridad -->
+                <div class="a360-cfg-group">
+                    <div class="a360-cfg-group-h">Preferencias y seguridad</div>
+                    ${Views.Config._renderChevronRow({ icon: 'sliders', iconBg: '#ecfdf5', iconColor: '#059669', label: 'Navegación Fluida, Alertas y Módulos', value: presetLbl, onclick: "Views.Config.openSectionModal('fluidez')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'lock', iconBg: '#fef2f2', iconColor: '#dc2626', label: 'Contraseña de Seguridad', value: '••••••••', onclick: "Views.Config.openSectionModal('seguridad')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'user-check', iconBg: '#eff6ff', iconColor: '#0b4fa3', label: 'Cuenta y Licencia', value: 'Gestionar perfil y plan', onclick: "window.AuthService && AuthService.openAccountOrLicense()" })}
+                    ${Views.Config._renderChevronRow({ icon: 'compass', iconBg: '#ecfeff', iconColor: '#0e7490', label: 'Asistente de Inicio', value: 'Guía rápida de configuración', onclick: "Views.Onboarding.start()", last: true })}
+                </div>
+
+                <!-- 4. Recomienda a un colega -->
+                <div class="a360-cfg-group">
+                    <button type="button" class="a360-cfg-row" onclick="Views.Config.shareAppWithColleague()">
+                        <span class="a360-cfg-row-ico" style="background:#eff6ff;color:#0b4fa3;border-radius:50%;">
+                            <i data-lucide="user-plus" style="width:18px;height:18px;"></i>
+                        </span>
+                        <span class="a360-cfg-row-body">
+                            <span class="a360-cfg-row-val" style="font-size:14px;">Recomienda Aula 360 HN a un colega</span>
+                            <span class="a360-cfg-row-lbl">Comparte la app con otros maestros de Honduras</span>
+                        </span>
+                        <i data-lucide="share-2" style="width:18px;height:18px;color:#64748b;flex-shrink:0;"></i>
                     </button>
                 </div>
-                ` : ''}
-                <div class="card-b">
 
-                    <p style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:14px;">Componentes Activos</p>
-
-                    <!-- Grid de tarjetas responsivo -->
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:14px;">
-                        ${cfg.dimensions.map((d, idx) => {
-                const theme = Utils.getDimensionTheme(d.nombre, idx);
-                const color = theme.text;
-                return `
-                                <div style="position:relative; background:#ffffff; border:1px solid #e2e8f0; border-top:3px solid ${color}; border-radius:16px; padding:16px 14px; box-shadow:0 2px 10px rgba(15,23,42,0.04); display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px;">
-                                    <div style="width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:${color}14; border:1px solid ${color}33; color:${color};">
-                                        <i data-lucide="${theme.iconName}" style="width:20px; height:20px;"></i>
-                                    </div>
-                                    <div style="width:100%;">
-                                        <input
-                                            style="width:100%;background:transparent;border:none;font-weight:800;color:#0f172a;font-size:13.5px;outline:none;text-align:center;"
-                                            value="${d.nombre}"
-                                            placeholder="Nombre"
-                                            onchange="Views.Config.update(${idx}, 'nombre', this.value)">
-                                        <div style="font-size:10px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:0.06em;margin-top:2px;">Dimensión ${idx + 1}</div>
-                                    </div>
-
-                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">
-                                        <div>
-                                            <label style="display:block;font-size:9.5px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:3px;">Peso (%)</label>
-                                            <input type="number" min="0" max="100"
-                                                style="width:100%;box-sizing:border-box;text-align:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:7px 6px;font-size:13px;font-weight:800;color:#0f172a;outline:none;"
-                                                value="${d.porcentaje}"
-                                                onchange="Views.Config.update(${idx}, 'porcentaje', this.value)">
-                                        </div>
-                                        <div>
-                                            <label style="display:block;font-size:9.5px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:3px;">Máx. Art.</label>
-                                            <input type="number" min="1" max="50"
-                                                style="width:100%;box-sizing:border-box;text-align:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:7px 6px;font-size:13px;font-weight:800;color:#0f172a;outline:none;"
-                                                value="${d.max || 5}"
-                                                onchange="Views.Config.update(${idx}, 'max', this.value)">
-                                        </div>
-                                    </div>
-                                    
-                                    <div style="margin-top:2px;height:6px;width:100%;background:#f1f5f9;border-radius:999px;overflow:hidden;">
-                                        <div style="height:100%;width:${Math.min(100, Number(d.porcentaje) || 0)}%;background-color:${color};border-radius:999px;transition:width 0.4s ease;"></div>
-                                    </div>
-                                </div>
-                            `;
-            }).join('')}
-                    </div>
-                    
-                    <div class="mt-6 flex gap-3 p-4 rounded-xl bg-primary/5 border border-primary/10 backdrop-blur-sm">
-                        <div class="p-2 rounded-lg bg-primary/10 h-fit border border-primary/20">
-                            <i data-lucide="info" class="w-4 h-4 text-primary"></i>
-                        </div>
-                        <div>
-                            <h5 class="text-sm font-bold text-primary mb-0.5">Nota sobre la Suma de Porcentajes</h5>
-                            <p class="text-xs text-primary/70 leading-relaxed">Para que el sistema permita generar reportes y cuadros finales oficiales SACE, la suma de las dimensiones debe ser exactamente <strong>100%</strong>.</p>
-                        </div>
+                <!-- 5. Ayuda y Soporte -->
+                <div class="a360-cfg-group">
+                    <div class="a360-cfg-group-h">Ayuda y Soporte</div>
+                    <div class="a360-cfg-support-grid">
+                        <button type="button" class="a360-cfg-sup-card" style="background:#f8fafc;border-color:#e2e8f0;" onclick="Views.Config.openSoporteModal('sugerencias')">
+                            <span style="width:32px;height:32px;border-radius:50%;background:#dbeafe;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;">
+                                <i data-lucide="lightbulb" style="width:16px;height:16px;"></i>
+                            </span>
+                            <span style="font-size:13px;font-weight:800;color:#0f172a;">Enviar Sugerencias</span>
+                            <span style="font-size:11.5px;color:#64748b;">Cuéntanos qué mejorar</span>
+                        </button>
+                        <button type="button" class="a360-cfg-sup-card" style="background:#fffbeb;border-color:#fde68a;" onclick="Views.Config.openSoporteModal('soporte')">
+                            <span style="width:32px;height:32px;border-radius:50%;background:#fef3c7;color:#d97706;display:inline-flex;align-items:center;justify-content:center;">
+                                <i data-lucide="mail" style="width:16px;height:16px;"></i>
+                            </span>
+                            <span style="font-size:13px;font-weight:800;color:#0f172a;">Centro de Soporte</span>
+                            <span style="font-size:11.5px;color:#64748b;">Atención al docente</span>
+                        </button>
+                        <button type="button" class="a360-cfg-sup-card" style="grid-column:span 2;background:#f5f3ff;border-color:#ddd6fe;flex-direction:row;align-items:center;gap:12px;" onclick="Views.Config.openSoporteModal('tutoriales')">
+                            <span style="width:34px;height:34px;border-radius:50%;background:#ede9fe;color:#7c3aed;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i data-lucide="help-circle" style="width:18px;height:18px;"></i>
+                            </span>
+                            <span>
+                                <span style="display:block;font-size:13px;font-weight:800;color:#0f172a;">Ayuda y Tutoriales</span>
+                                <span style="display:block;font-size:11.5px;color:#64748b;">Guías rápidas y preguntas frecuentes</span>
+                            </span>
+                        </button>
                     </div>
                 </div>
-            </div>
 
-            <!-- Configuración Institucional: ACTIVIDADES EXTRAORDINARIAS -->
-            <div class="card" style="margin-top: 20px; background: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%); border: 1.5px solid #c7d2fe;">
-                <div class="card-h" style="border-bottom: 1px solid #c7d2fe;">
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <div style="width:36px; height:36px; background:#4f46e5; color:white; border-radius:10px; display:grid; place-items:center;">
-                            <i data-lucide="calendar-check" style="width:20px; height:20px;"></i>
-                        </div>
-                        <div>
-                            <span class="title" style="color:#3730a3; font-size:15px;">CONFIGURACIÓN INSTITUCIONAL: ACTIVIDADES EXTRAORDINARIAS</span>
-                            <div class="subtitle" style="color:#4338ca;">Control por Centro Educativo y Política de Notas</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-b" style="display:flex; flex-direction:column; gap:16px;">
-                    ${(() => {
-                        const activeCourse = Store.getActiveCourse();
-                        const center = activeCourse ? activeCourse.centroEducativo : (Store.data.configAcademica?.centroEducativo || 'default_center');
-                        const year = Store.data.configAcademica?.anioLectivo || new Date().getFullYear();
-                        const partial = Store.data.configAcademica?.parcialActivo || 'I Parcial';
-
-                        const extraSetting = Store.getExtraordinarySettings(center, year, partial);
-                        const isEnabled = extraSetting.enabled !== false;
-                        const allowAbove100 = extraSetting.allow_above_100 === true;
-
-                        return `
-                            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; background:white; padding:14px 18px; border-radius:12px; border:1px solid #c7d2fe;">
-                                <div>
-                                    <div style="font-size:13.5px; font-weight:800; color:#3730a3;">Activar Actividades Extraordinarias</div>
-                                    <div style="font-size:11.5px; color:#64748b;">Si se desactiva (No), se oculta la tarjeta complementaria en Evaluación, la columna en Cuadro Controlador y las opciones de registro.</div>
-                                </div>
-                                <select onchange="Views.Config.toggleExtraordinaryModule(this.value === '1')" style="height:36px; padding:0 14px; border-radius:8px; border:1px solid #cbd5e1; font-weight:800; color:${isEnabled ? '#4f46e5' : '#64748b'}; cursor:pointer;">
-                                    <option value="1" ${isEnabled ? 'selected' : ''}>Sí (Activado)</option>
-                                    <option value="0" ${!isEnabled ? 'selected' : ''}>No (Desactivado)</option>
-                                </select>
-                            </div>
-
-                            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; background:white; padding:14px 18px; border-radius:12px; border:1px solid #c7d2fe;">
-                                <div>
-                                    <div style="font-size:13.5px; font-weight:800; color:#3730a3;">Permitir superar 100 puntos</div>
-                                    <div style="font-size:11.5px; color:#64748b;">Si se selecciona "No", la Nota Reportable se limita a 100% pero NUNCA se oculta el Total Acumulado real (ej.: Sub-Total 97 + Extra 6 = Acumulado 103, Nota Reportable 100).</div>
-                                </div>
-                                <select onchange="Views.Config.toggleAllowAbove100(this.value === '1')" style="height:36px; padding:0 14px; border-radius:8px; border:1px solid #cbd5e1; font-weight:700; color:#0f172a; cursor:pointer;">
-                                    <option value="0" ${!allowAbove100 ? 'selected' : ''}>No (Topar Nota Reportable a 100)</option>
-                                    <option value="1" ${allowAbove100 ? 'selected' : ''}>Sí (Permitir superar 100 puntos)</option>
-                                </select>
-                            </div>
-                        `;
-                    })()}
-                </div>
-            </div>
-        </div>
-
-                    <!-- Tarjeta 3: Centros de Trabajo -->
-                    <div id="card-config-centros" style="flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
-                        
-                        <div style="background: rgba(59, 130, 246, 0.04); border-left: 3px solid #3b82f6; padding: 14px 18px; border-radius: 12px; font-size: 13px; color: var(--text-soft); line-height: 1.5; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-sm); border: 1px solid rgba(59, 130, 246, 0.08);">
-                            <div style="width: 28px; height: 28px; border-radius: 50%; background: rgba(59, 130, 246, 0.1); display: grid; place-items: center; flex-shrink: 0; color: #3b82f6;">
-                                <i data-lucide="info" style="width: 15px; height: 15px;"></i>
-                            </div>
-                            <span>Gestione los centros educativos donde labora para agilizar la creación de nuevos cursos.</span>
-                        </div>
-
-                        ${Views.Config.renderCentrosEducativos()}
-                    </div>
-
-                    <!-- Tarjeta 4: Periodos / Parciales -->
-                    <div id="card-config-parciales" style="flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
-                        
-                        <div style="background: rgba(217, 119, 6, 0.04); border-left: 3px solid var(--warning); padding: 14px 18px; border-radius: 12px; font-size: 13px; color: var(--text-soft); line-height: 1.5; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-sm); border: 1px solid rgba(217, 119, 6, 0.08);">
-                            <div style="width: 28px; height: 28px; border-radius: 50%; background: rgba(217, 119, 6, 0.1); display: grid; place-items: center; flex-shrink: 0; color: var(--warning);">
-                                <i data-lucide="info" style="width: 15px; height: 15px;"></i>
-                            </div>
-                            <span>Establezca las fechas de vigencia para cada uno de los 4 parciales del año lectivo. Evite traslapes de fechas.</span>
-                        </div>
-
-                        ${Views.Config.renderParciales()}
-                    </div>
-
-                    <!-- Tarjeta 5: Días No Lectivos -->
-                    <div id="card-config-calendario" style="flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;">
-                        
-                        <div style="background: rgba(236, 72, 153, 0.04); border-left: 3px solid #ec4899; padding: 14px 18px; border-radius: 12px; font-size: 13px; color: var(--text-soft); line-height: 1.5; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-sm); border: 1px solid rgba(236, 72, 153, 0.08);">
-                            <div style="width: 28px; height: 28px; border-radius: 50%; background: rgba(236, 72, 153, 0.1); display: grid; place-items: center; flex-shrink: 0; color: #ec4899;">
-                                <i data-lucide="info" style="width: 15px; height: 15px;"></i>
-                            </div>
-                            <span>Registre feriados y días no lectivos para que no afecten el cálculo de asistencia diaria de los alumnos.</span>
-                        </div>
-
-                        ${Views.Config.renderCalendarioEscolar()}
-                    </div>
-
+                <!-- Cerrar sesión y pie -->
+                <div style="text-align:center;padding:6px 0 10px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+                    <button type="button" onclick="window.AuthService && AuthService.logout ? AuthService.logout() : UI.toast('Sesión local activa','info')"
+                        style="background:none;border:none;color:#dc2626;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:8px 16px;">
+                        <i data-lucide="log-out" style="width:16px;height:16px;"></i> Cerrar sesión
+                    </button>
+                    <div style="font-size:11.5px;color:#94a3b8;font-weight:600;">Aula 360 HN · Hecho para maestros de Honduras</div>
                 </div>
             </div>
             `;
