@@ -571,6 +571,7 @@
             this._preloadCatalogEsp8();
             this._preloadCatalogEsp9();
             this._preloadCatalogIng7();
+            this._preloadCatalogIng8();
             this._preloadCatalogSoc9();
             const c = container || document.getElementById('content');
             if (!c) return;
@@ -828,6 +829,35 @@
             return this._catIng7Promise;
         },
 
+        _getCatalogIng8: function () {
+            if (this._catIng8 && Array.isArray(this._catIng8.lecciones)) return this._catIng8;
+            try {
+                const jCat = window.Views && Views.Jornalizacion && Views.Jornalizacion._catIng8;
+                if (jCat && Array.isArray(jCat.lecciones)) {
+                    this._catIng8 = jCat;
+                    return this._catIng8;
+                }
+            } catch (_) {}
+            return null;
+        },
+
+        _preloadCatalogIng8: function () {
+            const ready = this._getCatalogIng8();
+            if (ready) return Promise.resolve(ready);
+            if (this._catIng8Promise) return this._catIng8Promise;
+            this._catIng8Promise = this._loadLocalCatalogJson('catalogo_ingles_8.json', '?v=20261220091000')
+                .then(json => {
+                    this._catIng8Promise = null;
+                    if (json && Array.isArray(json.lecciones)) {
+                        this._catIng8 = json;
+                        if (this.viewMode === 'wizard' && (this.step === 2 || this.step === 3)) this.render();
+                    }
+                    return this._catIng8;
+                })
+                .catch(() => { this._catIng8Promise = null; return null; });
+            return this._catIng8Promise;
+        },
+
         _getCatalogSoc9: function () {
             if (this._catSoc9 && Array.isArray(this._catSoc9.lecciones)) return this._catSoc9;
             try {
@@ -876,6 +906,7 @@
                 return (!gNorm || gNorm === '9') ? this._getCatalogSoc9() : null;
             }
             if (asig.includes('ingl') || asig.includes('english')) {
+                if (gNorm === '8') return this._getCatalogIng8();
                 return (!gNorm || gNorm === '7') ? this._getCatalogIng7() : null;
             }
             if (!asig || asig.includes('espa')) {
@@ -4126,6 +4157,11 @@
             }
             if (typeof this._preloadCatalogIng7 === 'function' && !this._getCatalogIng7()) {
                 this._preloadCatalogIng7().then(() => {
+                    if (window.Router && Router.current === 'evaluacion-hn') this.activeEvalDoc = null;
+                });
+            }
+            if (typeof this._preloadCatalogIng8 === 'function' && !this._getCatalogIng8()) {
+                this._preloadCatalogIng8().then(() => {
                     if (window.Router && Router.current === 'evaluacion-hn') this.activeEvalDoc = null;
                 });
             }
