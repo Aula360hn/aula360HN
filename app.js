@@ -13136,115 +13136,73 @@ ${st.observaciones}`;
         },
         renderCalendarioEscolar() {
             const course = Store.getActiveCourse();
-            if (!course) return '';
+            if (!course) {
+                return `<div style="padding:24px 12px;text-align:center;color:#64748b;font-size:13.5px;">Seleccione un curso activo para gestionar los días no lectivos.</div>`;
+            }
 
-            const diasNoLectivos = Store.get('diasNoLectivos');
-            const courseDays = diasNoLectivos.filter(d => d.cursoId === course.id || d.alcance === 'global');
+            const diasNoLectivos = Store.get('diasNoLectivos') || [];
+            const courseDays = diasNoLectivos
+                .filter(d => d.cursoId === course.id || d.alcance === 'global')
+                .sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
             const hasCalendar = courseDays.length > 0;
+            const fmtDmy = (iso) => {
+                const m = String(iso || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+                return m ? `${String(m[3]).padStart(2, '0')}/${String(m[2]).padStart(2, '0')}/${m[1]}` : (iso || '');
+            };
 
             return `
-            <div class="card mt-6" style="border-left:4px solid #ec4899;">
-                            <div class="card-h">
-                                <span class="title flex items-center gap-3 text-xl font-bold">
-                                    <div class="p-2 rounded-lg bg-pink-500/10 border border-pink-500/20">
-                                        <i data-lucide="calendar-off" class="w-5 h-5 text-pink-500"></i>
-                                    </div>
-                                    Calendario Escolar <span class="text-sm font-medium text-muted ml-2">(Días No Lectivos)</span>
-                                </span>
-                                ${!hasCalendar ? `
-                                    <button class="btn btn-sm btn-primary" onclick="Views.Config.createCalendario()">
-                                        <i data-lucide="plus" class="w-4 h-4"></i> Cargar Calendario 2026
-                                    </button>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <span style="font-size:12.5px;font-weight:600;color:#64748b;">${hasCalendar ? `${courseDays.length} días registrados` : 'Sin días registrados'}</span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        ${!hasCalendar ? `
+                            <button type="button" onclick="Views.Config.createCalendario(); Views.Config.openSectionModal('calendario');" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                                <i data-lucide="plus" style="width:14px;height:14px;"></i> Cargar Calendario 2026
+                            </button>
+                        ` : `
+                            <button type="button" onclick="UI.closeModal(); Router.navigate('agenda');" style="display:inline-flex;align-items:center;gap:5px;background:#f8fafc;color:#475569;border:1px solid #e2e8f0;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;">
+                                <i data-lucide="calendar" style="width:13px;height:13px;"></i> Agenda
+                            </button>
+                            <button type="button" onclick="Views.Config.addDiaNoLectivo()" style="display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;">
+                                <i data-lucide="plus" style="width:13px;height:13px;"></i> Agregar día
+                            </button>
+                        `}
+                    </div>
+                </div>
+                ${!hasCalendar ? `
+                    <div style="padding:24px 14px;text-align:center;border:1px dashed #e2e8f0;border-radius:14px;font-size:13px;color:#64748b;">
+                        Carga los feriados nacionales de Honduras o agrega días no lectivos manualmente.
+                    </div>
+                ` : `
+                    <div style="display:flex;flex-direction:column;">
+                        ${courseDays.map((d, idx) => {
+                            const esLey = d.alcance === 'global';
+                            return `
+                            <div style="padding:11px 2px;border-bottom:${idx === courseDays.length - 1 ? 'none' : '1px solid #f1f5f9'};display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                                <div style="min-width:0;flex:1;">
+                                    <div style="font-size:13.5px;font-weight:600;color:#0f172a;line-height:1.3;">${Views.Config._escCfg(d.razon)}</div>
+                                    <div style="font-size:12px;color:#64748b;margin-top:2px;">${Views.Config._escCfg(fmtDmy(d.fecha))} · ${esLey ? 'Nacional' : 'Curso'}</div>
+                                </div>
+                                ${esLey ? `
+                                    <span style="font-size:11.5px;color:#94a3b8;font-weight:500;display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
+                                        <i data-lucide="lock" style="width:12px;height:12px;"></i> Por ley
+                                    </span>
                                 ` : `
-                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                        <span style="padding:4px 11px; border-radius:999px; background:#fdf2f8; border:1px solid #fbcfe8; color:#be185d; font-size:12px; font-weight:800;">
-                                            ${courseDays.length} días
-                                        </span>
-                                        <button class="btn btn-sm btn-secondary" onclick="Views.Config.addDiaNoLectivo()" style="font-size:12px; padding:5px 12px; border-radius:9px;">
-                                            <i data-lucide="plus" style="width:13px; height:13px;"></i> Agregar Día
+                                    <div style="display:flex;gap:6px;flex-shrink:0;">
+                                        <button type="button" onclick="Views.Config.editDiaNoLectivo('${d.id}')" title="Editar" style="width:30px;height:30px;border-radius:8px;border:1px solid #eef2f6;background:#f8fafc;color:#475569;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+                                            <i data-lucide="pencil" style="width:13px;height:13px;"></i>
                                         </button>
-                                        <button class="btn btn-sm" onclick="Views.Agenda.state && (Router.navigate('agenda'))" style="font-size:12px; padding:5px 12px; border-radius:9px; background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; font-weight:700;">
-                                            <i data-lucide="calendar" style="width:13px; height:13px;"></i> Ver en Agenda
+                                        <button type="button" onclick="Views.Config.deleteDiaNoLectivo('${d.id}')" title="Eliminar" style="width:30px;height:30px;border-radius:8px;border:1px solid #fee2e2;background:#fff;color:#dc2626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+                                            <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
                                         </button>
                                     </div>
                                 `}
-                            </div>
-                            <div class="card-b pt-2">
-                                ${!hasCalendar ? `
-                                    <div style="text-align:center; padding:36px 20px; border:1.5px dashed #cbd5e1; border-radius:16px; background:#f8fafc;">
-                                        <div style="width:56px; height:56px; border-radius:50%; background:#fdf2f8; border:1px solid #fbcfe8; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; color:#db2777;">
-                                            <i data-lucide="calendar-x" style="width:26px; height:26px;"></i>
-                                        </div>
-                                        <h3 style="font-size:16px; font-weight:800; color:#0f172a; margin:0 0 6px;">Calendario no configurado</h3>
-                                        <p style="color:#64748b; font-size:13px; max-width:420px; margin:0 auto;">No hay días no lectivos configurados. El calendario escolar incluye feriados nacionales de ley, vacaciones y días de evaluación oficial.</p>
-                                    </div>
-                                ` : `
-                                    <div class="overflow-x-auto custom-scrollbar">
-                                        <table class="w-full text-left text-sm" style="border-collapse: separate; border-spacing: 0 8px;">
-                                            <thead>
-                                                 <tr class="text-xs uppercase text-muted font-bold tracking-wider">
-                                                    <th class="pb-2 pl-4">Fecha</th>
-                                                    <th class="pb-2">Razón</th>
-                                                    <th class="pb-2 text-center">Tipo</th>
-                                                    <th class="pb-2 text-center">Acciones</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                ${courseDays.sort((a, b) => a.fecha.localeCompare(b.fecha)).map(d => {
-                                                    const esLey = d.alcance === 'global';
-                                                    return `
-                                                    <tr>
-                                                        <td style="padding:11px 12px 11px 14px; border-radius:12px 0 0 12px; background:${esLey ? '#f8fafc' : '#ffffff'}; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; border-left:3px solid ${esLey ? '#6366f1' : '#ec4899'}; font-family:monospace; font-size:12.5px; font-weight:800; color:${esLey ? '#3730a3' : '#be185d'}; white-space:nowrap;">
-                                                            ${d.fecha}
-                                                        </td>
-                                                        <td style="padding:11px 12px; background:${esLey ? '#f8fafc' : '#ffffff'}; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; color:#0f172a; font-weight:700;">
-                                                            ${d.razon}
-                                                        </td>
-                                                        <td style="padding:11px 10px; background:${esLey ? '#f8fafc' : '#ffffff'}; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; text-align:center;">
-                                                            <span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:10.5px; text-transform:uppercase; font-weight:800; letter-spacing:0.03em; background:${esLey ? '#eef2ff' : '#fdf2f8'}; color:${esLey ? '#4338ca' : '#be185d'}; border:1px solid ${esLey ? '#c7d2fe' : '#fbcfe8'};">
-                                                                ${esLey ? 'Nacional' : 'Curso'}
-                                                            </span>
-                                                        </td>
-                                                        <td style="padding:11px 12px; border-radius:0 12px 12px 0; background:${esLey ? '#f8fafc' : '#ffffff'}; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; border-right:1px solid #e2e8f0; text-align:center;">
-                                                            ${esLey ? `
-                                                                <span style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; font-size:11px; font-weight:700; white-space:nowrap;" title="Feriado oficial establecido por ley en Honduras (no editable)">
-                                                                    <i data-lucide="lock" style="width:12px; height:12px;"></i> Por ley
-                                                                </span>
-                                                            ` : `
-                                                                <div style="display:flex; gap:6px; justify-content:center; align-items:center;">
-                                                                    <button onclick="Views.Config.editDiaNoLectivo('${d.id}')" title="Editar"
-                                                                        style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:7px; padding:5px 8px; cursor:pointer; color:#047857; display:flex; align-items:center;">
-                                                                        <i data-lucide="pencil" style="width:13px; height:13px;"></i>
-                                                                    </button>
-                                                                    <button onclick="Views.Config.duplicateDiaNoLectivo('${d.id}')" title="Duplicar"
-                                                                        style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:7px; padding:5px 8px; cursor:pointer; color:#1d4ed8; display:flex; align-items:center;">
-                                                                        <i data-lucide="copy" style="width:13px; height:13px;"></i>
-                                                                    </button>
-                                                                    <button onclick="Views.Config.deleteDiaNoLectivo('${d.id}')" title="Eliminar"
-                                                                        style="background:#fef2f2; border:1px solid #fecaca; border-radius:7px; padding:5px 8px; cursor:pointer; color:#b91c1c; display:flex; align-items:center;">
-                                                                        <i data-lucide="trash-2" style="width:13px; height:13px;"></i>
-                                                                    </button>
-                                                                </div>
-                                                            `}
-                                                        </td>
-                                                    </tr>`;
-                                                }).join('')}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div style="margin-top:16px; display:flex; gap:10px; padding:12px 14px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe;">
-                                        <div style="width:28px; height:28px; border-radius:8px; background:#dbeafe; color:#1d4ed8; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                                            <i data-lucide="info" style="width:15px; height:15px;"></i>
-                                        </div>
-                                        <div>
-                                            <h5 style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin:0 0 2px;">Información del Sistema</h5>
-                                            <p style="font-size:12px; color:#334155; margin:0; line-height:1.45;">Los feriados nacionales están protegidos por ley (solo lectura). Los días personalizados agregados por el docente sí pueden editarse o eliminarse y se excluyen automáticamente del cálculo de asistencia.</p>
-                                        </div>
-                                    </div>
-                                `}
-                            </div>
-                        </div>
-            `;
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `}
+                <div style="font-size:11.5px;color:#94a3b8;line-height:1.45;">Los feriados nacionales son de solo lectura; los días personalizados se excluyen automáticamente de la asistencia.</div>
+            </div>`;
         },
         createCalendario() {
             const course = Store.getActiveCourse();
@@ -13278,7 +13236,7 @@ ${st.observaciones}`;
                                 <button type="submit" class="btn btn-primary">Guardar</button>
                             </div>
                         </form>
-                    `);
+                    `, '', { dialog: true, maxWidth: '430px' });
         },
 
         editDiaNoLectivo(id) {
