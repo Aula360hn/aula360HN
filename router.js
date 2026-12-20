@@ -202,7 +202,7 @@ const Router = {
 
 
         // Guard: if no course, force 'cursos' unless global module
-        const globalModules = ['panel', 'cursos', 'estudiantes', 'asistencia', 'conducta', 'evaluacion', 'cuadro', 'sart', 'reportes', 'horario', 'config', 'respaldo', 'agenda', 'pruebas-diagnosticas', 'pruebas-formativas', 'cuadro1', 'libreria-todas', 'libreria-carpetas', 'libreria-recientes', 'libreria-sincronizar', 'libreria-favoritos', 'libreria-marcadores', 'libreria-red', 'libreria-nube', 'libreria-prefs', 'libreria-lector', 'pizarra', 'jornalizacion-hn', 'planificacion-hn', 'evaluacion-hn', 'banco-curricular', 'formalizacion', 'archivos', 'banco-rubricas', 'bitacora', 'equipos-trabajo', 'horario-aseo', 'organizacion-grado'];
+        const globalModules = ['panel', 'cursos', 'estudiantes', 'asistencia', 'conducta', 'evaluacion', 'cuadro', 'sart', 'reportes', 'horario', 'config', 'respaldo', 'agenda', 'pruebas-diagnosticas', 'pruebas-formativas', 'cuadro1', 'libreria-todas', 'libreria-carpetas', 'libreria-recientes', 'libreria-sincronizar', 'libreria-favoritos', 'libreria-marcadores', 'libreria-red', 'libreria-nube', 'libreria-prefs', 'libreria-lector', 'pizarra', 'jornalizacion-hn', 'planificacion-hn', 'evaluacion-hn', 'banco-curricular', 'formalizacion', 'archivos', 'banco-rubricas', 'bitacora', 'equipos-trabajo', 'horario-aseo', 'organizacion-grado', 'onboarding', 'plan-pro', 'redes-sociales'];
         if (!Store.data.activeCourseId && !globalModules.includes(routeId)) {
             if (Store.data.cursos.length === 0) {
                 UI.toast('Crea un curso primero', 'warning');
