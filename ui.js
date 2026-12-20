@@ -2042,9 +2042,12 @@ const UI = {
         if (sb && !sb._hasHoverListeners) {
             sb._hasHoverListeners = true;
             let hoverTimer = null;
+            const isFineMouse = () => {
+                try { return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (_) { return false; }
+            };
 
             sb.addEventListener('mouseenter', () => {
-                if (window.innerWidth > 1024 && sb.classList.contains('collapsed')) {
+                if (isFineMouse() && window.innerWidth > 1024 && sb.classList.contains('collapsed')) {
                     clearTimeout(hoverTimer);
                     sb.classList.add('hover-expanded');
                 }
@@ -2256,13 +2259,26 @@ window.toggleSidebar = (e) => {
     }
 };
 
-// Cerrar menu al hacer clic fuera (en movil) y ocultar menu flotante de navegación
+// Cerrar menu al hacer clic fuera (en movil y en tablet horizontal táctil) y ocultar menu flotante de navegación
 document.addEventListener('click', (e) => {
-    if (window.innerWidth <= 1024) {
-        const sb = document.getElementById('sidebar');
-        const toggle = document.querySelector('.sidebar-toggle-btn') || document.querySelector('.mobile-toggle');
-        if (sb && sb.classList.contains('open') && !sb.contains(e.target) && (!toggle || !toggle.contains(e.target))) {
-            window.autoCloseSidebar();
+    const sb = document.getElementById('sidebar');
+    const toggle = document.querySelector('.sidebar-toggle-btn') || document.querySelector('.mobile-toggle');
+    if (sb && !sb.contains(e.target) && (!toggle || !toggle.contains(e.target))) {
+        if (window.innerWidth <= 1024) {
+            if (sb.classList.contains('open')) {
+                window.autoCloseSidebar();
+            }
+        } else {
+            const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            if (sb.classList.contains('hover-expanded')) {
+                sb.classList.remove('hover-expanded');
+            }
+            if (isTouchDevice && !sb.classList.contains('collapsed')) {
+                sb.classList.add('collapsed');
+                localStorage.setItem('gdhn_sidebarState', 'collapsed');
+                const toggleBtn = document.querySelector('.sidebar-toggle-btn');
+                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+            }
         }
     }
     const fabMenu = document.getElementById('fab-nav-menu');

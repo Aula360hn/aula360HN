@@ -4632,9 +4632,54 @@
             const ov = document.getElementById('jn-pdf-preview-modal');
             if (ov) ov.remove();
             document.body.style.overflow = '';
+            if (this._jnPdfPopHandler) {
+                window.removeEventListener('popstate', this._jnPdfPopHandler);
+                this._jnPdfPopHandler = null;
+            }
         },
 
-        triggerPdfFramePrint: function () {
+        triggerPdfFramePrint: async function () {
+            const isNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+            if (isNative) {
+                const btn = document.getElementById('jn-pdf-print-btn');
+                const prevHtml = btn ? btn.innerHTML : '';
+                if (btn) { btn.disabled = true; btn.innerHTML = '<span>Generando PDF...</span>'; }
+                try {
+                    if (window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
+                        await window.Aula360Libs.ensure('html2pdf');
+                    }
+                    if (typeof window.html2pdf === 'function') {
+                        const tmp = document.createElement('div');
+                        tmp.style.cssText = 'position:fixed;left:-99999px;top:0;width:1040px;background:#ffffff;color:#0f172a;padding:12px;font-family:Arial,sans-serif;font-size:11px;line-height:1.4;';
+                        tmp.innerHTML = `<style>table{width:100%;border-collapse:collapse;}th,td{border:1px solid #94a3b8;padding:5px;vertical-align:top;}th{background:#e0f2fe;color:#0b4fa3;}</style>${this._buildExportBodyHtml()}`;
+                        document.body.appendChild(tmp);
+                        const safeName = ('Jornalizacion_' + (this.draft?.asignatura || 'HN')).replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
+                        const opt = {
+                            margin: [8, 8, 8, 8],
+                            filename: safeName,
+                            image: { type: 'jpeg', quality: 0.94 },
+                            html2canvas: { scale: 1.6, useCORS: true, backgroundColor: '#ffffff' },
+                            jsPDF: { unit: 'mm', format: 'letter', orientation: 'landscape' }
+                        };
+                        const dataUri = await window.html2pdf().set(opt).from(tmp).outputPdf('datauristring');
+                        tmp.remove();
+                        const base64 = dataUri.split(',')[1];
+                        const fsPlugin = window.Capacitor?.Plugins?.Filesystem;
+                        const sharePlugin = window.Capacitor?.Plugins?.Share;
+                        if (fsPlugin && sharePlugin && base64) {
+                            const saved = await fsPlugin.writeFile({ path: safeName, data: base64, directory: 'CACHE' });
+                            await sharePlugin.share({ title: 'Jornalización HN', text: 'Jornalización lista para imprimir o compartir en PDF', url: saved.uri, dialogTitle: 'Imprimir o compartir PDF' });
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    console.error('[Jornalizacion PDF]', err);
+                    if (window.UI) UI.toast('No se pudo generar el PDF: ' + (err.message || err), 'error');
+                } finally {
+                    if (btn) { btn.disabled = false; btn.innerHTML = prevHtml; }
+                }
+                return;
+            }
             const iframe = document.getElementById('jn-print-frame');
             if (iframe && iframe.contentWindow) {
                 try {
@@ -4643,13 +4688,7 @@
                     return;
                 } catch (_) {}
             }
-            const html = this._buildExportHTML(false);
-            const w = window.open('', '_blank');
-            if (w) {
-                w.document.write(html);
-                w.document.close();
-                setTimeout(() => w.print(), 250);
-            }
+            window.print();
         },
 
         exportPrint: function () {
@@ -4660,25 +4699,21 @@
                 return;
             }
             const html = this._buildExportHTML(false);
-            const prev = document.getElementById('jn-pdf-preview-modal');
-            if (prev) prev.remove();
+            this.closePdfPreviewModal();
 
             const ov = document.createElement('div');
             ov.id = 'jn-pdf-preview-modal';
-            ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(15,23,42,0.62);backdrop-filter:blur(4px);display:flex;flex-direction:column;padding:12px;box-sizing:border-box;font-family:\'Outfit\',-apple-system,BlinkMacSystemFont,sans-serif;';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(15,23,42,0.62);backdrop-filter:blur(4px);display:flex;flex-direction:column;padding:10px;box-sizing:border-box;font-family:\'Outfit\',-apple-system,BlinkMacSystemFont,sans-serif;';
             ov.innerHTML = `
-                <div style="width:100%;max-width:1020px;height:100%;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(15,23,42,0.32);">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-shrink:0;flex-wrap:wrap;">
+                <div style="width:100%;max-width:1060px;height:100%;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(15,23,42,0.32);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%);color:#ffffff;flex-shrink:0;flex-wrap:wrap;">
+                        <button type="button" onclick="Views.Jornalizacion.closePdfPreviewModal()" style="border:1px solid rgba(255,255,255,0.34);background:rgba(255,255,255,0.18);color:#ffffff;border-radius:9px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;">← Volver</button>
                         <div style="display:flex;align-items:center;gap:8px;">
-                            <i data-lucide="file-text" style="width:17px;height:17px;color:#0b4fa3;"></i>
-                            <span style="font-size:13.5px;font-weight:800;color:#0f172a;">Vista previa PDF / Impresión</span>
+                            <span style="font-size:13px;font-weight:800;color:#ffffff;">Vista previa PDF · Jornalización</span>
                         </div>
-                        <div style="display:flex;align-items:center;gap:8px;">
-                            <button type="button" class="jn-btn-p" style="padding:8px 14px;font-size:12.5px;" onclick="Views.Jornalizacion.triggerPdfFramePrint()">
-                                <i data-lucide="printer" style="width:15px;height:15px;"></i><span>Imprimir / Guardar PDF</span>
-                            </button>
-                            <button type="button" class="jn-btn-s" style="padding:8px 12px;font-size:12px;" onclick="Views.Jornalizacion.closePdfPreviewModal()">Cerrar</button>
-                        </div>
+                        <button type="button" id="jn-pdf-print-btn" onclick="Views.Jornalizacion.triggerPdfFramePrint()" style="border:none;background:#ffffff;color:#0b4fa3;border-radius:9px;padding:7px 14px;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(15,23,42,0.15);">
+                            <i data-lucide="printer" style="width:15px;height:15px;"></i><span>Imprimir / PDF</span>
+                        </button>
                     </div>
                     <div style="flex:1;min-height:0;background:#e2e8f0;padding:10px;box-sizing:border-box;">
                         <iframe id="jn-print-frame" style="width:100%;height:100%;border:none;border-radius:10px;background:#ffffff;box-shadow:0 4px 16px rgba(15,23,42,0.12);"></iframe>
@@ -4697,6 +4732,12 @@
                 doc.write(html);
                 doc.close();
             }
+
+            try {
+                history.pushState({ jnPdfPreview: true }, '');
+                this._jnPdfPopHandler = () => { this.closePdfPreviewModal(); };
+                window.addEventListener('popstate', this._jnPdfPopHandler, { once: true });
+            } catch (_) {}
         },
 
         exportWord: function () {

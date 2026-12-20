@@ -2762,17 +2762,18 @@ Views.EquiposTrabajo = {
                     overflow: hidden;
                 }
                 .aseo-banner-wrap {
-                    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-                    border-radius: 12px;
-                    padding: 6px 12px;
-                    margin-bottom: 6px;
-                    color: white;
+                    background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
+                    border-radius: 14px;
+                    padding: 8px 14px;
+                    margin-bottom: 8px;
+                    color: #ffffff;
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
                     gap: 10px;
                     flex-shrink: 0;
-                    box-shadow: 0 4px 12px rgba(15,23,42,0.18);
+                    box-shadow: 0 6px 18px rgba(11, 79, 163, 0.22);
+                    border: 1px solid rgba(255, 255, 255, 0.22);
                 }
                 .aseo-mobile-day-tabs {
                     display: none;
@@ -2899,50 +2900,50 @@ Views.EquiposTrabajo = {
             </style>
 
             <div class="aseo-banner-wrap">
-                <div style="display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%;">
-                    <div style="width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(2,132,199,0.35);">
-                        <i data-lucide="compass" style="width: 16px; height: 16px; color: white;"></i>
+                <div style="display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%;">
+                    <div style="width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.32); display: grid; place-items: center; flex-shrink: 0;">
+                        <i data-lucide="compass" style="width: 17px; height: 17px; color: #ffffff;"></i>
                     </div>
                     <div style="min-width: 0; flex: 1;">
-                        <h2 style="font-size: 14px; font-weight: 900; margin: 0 0 3px 0; letter-spacing: -0.01em; color: white; line-height: 1.2;">Rol y Comisión de Aseo Semanal</h2>
+                        <h2 style="font-size: 14.5px; font-weight: 900; margin: 0 0 3px 0; letter-spacing: -0.01em; color: #ffffff; line-height: 1.2;">Rol y Comisión de Aseo Semanal</h2>
                         <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
-                            <span style="font-size: 9.5px; background: rgba(2,132,199,0.3); border: 1px solid rgba(56,189,248,0.4); color: #38bdf8; padding: 1px 7px; border-radius: 10px; font-weight: 800; line-height: 1.35;">5 Días</span>
-                            <span style="font-size: 9.5px; background: rgba(245,158,11,0.25); border: 1px solid rgba(245,158,11,0.5); color: #fbbf24; padding: 1px 7px; border-radius: 10px; font-weight: 800; line-height: 1.35;">⭐ Maestro(a) Guía</span>
-                            <span style="font-size: 10.5px; opacity: 0.85; color: #e2e8f0;">
+                            <span style="font-size: 9.5px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.32); color: #ffffff; padding: 1px 8px; border-radius: 999px; font-weight: 800; line-height: 1.35;">5 Días</span>
+                            <span style="font-size: 9.5px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.32); color: #fef3c7; padding: 1px 8px; border-radius: 999px; font-weight: 800; line-height: 1.35;">Maestro(a) Guía</span>
+                            <span style="font-size: 10.5px; color: #e0f2fe; font-weight: 700;">
                                 <strong>${students.length}</strong> (${totalM}♂ • ${totalF}♀)
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Botones de Acción alineados en una sola fila (solo iconos) -->
+                <!-- Botones de Acción alineados en una sola fila (homologados) -->
                 <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
                     <button class="a360-btn" onclick="Views.EquiposTrabajo.distribuirAseoEquilibrado()" 
-                            style="background: #ea580c; color: white; border: none; border-radius: 8px; width: 36px; height: 34px; padding: 0; box-shadow: 0 2px 6px rgba(234,88,12,0.3); cursor: pointer; display: grid; place-items: center;" 
+                            style="background: #ffffff; color: #0b4fa3; border: 1px solid rgba(255,255,255,0.6); border-radius: 9px; width: 36px; height: 34px; padding: 0; box-shadow: 0 2px 6px rgba(11,79,163,0.2); cursor: pointer; display: grid; place-items: center;" 
                             title="Auto-Equilibrar varones y hembras por día" aria-label="Auto-Equilibrar">
                         <i data-lucide="scale" style="width: 16px; height: 16px;"></i>
                     </button>
 
                     <button class="a360-btn" onclick="Views.EquiposTrabajo.sortearCoordinadoresAseo()" 
-                            style="background: rgba(255,255,255,0.14); color: white; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
+                            style="background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.32); border-radius: 9px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
                             title="Sortear un coordinador al azar para cada día" aria-label="Sortear">
                         <i data-lucide="dices" style="width: 16px; height: 16px;"></i>
                     </button>
 
                     <button class="a360-btn" onclick="Views.EquiposTrabajo.openAseoTasksModal()" 
-                            style="background: rgba(255,255,255,0.14); color: white; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
+                            style="background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.32); border-radius: 9px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
                             title="Editar actividades de aseo" aria-label="Editar actividades de aseo">
                         <i data-lucide="pencil" style="width: 15px; height: 15px;"></i>
                     </button>
 
                     <button class="a360-btn" onclick="Views.EquiposTrabajo.imprimirRolAseo()" 
-                            style="background: rgba(255,255,255,0.14); color: white; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
+                            style="background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.32); border-radius: 9px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
                             title="Imprimir lámina mural para el aula escolar" aria-label="Imprimir Mural">
                         <i data-lucide="printer" style="width: 16px; height: 16px;"></i>
                     </button>
 
                     <button class="a360-btn" onclick="Views.EquiposTrabajo.limpiarAseoSchedule()" 
-                            style="background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.35); border-radius: 8px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
+                            style="background: rgba(254,226,226,0.2); color: #fecaca; border: 1px solid rgba(254,202,202,0.45); border-radius: 9px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
                             title="Reiniciar y vaciar tabla" aria-label="Reiniciar y vaciar tabla">
                         <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i>
                     </button>
@@ -3173,6 +3174,62 @@ Views.EquiposTrabajo = {
         }
     },
 
+    async ejecutarImpresionAseo() {
+        const isNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+        const sheet = document.querySelector('#aseo-print-preview-overlay .aseo-page-sheet');
+        if (!isNative) {
+            window.print();
+            return;
+        }
+        if (!sheet) return;
+        const btn = document.getElementById('aseo-pv-print-btn');
+        const prevText = btn ? btn.textContent : 'Imprimir / PDF';
+        if (btn) { btn.disabled = true; btn.textContent = 'Generando PDF...'; }
+        try {
+            if (window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
+                await window.Aula360Libs.ensure('html2pdf');
+            }
+            if (typeof window.html2pdf === 'function') {
+                const course = this.getActiveAseoCourse();
+                const safeName = ('Horario_Aseo_' + (course?.grado || 'Grado')).replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
+                const opt = {
+                    margin: [8, 8, 8, 8],
+                    filename: safeName,
+                    image: { type: 'jpeg', quality: 0.96 },
+                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                    jsPDF: { unit: 'mm', format: 'letter', orientation: 'landscape' }
+                };
+                const dataUri = await window.html2pdf().set(opt).from(sheet).outputPdf('datauristring');
+                const base64 = dataUri.split(',')[1];
+                const fsPlugin = window.Capacitor?.Plugins?.Filesystem;
+                const sharePlugin = window.Capacitor?.Plugins?.Share;
+                if (fsPlugin && sharePlugin && base64) {
+                    const saved = await fsPlugin.writeFile({
+                        path: safeName,
+                        data: base64,
+                        directory: 'CACHE'
+                    });
+                    await sharePlugin.share({
+                        title: 'Horario de Aseo',
+                        text: 'Horario de Aseo listo para imprimir o guardar en PDF',
+                        url: saved.uri,
+                        dialogTitle: 'Imprimir o compartir PDF'
+                    });
+                    return;
+                }
+                await window.html2pdf().set(opt).from(sheet).save();
+                if (window.UI) UI.toast('PDF generado correctamente', 'success');
+                return;
+            }
+            window.print();
+        } catch (err) {
+            console.error('[Aseo PDF]', err);
+            if (window.UI) UI.toast('No se pudo abrir el diálogo de PDF: ' + (err.message || err), 'error');
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = prevText; }
+        }
+    },
+
     cerrarVistaPreviaAseo() {
         const ov = document.getElementById('aseo-print-preview-overlay');
         if (ov) ov.remove();
@@ -3251,6 +3308,11 @@ Views.EquiposTrabajo = {
 
         const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+        const stripIcons = s => String(s || '')
+            .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+
         let colsHtml = '';
         dias.forEach(dKey => {
             const dayData = schedule[dKey] || { coordinadorId: null, studentIds: [] };
@@ -3261,25 +3323,24 @@ Views.EquiposTrabajo = {
             if (coordinador) {
                 colsHtml += `
                     <div class="aseo-pv-coord">
-                        ⭐ COORDINADOR(A):<br>
+                        COORDINADOR(A):<br>
                         <strong>${esc(coordinador.nombreCompleto)}</strong>
                     </div>
                 `;
             } else {
-                colsHtml += `<div style="font-size:10px; color:#94a3b8; text-align:center; margin-bottom:6px;">(Sin coordinador)</div>`;
+                colsHtml += `<div style="font-size:10px; color:#94a3b8; text-align:center; margin-bottom:6px;">Sin coordinador</div>`;
             }
 
             studentIds.forEach((id, idx) => {
                 const st = studentMap[id];
                 if (!st) return;
                 const task = this.getAseoTask(idx);
-                const gender = this.getStudentGender(st);
-                const isCoord = dayData.coordinadorId === id;
+                const taskClean = stripIcons(task && task.label ? task.label : '');
 
                 colsHtml += `
                     <div class="aseo-pv-student">
-                        <strong>${idx + 1}. ${esc(st.nombreCompleto)}</strong> (${gender})${isCoord ? ' 👑' : ''}
-                        <span class="aseo-pv-task">📌 ${esc(task.label)}</span>
+                        <div class="aseo-pv-name">${esc(st.nombreCompleto)}</div>
+                        ${taskClean ? `<span class="aseo-pv-task">${esc(taskClean)}</span>` : ''}
                     </div>
                 `;
             });
@@ -3303,7 +3364,7 @@ Views.EquiposTrabajo = {
                 font-family: 'Segoe UI', Arial, sans-serif;
             }
             .aseo-pv-toolbar {
-                background: #0f172a;
+                background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
                 color: #ffffff;
                 padding: 10px 14px;
                 display: flex;
@@ -3311,7 +3372,7 @@ Views.EquiposTrabajo = {
                 justify-content: space-between;
                 gap: 10px;
                 flex-shrink: 0;
-                box-shadow: 0 2px 10px rgba(15,23,42,0.25);
+                box-shadow: 0 2px 10px rgba(11,79,163,0.25);
             }
             .aseo-pv-btn {
                 border: none;
@@ -3324,8 +3385,8 @@ Views.EquiposTrabajo = {
                 align-items: center;
                 gap: 6px;
             }
-            .aseo-pv-btn-back { background: rgba(255,255,255,0.14); color: #ffffff; }
-            .aseo-pv-btn-print { background: #0284c7; color: #ffffff; }
+            .aseo-pv-btn-back { background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); }
+            .aseo-pv-btn-print { background: #ffffff; color: #0b4fa3; box-shadow: 0 2px 8px rgba(15,23,42,0.15); }
             .aseo-pv-scroll {
                 flex: 1;
                 overflow: auto;
@@ -3338,7 +3399,7 @@ Views.EquiposTrabajo = {
                 min-height: 620px;
                 margin: 0 auto;
                 background: #ffffff;
-                color: #0f172a;
+                color: #000000;
                 padding: 26px 30px;
                 border-radius: 8px;
                 box-shadow: 0 12px 32px rgba(15,23,42,0.18);
@@ -3349,27 +3410,28 @@ Views.EquiposTrabajo = {
             }
             .aseo-pv-header {
                 text-align: center;
-                border-bottom: 2.5px solid #0f172a;
+                border-bottom: 2px solid #000000;
                 padding-bottom: 10px;
                 margin-bottom: 14px;
                 text-transform: uppercase;
             }
-            .aseo-pv-centro { font-size: 18px; font-weight: 900; margin: 0; letter-spacing: 0.03em; color: #0f172a; line-height: 1.25; }
-            .aseo-pv-title { font-size: 15px; font-weight: 800; margin: 4px 0 0 0; letter-spacing: 0.04em; color: #1e293b; }
-            .aseo-pv-grado { font-size: 14px; font-weight: 800; margin: 4px 0 0 0; letter-spacing: 0.05em; color: #0b4fa3; }
+            .aseo-pv-centro { font-size: 17px; font-weight: 900; margin: 0; letter-spacing: 0.03em; color: #000000; line-height: 1.25; }
+            .aseo-pv-title { font-size: 14.5px; font-weight: 800; margin: 4px 0 0 0; letter-spacing: 0.04em; color: #000000; }
+            .aseo-pv-grado { font-size: 13.5px; font-weight: 800; margin: 4px 0 0 0; letter-spacing: 0.05em; color: #000000; }
             .aseo-pv-table-wrap { width: 100%; overflow-x: auto; }
-            .aseo-pv-table { width: 100%; min-width: 680px; border-collapse: collapse; table-layout: fixed; }
-            .aseo-pv-table th { border: 1.5px solid #334155; padding: 7px 6px; font-size: 12px; font-weight: 900; text-transform: uppercase; background: #f1f5f9; text-align: center; }
-            .aseo-pv-table td { border: 1.5px solid #cbd5e1; vertical-align: top; padding: 7px 6px; font-size: 10.5px; color: #0f172a; }
-            .aseo-pv-coord { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 4px 6px; border-radius: 6px; font-size: 10px; font-weight: 900; margin-bottom: 6px; text-align: center; }
-            .aseo-pv-student { padding: 3.5px 0; border-bottom: 1px dashed #e2e8f0; line-height: 1.25; }
+            .aseo-pv-table { width: 100%; min-width: 680px; border-collapse: collapse; table-layout: fixed; border: 1.5px solid #000000; }
+            .aseo-pv-table th { border: 1px solid #000000; padding: 7px 6px; font-size: 12px; font-weight: 900; text-transform: uppercase; background: #f3f4f6; color: #000000; text-align: center; }
+            .aseo-pv-table td { border: 1px solid #000000; vertical-align: top; padding: 0; font-size: 10.5px; color: #000000; }
+            .aseo-pv-coord { border-bottom: 1px solid #000000; background: #f8fafc; color: #000000; padding: 6px; font-size: 10px; font-weight: 800; text-align: center; }
+            .aseo-pv-student { padding: 5px 7px; border-bottom: 1px solid #000000; line-height: 1.25; }
             .aseo-pv-student:last-child { border-bottom: none; }
-            .aseo-pv-task { font-size: 9px; color: #64748b; font-weight: 600; display: block; }
-            .aseo-pv-note { margin-top: 10px; font-size: 9.5px; color: #64748b; font-style: italic; text-align: center; }
-            .aseo-pv-signs { margin-top: 30px; display: flex; justify-content: space-around; align-items: flex-start; text-align: center; gap: 24px; flex-wrap: wrap; }
+            .aseo-pv-name { font-weight: 700; color: #000000; }
+            .aseo-pv-task { font-size: 9.5px; color: #333333; font-weight: 500; display: block; margin-top: 1px; }
+            .aseo-pv-note { margin-top: 10px; font-size: 9.5px; color: #333333; font-style: italic; text-align: center; }
+            .aseo-pv-signs { margin-top: 32px; display: flex; justify-content: space-around; align-items: flex-start; text-align: center; gap: 24px; flex-wrap: wrap; }
             .aseo-pv-sign-block { width: 240px; }
-            .aseo-pv-sign-line { border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 900; text-transform: uppercase; color: #0f172a; }
-            .aseo-pv-sign-role { font-size: 9.5px; font-weight: 700; color: #475569; text-transform: uppercase; margin-top: 2px; letter-spacing: 0.03em; }
+            .aseo-pv-sign-line { border-top: 1.5px solid #000000; padding-top: 5px; font-size: 11px; font-weight: 900; text-transform: uppercase; color: #000000; }
+            .aseo-pv-sign-role { font-size: 9.5px; font-weight: 700; color: #333333; text-transform: uppercase; margin-top: 2px; letter-spacing: 0.03em; }
             @media print {
                 @page { size: letter landscape; margin: 10mm; }
                 body.a360-aseo-printing > *:not(#aseo-print-preview-overlay) { display: none !important; }
@@ -3392,7 +3454,7 @@ Views.EquiposTrabajo = {
                 <div style="font-size:12.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                     Vista Previa · ${esc(headerGrado)}
                 </div>
-                <button type="button" class="aseo-pv-btn aseo-pv-btn-print" onclick="window.print()">
+                <button type="button" id="aseo-pv-print-btn" class="aseo-pv-btn aseo-pv-btn-print" onclick="Views.EquiposTrabajo.ejecutarImpresionAseo()">
                     Imprimir / PDF
                 </button>
             </div>
@@ -3409,11 +3471,11 @@ Views.EquiposTrabajo = {
                             <table class="aseo-pv-table">
                                 <thead>
                                     <tr>
-                                        <th style="color:#0284c7;">LUNES</th>
-                                        <th style="color:#059669;">MARTES</th>
-                                        <th style="color:#d97706;">MIÉRCOLES</th>
-                                        <th style="color:#7c3aed;">JUEVES</th>
-                                        <th style="color:#db2777;">VIERNES</th>
+                                        <th>LUNES</th>
+                                        <th>MARTES</th>
+                                        <th>MIÉRCOLES</th>
+                                        <th>JUEVES</th>
+                                        <th>VIERNES</th>
                                     </tr>
                                 </thead>
                                 <tbody>

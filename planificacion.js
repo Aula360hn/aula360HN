@@ -5898,11 +5898,12 @@
             if (!this.activeEvalDoc) return;
             const isOficio = this.evalPaperSize === 'oficio';
             const pageSize = isOficio ? 'legal portrait' : 'letter portrait';
-            const w = window.open('', '_blank');
-            if (!w) return;
-            w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${this._esc(this.activeEvalDoc.titulo)}</title><style>@page { size: ${pageSize}; margin: 12mm; } body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 10px; line-height: 1.45; } table { width: 100%; border-collapse: collapse; } tr { page-break-inside: avoid; }</style></head><body>${this.activeEvalDoc.html || `<div style="white-space:pre-line;">${this._esc(this.activeEvalDoc.contenido)}</div>`}</body></html>`);
-            w.document.close();
-            setTimeout(() => w.print(), 250);
+            const docHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${this._esc(this.activeEvalDoc.titulo)}</title><style>@page { size: ${pageSize}; margin: 12mm; } body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 14px; line-height: 1.45; } table { width: 100%; border-collapse: collapse; } tr { page-break-inside: avoid; }</style></head><body>${this.activeEvalDoc.html || `<div style="white-space:pre-line;">${this._esc(this.activeEvalDoc.contenido)}</div>`}</body></html>`;
+            this._openInAppPdfPreview(this.activeEvalDoc.titulo || 'Evaluación HN', docHtml, {
+                filename: ('Evaluacion_' + (this.activeEvalDoc.titulo || 'HN')).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) + '.pdf',
+                orientation: 'portrait',
+                format: isOficio ? 'legal' : 'letter'
+            });
         },
 
         sendToPizarra: function () {
@@ -6031,12 +6032,115 @@
             }
         },
 
+        closePdfPreviewModal: function () {
+            const ov = document.getElementById('pl-pdf-preview-modal');
+            if (ov) ov.remove();
+            document.body.style.overflow = '';
+            if (this._plPdfPopHandler) {
+                window.removeEventListener('popstate', this._plPdfPopHandler);
+                this._plPdfPopHandler = null;
+            }
+        },
+
+        _triggerInAppPdfPrint: async function () {
+            const meta = this._plPdfMeta || { filename: 'Plan_Aula360.pdf', orientation: 'landscape', format: 'letter' };
+            const isNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+            if (isNative) {
+                const btn = document.getElementById('pl-pdf-print-btn');
+                const prevHtml = btn ? btn.innerHTML : '';
+                if (btn) { btn.disabled = true; btn.innerHTML = '<span>Generando PDF...</span>'; }
+                try {
+                    if (window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
+                        await window.Aula360Libs.ensure('html2pdf');
+                    }
+                    const iframe = document.getElementById('pl-print-frame');
+                    const srcBody = iframe && iframe.contentDocument && iframe.contentDocument.body;
+                    if (typeof window.html2pdf === 'function' && srcBody) {
+                        const opt = {
+                            margin: [8, 8, 8, 8],
+                            filename: meta.filename,
+                            image: { type: 'jpeg', quality: 0.94 },
+                            html2canvas: { scale: 1.6, useCORS: true, backgroundColor: '#ffffff' },
+                            jsPDF: { unit: 'mm', format: meta.format || 'letter', orientation: meta.orientation || 'landscape' }
+                        };
+                        const dataUri = await window.html2pdf().set(opt).from(srcBody).outputPdf('datauristring');
+                        const base64 = dataUri.split(',')[1];
+                        const fsPlugin = window.Capacitor?.Plugins?.Filesystem;
+                        const sharePlugin = window.Capacitor?.Plugins?.Share;
+                        if (fsPlugin && sharePlugin && base64) {
+                            const saved = await fsPlugin.writeFile({ path: meta.filename, data: base64, directory: 'CACHE' });
+                            await sharePlugin.share({ title: meta.title || 'Documento Aula 360 HN', text: 'Documento PDF listo para imprimir o compartir', url: saved.uri, dialogTitle: 'Imprimir o compartir PDF' });
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    console.error('[Planificacion PDF]', err);
+                    if (window.UI) UI.toast('No se pudo generar el PDF: ' + (err.message || err), 'error');
+                } finally {
+                    if (btn) { btn.disabled = false; btn.innerHTML = prevHtml; }
+                }
+                return;
+            }
+            const iframe = document.getElementById('pl-print-frame');
+            if (iframe && iframe.contentWindow) {
+                try {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                    return;
+                } catch (_) {}
+            }
+            window.print();
+        },
+
+        _openInAppPdfPreview: function (title, fullHtml, meta) {
+            this.closePdfPreviewModal();
+            this._plPdfMeta = Object.assign({ title }, meta || {});
+            const ov = document.createElement('div');
+            ov.id = 'pl-pdf-preview-modal';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(15,23,42,0.62);backdrop-filter:blur(4px);display:flex;flex-direction:column;padding:10px;box-sizing:border-box;font-family:\'Outfit\',-apple-system,BlinkMacSystemFont,sans-serif;';
+            ov.innerHTML = `
+                <div style="width:100%;max-width:1060px;height:100%;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(15,23,42,0.32);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%);color:#ffffff;flex-shrink:0;flex-wrap:wrap;">
+                        <button type="button" onclick="Views.Planificacion.closePdfPreviewModal()" style="border:1px solid rgba(255,255,255,0.34);background:rgba(255,255,255,0.18);color:#ffffff;border-radius:9px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;">← Volver</button>
+                        <div style="font-size:13px;font-weight:800;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%;">Vista previa PDF · ${this._esc(title || 'Planificación')}</div>
+                        <button type="button" id="pl-pdf-print-btn" onclick="Views.Planificacion._triggerInAppPdfPrint()" style="border:none;background:#ffffff;color:#0b4fa3;border-radius:9px;padding:7px 14px;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(15,23,42,0.15);">
+                            <i data-lucide="printer" style="width:15px;height:15px;"></i><span>Imprimir / PDF</span>
+                        </button>
+                    </div>
+                    <div style="flex:1;min-height:0;background:#e2e8f0;padding:10px;box-sizing:border-box;">
+                        <iframe id="pl-print-frame" style="width:100%;height:100%;border:none;border-radius:10px;background:#ffffff;box-shadow:0 4px 16px rgba(15,23,42,0.12);"></iframe>
+                    </div>
+                </div>
+            `;
+            ov.onclick = (e) => { if (e.target === ov) Views.Planificacion.closePdfPreviewModal(); };
+            document.body.appendChild(ov);
+            document.body.style.overflow = 'hidden';
+            if (window.lucide) lucide.createIcons();
+
+            const iframe = document.getElementById('pl-print-frame');
+            const doc = iframe && iframe.contentWindow && iframe.contentWindow.document;
+            if (doc) {
+                doc.open();
+                doc.write(fullHtml);
+                doc.close();
+            }
+
+            try {
+                history.pushState({ plPdfPreview: true }, '');
+                this._plPdfPopHandler = () => { this.closePdfPreviewModal(); };
+                window.addEventListener('popstate', this._plPdfPopHandler, { once: true });
+            } catch (_) {}
+        },
+
         exportPrint: function () {
-            const w = window.open('', '_blank');
-            if (!w) return;
-            w.document.write(this._buildExportHTML(false));
-            w.document.close();
-            setTimeout(() => w.print(), 300);
+            if (!this.activePlan) return;
+            const isOficio = (this.paperSize || 'carta') === 'oficio';
+            const asig = (this.activePlan.meta && this.activePlan.meta.asignatura) || 'Planificacion';
+            this._openInAppPdfPreview(asig, this._buildExportHTML(false), {
+                filename: ('Plan_' + asig).replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf',
+                orientation: 'landscape',
+                format: isOficio ? 'legal' : 'letter'
+            });
         },
 
         exportWord: function () {
