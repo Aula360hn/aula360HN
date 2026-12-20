@@ -1378,41 +1378,39 @@
             const planTitle = lic.isPro ? 'Plan Pro Activo' : (lic.isTrialActive ? 'Prueba Activa' : 'Plan Gratuito');
 
             const html = `
-                <div style="display:flex;flex-direction:column;gap:14px;font-family:var(--a360-font-sans,system-ui,sans-serif);">
+                <div style="display:flex;flex-direction:column;gap:14px;font-family:var(--a360-font-sans,system-ui,sans-serif);width:100%;box-sizing:border-box;">
                     <!-- Tarjeta principal de suscripción -->
-                    <div style="padding:18px;border-radius:18px;background:linear-gradient(135deg,#0b4fa3 0%,#007c9e 100%);color:#ffffff;box-shadow:0 10px 26px rgba(11,79,163,0.22);">
-                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;">
-                            <div style="min-width:0;">
-                                <div style="font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.75);">Mi Suscripción</div>
-                                <div style="font-size:19px;font-weight:700;letter-spacing:-0.02em;margin-top:2px;">${this._escapeHtml(planTitle)}</div>
-                            </div>
-                            <span style="padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);font-size:11px;font-weight:600;color:#ffffff;white-space:nowrap;">
+                    <div style="padding:16px;border-radius:18px;background:linear-gradient(135deg,#0b4fa3 0%,#007c9e 100%);color:#ffffff;box-shadow:0 10px 26px rgba(11,79,163,0.22);overflow:hidden;box-sizing:border-box;">
+                        <div style="font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.75);">Mi Suscripción</div>
+                        <div style="font-size:19px;font-weight:700;letter-spacing:-0.02em;margin-top:2px;line-height:1.2;">${this._escapeHtml(planTitle)}</div>
+                        <div style="margin-top:6px;margin-bottom:10px;">
+                            <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);font-size:11px;font-weight:600;color:#ffffff;">
                                 ${this._escapeHtml(lic.label)}
                             </span>
                         </div>
 
-                        <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.95);">${this._escapeHtml(u.name || 'Docente')}</div>
-                        <div style="font-size:12px;color:rgba(255,255,255,0.78);overflow-wrap:anywhere;margin-top:1px;">${this._escapeHtml(u.email || '')}</div>
+                        <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.95);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this._escapeHtml(u.name || 'Docente')}</div>
+                        <div style="font-size:11.5px;color:rgba(255,255,255,0.82);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;">${this._escapeHtml(u.email || '')}</div>
                         ${u.uid ? `
-                        <div style="margin-top:8px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);padding:3px 9px;border-radius:999px;font-size:11px;color:rgba(255,255,255,0.88);">
-                            <span>ID: ${this._escapeHtml(u.uid)}</span>
-                            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${this._escapeHtml(u.uid)}'); UI && UI.toast && UI.toast('ID copiado', 'success');" style="border:none;background:none;color:#fde047;font-weight:700;font-size:11px;cursor:pointer;padding:0;">Copiar</button>
+                        <div style="margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.12);padding:5px 10px;border-radius:10px;font-size:11px;color:rgba(255,255,255,0.88);width:100%;box-sizing:border-box;overflow:hidden;">
+                            <span style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ID: ${this._escapeHtml(u.uid)}</span>
+                            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${this._escapeHtml(u.uid)}'); UI && UI.toast && UI.toast('ID copiado', 'success');" style="border:none;background:none;color:#fde047;font-weight:700;font-size:11px;cursor:pointer;padding:0;flex-shrink:0;">Copiar</button>
                         </div>` : ''}
 
                         <!-- Resumen de límites -->
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
-                            <div style="padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.12);">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+                            <div style="padding:9px 10px;border-radius:12px;background:rgba(255,255,255,0.12);min-width:0;">
                                 <div style="font-size:10.5px;color:rgba(255,255,255,0.75);font-weight:500;">Cursos</div>
-                                <div style="font-size:13px;font-weight:700;margin-top:2px;">${limitCoursesText}</div>
+                                <div style="font-size:13px;font-weight:700;margin-top:2px;white-space:nowrap;">${limitCoursesText}</div>
                             </div>
-                            <div style="padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.12);">
+                            <div style="padding:9px 10px;border-radius:12px;background:rgba(255,255,255,0.12);min-width:0;">
                                 <div style="font-size:10.5px;color:rgba(255,255,255,0.75);font-weight:500;">Centros</div>
-                                <div style="font-size:13px;font-weight:700;margin-top:2px;">${limitCentersText}</div>
+                                <div style="font-size:13px;font-weight:700;margin-top:2px;white-space:nowrap;">${limitCentersText}</div>
                             </div>
                         </div>
-                        <div style="margin-top:8px;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-                            <span style="color:rgba(255,255,255,0.78);">Reportes SACE</span>
-                            <span style="font-weight:700;">${exportText}</span>
+                        <div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+                            <span style="color:rgba(255,255,255,0.78);white-space:nowrap;">Reportes SACE</span>
+                            <span style="font-weight:700;text-align:right;">${exportText}</span>
                         </div>
 
                         ${!lic.isPro ? `
@@ -1498,12 +1496,12 @@
             const html = `
                 <div style="display:flex;flex-direction:column;gap:16px;font-family:var(--a360-font-sans,system-ui,sans-serif);">
                     <!-- Encabezado limpio -->
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                        <button type="button" onclick="AuthService.openLicenseModal()" style="width:32px;height:32px;border-radius:50%;border:none;background:#f1f5f9;color:#475569;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;" title="Volver">
-                            <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <button type="button" onclick="AuthService.openLicenseModal()" style="width:30px;height:30px;border-radius:50%;border:none;background:#f1f5f9;color:#475569;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;" title="Volver">
+                            <i data-lucide="arrow-left" style="width:15px;height:15px;"></i>
                         </button>
-                        <div style="font-size:16.5px;font-weight:700;color:#0f172a;letter-spacing:-0.015em;flex:1;text-align:center;">Mejora tu Suscripción</div>
-                        <button type="button" onclick="UI.closeModal()" style="width:32px;height:32px;border-radius:50%;border:none;background:#f1f5f9;color:#64748b;font-size:13px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;" title="Cerrar">✕</button>
+                        <div style="font-size:15.5px;font-weight:700;color:#0f172a;letter-spacing:-0.015em;flex:1;text-align:center;white-space:nowrap;">Mejora tu Suscripción</div>
+                        <button type="button" onclick="UI.closeModal()" style="width:30px;height:30px;border-radius:50%;border:none;background:#f1f5f9;color:#64748b;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;" title="Cerrar">✕</button>
                     </div>
 
                     <!-- Switch Mensual / Anual -->
@@ -1531,18 +1529,19 @@
                             ${plans.filter(p => p.id === 'mensual' || p.id === 'anual').map(p => {
                                 const active = p.id === activePlanId;
                                 return `
-                                <button type="button" onclick="AuthService.openPlansModal('${p.id}')" style="text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid ${active ? '#0b4fa3' : '#e2e8f0'};background:${active ? '#f0f7ff' : '#f8fafc'};cursor:pointer;font-family:inherit;">
-                                    <div style="font-size:11.5px;font-weight:600;color:${active ? '#0b4fa3' : '#64748b'};">${p.name}</div>
-                                    <div style="font-size:16px;font-weight:800;color:${active ? '#0b4fa3' : '#334155'};margin-top:2px;">${p.price} <span style="font-size:11.5px;font-weight:500;">${p.period}</span></div>
+                                <button type="button" onclick="AuthService.openPlansModal('${p.id}')" style="text-align:left;padding:10px 10px;border-radius:12px;border:1.5px solid ${active ? '#0b4fa3' : '#e2e8f0'};background:${active ? '#f0f7ff' : '#f8fafc'};cursor:pointer;font-family:inherit;min-width:0;">
+                                    <div style="font-size:11px;font-weight:600;color:${active ? '#0b4fa3' : '#64748b'};">${p.name}</div>
+                                    <div style="font-size:15px;font-weight:800;color:${active ? '#0b4fa3' : '#334155'};margin-top:2px;white-space:nowrap;">${p.price}<span style="font-size:11px;font-weight:500;">${p.period}</span></div>
                                 </button>`;
                             }).join('')}
                         </div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
                             ${plans.filter(p => p.id === 'trimestral' || p.id === 'vitalicio').map(p => {
                                 const active = p.id === activePlanId;
+                                const shortName = p.id === 'vitalicio' ? 'Vitalicio' : p.name;
                                 return `
-                                <button type="button" onclick="AuthService.openPlansModal('${p.id}')" style="flex:1;padding:6px 10px;border-radius:10px;border:1px solid ${active ? '#0b4fa3' : '#e2e8f0'};background:${active ? '#eff6ff' : '#ffffff'};color:${active ? '#0b4fa3' : '#64748b'};font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;">
-                                    ${p.name}: <strong>${p.price}</strong>
+                                <button type="button" onclick="AuthService.openPlansModal('${p.id}')" style="padding:7px 8px;border-radius:10px;border:1px solid ${active ? '#0b4fa3' : '#e2e8f0'};background:${active ? '#eff6ff' : '#ffffff'};color:${active ? '#0b4fa3' : '#64748b'};font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;text-align:center;">
+                                    ${shortName} · <strong>${p.price}</strong>
                                 </button>`;
                             }).join('')}
                         </div>
@@ -1584,7 +1583,7 @@
             `;
 
             if (global.UI && UI.modal) {
-                UI.modal('', html, '', { dialog: true, maxWidth: '460px', noTopBar: true, bodyPadding: '20px 18px 22px' });
+                UI.modal('', html, '', { dialog: true, maxWidth: '460px', noTopBar: true, bodyPadding: '16px 14px 18px' });
                 if (global.lucide) setTimeout(() => global.lucide.createIcons(), 30);
             }
         },

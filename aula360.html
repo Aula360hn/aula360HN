@@ -318,7 +318,7 @@
     <script src="normativas_sace.js"></script>
     <script src="auto_backup.js"></script>
     <script src="store.js?v=20261220160500"></script>
-    <script src="auth.js?v=20261220164000"></script>
+    <script src="auth.js?v=20261220165000"></script>
     <script src="google_sheets_sync.js?v=2026.08.23.01"></script>
     <script src="ui.js?v=20261220144000"></script>
     <script src="ai.js?v=2026.09.29.01"></script>
@@ -368,7 +368,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261220223912';
+            window.__A360_BUILD_VERSION = 'aula360-20261220224801';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -390,7 +390,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261220223912') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261220224801') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {
