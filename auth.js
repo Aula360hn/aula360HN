@@ -1370,90 +1370,86 @@
             const cursos = (global.Store && global.Store.get) ? (global.Store.get('cursos') || []) : [];
             const centersCount = new Set(cursos.map(c => String(c.centroEducativo || c.centro || '').trim().toUpperCase()).filter(Boolean)).size;
 
-            const badgeBg = lic.isPro ? '#ecfdf5' : (lic.isTrialActive ? '#eff6ff' : '#fef2f2');
-            const badgeBorder = lic.isPro ? '#6ee7b7' : (lic.isTrialActive ? '#bfdbfe' : '#fecaca');
-            const badgeColor = lic.isPro ? '#047857' : (lic.isTrialActive ? '#008ca8' : '#b91c1c');
-            const limitCoursesText = lic.isPro ? `${cursos.length} / Ilimitados` : `${cursos.length} / ${lic.maxCourses}`;
-            const limitCentersText = lic.isPro ? `${centersCount} / Ilimitados` : `${centersCount} / ${lic.maxCenters}`;
-            const exportText = lic.canExportClean ? 'Oficial sin marca de agua' : 'Con marca de prueba';
+            const limitCoursesText = lic.isPro ? `${cursos.length} · Ilimitados` : `${cursos.length} de ${lic.maxCourses}`;
+            const limitCentersText = lic.isPro ? `${centersCount} · Ilimitados` : `${centersCount} de ${lic.maxCenters}`;
+            const exportText = lic.canExportClean ? 'Oficiales sin marca' : 'Con marca de prueba';
+            const waMsg = `Hola, quiero activar el Plan Pro de Aula 360 HN.\nNombre: ${u.name || 'Docente'}\nCorreo: ${u.email || ''}\nID: ${u.uid || ''}`;
+            const waUrl = `https://wa.me/${this.CONFIG.supportWhatsapp}?text=${encodeURIComponent(waMsg)}`;
+            const planTitle = lic.isPro ? 'Plan Pro Activo' : (lic.isTrialActive ? 'Prueba Activa' : 'Plan Gratuito');
 
             const html = `
-                <div style="max-width:440px; margin:0 auto; padding:4px 2px;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-                        <div style="display:flex; align-items:center; gap:10px;">
-                            <div style="width:36px; height:36px; border-radius:10px; background:#047857; color:#ffffff; display:grid; place-items:center;">
-                                <i data-lucide="award" style="width:18px; height:18px;"></i>
+                <div style="display:flex;flex-direction:column;gap:14px;font-family:var(--a360-font-sans,system-ui,sans-serif);">
+                    <!-- Tarjeta principal de suscripción -->
+                    <div style="padding:18px;border-radius:18px;background:linear-gradient(135deg,#0b4fa3 0%,#007c9e 100%);color:#ffffff;box-shadow:0 10px 26px rgba(11,79,163,0.22);">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                            <div style="min-width:0;">
+                                <div style="font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.75);">Mi Suscripción</div>
+                                <div style="font-size:19px;font-weight:700;letter-spacing:-0.02em;margin-top:2px;">${this._escapeHtml(planTitle)}</div>
                             </div>
-                            <div>
-                                <div style="font-size:15px; font-weight:900; color:#0f172a;">Cuenta y Licencia</div>
-                                <div style="font-size:11.5px; font-weight:600; color:#64748b;">Aula 360 HN</div>
-                            </div>
-                        </div>
-                        <button type="button" onclick="UI.closeModal()" style="width:32px; height:32px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-weight:800; cursor:pointer;">✕</button>
-                    </div>
-
-                    <div style="padding:14px; border-radius:14px; background:#f8fafc; border:1px solid #e2e8f0; margin-bottom:12px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                            <div style="font-size:14px; font-weight:800; color:#0f172a;">${this._escapeHtml(u.name || 'Docente')}</div>
-                            <span style="padding:4px 10px; border-radius:999px; background:${badgeBg}; border:1px solid ${badgeBorder}; color:${badgeColor}; font-size:11.5px; font-weight:800;">
+                            <span style="padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);font-size:11px;font-weight:600;color:#ffffff;white-space:nowrap;">
                                 ${this._escapeHtml(lic.label)}
                             </span>
                         </div>
-                        <div style="font-size:12.5px; color:#475569; word-break:break-all;">${this._escapeHtml(u.email || '')}</div>
-                        ${u.uid ? `<div style="margin-top:6px; font-size:11px; color:#64748b; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                            <span>ID: <code style="background:#e2e8f0; padding:1px 5px; border-radius:4px;">${this._escapeHtml(u.uid)}</code></span>
-                            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${this._escapeHtml(u.uid)}'); UI && UI.toast && UI.toast('ID copiado', 'success');" style="border:none; background:none; color:#047857; font-weight:700; font-size:11px; cursor:pointer; padding:0;">Copiar ID</button>
+
+                        <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.95);">${this._escapeHtml(u.name || 'Docente')}</div>
+                        <div style="font-size:12px;color:rgba(255,255,255,0.78);overflow-wrap:anywhere;margin-top:1px;">${this._escapeHtml(u.email || '')}</div>
+                        ${u.uid ? `
+                        <div style="margin-top:8px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);padding:3px 9px;border-radius:999px;font-size:11px;color:rgba(255,255,255,0.88);">
+                            <span>ID: ${this._escapeHtml(u.uid)}</span>
+                            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${this._escapeHtml(u.uid)}'); UI && UI.toast && UI.toast('ID copiado', 'success');" style="border:none;background:none;color:#fde047;font-weight:700;font-size:11px;cursor:pointer;padding:0;">Copiar</button>
                         </div>` : ''}
+
+                        <!-- Resumen de límites -->
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+                            <div style="padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.12);">
+                                <div style="font-size:10.5px;color:rgba(255,255,255,0.75);font-weight:500;">Cursos</div>
+                                <div style="font-size:13px;font-weight:700;margin-top:2px;">${limitCoursesText}</div>
+                            </div>
+                            <div style="padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.12);">
+                                <div style="font-size:10.5px;color:rgba(255,255,255,0.75);font-weight:500;">Centros</div>
+                                <div style="font-size:13px;font-weight:700;margin-top:2px;">${limitCentersText}</div>
+                            </div>
+                        </div>
+                        <div style="margin-top:8px;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                            <span style="color:rgba(255,255,255,0.78);">Reportes SACE</span>
+                            <span style="font-weight:700;">${exportText}</span>
+                        </div>
+
+                        ${!lic.isPro ? `
+                        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="margin-top:14px;width:100%;height:42px;border-radius:12px;background:#fbbf24;color:#0f172a;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-shadow:0 4px 12px rgba(251,191,36,0.28);">
+                            <i data-lucide="crown" style="width:16px;height:16px;"></i>
+                            <span>Activar Plan Pro</span>
+                        </a>` : ''}
                     </div>
 
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-                        <div style="padding:10px 12px; border-radius:12px; background:#ffffff; border:1px solid #e2e8f0;">
-                            <div style="font-size:11px; font-weight:700; color:#64748b;">Cursos</div>
-                            <div style="font-size:14px; font-weight:900; color:#0f172a; margin-top:2px;">${limitCoursesText}</div>
-                        </div>
-                        <div style="padding:10px 12px; border-radius:12px; background:#ffffff; border:1px solid #e2e8f0;">
-                            <div style="font-size:11px; font-weight:700; color:#64748b;">Centros Educativos</div>
-                            <div style="font-size:14px; font-weight:900; color:#0f172a; margin-top:2px;">${limitCentersText}</div>
-                        </div>
-                    </div>
-                    <div style="padding:10px 12px; border-radius:12px; background:#ffffff; border:1px solid #e2e8f0; margin-bottom:12px;">
-                        <div style="font-size:11px; font-weight:700; color:#64748b;">Reportes y Cuadro #1 SACE</div>
-                        <div style="font-size:13px; font-weight:800; color:#0f172a; margin-top:2px;">${exportText}</div>
+                    <!-- Acciones secundarias limpias con chevron -->
+                    <div style="background:#ffffff;border:1px solid #eef2f6;border-radius:16px;overflow:hidden;">
+                        <button type="button" onclick="AuthService.refreshLicenseFromCloud()" style="width:100%;background:#fff;border:none;border-bottom:1px solid #f1f5f9;padding:12px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;font-family:inherit;">
+                            <i data-lucide="refresh-cw" style="width:17px;height:17px;color:#94a3b8;flex-shrink:0;"></i>
+                            <span style="flex:1;font-size:13.5px;font-weight:600;color:#1e293b;">Verificar activación en la nube</span>
+                            <i data-lucide="chevron-right" style="width:16px;height:16px;color:#cbd5e1;flex-shrink:0;"></i>
+                        </button>
+                        <button type="button" onclick="AuthService.openLegalModal('terminos')" style="width:100%;background:#fff;border:none;padding:12px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;font-family:inherit;">
+                            <i data-lucide="scale" style="width:17px;height:17px;color:#94a3b8;flex-shrink:0;"></i>
+                            <span style="flex:1;font-size:13.5px;font-weight:600;color:#1e293b;">Términos, Privacidad e IA</span>
+                            <i data-lucide="chevron-right" style="width:16px;height:16px;color:#cbd5e1;flex-shrink:0;"></i>
+                        </button>
                     </div>
 
-                    ${!lic.isPro ? (() => {
-                        const waMsg = `Hola, quiero activar el Plan Pro de Aula 360 HN.\nNombre: ${u.name || 'Docente'}\nCorreo: ${u.email || ''}\nID: ${u.uid || ''}`;
-                        const waUrl = `https://wa.me/${this.CONFIG.supportWhatsapp}?text=${encodeURIComponent(waMsg)}`;
-                        return `
-                    <div style="padding:12px 14px; border-radius:12px; background:#fffbeb; border:1px solid #fde68a; margin-bottom:14px; font-size:12.5px; color:#78350f; line-height:1.45;">
-                        <strong>¿Quieres activar el Plan Pro?</strong><br>
-                        Habilita cursos ilimitados, múltiples centros y exportación oficial sin marca de prueba escribiendo por WhatsApp o a <strong>${this.CONFIG.supportEmail}</strong>.
-                    </div>
-                    <div style="display:flex; flex-direction:column; gap:8px;">
-                        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="width:100%; height:44px; border-radius:12px; border:none; background:#16a34a; color:#ffffff; font-size:13.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; box-sizing:border-box;">
-                            <i data-lucide="message-circle" style="width:17px; height:17px;"></i>
-                            <span>Solicitar Plan Pro por WhatsApp</span>
-                        </a>`;
-                    })() : '<div style="display:flex; flex-direction:column; gap:8px;">'}
-                        <button type="button" onclick="AuthService.refreshLicenseFromCloud()" style="width:100%; height:44px; border-radius:12px; border:none; background:#047857; color:#ffffff; font-size:13.5px; font-weight:800; cursor:pointer;">
-                            Verificar activación en la nube
+                    <!-- Acciones de sesión discretas -->
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:2px;">
+                        <button type="button" onclick="AuthService.logout()" style="background:none;border:none;color:#dc2626;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:6px 12px;">
+                            <i data-lucide="log-out" style="width:15px;height:15px;"></i> Cerrar sesión
                         </button>
-                        <button type="button" onclick="AuthService.openLegalModal('terminos')" style="width:100%; height:42px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:12.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
-                            <i data-lucide="scale" style="width:15px; height:15px; color:#047857;"></i>
-                            <span>Términos, Privacidad, IA y DMCA</span>
-                        </button>
-                        <button type="button" onclick="AuthService.logout()" style="width:100%; height:42px; border-radius:12px; border:1px solid #fecaca; background:#fef2f2; color:#b91c1c; font-size:13px; font-weight:800; cursor:pointer;">
-                            Cerrar sesión
-                        </button>
-                        <button type="button" onclick="AuthService.deleteAccount()" style="width:100%; height:40px; border-radius:12px; border:1px solid #fca5a5; background:#ffffff; color:#991b1b; font-size:12.5px; font-weight:800; cursor:pointer;">
-                            Eliminar mi cuenta permanentemente
+                        <button type="button" onclick="AuthService.deleteAccount()" style="background:none;border:none;color:#94a3b8;font-size:12px;font-weight:500;cursor:pointer;padding:2px 10px;">
+                            Eliminar cuenta
                         </button>
                     </div>
                 </div>
             `;
 
             if (global.UI && UI.modal) {
-                UI.modal('', html, '', { dialog: true });
+                UI.modal('Cuenta y Licencia', html, '', { dialog: true, maxWidth: '430px' });
                 if (global.lucide) setTimeout(() => global.lucide.createIcons(), 30);
             }
         },
