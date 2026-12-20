@@ -1,6 +1,7 @@
 {
   "asignatura": "Español",
-  "grado": "Noveno Grado",
+  "grado": "9º",
+  "grado_label": "Noveno Grado",
   "ciclo": "Tercer Ciclo",
   "libro": "Libro del Estudiante de Español de Noveno Grado",
   "version_esquema": "5.2-Objetivos-Enteros",

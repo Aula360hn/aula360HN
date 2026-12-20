@@ -4029,7 +4029,7 @@
                     if (!evaluacionJson && lecObj.evaluacion) evaluacionJson = lecObj.evaluacion;
                     if (!evaluacionCuadratura && lecObj.evaluacion_cuadratura) evaluacionCuadratura = lecObj.evaluacion_cuadratura;
                     if (!capsulasTeoricas && lecObj.capsulas_teoricas) capsulasTeoricas = lecObj.capsulas_teoricas;
-                    if (!bancoItemesPro && (lecObj.banco_itemes_pro || lecObj.banco_items)) bancoItemesPro = (lecObj.banco_itemes_pro || lecObj.banco_items);
+                    if (!bancoItemesPro && (lecObj.banco_itemes_pro || lecObj.banco_items || lecObj.banco_itemes)) bancoItemesPro = (lecObj.banco_itemes_pro || lecObj.banco_items || lecObj.banco_itemes);
                     if (!ejeTransversalDcnb && lecObj.eje_transversal_dcnb) ejeTransversalDcnb = lecObj.eje_transversal_dcnb;
                     if (!codigoDcnb && lecObj.codigo_dcnb) codigoDcnb = lecObj.codigo_dcnb;
                     if (!expectativas.length && Array.isArray(lecObj.expectativas_logro)) expectativas = lecObj.expectativas_logro;

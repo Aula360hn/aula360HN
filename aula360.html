@@ -47,12 +47,6 @@
     <!-- Fonts: Outfit (Local Offline Bundle) -->
     <link rel="stylesheet" href="assets/fonts/outfit.css">
     <link rel="stylesheet" href="style.css?v=20261220043000">
-    <!-- Critical Splash CSS so the branded splash paints immediately before heavy scripts/CSS finish -->
-    <style>
-        #gdhn-splash{position:fixed;inset:0;z-index:999999;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
-        .splash-sub{font-size:13px;font-weight:700;color:#475569;text-align:center;}
-        .splash-pct{font-size:12px;font-weight:800;color:#0b4fa3;font-variant-numeric:tabular-nums;}
-    </style>
 
 <!-- Google Identity Services (OAuth 2.0) -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -374,7 +368,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261220060000';
+            window.__A360_BUILD_VERSION = 'aula360-20261220075024';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -396,7 +390,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261219212931') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261220075024') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {

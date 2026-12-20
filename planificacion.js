@@ -1662,7 +1662,7 @@
 
             d.sesionesData = selectedSesiones;
             d.capsulasTeoricas = (lecItem.catLec && lecItem.catLec.capsulas_teoricas) || (opt.jornRow && opt.jornRow.capsulasTeoricas) || null;
-            d.bancoItemesPro = (lecItem.catLec && (lecItem.catLec.banco_itemes_pro || lecItem.catLec.banco_itemes)) || (opt.jornRow && opt.jornRow.bancoItemesPro) || null;
+            d.bancoItemesPro = (lecItem.catLec && (lecItem.catLec.banco_itemes_pro || lecItem.catLec.banco_items || lecItem.catLec.banco_itemes)) || (opt.jornRow && opt.jornRow.bancoItemesPro) || null;
             d.ejeTransversalDcnb = (lecItem.catLec && lecItem.catLec.eje_transversal_dcnb) || (opt.jornRow && opt.jornRow.ejeTransversalDcnb) || null;
             d.eje = (d.ejeTransversalDcnb && d.ejeTransversalDcnb.eje) || this._inferEjeTransversal(d.tema, d.estandar, d.bloque, d.asignatura);
 
@@ -4620,8 +4620,8 @@
                                 </div>
                             </div>
                             <div class="ev-field">
-                                <label class="ev-lbl">Valor del instrumento (%)</label>
-                                <input type="number" step="1" min="1" max="50" class="ev-inp" style="text-align:center;" value="${Math.max(1, Math.round(Number(tab === 'examen' ? o.examValor : o.pruebaValor) || (tab === 'examen' ? 20 : 5)))}" onchange="Views.Planificacion.evalOpts['${tab === 'examen' ? 'examValor' : 'pruebaValor'}']=Math.max(1,Math.min(50,Math.round(+this.value||1))); Views.Planificacion.renderEvalHub();">
+                                <label class="ev-lbl">Valor del instrumento (${tab === 'examen' ? 'pts, máx. 20' : '%'})</label>
+                                <input type="number" step="1" min="1" max="${tab === 'examen' ? 20 : 50}" class="ev-inp" style="text-align:center;" value="${tab === 'examen' ? Math.max(1, Math.min(20, Math.round(Number(o.examValor) || 20))) : Math.max(1, Math.round(Number(o.pruebaValor) || 5))}" onchange="Views.Planificacion.evalOpts['${tab === 'examen' ? 'examValor' : 'pruebaValor'}']=Math.max(1,Math.min(${tab === 'examen' ? 20 : 50},Math.round(+this.value||1))); Views.Planificacion.renderEvalHub();">
                             </div>
                         ` : ''}
 
@@ -4750,7 +4750,10 @@
         },
 
         _buildEvalDocShellHtml: function (titulo, subtitulo, bodyHtml, m, valorTxt) {
-            const centroOficial = this._formatCentroOficial(m.centro || '');
+            const rawCentro = String(this._formatCentroOficial(m.centro || '') || '').trim();
+            const centroOficial = rawCentro && !/centro\s+de\s+educaci[oó]n\s+b[aá]sica|\bc\.?\s*e\.?\s*b\.?\b/i.test(rawCentro)
+                ? `CENTRO DE EDUCACIÓN BÁSICA ${rawCentro.toUpperCase()}`
+                : (rawCentro || 'CENTRO DE EDUCACIÓN BÁSICA');
             const gradoLargo = this._formatGradoLargo(m.grado || '');
             const leccionTxt = m.leccionNum
                 ? `Lección ${m.leccionNum}${m.leccionTitulo ? ' – ' + m.leccionTitulo : ''}`
@@ -4776,7 +4779,7 @@
                                 <td style="border:1px solid #64748b;padding:5px 7px;" colspan="2"><strong>Lección / Tema:</strong> ${this._esc(leccionTxt || '—')}</td>
                             </tr>
                             <tr>
-                                <td style="border:1px solid #64748b;padding:5px 7px;"><strong>Estudiante:</strong> ________________________________________</td>
+                                <td style="border:1px solid #64748b;padding:5px 7px;"><strong>Nombre del Alumno:</strong> ________________________________________</td>
                                 <td style="border:1px solid #64748b;padding:5px 7px;"><strong>Fecha:</strong> ___________________ &nbsp; <strong>Nota:</strong> ______</td>
                             </tr>
                         </tbody>
@@ -4898,7 +4901,7 @@
             const activeCat = this._getCatalogFor ? this._getCatalogFor(m.asignatura, m.grado) : null;
             const isEngLang = (this.evalOpts && this.evalOpts.lang === 'en') || /ingl[eé]s|english/.test(String(m.asignatura || '').toLowerCase());
             const preferEn = Boolean(this.evalOpts && this.evalOpts.lang === 'en');
-            const rawBanco = m.bancoItemesPro || (catLec && (catLec.banco_itemes_pro || catLec.banco_items)) || {};
+            const rawBanco = m.bancoItemesPro || (catLec && (catLec.banco_itemes_pro || catLec.banco_items || catLec.banco_itemes)) || {};
             const ingSec = (m.bancoExamenParcial && m.bancoExamenParcial.secciones_evaluacion)
                 || (activeCat && activeCat.banco_examen_parcial && activeCat.banco_examen_parcial.secciones_evaluacion)
                 || null;
@@ -5762,16 +5765,38 @@
                     '\n\n' + useVf.map((q, i) => `${i + 1}. (  ) ${q.enunciado}`).join('\n') +
                     (o.includeClave ? `\n\nCLAVE: ${claveLines.join(' · ')}` : '');
             } else if (tipo === 'examen') {
-                const totalPct = Math.max(1, Math.round(Number(o.examValor) || 20));
-                titulo = `EXAMEN ${String(o.examTipo || 'ESCRITO').toUpperCase()}`;
-                subtitulo = `${m.parcial || 'Parcial'} · ${temaLimpio}`;
-                valorTxt = `${totalPct}%`;
+                const totalPct = Math.max(1, Math.min(20, Math.round(Number(o.examValor) || 20)));
+                const lecNum = Number(m.leccionNum) || 0;
+                const examOrdinal = lecNum >= 5 ? 'II' : 'I';
+                const rangoLec = lecNum >= 5 ? 'Lecciones 5–8 / 6–9' : 'Lecciones 1–4 / 1–5';
+                const asigUpper = String(m.asignatura || 'ASIGNATURA').toUpperCase();
+                const parcialRaw = String(m.parcial || 'I PARCIAL').toUpperCase();
+                const parcialLabel = /PRIMER|^I\b|1/i.test(parcialRaw) ? 'PRIMER PARCIAL'
+                    : /SEGUND|^II\b|2/i.test(parcialRaw) ? 'SEGUNDO PARCIAL'
+                    : /TERCER|^III\b|3/i.test(parcialRaw) ? 'TERCER PARCIAL'
+                    : /CUART|^IV\b|4/i.test(parcialRaw) ? 'CUARTO PARCIAL'
+                    : parcialRaw;
+                const examTipoLabel = String(o.examTipo || 'Escrito');
+                titulo = `EXAMEN ${examOrdinal} DE ${asigUpper} — ${parcialLabel}`;
+                subtitulo = `Tipo de examen: ${examTipoLabel} · Cobertura: ${rangoLec} · ${temaLimpio}`;
+                valorTxt = `${totalPct} pts`;
                 const claveLines = [];
                 // 5 tipos oficiales + Aplicación Práctica (cuando existe en el banco), enteros sin decimales
                 const hasAp = pool.ap && pool.ap.length > 0;
                 const secPts = this._distributeIntPoints(totalPct, hasAp ? 6 : 5);
-                const blocks = [alignHtml];
-                const txtBlocks = [];
+                const instruccionesHtml = `<div style="margin:6px 0 8px;padding:6px 9px;background:#f8fafc;border-left:3px solid #0b4fa3;font-size:10.5px;"><strong>INSTRUCCIONES GENERALES:</strong> Lea cuidadosamente cada sección antes de responder. Trabaje de forma clara, ordenada y con letra legible. Valor total: <strong>${totalPct} puntos</strong> (máximo oficial: 20 pts).</div>`;
+                const countsCheck = [
+                    { label: 'Verdadero o Falso', n: Math.min(5, (pool.vf || []).length) },
+                    { label: 'Selección Única', n: Math.min(5, (pool.om || []).length) },
+                    { label: 'Completación', n: Math.min(5, (pool.comp || []).length) },
+                    { label: 'Enumeración', n: Math.min(5, (pool.enumItems || []).length) },
+                    { label: 'Términos Pareados', n: (pool.parColA || []).length }
+                ].filter(s => s.n < 5);
+                const faltantesHtml = countsCheck.length
+                    ? `<div style="margin:0 0 8px;padding:5px 8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:10px;"><strong>Aviso docente:</strong> secciones con menos de 5 reactivos en este banco: ${countsCheck.map(s => `${s.label} (${s.n}/5)`).join(', ')}.</div>`
+                    : '';
+                const blocks = [alignHtml, instruccionesHtml, faltantesHtml];
+                const txtBlocks = [`INSTRUCCIONES GENERALES: Lea cuidadosamente cada sección antes de responder. Valor total: ${totalPct} puntos.`];
 
                 // I. Verdadero o Falso (5 ítems)
                 blocks.push(`<div style="font-weight:800;color:#0b4fa3;margin:8px 0 4px;">I. TIPO VERDADERO O FALSO (Valor: ${secPts[0]}%) — Escriba V si es verdadero o F si es falso dentro del paréntesis.</div>` +
