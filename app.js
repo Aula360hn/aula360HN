@@ -12956,12 +12956,12 @@ ${st.observaciones}`;
 
             const guias = Array.from(document.querySelectorAll('#guias-rows .guia-row')).map(row => ({
                 id: row.dataset.id,
-                cursoId: row.querySelector('.guia-curso')?.value || '',
+                cursoId: '',
                 grado: (row.querySelector('.guia-grado')?.value || '').trim(),
                 seccion: (row.querySelector('.guia-seccion')?.value || '').trim(),
                 jornada: row.querySelector('.guia-jornada')?.value || '',
                 centro: (row.querySelector('.guia-centro')?.value || '').trim()
-            })).filter(g => g.grado || g.cursoId);
+            })).filter(g => g.grado);
 
             const incompletas = guias.filter(g => !g.grado);
             if (incompletas.length) {
@@ -12987,34 +12987,106 @@ ${st.observaciones}`;
             if (window.UI && UI.updateTeacherProfile) UI.updateTeacherProfile();
             UI.toast(`✅ Perfil guardado · ${guias.length} grado(s) guía registrados`, 'success');
         },
+        _getUniqueGuiaGrados(centroFilter = '') {
+            const norm = s => String(s || '').trim().toLowerCase();
+            const map = new Map();
+            (Store.data.cursos || []).forEach(c => {
+                const grado = String(c.grado || '').trim();
+                if (!grado) return;
+                const centro = String(c.centroEducativo || '').trim();
+                if (centroFilter && norm(centro) !== norm(centroFilter)) return;
+                const seccion = String(c.seccion || '').trim();
+                const jornada = String(c.jornadaP || (c.jornadaInicio >= '12:00' ? 'vespertina' : 'matutina')).trim().toLowerCase();
+                const key = [norm(centro), norm(grado), norm(seccion), jornada].join('|');
+                if (!map.has(key)) {
+                    map.set(key, { key, grado, seccion, jornada, centro, count: 1 });
+                } else {
+                    map.get(key).count += 1;
+                }
+            });
+            return Array.from(map.values()).sort((a, b) =>
+                (a.centro || '').localeCompare(b.centro || '') ||
+                (a.grado || '').localeCompare(b.grado || '', 'es', { numeric: true }) ||
+                (a.seccion || '').localeCompare(b.seccion || '', 'es', { numeric: true })
+            );
+        },
+        _renderGuiaGradoOptions(g = {}, centroFilter = '') {
+            const norm = s => String(s || '').trim().toLowerCase();
+            const curKey = g.grado
+                ? [norm(g.centro), norm(g.grado), norm(g.seccion), norm(g.jornada || 'matutina')].join('|')
+                : '';
+            const items = this._getUniqueGuiaGrados(centroFilter);
+            const byCentro = new Map();
+            items.forEach(item => {
+                const cLabel = item.centro || 'Sin centro asignado';
+                if (!byCentro.has(cLabel)) byCentro.set(cLabel, []);
+                byCentro.get(cLabel).push(item);
+            });
+            const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+            let html = '<option value="">-- Seleccionar grado o ingresar manualmente --</option>';
+            byCentro.forEach((list, cLabel) => {
+                const opts = list.map(it => {
+                    const jLabel = it.jornada ? (it.jornada.charAt(0).toUpperCase() + it.jornada.slice(1)) : '';
+                    const secLabel = it.seccion ? ` · Secc. ${it.seccion}` : '';
+                    const cntLabel = it.count > 1 ? ` (${it.count} clases)` : '';
+                    const val = encodeURIComponent(JSON.stringify({ grado: it.grado, seccion: it.seccion, jornada: it.jornada, centro: it.centro }));
+                    return `<option value="${val}" ${curKey === it.key ? 'selected' : ''}>${esc(it.grado)}${esc(secLabel)}${jLabel ? ' · ' + esc(jLabel) : ''}${cntLabel}</option>`;
+                }).join('');
+                html += `<optgroup label="🏫 ${esc(cLabel)}">${opts}</optgroup>`;
+            });
+            return html;
+        },
         _guiaRowHtml(g = {}) {
             const id = g.id || ('guia_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
-            const j = g.jornada || 'matutina';
+            const j = (g.jornada || 'matutina').toLowerCase();
             const inp = 'width:100%; height:38px; padding:0 10px; border:1.5px solid #bbf7d0; border-radius:9px; font-size:13px; font-weight:700; color:#0f172a; background:#fff; box-sizing:border-box;';
             const lbl = 'font-size:10px; font-weight:800; color:#065f46; text-transform:uppercase; letter-spacing:0.05em; display:block; margin-bottom:4px;';
+            const centrosUnicos = [...new Set((Store.data.cursos || []).map(c => String(c.centroEducativo || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+            const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+            const initialCentroFilter = (g.centro && centrosUnicos.includes(g.centro)) ? g.centro : '';
             return `
                 <div class="guia-row" data-id="${id}" style="background:#fff; border:1px solid #bbf7d0; border-radius:12px; padding:12px; display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; align-items:end; position:relative;">
+                    ${centrosUnicos.length > 0 ? `
+                    <div style="grid-column: 1 / -1;">
+                        <label style="${lbl}">Filtrar por Centro Educativo</label>
+                        <select class="guia-centro-filter" onchange="Views.Config.onGuiaCentroFilterChange(this)" style="${inp} background:#f0fdf4;">
+                            <option value="">🏫 Todos los centros (${centrosUnicos.length})</option>
+                            ${centrosUnicos.map(c => `<option value="${esc(c)}" ${initialCentroFilter === c ? 'selected' : ''}>🏫 ${esc(c)}</option>`).join('')}
+                        </select>
+                    </div>` : ''}
                     <div style="grid-column: 1 / -1; display:flex; gap:8px; align-items:end;">
                         <div style="flex:1; min-width:0;">
-                            <label style="${lbl}">Vincular con curso registrado (opcional)</label>
+                            <label style="${lbl}">Vincular por Grado registrado (opcional)</label>
                             <select class="guia-curso" onchange="Views.Config.onCursoGuiaSelect(this)" style="${inp}">
-                                <option value="">-- Sin vincular / ingresar manualmente --</option>
-                                ${(Store.data.cursos || []).map(c => `<option value="${c.id}" ${g.cursoId === c.id ? 'selected' : ''}>${c.grado || ''} ${c.seccion ? 'Secc. ' + c.seccion : ''} · ${c.asignatura || ''} · ${c.jornadaP || ''} ${c.centroEducativo ? '· ' + c.centroEducativo : ''}</option>`).join('')}
+                                ${this._renderGuiaGradoOptions(g, initialCentroFilter)}
                             </select>
                         </div>
                         <button type="button" onclick="Views.Config.removeGuiaRow(this)" title="Quitar" style="width:38px; height:38px; flex-shrink:0; border-radius:9px; border:1.5px solid #fecaca; background:#fef2f2; color:#dc2626; display:grid; place-items:center; cursor:pointer;">
                             <i data-lucide="trash-2" style="width:15px; height:15px;"></i>
                         </button>
                     </div>
-                    <div><label style="${lbl}">Grado *</label><input class="guia-grado" type="text" value="${g.grado || ''}" placeholder="Ej: 7mo" style="${inp}"></div>
-                    <div><label style="${lbl}">Sección</label><input class="guia-seccion" type="text" value="${g.seccion || ''}" placeholder="Ej: 1, A" style="${inp}"></div>
+                    <div><label style="${lbl}">Grado *</label><input class="guia-grado" type="text" value="${esc(g.grado || '')}" placeholder="Ej: 7mo" style="${inp}"></div>
+                    <div><label style="${lbl}">Sección</label><input class="guia-seccion" type="text" value="${esc(g.seccion || '')}" placeholder="Ej: 1, A" style="${inp}"></div>
                     <div><label style="${lbl}">Jornada</label>
                         <select class="guia-jornada" style="${inp}">
                             ${['matutina','vespertina','nocturna','extendida'].map(v => `<option value="${v}" ${j === v ? 'selected' : ''}>${v.charAt(0).toUpperCase() + v.slice(1)}</option>`).join('')}
                         </select>
                     </div>
-                    <div style="grid-column: span 2; min-width:0;"><label style="${lbl}">Centro Educativo</label><input class="guia-centro" type="text" list="guia-centros-list" value="${g.centro || ''}" placeholder="Nombre del centro" style="${inp}"></div>
+                    <div style="grid-column: span 2; min-width:0;"><label style="${lbl}">Centro Educativo</label><input class="guia-centro" type="text" list="guia-centros-list" value="${esc(g.centro || '')}" placeholder="Nombre del centro" style="${inp}"></div>
                 </div>`;
+        },
+        onGuiaCentroFilterChange(sel) {
+            const row = sel.closest('.guia-row');
+            if (!row) return;
+            const centroFilter = sel.value || '';
+            const gradoSel = row.querySelector('.guia-curso');
+            if (gradoSel) {
+                gradoSel.innerHTML = this._renderGuiaGradoOptions({}, centroFilter);
+            }
+            if (centroFilter) {
+                const centroInp = row.querySelector('.guia-centro');
+                if (centroInp && !centroInp.value.trim()) centroInp.value = centroFilter;
+            }
         },
         addGuiaRow() {
             const cont = document.getElementById('guias-rows');
@@ -13033,12 +13105,26 @@ ${st.observaciones}`;
         },
         onCursoGuiaSelect(sel) {
             const row = sel.closest('.guia-row');
-            const curso = (Store.data.cursos || []).find(c => c.id === sel.value);
-            if (!row || !curso) return;
-            row.querySelector('.guia-grado').value = curso.grado || '';
-            row.querySelector('.guia-seccion').value = curso.seccion || '';
-            row.querySelector('.guia-jornada').value = curso.jornadaP || (curso.jornadaInicio >= '12:00' ? 'vespertina' : 'matutina');
-            row.querySelector('.guia-centro').value = curso.centroEducativo || '';
+            if (!row || !sel.value) return;
+            let data = null;
+            try {
+                data = JSON.parse(decodeURIComponent(sel.value));
+            } catch (_) {
+                const curso = (Store.data.cursos || []).find(c => c.id === sel.value);
+                if (curso) {
+                    data = {
+                        grado: curso.grado || '',
+                        seccion: curso.seccion || '',
+                        jornada: curso.jornadaP || (curso.jornadaInicio >= '12:00' ? 'vespertina' : 'matutina'),
+                        centro: curso.centroEducativo || ''
+                    };
+                }
+            }
+            if (!data) return;
+            row.querySelector('.guia-grado').value = data.grado || '';
+            row.querySelector('.guia-seccion').value = data.seccion || '';
+            row.querySelector('.guia-jornada').value = (data.jornada || 'matutina').toLowerCase();
+            row.querySelector('.guia-centro').value = data.centro || '';
         },
         changeSecurityPassword() {
             UI.modal('🔒 Cambiar Contraseña de Seguridad', `
