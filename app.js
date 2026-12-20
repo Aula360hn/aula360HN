@@ -11750,7 +11750,7 @@ ${st.observaciones}`;
 
             if (sectionKey === 'fluidez') {
                 UI.modal('Navegación, Alertas y Módulos', `
-                    <div style="display:flex;flex-direction:column;gap:14px;max-height:68vh;overflow-y:auto;padding-right:2px;">
+                    <div style="display:flex;flex-direction:column;gap:14px;">
                         <div style="display:flex;flex-direction:column;gap:6px;">
                             <span style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.04em;">Modo rápido</span>
                             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#f1f5f9;padding:4px;border-radius:12px;border:1px solid #e2e8f0;">
@@ -11800,9 +11800,9 @@ ${st.observaciones}`;
 
             if (sectionKey === 'dimensiones') {
                 UI.modal('Dimensiones de Evaluación', `
-                    <div style="display:flex;flex-direction:column;gap:14px;max-height:68vh;overflow-y:auto;padding-right:2px;">
+                    <div style="display:flex;flex-direction:column;gap:14px;">
                         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                            <span style="font-size:12.5px;color:#64748b;">Ponderación por parcial según normativa SEDUC.</span>
+                            <span style="font-size:12.5px;color:#475569;font-weight:500;">Ponderación por parcial según Acuerdo N.º 0158-SE-2025.</span>
                             <span style="padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;background:${isValid ? '#ecfdf5' : '#fef2f2'};color:${isValid ? '#059669' : '#dc2626'};border:1px solid ${isValid ? '#a7f3d0' : '#fecaca'};">Total: ${total}%</span>
                         </div>
                         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
@@ -11813,20 +11813,26 @@ ${st.observaciones}`;
                             <button type="button" onclick="Views.Config.applyNivelPreset('media_bch'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'media_bch' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'media_bch' ? '#fff' : '#334155'};border:1px solid ${cfg.nivelEducativo === 'media_bch' ? '#0b4fa3' : '#e2e8f0'};font-weight:600;border-radius:10px;font-size:12px;padding:7px 8px;cursor:pointer;">Media BCH · 50/50</button>
                             <button type="button" onclick="Views.Config.applyNivelPreset('media_btp_especializacion'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'media_btp_especializacion' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'media_btp_especializacion' ? '#fff' : '#334155'};border:1px solid ${cfg.nivelEducativo === 'media_btp_especializacion' ? '#0b4fa3' : '#e2e8f0'};font-weight:600;border-radius:10px;font-size:12px;padding:7px 8px;cursor:pointer;">Media BTP 12° · 80/20</button>
                         </div>
-                        <div style="display:flex;flex-direction:column;border:1px solid #eef2f6;border-radius:14px;overflow:hidden;background:#ffffff;">
+                        <div style="display:flex;flex-direction:column;">
                             ${cfg.dimensions.map((d, idx) => `
-                                <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:${idx === cfg.dimensions.length - 1 ? 'none' : '1px solid #f1f5f9'};">
-                                    <input style="flex:1;min-width:0;background:transparent;border:none;font-weight:600;color:#1e293b;font-size:13.5px;outline:none;" value="${Views.Config._escCfg(d.nombre)}" onchange="Views.Config.update(${idx}, 'nombre', this.value); Views.Config.openSectionModal('dimensiones');">
-                                    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                                        <input type="number" min="0" max="100" title="Peso %" style="width:54px;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 4px;font-size:13px;font-weight:700;color:#0f172a;" value="${d.porcentaje}" onchange="Views.Config.update(${idx}, 'porcentaje', this.value); Views.Config.openSectionModal('dimensiones');">
-                                        <span style="font-size:12px;color:#64748b;font-weight:600;">%</span>
-                                        <input type="number" min="1" max="50" title="Máx. actividades" style="width:46px;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 4px;font-size:12.5px;font-weight:600;color:#475569;" value="${d.max || 5}" onchange="Views.Config.update(${idx}, 'max', this.value); Views.Config.openSectionModal('dimensiones');">
+                                <div style="display:flex;flex-direction:column;gap:8px;padding:12px 2px;border-bottom:${idx === cfg.dimensions.length - 1 ? 'none' : '1px solid #f1f5f9'};">
+                                    <input style="width:100%;background:transparent;border:none;font-weight:700;color:#0f172a;font-size:14px;outline:none;padding:0;" value="${Views.Config._escCfg(d.nombre)}" onchange="Views.Config.update(${idx}, 'nombre', this.value); Views.Config.openSectionModal('dimensiones');">
+                                    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#64748b;font-weight:500;">
+                                            Peso
+                                            <input type="number" min="0" max="100" style="width:58px;text-align:center;background:#f8fafc;border:1px solid #dbe2ea;border-radius:8px;padding:5px 4px;font-size:13.5px;font-weight:700;color:#0f172a;" value="${d.porcentaje}" onchange="Views.Config.update(${idx}, 'porcentaje', this.value); Views.Config.openSectionModal('dimensiones');">
+                                            %
+                                        </label>
+                                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#64748b;font-weight:500;">
+                                            Máx. actividades
+                                            <input type="number" min="1" max="50" style="width:52px;text-align:center;background:#f8fafc;border:1px solid #dbe2ea;border-radius:8px;padding:5px 4px;font-size:13px;font-weight:600;color:#334155;" value="${d.max || 5}" onchange="Views.Config.update(${idx}, 'max', this.value); Views.Config.openSectionModal('dimensiones');">
+                                        </label>
                                     </div>
                                 </div>
                             `).join('')}
                         </div>
                     </div>
-                `, '', { dialog: true, maxWidth: '520px' });
+                `, '', { dialog: true, maxWidth: '500px' });
                 if (window.lucide) lucide.createIcons();
                 return;
             }
@@ -11867,19 +11873,19 @@ ${st.observaciones}`;
             }
 
             if (sectionKey === 'centros') {
-                UI.modal('Centros Educativos', `<div style="max-height:70vh;overflow-y:auto;">${Views.Config.renderCentrosEducativos()}</div>`, '', { dialog: true, maxWidth: '620px' });
+                UI.modal('Centros Educativos', `<div>${Views.Config.renderCentrosEducativos()}</div>`, '', { dialog: true, maxWidth: '620px' });
                 if (window.lucide) lucide.createIcons();
                 return;
             }
 
             if (sectionKey === 'parciales') {
-                UI.modal('Periodos y Parciales', `<div style="max-height:70vh;overflow-y:auto;">${Views.Config.renderParciales()}</div>`, '', { dialog: true, maxWidth: '620px' });
+                UI.modal('Periodos y Parciales', `<div>${Views.Config.renderParciales()}</div>`, '', { dialog: true, maxWidth: '620px' });
                 if (window.lucide) lucide.createIcons();
                 return;
             }
 
             if (sectionKey === 'calendario') {
-                UI.modal('Calendario y Días No Lectivos', `<div style="max-height:70vh;overflow-y:auto;">${Views.Config.renderCalendarioEscolar()}</div>`, '', { dialog: true, maxWidth: '620px' });
+                UI.modal('Calendario y Días No Lectivos', `<div>${Views.Config.renderCalendarioEscolar()}</div>`, '', { dialog: true, maxWidth: '620px' });
                 if (window.lucide) lucide.createIcons();
             }
         },
@@ -12037,7 +12043,7 @@ ${st.observaciones}`;
                         style="background:none;border:none;color:#dc2626;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:6px 14px;">
                         <i data-lucide="log-out" style="width:15px;height:15px;"></i> Cerrar sesión
                     </button>
-                    <div style="font-size:11px;color:#94a3b8;font-weight:500;">Aula 360 HN · Hecho para maestros de Honduras</div>
+                    <div style="font-size:11px;color:#94a3b8;font-weight:500;">Aula 360 HN · Tu aula, tu gestión, todo en 360</div>
                 </div>
             </div>
             `;
@@ -12052,83 +12058,33 @@ ${st.observaciones}`;
         renderCentrosEducativos() {
             const centros = Store.data.centrosEducativos || [];
             return `
-            <div class="card mt-6" style="border-left:4px solid #3b82f6;">
-                <div class="card-h">
-                    <span class="title flex items-center gap-3 text-xl font-bold">
-                        <div class="p-2 rounded-lg bg-blue-50 border border-blue-100">
-                            <i data-lucide="school" class="w-5 h-5 text-blue-600"></i>
-                        </div>
-                        Centros Educativos
-                    </span>
-                    <button class="btn btn-primary btn-sm" onclick="Views.Config.showCentroModal()">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Agregar Centro
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <span style="font-size:12.5px;color:#64748b;">Centros educativos registrados para tus cursos.</span>
+                    <button type="button" onclick="Views.Config.showCentroModal()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                        <i data-lucide="plus" style="width:14px;height:14px;"></i> Agregar centro
                     </button>
                 </div>
-                <div class="card-b">
-                    <p class="text-sm text-muted mb-4">Gestione los centros educativos donde labora para agilizar la creación de nuevos cursos.</p>
-                    <div class="grid grid-2 gap-4">
-                        ${centros.length === 0 ? `
-                            <div style="grid-column: span 2; padding: 40px; text-align: center; background: #f8fafc; border: 2px dashed #e2e8f0; border-radius: 12px;">
-                                <i data-lucide="building-2" style="width: 40px; height: 40px; color: #cbd5e1; margin-bottom: 12px;"></i>
-                                <p style="color: #64748b; font-weight: 600;">No hay centros registrados</p>
-                            </div>
-                        ` : centros.map(c => `
-                            <div class="relative p-5 rounded-2xl border border-border-soft bg-white shadow-sm flex flex-col gap-4 hover:shadow-md hover:border-blue-200 transition-all group" style="position:relative; overflow:hidden;">
-                                <div style="position:absolute; top:0; right:0; width:120px; height:120px; background:rgba(59,130,246,0.03); border-radius:100px; margin-right:-60px; margin-top:-60px;"></div>
-                                
-                                <div style="display:flex; align-items:flex-start; justify-content:space-between; position:relative; z-index:1;">
-                                    <div style="display:flex; gap:16px;">
-                                        <div style="width:48px; height:48px; border-radius:16px; background:linear-gradient(135deg, #3b82f6, #2563eb); display:flex; align-items:center; justify-content:center; color:white; box-shadow:0 4px 12px rgba(59,130,246,0.25);">
-                                            <i data-lucide="school" style="width:24px; height:24px;"></i>
-                                        </div>
-                                        <div>
-                                            <div style="font-weight:900; color:var(--text-main); font-size:15px; line-height:1.2;">${c.nombre}</div>
-                                            <div style="display:flex; align-items:center; gap:6px; margin-top:4px; color:rgba(59,130,246,0.7);">
-                                                <i data-lucide="map-pin" style="width:12px; height:12px;"></i>
-                                                <span style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">${c.municipio || 'Omoa'}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div style="display:flex; gap:6px;">
-                                        <button class="btn-icon-sm" style="width:32px; height:32px; border-radius:10px; background:#f8fafc; border:1px solid #f1f5f9; color:#94a3b8; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="Views.Config.showCentroModal('${c.id}')"><i data-lucide="edit-3" style="width:16px; height:16px;"></i></button>
-                                        <button class="btn-icon-sm" style="width:32px; height:32px; border-radius:10px; background:#f8fafc; border:1px solid #f1f5f9; color:#94a3b8; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="Views.Config.deleteCentro('${c.id}')"><i data-lucide="trash-2" style="width:16px; height:16px;"></i></button>
-                                    </div>
+                ${centros.length === 0 ? `
+                    <div style="padding:28px 16px;text-align:center;color:#94a3b8;font-size:13px;border:1px dashed #e2e8f0;border-radius:14px;">No hay centros registrados</div>
+                ` : `
+                    <div style="display:flex;flex-direction:column;">
+                        ${centros.map((c, idx) => `
+                            <div style="padding:12px 2px;border-bottom:${idx === centros.length - 1 ? 'none' : '1px solid #f1f5f9'};display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                                <div style="min-width:0;flex:1;">
+                                    <div style="font-size:14px;font-weight:700;color:#0f172a;line-height:1.3;">${Views.Config._escCfg(c.nombre)}</div>
+                                    <div style="font-size:12px;color:#64748b;margin-top:3px;">${Views.Config._escCfg([c.municipio, c.jornada].filter(Boolean).join(' · ') || 'Jornada Matutina')}</div>
+                                    ${c.director ? `<div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Director(a): ${Views.Config._escCfg(c.director)}</div>` : ''}
                                 </div>
-
-                                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px; position:relative; z-index:1;">
-                                    <div style="background:rgba(248,250,252,0.8); padding:10px; border-radius:12px; border:1px solid #f1f5f9;">
-                                        <div style="font-size:9px; font-weight:900; color:#94a3b8; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:4px;">Docente</div>
-                                        <div style="font-size:12px; font-weight:700; color:#475569; display:flex; align-items:center; gap:8px;">
-                                            <i data-lucide="user" style="width:14px; height:14px; color:#3b82f6;"></i>
-                                            ${c.docente || 'No asignado'}
-                                        </div>
-                                    </div>
-                                    <div style="background:rgba(248,250,252,0.8); padding:10px; border-radius:12px; border:1px solid #f1f5f9;">
-                                        <div style="font-size:9px; font-weight:900; color:#94a3b8; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:4px;">Director</div>
-                                        <div style="font-size:12px; font-weight:700; color:#475569; display:flex; align-items:center; gap:8px;">
-                                            <i data-lucide="user-check" style="width:14px; height:14px; color:#10b981;"></i>
-                                            ${c.director || 'No asignado'}
-                                        </div>
-                                    </div>
-                                    <div style="background:rgba(248,250,252,0.8); padding:10px; border-radius:12px; border:1px solid #f1f5f9;">
-                                        <div style="font-size:9px; font-weight:900; color:#94a3b8; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:4px;">Jornada</div>
-                                        <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
-                                            <div style="width:8px; height:8px; border-radius:50%; background:#f59e0b;"></div>
-                                            <div style="font-size:12px; font-weight:700; color:#475569; text-transform:capitalize;">${c.jornada || 'Matutina'}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div style="padding-top:12px; border-top:1px solid #f8fafc; display:flex; align-items:center; gap:8px; color:var(--text-muted); position:relative; z-index:1;">
-                                    <i data-lucide="info" style="width:12px; height:12px;"></i>
-                                    <span style="font-size:10px; font-weight:600; font-style:italic; opacity:0.8;">${c.direccion || 'Sin dirección específica'}</span>
+                                <div style="display:flex;gap:6px;flex-shrink:0;">
+                                    <button type="button" onclick="Views.Config.showCentroModal('${c.id}')" title="Editar" style="width:32px;height:32px;border-radius:9px;border:1px solid #eef2f6;background:#f8fafc;color:#475569;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;"><i data-lucide="edit-3" style="width:14px;height:14px;"></i></button>
+                                    <button type="button" onclick="Views.Config.deleteCentro('${c.id}')" title="Eliminar" style="width:32px;height:32px;border-radius:9px;border:1px solid #fee2e2;background:#fff;color:#dc2626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;"><i data-lucide="trash-2" style="width:14px;height:14px;"></i></button>
                                 </div>
                             </div>
                         `).join('')}
                     </div>
-                </div>
-            </div>
-            `;
+                `}
+            </div>`;
         },
         toggleExtraordinaryModule(enabled) {
             const activeCourse = Store.getActiveCourse();
@@ -12910,43 +12866,49 @@ ${st.observaciones}`;
         _guiaRowHtml(g = {}) {
             const id = g.id || ('guia_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
             const j = (g.jornada || 'matutina').toLowerCase();
-            const inp = 'width:100%; max-width:100%; height:38px; padding:0 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; font-weight:600; color:#0f172a; background:#ffffff; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
-            const lbl = 'font-size:10px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.04em; display:block; margin-bottom:4px;';
-            const centrosUnicos = [...new Set((Store.data.cursos || []).map(c => String(c.centroEducativo || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+            const inp = 'width:100%; max-width:100%; height:38px; padding:0 11px; border:1px solid #dbe2ea; border-radius:10px; font-size:13.5px; font-weight:600; color:#1e293b; background:#ffffff; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+            const lbl = 'font-size:11.5px; font-weight:500; color:#64748b; display:block; margin-bottom:4px;';
             const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-            const initialCentroFilter = (g.centro && centrosUnicos.includes(g.centro)) ? g.centro : '';
+            const items = this._getUniqueGuiaGrados('');
+            const norm = s => String(s || '').trim().toLowerCase();
+            const curKey = g.grado
+                ? [norm(g.centro), norm(g.grado), norm(g.seccion), norm(g.jornada || 'matutina')].join('|')
+                : '';
+            const matchesExisting = Boolean(curKey && items.some(it => it.key === curKey));
+            const showManualDefault = !items.length || (Boolean(g.grado) && !matchesExisting);
             return `
-                <div class="guia-row" data-id="${id}" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; width:100%; max-width:100%;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:6px; border-bottom:1px solid #e2e8f0;">
-                        <span style="font-size:11px; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.04em;">Asignación de grado guía</span>
-                        <button type="button" onclick="Views.Config.removeGuiaRow(this)" title="Eliminar grado guía" style="display:inline-flex; align-items:center; gap:4px; background:none; border:none; color:#dc2626; font-size:11.5px; font-weight:700; cursor:pointer; padding:2px 4px;">
-                            <i data-lucide="trash-2" style="width:13px; height:13px;"></i> Quitar
+                <div class="guia-row" data-id="${id}" style="background:#f8fafc; border:1px solid #eef2f6; border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; width:100%; max-width:100%;">
+                    ${items.length > 0 ? `
+                    <div style="display:flex; align-items:center; gap:8px; width:100%; min-width:0;">
+                        <select class="guia-curso" onchange="Views.Config.onCursoGuiaSelect(this)" style="${inp} flex:1; min-width:0;">
+                            ${this._renderGuiaGradoOptions(g, '')}
+                        </select>
+                        <button type="button" onclick="Views.Config.removeGuiaRow(this)" title="Quitar grado" style="width:34px; height:34px; border-radius:9px; border:1px solid #fee2e2; background:#fff; color:#dc2626; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">
+                            <i data-lucide="trash-2" style="width:15px; height:15px;"></i>
                         </button>
                     </div>
-                    ${centrosUnicos.length > 0 ? `
-                    <div style="width:100%; min-width:0;">
-                        <label style="${lbl}">Filtrar por centro educativo</label>
-                        <select class="guia-centro-filter" onchange="Views.Config.onGuiaCentroFilterChange(this)" style="${inp}">
-                            <option value="">Todos los centros (${centrosUnicos.length})</option>
-                            ${centrosUnicos.map(c => `<option value="${esc(c)}" ${initialCentroFilter === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-                        </select>
-                    </div>` : ''}
-                    <div style="width:100%; min-width:0;">
-                        <label style="${lbl}">Vincular grado registrado (opcional)</label>
-                        <select class="guia-curso" onchange="Views.Config.onCursoGuiaSelect(this)" style="${inp}">
-                            ${this._renderGuiaGradoOptions(g, initialCentroFilter)}
-                        </select>
-                    </div>
-                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap:8px; width:100%; min-width:0;">
-                        <div style="min-width:0;"><label style="${lbl}">Grado *</label><input class="guia-grado" type="text" value="${esc(g.grado || '')}" placeholder="Ej: 7mo" style="${inp}"></div>
-                        <div style="min-width:0;"><label style="${lbl}">Sección</label><input class="guia-seccion" type="text" value="${esc(g.seccion || '')}" placeholder="Ej: 1, A" style="${inp}"></div>
-                        <div style="min-width:0;"><label style="${lbl}">Jornada</label>
-                            <select class="guia-jornada" style="${inp}">
-                                ${['matutina','vespertina','nocturna','extendida'].map(v => `<option value="${v}" ${j === v ? 'selected' : ''}>${v.charAt(0).toUpperCase() + v.slice(1)}</option>`).join('')}
-                            </select>
+                    <div style="display:flex; justify-content:flex-end;">
+                        <button type="button" onclick="const m=this.closest('.guia-row').querySelector('.guia-manual-fields'); if(m){m.style.display=m.style.display==='none'?'flex':'none';}" style="background:none; border:none; color:#64748b; font-size:11.5px; font-weight:600; cursor:pointer; padding:0;">
+                            ✎ Editar manualmente
+                        </button>
+                    </div>` : `
+                    <div style="display:flex; justify-content:flex-end;">
+                        <button type="button" onclick="Views.Config.removeGuiaRow(this)" title="Quitar grado" style="display:inline-flex; align-items:center; gap:4px; background:none; border:none; color:#dc2626; font-size:12px; font-weight:600; cursor:pointer; padding:0;">
+                            <i data-lucide="trash-2" style="width:13px; height:13px;"></i> Quitar
+                        </button>
+                    </div>`}
+                    <div class="guia-manual-fields" style="display:${showManualDefault ? 'flex' : 'none'}; flex-direction:column; gap:8px; width:100%; min-width:0; border-top:${items.length > 0 ? '1px solid #eef2f6; padding-top:8px;' : 'none;'}">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap:8px; width:100%; min-width:0;">
+                            <div style="min-width:0;"><label style="${lbl}">Grado</label><input class="guia-grado" type="text" value="${esc(g.grado || '')}" placeholder="Ej: 7mo" style="${inp}"></div>
+                            <div style="min-width:0;"><label style="${lbl}">Sección</label><input class="guia-seccion" type="text" value="${esc(g.seccion || '')}" placeholder="Ej: 1" style="${inp}"></div>
+                            <div style="min-width:0;"><label style="${lbl}">Jornada</label>
+                                <select class="guia-jornada" style="${inp}">
+                                    ${['matutina','vespertina','nocturna','extendida'].map(v => `<option value="${v}" ${j === v ? 'selected' : ''}>${v.charAt(0).toUpperCase() + v.slice(1)}</option>`).join('')}
+                                </select>
+                            </div>
                         </div>
+                        <div style="width:100%; min-width:0;"><label style="${lbl}">Centro educativo</label><input class="guia-centro" type="text" list="guia-centros-list" value="${esc(g.centro || '')}" placeholder="Nombre del centro" style="${inp}"></div>
                     </div>
-                    <div style="width:100%; min-width:0;"><label style="${lbl}">Centro educativo</label><input class="guia-centro" type="text" list="guia-centros-list" value="${esc(g.centro || '')}" placeholder="Nombre del centro" style="${inp}"></div>
                 </div>`;
         },
         onGuiaCentroFilterChange(sel) {
@@ -13058,110 +13020,44 @@ ${st.observaciones}`;
         renderParciales() {
             const course = Store.getActiveCourse();
             if (!course) {
-                return `
-            <div class="card mt-6" style="border-left:4px solid var(--warning);">
-                <div class="card-h">
-                    <span class="title flex items-center gap-3 text-xl font-bold">
-                        <div class="p-2 rounded-lg bg-warning/10 border border-warning/20">
-                            <i data-lucide="calendar-days" class="w-5 h-5 text-warning"></i>
-                        </div>
-                        Parciales del Curso
-                    </span>
-                </div>
-                <div class="card-b text-center p-8">
-                     <p class="text-muted">Seleccione un curso arriba para gestionar sus parciales.</p>
-                </div>
-            </div>
-        `;
+                return `<div style="padding:24px 12px;text-align:center;color:#64748b;font-size:13.5px;">Seleccione un curso activo para gestionar sus parciales.</div>`;
             }
 
             const parciales = Store.getParcialByCourse(course.id);
 
             return `
-            <div class="card mt-6" style="border-left:4px solid var(--warning);">
-                <div class="card-h">
-                    <span class="title flex items-center gap-3 text-xl font-bold">
-                        <div class="p-2 rounded-lg bg-warning/10 border border-warning/20">
-                            <i data-lucide="calendar-days" class="w-5 h-5 text-warning"></i>
-                        </div>
-                        Parciales del Curso
-                        <span style="font-size:12.5px; font-weight:700; color:#64748b; margin-left:6px;">${course.asignatura} · ${course.grado} ${course.seccion}</span>
-                    </span>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <span style="font-size:12.5px;font-weight:600;color:#64748b;">${Views.Config._escCfg(course.asignatura)} · ${Views.Config._escCfg(course.grado)} ${Views.Config._escCfg(course.seccion || '')}</span>
                     ${parciales.length === 0 ? `
-                        <button class="btn btn-primary" onclick="Views.Config.createParciales()">
-                            <i data-lucide="plus" class="w-4 h-4"></i> Generar 4 Parciales
+                        <button type="button" onclick="Views.Config.createParciales()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                            <i data-lucide="plus" style="width:14px;height:14px;"></i> Generar 4 Parciales
                         </button>
                     ` : `
-                        <button class="btn btn-sm btn-outline" onclick="Views.Config.createParciales()">
-                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reiniciar Periodos
+                        <button type="button" onclick="Views.Config.createParciales()" style="display:inline-flex;align-items:center;gap:5px;background:#f8fafc;color:#475569;border:1px solid #e2e8f0;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;">
+                            <i data-lucide="rotate-ccw" style="width:13px;height:13px;"></i> Reiniciar
                         </button>
                     `}
                 </div>
-                <div class="card-b">
-                    ${parciales.length === 0 ? `
-                        <div class="text-center p-12 border border-dashed border-white/10 rounded-2xl bg-white/5">
-                            <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
-                                <i data-lucide="calendar-x" class="w-8 h-8 text-muted/50"></i>
-                            </div>
-                            <h3 class="text-lg font-semibold mb-1">Sin parciales configurados</h3>
-                            <p class="text-muted text-sm max-w-md mx-auto">Haga clic en el botón superior para generar automáticamente los 4 parciales estándar del año escolar hondureño.</p>
-                        </div>
-                    ` : `
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; align-items:stretch;">
-                            ${parciales.map((p, index) => {
-                                const colors = [
-                                    { light: '#eff6ff', border: '#bfdbfe', text: '#2563eb', shade: '#dbeafe' }, // P1: Blue
-                                    { light: '#ecfdf5', border: '#a7f3d0', text: '#059669', shade: '#d1fae5' }, // P2: Emerald
-                                    { light: '#fffbeb', border: '#fde68a', text: '#d97706', shade: '#fef3c7' }, // P3: Amber
-                                    { light: '#f5f3ff', border: '#ddd6fe', text: '#7c3aed', shade: '#ede9fe' }  // P4: Violet
-                                ];
-                                const c = colors[index % 4];
-                                return `
-                                <div style="background: ${c.light}; border: 1px solid ${c.border}; border-radius: 16px; padding: 16px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);"
-                                     onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 15px -3px rgba(0,0,0,0.1)';"
-                                     onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px -1px rgba(0,0,0,0.05)';"
-                                     onclick="Views.Config.editParcial('${p.id}')">
-                                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-                                        <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: ${c.text}; background: ${c.shade}; padding: 4px 10px; border-radius: 8px;">
-                                            Parcial ${p.numero}
-                                        </span>
-                                        <div style="width: 32px; height: 32px; border-radius: 10px; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); color: ${c.text};">
-                                            <i data-lucide="pencil" style="width: 14px; height: 14px;"></i>
-                                        </div>
-                                    </div>
-                                    <h4 style="font-size: 16px; font-weight: 800; color: #1e293b; margin-bottom: 12px; margin-top: 0;">${p.nombre}</h4>
-                                    <div style="display: flex; flex-direction: column; gap: 8px;">
-                                        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475569;">
-                                            <div style="background: white; padding: 4px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); color: ${c.text};"><i data-lucide="calendar" style="width: 14px; height: 14px;"></i></div>
-                                            <span style="display: flex; flex-direction: column;"><span style="font-size: 10px; text-transform: uppercase; font-weight: 700; color: #94a3b8; line-height: 1;">Inicia</span><strong style="color: #334155;">${Utils.formatDate(p.fechaInicio)}</strong></span>
-                                        </div>
-                                        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475569;">
-                                            <div style="background: white; padding: 4px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); color: #ef4444;"><i data-lucide="calendar-check" style="width: 14px; height: 14px;"></i></div>
-                                            <span style="display: flex; flex-direction: column;"><span style="font-size: 10px; text-transform: uppercase; font-weight: 700; color: #94a3b8; line-height: 1;">Finaliza</span><strong style="color: #334155;">${Utils.formatDate(p.fechaFin)}</strong></span>
-                                        </div>
-                                    </div>
-                                    <div style="margin-top: 16px; padding-top: 12px; border-top: 1px dashed ${c.border}; display: flex; align-items: center; justify-content: space-between;">
-                                         <span style="font-size: 11px; color: #64748b; font-weight: 600;">Click para editar fechas</span>
-                                         <div style="width: 8px; height: 8px; border-radius: 50%; background: ${c.text}; box-shadow: 0 0 0 3px ${c.shade};"></div>
-                                    </div>
-                                </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    `}
-                    
-                    <div class="mt-6 flex gap-3 p-4 rounded-xl bg-orange-500/5 border border-orange-500/10 backdrop-blur-sm">
-                        <div class="p-2 rounded-lg bg-orange-500/10 h-fit border border-orange-500/20">
-                            <i data-lucide="info" class="w-4 h-4 text-orange-400"></i>
-                        </div>
-                        <div>
-                            <h5 class="text-sm font-bold text-orange-700 mb-0.5">Gestión de Períodos Lectivos</h5>
-                            <p class="text-xs text-orange-800/70 leading-relaxed">Los parciales organizan las actividades del año. Asegúrese de que las fechas no se traslapen para evitar inconsistencias en el Cuadro Controlador y reportes SACE.</p>
-                        </div>
+                ${parciales.length === 0 ? `
+                    <div style="padding:24px 14px;text-align:center;border:1px dashed #e2e8f0;border-radius:14px;font-size:13px;color:#64748b;">
+                        Sin parciales configurados. Toca <strong>Generar 4 Parciales</strong> para crearlos automáticamente.
                     </div>
-                </div>
-            </div>
-        `;
+                ` : `
+                    <div style="display:flex;flex-direction:column;">
+                        ${parciales.map((p, idx) => `
+                            <button type="button" onclick="Views.Config.editParcial('${p.id}')" style="width:100%;background:#fff;border:none;border-bottom:${idx === parciales.length - 1 ? 'none' : '1px solid #f1f5f9'};padding:12px 2px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;text-align:left;font-family:inherit;">
+                                <span style="min-width:0;flex:1;">
+                                    <span style="display:block;font-size:14px;font-weight:700;color:#0f172a;">${Views.Config._escCfg(p.nombre)}</span>
+                                    <span style="display:block;font-size:12px;color:#64748b;margin-top:2px;">${Utils.formatDate(p.fechaInicio)} — ${Utils.formatDate(p.fechaFin)}</span>
+                                </span>
+                                <i data-lucide="chevron-right" style="width:17px;height:17px;color:#cbd5e1;flex-shrink:0;"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                `}
+                <div style="font-size:11.5px;color:#94a3b8;line-height:1.45;">Toca cualquier parcial para editar sus fechas de inicio y cierre sin traslapes.</div>
+            </div>`;
         },
 
         createParciales() {
@@ -13218,7 +13114,7 @@ ${st.observaciones}`;
                                 <button type="submit" class="btn btn-primary">Guardar</button>
                             </div>
                         </form>
-            `);
+            `, '', { dialog: true, maxWidth: '440px' });
 
             setTimeout(() => {
                 const form = document.getElementById('parcial-form');
