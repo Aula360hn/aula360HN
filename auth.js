@@ -1473,22 +1473,70 @@
             `;
 
             const freeFeatures = [
-                'Crear <strong>1 centro educativo</strong> y <strong>1 curso</strong>',
-                'Control de matrícula (con importación desde Excel)',
-                'Toma de asistencia diaria y registro de conducta',
-                'Cuadro Controlador básico y Pizarra interactiva',
-                'Horario personal y vista previa de reportes'
+                'Crear 1 centro educativo',
+                'Crear 1 curso',
+                'Control de matrícula (con importación Excel)',
+                'Toma de asistencia diaria',
+                'Registro de conducta',
+                'Cuadro Controlador básico',
+                'Pizarra interactiva',
+                'Horario personal'
             ];
 
-            const proFeatures = [
-                '<strong>Todo lo del plan Gratuito</strong>, y además:',
-                '<strong>Gestión completa:</strong> Jornalización HN, Planificación Semanal y Diaria (DCNB y Acuerdo N.º 0158-SE-2025 en Word y PDF horizontal), Pizarra interactiva, Agenda Escolar, Equipos de Trabajo, Roles de Aseo, Organización de Grado, Librería Digital y Enlace Familiar',
-                '<strong>Evaluación completa:</strong> Diseño de Instrumentos de Evaluación, Cuadro Controlador, Tabulación de Pruebas Diagnósticas (Español y Matemáticas), Pruebas Formativas (Español y Matemáticas), Exámenes, Rúbricas y Planes de Recuperación',
-                '<strong>Personalidad y Seguimiento:</strong> Toma de Asistencia diaria, Control de Conducta (escala 2–4), Módulo de Alertas tempranas (SART) y Bitácoras docentes',
-                '<strong>Cursos y Horarios ilimitados:</strong> Creación de Cursos y Centros Educativos sin límite, Control de Matrículas (con importación Excel), Horario Personal y Horario de Aseo',
-                '<strong>Reportes Oficiales (14 formatos sin marca de agua):</strong> Cuadro #1, Exportación SACE (Formatos A y B), Parte Mensual, Boletas de Calificaciones y Estadísticas',
-                '<strong>Respaldo y Copiloto:</strong> Asistente Tutor 360° y Respaldo automático en la Nube / Google Drive'
+            const proSections = [
+                {
+                    title: 'Gestión',
+                    items: [
+                        'Jornalización HN automática',
+                        'Planificación Semanal y Diaria (DCNB y Acuerdo N.º 0158-SE-2025 en Word y PDF horizontal)',
+                        'Plan Pizarra HN interactivo',
+                        'Agenda Escolar',
+                        'Equipos de Trabajo automáticos',
+                        'Roles de Aseo',
+                        'Organización y Directivas de Grado',
+                        'Librería Digital (libros y PDFs)',
+                        'Enlace Familiar y Comunicados a Padres'
+                    ]
+                },
+                {
+                    title: 'Evaluación',
+                    items: [
+                        'Diseño de Instrumentos de Evaluación (Exámenes, Rúbricas y Hojas de Trabajo)',
+                        'Cuadro Controlador completo',
+                        'Tabulación de Pruebas Diagnósticas (Español y Matemáticas)',
+                        'Pruebas Formativas (Español y Matemáticas)',
+                        'Planes de Recuperación'
+                    ]
+                },
+                {
+                    title: 'Personalidad y Seguimiento',
+                    items: [
+                        'Toma de Asistencia diaria y estadísticas',
+                        'Control de Conducta (escala oficial 2–4)',
+                        'Módulo de Alertas tempranas (SART)',
+                        'Bitácoras docentes y ficha integral del alumno'
+                    ]
+                },
+                {
+                    title: 'Cursos, Reportes y Respaldo',
+                    items: [
+                        'Centros educativos y Cursos ilimitados',
+                        'Control de Matrículas con importación Excel',
+                        'Horario Personal y Horario de Aseo',
+                        '14 formatos de Reportes Oficiales sin marca de agua (Cuadro #1, SACE Formatos A y B, Parte Mensual y Boletas)',
+                        'Asistente Tutor 360° y Respaldo en la Nube / Google Drive'
+                    ]
+                }
             ];
+
+            const renderProSectionsHtml = proSections.map(sec => `
+                <div style="margin-top:4px;">
+                    <div style="font-size:11.5px;font-weight:700;color:#0b4fa3;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:7px;">${sec.title}</div>
+                    <div style="display:flex;flex-direction:column;gap:7px;">
+                        ${sec.items.map(checkItem).join('')}
+                    </div>
+                </div>
+            `).join('');
 
             const html = `
                 <div style="display:flex;flex-direction:column;gap:16px;font-family:var(--a360-font-sans,system-ui,sans-serif);">
@@ -1550,8 +1598,9 @@
                             ⚡ Ilimitado · Todos los centros y módulos
                         </div>
 
-                        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px;">
-                            ${proFeatures.map(checkItem).join('')}
+                        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px;">
+                            ${checkItem('<strong>Todo lo del plan Gratuito</strong>, y además:')}
+                            ${renderProSectionsHtml}
                         </div>
 
                         <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="width:100%;height:45px;border-radius:12px;background:#0b4fa3;color:#ffffff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-shadow:0 6px 16px rgba(11,79,163,0.22);">
