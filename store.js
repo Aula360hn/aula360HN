@@ -1095,9 +1095,8 @@ const Store = {
             // Mayo
             { fecha: `${anio}-05-01`, razon: 'Día del Trabajo', alcance: 'global' },
 
-            // Junio - Día del Estudiante y finalización primer semestre
+            // Junio - Finalización primer semestre (El Día del Estudiante no es feriado de ley)
             { fecha: `${anio}-06-26`, razon: 'Entrega de Notas Primer Semestre', alcance: 'curso' },
-            { fecha: `${anio}-06-30`, razon: 'Día del Estudiante', alcance: 'global' },
 
             // Julio - Vacaciones de medio año
             { fecha: `${anio}-07-20`, razon: 'Inicio Vacaciones Medio Año', alcance: 'curso' },
@@ -1111,9 +1110,8 @@ const Store = {
             { fecha: `${anio}-07-30`, razon: 'Vacaciones Medio Año', alcance: 'curso' },
             { fecha: `${anio}-07-31`, razon: 'Vacaciones Medio Año', alcance: 'curso' },
 
-            // Septiembre - Fiestas Patrias, Día del Maestro y Semana del Receso Académico
+            // Septiembre - Fiestas Patrias y Semana del Receso Académico (Día del Maestro no es feriado de ley)
             { fecha: `${anio}-09-15`, razon: 'Día de la Independencia', alcance: 'global' },
-            { fecha: `${anio}-09-17`, razon: 'Día del Maestro Hondureño', alcance: 'curso' },
             { fecha: `${anio}-09-21`, razon: 'Semana del Receso Académico', alcance: 'curso' },
             { fecha: `${anio}-09-22`, razon: 'Semana del Receso Académico', alcance: 'curso' },
             { fecha: `${anio}-09-23`, razon: 'Semana del Receso Académico', alcance: 'curso' },
