@@ -11525,19 +11525,93 @@ ${st.observaciones}`;
                         <p class="a360-header-subtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Configuración de Períodos, Cursos y Metodología Académica</p>
                     </div>
                 </div>
-                <style>#content .a360-header > div.a360-cfg-top3{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;width:100% !important;}</style>
+                <style>
+                    #content .a360-header > div.a360-cfg-top3 {
+                        display: grid !important;
+                        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                        gap: 10px !important;
+                        width: 100% !important;
+                        margin-top: 2px !important;
+                    }
+                    @media (min-width: 901px) {
+                        #content .a360-header > div.a360-cfg-top3 {
+                            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+                            max-width: 680px !important;
+                        }
+                    }
+                    #content .a360-cfg-top3 .a360-cfg-action {
+                        position: relative !important;
+                        display: flex !important;
+                        flex-direction: column !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        gap: 6px !important;
+                        padding: 11px 8px !important;
+                        min-height: 76px !important;
+                        border-radius: 15px !important;
+                        cursor: pointer !important;
+                        text-align: center !important;
+                        font-family: inherit !important;
+                        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+                        -webkit-tap-highlight-color: transparent !important;
+                        box-sizing: border-box !important;
+                    }
+                    #content .a360-cfg-top3 .a360-cfg-action:hover {
+                        transform: translateY(-2px) !important;
+                    }
+                    #content .a360-cfg-top3 .a360-cfg-action:active {
+                        transform: scale(0.97) !important;
+                    }
+                    #content .a360-cfg-top3 .a360-cfg-ico {
+                        width: 32px !important;
+                        height: 32px !important;
+                        border-radius: 10px !important;
+                        display: inline-flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        flex-shrink: 0 !important;
+                    }
+                    #content .a360-cfg-top3 .a360-cfg-lbl {
+                        font-size: 11.5px !important;
+                        font-weight: 800 !important;
+                        line-height: 1.15 !important;
+                        letter-spacing: -0.01em !important;
+                    }
+                    #content .a360-cfg-top3 .a360-cfg-sub {
+                        font-size: 10px !important;
+                        font-weight: 600 !important;
+                        line-height: 1.1 !important;
+                        opacity: 0.78 !important;
+                    }
+                </style>
                 <div class="a360-cfg-top3">
-                    <button class="btn btn-secondary" onclick="window.AuthService && AuthService.openAccountOrLicense()" style="border-radius:12px; background:#eff6ff; border: 1.5px solid #bfdbfe; color:#0b4fa3; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-weight:800; padding:8px 6px; font-size:11px; line-height:1.15; text-align:center; cursor: pointer; min-height:52px;">
-                        <i data-lucide="user-check" style="width:15px; height:15px; flex-shrink:0;"></i> <span>Cuenta y Licencia</span>
+                    <button type="button" class="a360-cfg-action" onclick="window.AuthService && AuthService.openAccountOrLicense()" style="background:linear-gradient(180deg,#ffffff 0%,#f0f7ff 100%); border:1.5px solid #bfdbfe; color:#0f172a; box-shadow:0 4px 12px rgba(11,79,163,0.08);">
+                        <span class="a360-cfg-ico" style="background:linear-gradient(135deg,#2563eb 0%,#0b4fa3 100%); color:#ffffff; box-shadow:0 3px 8px rgba(37,99,235,0.28);">
+                            <i data-lucide="user-check" style="width:16px; height:16px;"></i>
+                        </span>
+                        <span class="a360-cfg-lbl">Cuenta y Licencia</span>
+                        <span class="a360-cfg-sub" style="color:#1e40af;">Perfil y plan</span>
                     </button>
-                    <button class="btn btn-primary" onclick="Views.Onboarding.start()" style="border-radius:12px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); border:none; color:#ffffff; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-weight:800; padding:8px 6px; font-size:11px; line-height:1.15; text-align:center; box-shadow: 0 4px 12px rgba(11, 79, 163, 0.22); min-height:52px;">
-                        <i data-lucide="compass" style="width:15px; height:15px; flex-shrink:0;"></i> <span>Asistente de Inicio</span>
+                    <button type="button" class="a360-cfg-action" onclick="Views.Onboarding.start()" style="background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 62%,#00b49c 100%); border:1.5px solid rgba(255,255,255,0.24); color:#ffffff; box-shadow:0 6px 16px rgba(0,140,168,0.28);">
+                        <span class="a360-cfg-ico" style="background:rgba(255,255,255,0.2); color:#ffffff; border:1px solid rgba(255,255,255,0.28);">
+                            <i data-lucide="compass" style="width:16px; height:16px;"></i>
+                        </span>
+                        <span class="a360-cfg-lbl">Asistente de Inicio</span>
+                        <span class="a360-cfg-sub" style="color:#e0f2fe;">Guía rápida</span>
                     </button>
-                    <button class="btn btn-secondary a360-desktop-pills" onclick="Router.navigate('panel')" style="border-radius:12px; background:#ffffff; border: 1.5px solid var(--border-soft); color:#475569; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:700; padding:8px 12px; font-size:11.5px; box-shadow: var(--shadow-sm); cursor: pointer;">
-                        <i data-lucide="arrow-left" style="width:14px; height:14px;"></i> <span>Volver</span>
+                    <button type="button" class="a360-cfg-action" onclick="Router.navigate('cursos')" style="background:linear-gradient(180deg,#ffffff 0%,#ecfdf5 100%); border:1.5px solid #a7f3d0; color:#0f172a; box-shadow:0 4px 12px rgba(5,150,105,0.08);">
+                        <span class="a360-cfg-ico" style="background:linear-gradient(135deg,#059669 0%,#0d9488 100%); color:#ffffff; box-shadow:0 3px 8px rgba(5,150,105,0.26);">
+                            <i data-lucide="book-open" style="width:16px; height:16px;"></i>
+                        </span>
+                        <span class="a360-cfg-lbl">Mis Cursos</span>
+                        <span class="a360-cfg-sub" style="color:#047857;">Grados y aulas</span>
                     </button>
-                    <button class="btn btn-secondary" onclick="Router.navigate('cursos')" style="border-radius:12px; background:#ffffff; border: 1.5px solid #cbd5e1; color:#0f172a; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-weight:800; padding:8px 6px; font-size:11px; line-height:1.15; text-align:center; box-shadow: var(--shadow-sm); cursor: pointer; min-height:52px;">
-                        <i data-lucide="book-open" style="width:15px; height:15px; flex-shrink:0;"></i> <span>Mis Cursos</span>
+                    <button type="button" class="a360-cfg-action a360-desktop-pills" onclick="Router.navigate('panel')" style="background:#ffffff; border:1.5px solid #e2e8f0; color:#475569; box-shadow:0 2px 8px rgba(15,23,42,0.05);">
+                        <span class="a360-cfg-ico" style="background:#f1f5f9; color:#475569;">
+                            <i data-lucide="arrow-left" style="width:16px; height:16px;"></i>
+                        </span>
+                        <span class="a360-cfg-lbl">Volver</span>
+                        <span class="a360-cfg-sub" style="color:#64748b;">Inicio</span>
                     </button>
                 </div>
             </div>
