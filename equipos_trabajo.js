@@ -3173,6 +3173,18 @@ Views.EquiposTrabajo = {
         }
     },
 
+    cerrarVistaPreviaAseo() {
+        const ov = document.getElementById('aseo-print-preview-overlay');
+        if (ov) ov.remove();
+        const st = document.getElementById('aseo-print-preview-styles');
+        if (st) st.remove();
+        document.body.classList.remove('a360-aseo-printing');
+        if (this._aseoPreviewPopHandler) {
+            window.removeEventListener('popstate', this._aseoPreviewPopHandler);
+            this._aseoPreviewPopHandler = null;
+        }
+    },
+
     imprimirRolAseo() {
         const course = this.getActiveAseoCourse();
         const students = this.students || [];
@@ -3182,84 +3194,79 @@ Views.EquiposTrabajo = {
         const dias = this.aseoSchedule.dias;
         const schedule = this.aseoSchedule.schedule;
 
-        const printWindow = window.open('', '_blank');
-        if (!printWindow) {
-            UI.toast('Por favor permite ventanas emergentes para imprimir', 'warning');
-            return;
-        }
+        // Buscar datos oficiales del centro educativo (para nombre, director y docente)
+        const normTxt = s => String(s || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const centros = (typeof Store !== 'undefined' && Store.data && Array.isArray(Store.data.centrosEducativos)) ? Store.data.centrosEducativos : [];
+        const centroObj = centros.find(c =>
+            (course.centroId && c.id === course.centroId) ||
+            (course.centroEducativo && normTxt(c.nombre) === normTxt(course.centroEducativo))
+        ) || null;
 
-        let printHtml = `
-            <!DOCTYPE html>
-            <html lang="es">
-            <head>
-                <meta charset="UTF-8">
-                <title>Rol de Aseo Semanal - ${course.asignatura}</title>
-                <style>
-                    @page { size: letter landscape; margin: 12mm; }
-                    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; }
-                    .header-box { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
-                    .header-title { font-size: 20px; font-weight: 900; text-transform: uppercase; margin: 0; letter-spacing: 0.02em; }
-                    .header-sub { font-size: 13px; font-weight: 700; color: #475569; margin: 4px 0 0 0; }
-                    .info-grid { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 14px; background: #f8fafc; padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 8px; flex-wrap: wrap; gap: 8px; }
-                    .table-days { width: 100%; border-collapse: collapse; table-layout: fixed; }
-                    .table-days th { border: 1.5px solid #334155; padding: 8px 6px; font-size: 12.5px; font-weight: 900; text-transform: uppercase; background: #f1f5f9; text-align: center; }
-                    .table-days td { border: 1.5px solid #cbd5e1; vertical-align: top; padding: 8px 6px; font-size: 11px; }
-                    .coord-badge { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 4px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 900; margin-bottom: 8px; text-align: center; }
-                    .student-item { padding: 4px 0; border-bottom: 1px dashed #e2e8f0; line-height: 1.3; }
-                    .student-item:last-child { border-bottom: none; }
-                    .task-label { font-size: 9.5px; color: #64748b; font-weight: 600; display: block; }
-                    .signatures { margin-top: 36px; display: flex; justify-content: space-around; text-align: center; }
-                    .sign-line { width: 220px; border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
-                </style>
-            </head>
-            <body>
-                <div class="header-box">
-                    <h1 class="header-title">ROL OFICIAL DE ASEO Y MANTENIMIENTO DEL AULA</h1>
-                    <p class="header-sub">Comisión Escolar de Salud, Higiene y Convivencia Armónica</p>
-                </div>
+        const rawCentro = String(course.centroEducativo || centroObj?.nombre || '').trim();
+        const cleanCentro = rawCentro
+            .replace(/^(centro\s+de\s+educaci[oó]n\s+b[aá]sica(\s+gubernamental)?|c\.?\s*e\.?\s*b\.?\s*g?\.?)\s*/i, '')
+            .trim();
+        const headerCentro = cleanCentro
+            ? `CENTRO DE EDUCACIÓN BÁSICA ${cleanCentro.toUpperCase()}`
+            : 'CENTRO DE EDUCACIÓN BÁSICA';
 
-                <div class="info-grid">
-                    <div><strong>CENTRO:</strong> ${course.centroEducativo || 'Centro Educativo'}</div>
-                    <div><strong>GRADO / SECCIÓN:</strong> ${course.grado || ''} "${course.seccion || 'A'}"</div>
-                    <div><strong>CAMPO DEL CONOCIMIENTO:</strong> ${course.asignatura || 'Sin Asignar'}</div>
-                    <div><strong>JORNADA:</strong> ${course.jornadaP || (course.jornadaInicio >= '12:00' ? 'Vespertina' : 'Matutina')}</div>
-                    <div><strong>CICLO ESCOLAR:</strong> 2026</div>
-                </div>
+        const anio = (typeof Store !== 'undefined' && Store.data?.configAcademica?.anio) || new Date().getFullYear() || 2026;
 
-                <table class="table-days">
-                    <thead>
-                        <tr>
-                            <th style="color: #0284c7;">LUNES</th>
-                            <th style="color: #059669;">MARTES</th>
-                            <th style="color: #d97706;">MIÉRCOLES</th>
-                            <th style="color: #7c3aed;">JUEVES</th>
-                            <th style="color: #db2777;">VIERNES</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-        `;
+        const formatGradoMayus = (raw) => {
+            const g = String(raw || '').trim();
+            if (!g) return 'GRADO';
+            const low = g.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const map = [
+                [/^(1|1ro|1°|primero|primer)\b/, 'PRIMER GRADO'],
+                [/^(2|2do|2°|segundo)\b/, 'SEGUNDO GRADO'],
+                [/^(3|3ro|3°|tercero|tercer)\b/, 'TERCER GRADO'],
+                [/^(4|4to|4°|cuarto)\b/, 'CUARTO GRADO'],
+                [/^(5|5to|5°|quinto)\b/, 'QUINTO GRADO'],
+                [/^(6|6to|6°|sexto)\b/, 'SEXTO GRADO'],
+                [/^(7|7mo|7°|septimo)\b/, 'SÉPTIMO GRADO'],
+                [/^(8|8vo|8°|octavo)\b/, 'OCTAVO GRADO'],
+                [/^(9|9no|9°|noveno)\b/, 'NOVENO GRADO'],
+                [/^(10|10mo|10°|decimo)\b/, 'DÉCIMO GRADO'],
+                [/^(11|11vo|11°|undecimo)\b/, 'UNDÉCIMO GRADO'],
+                [/^(12|12vo|12°|duodecimo)\b/, 'DUODÉCIMO GRADO']
+            ];
+            for (const [rx, label] of map) {
+                if (rx.test(low)) return label;
+            }
+            return /grado/i.test(g) ? g.toUpperCase() : `${g.toUpperCase()} GRADO`;
+        };
+        const headerGrado = formatGradoMayus(course.grado);
 
+        const docenteNombre = String(
+            course.docente ||
+            centroObj?.docente ||
+            (typeof Store !== 'undefined' && Store.data?.perfilDocente?.nombre) ||
+            'DOCENTE'
+        ).trim();
+        const directorNombre = String(
+            course.director ||
+            centroObj?.director ||
+            'DIRECTOR(A) DEL CENTRO EDUCATIVO'
+        ).trim();
+
+        const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        let colsHtml = '';
         dias.forEach(dKey => {
             const dayData = schedule[dKey] || { coordinadorId: null, studentIds: [] };
             const studentIds = dayData.studentIds || [];
             const coordinador = dayData.coordinadorId ? studentMap[dayData.coordinadorId] : null;
 
-            printHtml += `<td>`;
-
+            colsHtml += `<td>`;
             if (coordinador) {
-                printHtml += `
-                    <div class="coord-badge">
+                colsHtml += `
+                    <div class="aseo-pv-coord">
                         ⭐ COORDINADOR(A):<br>
-                        <strong>${coordinador.nombreCompleto}</strong>
+                        <strong>${esc(coordinador.nombreCompleto)}</strong>
                     </div>
                 `;
             } else {
-                printHtml += `
-                    <div style="font-size: 10px; color: #94a3b8; text-align: center; margin-bottom: 6px;">
-                        (Sin coordinador)
-                    </div>
-                `;
+                colsHtml += `<div style="font-size:10px; color:#94a3b8; text-align:center; margin-bottom:6px;">(Sin coordinador)</div>`;
             }
 
             studentIds.forEach((id, idx) => {
@@ -3269,51 +3276,182 @@ Views.EquiposTrabajo = {
                 const gender = this.getStudentGender(st);
                 const isCoord = dayData.coordinadorId === id;
 
-                printHtml += `
-                    <div class="student-item">
-                        <strong>${idx + 1}. ${st.nombreCompleto}</strong> (${gender})
-                        ${isCoord ? ' 👑' : ''}
-                        <span class="task-label">📌 ${task.label}</span>
+                colsHtml += `
+                    <div class="aseo-pv-student">
+                        <strong>${idx + 1}. ${esc(st.nombreCompleto)}</strong> (${gender})${isCoord ? ' 👑' : ''}
+                        <span class="aseo-pv-task">📌 ${esc(task.label)}</span>
                     </div>
                 `;
             });
-
-            printHtml += `</td>`;
+            colsHtml += `</td>`;
         });
 
-        printHtml += `
-                        </tr>
-                    </tbody>
-                </table>
+        // Limpiar vista previa anterior si existiera
+        this.cerrarVistaPreviaAseo();
 
-                <div style="margin-top: 14px; font-size: 10px; color: #64748b; font-style: italic; text-align: center;">
-                    * Los miembros de cada comisión deben presentarse 15 minutos antes o permanecer después de clase para verificar el aseo completo del aula.
+        const styleEl = document.createElement('style');
+        styleEl.id = 'aseo-print-preview-styles';
+        styleEl.textContent = `
+            #aseo-print-preview-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 100050;
+                background: #e2e8f0;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                font-family: 'Segoe UI', Arial, sans-serif;
+            }
+            .aseo-pv-toolbar {
+                background: #0f172a;
+                color: #ffffff;
+                padding: 10px 14px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                flex-shrink: 0;
+                box-shadow: 0 2px 10px rgba(15,23,42,0.25);
+            }
+            .aseo-pv-btn {
+                border: none;
+                border-radius: 9px;
+                padding: 8px 14px;
+                font-size: 12.5px;
+                font-weight: 800;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .aseo-pv-btn-back { background: rgba(255,255,255,0.14); color: #ffffff; }
+            .aseo-pv-btn-print { background: #0284c7; color: #ffffff; }
+            .aseo-pv-scroll {
+                flex: 1;
+                overflow: auto;
+                padding: 14px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .aseo-page-sheet {
+                width: 100%;
+                max-width: 1020px;
+                min-height: 620px;
+                margin: 0 auto;
+                background: #ffffff;
+                color: #0f172a;
+                padding: 26px 30px;
+                border-radius: 8px;
+                box-shadow: 0 12px 32px rgba(15,23,42,0.18);
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-sizing: border-box;
+            }
+            .aseo-pv-header {
+                text-align: center;
+                border-bottom: 2.5px solid #0f172a;
+                padding-bottom: 10px;
+                margin-bottom: 14px;
+                text-transform: uppercase;
+            }
+            .aseo-pv-centro { font-size: 18px; font-weight: 900; margin: 0; letter-spacing: 0.03em; color: #0f172a; line-height: 1.25; }
+            .aseo-pv-title { font-size: 15px; font-weight: 800; margin: 4px 0 0 0; letter-spacing: 0.04em; color: #1e293b; }
+            .aseo-pv-grado { font-size: 14px; font-weight: 800; margin: 4px 0 0 0; letter-spacing: 0.05em; color: #0b4fa3; }
+            .aseo-pv-table-wrap { width: 100%; overflow-x: auto; }
+            .aseo-pv-table { width: 100%; min-width: 680px; border-collapse: collapse; table-layout: fixed; }
+            .aseo-pv-table th { border: 1.5px solid #334155; padding: 7px 6px; font-size: 12px; font-weight: 900; text-transform: uppercase; background: #f1f5f9; text-align: center; }
+            .aseo-pv-table td { border: 1.5px solid #cbd5e1; vertical-align: top; padding: 7px 6px; font-size: 10.5px; color: #0f172a; }
+            .aseo-pv-coord { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 4px 6px; border-radius: 6px; font-size: 10px; font-weight: 900; margin-bottom: 6px; text-align: center; }
+            .aseo-pv-student { padding: 3.5px 0; border-bottom: 1px dashed #e2e8f0; line-height: 1.25; }
+            .aseo-pv-student:last-child { border-bottom: none; }
+            .aseo-pv-task { font-size: 9px; color: #64748b; font-weight: 600; display: block; }
+            .aseo-pv-note { margin-top: 10px; font-size: 9.5px; color: #64748b; font-style: italic; text-align: center; }
+            .aseo-pv-signs { margin-top: 30px; display: flex; justify-content: space-around; align-items: flex-start; text-align: center; gap: 24px; flex-wrap: wrap; }
+            .aseo-pv-sign-block { width: 240px; }
+            .aseo-pv-sign-line { border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 900; text-transform: uppercase; color: #0f172a; }
+            .aseo-pv-sign-role { font-size: 9.5px; font-weight: 700; color: #475569; text-transform: uppercase; margin-top: 2px; letter-spacing: 0.03em; }
+            @media print {
+                @page { size: letter landscape; margin: 10mm; }
+                body.a360-aseo-printing > *:not(#aseo-print-preview-overlay) { display: none !important; }
+                #aseo-print-preview-overlay { position: static !important; background: #ffffff !important; overflow: visible !important; }
+                .aseo-pv-toolbar { display: none !important; }
+                .aseo-pv-scroll { padding: 0 !important; overflow: visible !important; }
+                .aseo-page-sheet { max-width: none !important; width: 100% !important; min-height: auto !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+                .aseo-pv-table { min-width: 0 !important; }
+            }
+        `;
+        document.head.appendChild(styleEl);
+
+        const overlay = document.createElement('div');
+        overlay.id = 'aseo-print-preview-overlay';
+        overlay.innerHTML = `
+            <div class="aseo-pv-toolbar">
+                <button type="button" class="aseo-pv-btn aseo-pv-btn-back" onclick="Views.EquiposTrabajo.cerrarVistaPreviaAseo()">
+                    ← Volver
+                </button>
+                <div style="font-size:12.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    Vista Previa · ${esc(headerGrado)}
                 </div>
+                <button type="button" class="aseo-pv-btn aseo-pv-btn-print" onclick="window.print()">
+                    Imprimir / PDF
+                </button>
+            </div>
+            <div class="aseo-pv-scroll">
+                <div class="aseo-page-sheet">
+                    <div>
+                        <div class="aseo-pv-header">
+                            <h1 class="aseo-pv-centro">${esc(headerCentro)}</h1>
+                            <div class="aseo-pv-title">HORARIO DE ASEO ${anio}</div>
+                            <div class="aseo-pv-grado">${esc(headerGrado)}</div>
+                        </div>
 
-                <div class="signatures">
-                    <div>
-                        <div class="sign-line">Docente Titular / Guía</div>
+                        <div class="aseo-pv-table-wrap">
+                            <table class="aseo-pv-table">
+                                <thead>
+                                    <tr>
+                                        <th style="color:#0284c7;">LUNES</th>
+                                        <th style="color:#059669;">MARTES</th>
+                                        <th style="color:#d97706;">MIÉRCOLES</th>
+                                        <th style="color:#7c3aed;">JUEVES</th>
+                                        <th style="color:#db2777;">VIERNES</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>${colsHtml}</tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="aseo-pv-note">
+                            * Los miembros de cada comisión deben presentarse 15 minutos antes o permanecer después de clase para verificar el aseo completo del aula.
+                        </div>
                     </div>
-                    <div>
-                        <div class="sign-line">Coordinador(a) Estudiantil</div>
-                    </div>
-                    <div>
-                        <div class="sign-line">Dirección del Centro Educativo</div>
+
+                    <div class="aseo-pv-signs">
+                        <div class="aseo-pv-sign-block">
+                            <div class="aseo-pv-sign-line">${esc(docenteNombre)}</div>
+                            <div class="aseo-pv-sign-role">Docente</div>
+                        </div>
+                        <div class="aseo-pv-sign-block">
+                            <div class="aseo-pv-sign-line">${esc(directorNombre)}</div>
+                            <div class="aseo-pv-sign-role">Director(a) del Centro Educativo</div>
+                        </div>
                     </div>
                 </div>
-
-                <script>
-                    window.onload = function() {
-                        setTimeout(function() { window.print(); }, 400);
-                    };
-                </script>
-            </body>
-            </html>
+            </div>
         `;
 
-        printWindow.document.open();
-        printWindow.document.write(printHtml);
-        printWindow.document.close();
+        document.body.classList.add('a360-aseo-printing');
+        document.body.appendChild(overlay);
+
+        // Manejar el botón Atrás de Android para cerrar solo la vista previa sin salir de la app
+        try {
+            history.pushState({ aseoPreview: true }, '');
+            this._aseoPreviewPopHandler = () => {
+                this.cerrarVistaPreviaAseo();
+            };
+            window.addEventListener('popstate', this._aseoPreviewPopHandler, { once: true });
+        } catch (_) {}
     },
 
 };
