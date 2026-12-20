@@ -2466,14 +2466,8 @@ Views.EquiposTrabajo = {
     },
 
     getDiaTheme(diaKey) {
-        const themes = {
-            lunes: { color: '#0284c7', bg: '#f0f9ff', border: '#bae6fd', badge: '#0284c7', light: '#e0f2fe' },
-            martes: { color: '#059669', bg: '#f0fdf4', border: '#bbf7d0', badge: '#059669', light: '#dcfce7' },
-            miercoles: { color: '#d97706', bg: '#fffbeb', border: '#fde68a', badge: '#d97706', light: '#fef3c7' },
-            jueves: { color: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe', badge: '#7c3aed', light: '#ede9fe' },
-            viernes: { color: '#db2777', bg: '#fdf2f8', border: '#fbcfe8', badge: '#db2777', light: '#fce7f3' }
-        };
-        return themes[diaKey] || { color: '#ea580c', bg: '#fff7ed', border: '#fed7aa', badge: '#ea580c', light: '#ffedd5' };
+        const sober = { color: '#0f172a', bg: '#f8fafc', border: '#e2e8f0', badge: '#334155', light: '#f1f5f9' };
+        return sober;
     },
 
     getDefaultAseoTasks() {
@@ -2645,7 +2639,7 @@ Views.EquiposTrabajo = {
 
         setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 40);
 
-        UI.modal('✨ Horarios de Aseo Semanal', `
+        UI.modal('Rol y Comisiones de Aseo Semanal', `
             <div id="aseo-modal-root" style="max-width: 1380px; margin: 0 auto; padding: 4px 0; font-family: 'Outfit', sans-serif;">
                 ${this.getAseoHtml()}
             </div>
@@ -2762,23 +2756,24 @@ Views.EquiposTrabajo = {
                     overflow: hidden;
                 }
                 .aseo-banner-wrap {
-                    background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
-                    border-radius: 14px;
-                    padding: 8px 14px;
-                    margin-bottom: 8px;
-                    color: #ffffff;
+                    background: #ffffff;
+                    border-radius: 12px;
+                    padding: 10px 14px;
+                    margin-bottom: 10px;
+                    color: #0f172a;
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
-                    gap: 10px;
+                    gap: 12px;
                     flex-shrink: 0;
-                    box-shadow: 0 6px 18px rgba(11, 79, 163, 0.22);
-                    border: 1px solid rgba(255, 255, 255, 0.22);
+                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+                    border: 1px solid #e2e8f0;
+                    border-left: 3.5px solid #0b4fa3;
                 }
                 .aseo-mobile-day-tabs {
                     display: none;
-                    gap: 4px;
-                    margin-bottom: 6px;
+                    gap: 5px;
+                    margin-bottom: 8px;
                     overflow-x: auto;
                     padding-bottom: 2px;
                     flex-shrink: 0;
@@ -2789,56 +2784,96 @@ Views.EquiposTrabajo = {
                     min-height: 0;
                     display: grid;
                     grid-template-columns: repeat(5, minmax(0, 1fr));
-                    gap: 6px;
+                    gap: 8px;
                     height: 100%;
                     overflow: hidden;
                 }
                 .aseo-day-col {
                     background: #ffffff;
-                    border-radius: 12px;
+                    border-radius: 10px;
                     display: flex;
                     flex-direction: column;
                     height: 100%;
                     min-height: 0;
-                    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+                    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
                     overflow: hidden;
-                    border: 1.5px solid #e2e8f0;
+                    border: 1px solid #e2e8f0;
+                    border-top: 2.5px solid #334155;
                 }
                 .aseo-day-header {
-                    padding: 4px 8px;
-                    border-radius: 10px 10px 0 0;
+                    padding: 7px 10px;
+                    background: #f8fafc;
+                    border-bottom: 1px solid #e2e8f0;
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
                     flex-shrink: 0;
                 }
                 .aseo-coord-box {
-                    padding: 4px 8px;
+                    padding: 6px 10px;
                     flex-shrink: 0;
-                    border-bottom: 1px dashed #e2e8f0;
+                    background: #f8fafc;
+                    border-bottom: 1px solid #e2e8f0;
                 }
                 .aseo-cards-container {
                     flex: 1;
                     min-height: 0;
                     overflow-y: auto;
                     scrollbar-width: thin;
-                    padding: 4px;
+                    padding: 6px;
                     display: flex;
                     flex-direction: column;
-                    gap: 3.5px;
+                    gap: 5px;
+                    background: #fcfcfd;
                 }
                 .aseo-card-item {
                     background: #ffffff;
-                    border-radius: 8px;
-                    padding: 3.5px 6px;
-                    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+                    border-radius: 7px;
+                    padding: 6px 8px;
+                    border: 1px solid #e2e8f0;
+                    box-shadow: none;
                     cursor: grab;
-                    transition: all 0.15s;
+                    transition: border-color 0.15s ease, background-color 0.15s ease;
                     flex-shrink: 0;
                 }
                 .aseo-card-item:hover {
-                    transform: translateY(-1px);
-                    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+                    border-color: #cbd5e1;
+                    background: #f8fafc;
+                }
+                .aseo-tool-btn {
+                    background: #f8fafc;
+                    color: #334155;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 8px;
+                    width: 34px;
+                    height: 34px;
+                    padding: 0;
+                    cursor: pointer;
+                    display: grid;
+                    place-items: center;
+                    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+                }
+                .aseo-tool-btn:hover {
+                    background: #f1f5f9;
+                    border-color: #94a3b8;
+                    color: #0f172a;
+                }
+                .aseo-tool-btn.is-primary {
+                    background: #0f172a;
+                    color: #ffffff;
+                    border-color: #0f172a;
+                }
+                .aseo-tool-btn.is-primary:hover {
+                    background: #1e293b;
+                }
+                .aseo-tool-btn.is-danger {
+                    background: #ffffff;
+                    color: #991b1b;
+                    border-color: #e2e8f0;
+                }
+                .aseo-tool-btn.is-danger:hover {
+                    background: #fef2f2;
+                    border-color: #fecaca;
                 }
 
                 /* TABLETS (Entre 641px y 1024px) */
@@ -2901,50 +2936,45 @@ Views.EquiposTrabajo = {
 
             <div class="aseo-banner-wrap">
                 <div style="display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%;">
-                    <div style="width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.32); display: grid; place-items: center; flex-shrink: 0;">
-                        <i data-lucide="compass" style="width: 17px; height: 17px; color: #ffffff;"></i>
+                    <div style="width: 34px; height: 34px; border-radius: 9px; background: #f1f5f9; border: 1px solid #e2e8f0; display: grid; place-items: center; flex-shrink: 0;">
+                        <i data-lucide="clipboard-list" style="width: 17px; height: 17px; color: #0b4fa3;"></i>
                     </div>
                     <div style="min-width: 0; flex: 1;">
-                        <h2 style="font-size: 14.5px; font-weight: 900; margin: 0 0 3px 0; letter-spacing: -0.01em; color: #ffffff; line-height: 1.2;">Rol y Comisión de Aseo Semanal</h2>
-                        <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
-                            <span style="font-size: 9.5px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.32); color: #ffffff; padding: 1px 8px; border-radius: 999px; font-weight: 800; line-height: 1.35;">5 Días</span>
-                            <span style="font-size: 9.5px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.32); color: #fef3c7; padding: 1px 8px; border-radius: 999px; font-weight: 800; line-height: 1.35;">Maestro(a) Guía</span>
-                            <span style="font-size: 10.5px; color: #e0f2fe; font-weight: 700;">
-                                <strong>${students.length}</strong> (${totalM}♂ • ${totalF}♀)
-                            </span>
+                        <h2 style="font-size: 14.5px; font-weight: 800; margin: 0 0 2px 0; letter-spacing: -0.015em; color: #0f172a; line-height: 1.2;">Rol y Comisiones de Aseo Semanal</h2>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: #64748b; font-weight: 600;">
+                            <span>Lunes a Viernes</span>
+                            <span style="color: #cbd5e1;">•</span>
+                            <span>Maestro(a) Guía</span>
+                            <span style="color: #cbd5e1;">•</span>
+                            <span style="color: #334155; font-weight: 700;">${students.length} estudiantes</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Botones de Acción alineados en una sola fila (homologados) -->
+                <!-- Botones de Acción sobrios y homologados -->
                 <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-                    <button class="a360-btn" onclick="Views.EquiposTrabajo.distribuirAseoEquilibrado()" 
-                            style="background: #ffffff; color: #0b4fa3; border: 1px solid rgba(255,255,255,0.6); border-radius: 9px; width: 36px; height: 34px; padding: 0; box-shadow: 0 2px 6px rgba(11,79,163,0.2); cursor: pointer; display: grid; place-items: center;" 
-                            title="Auto-Equilibrar varones y hembras por día" aria-label="Auto-Equilibrar">
-                        <i data-lucide="scale" style="width: 16px; height: 16px;"></i>
+                    <button class="aseo-tool-btn is-primary" onclick="Views.EquiposTrabajo.distribuirAseoEquilibrado()" 
+                            title="Auto-equilibrar estudiantes por día" aria-label="Auto-equilibrar">
+                        <i data-lucide="scale" style="width: 15px; height: 15px;"></i>
                     </button>
 
-                    <button class="a360-btn" onclick="Views.EquiposTrabajo.sortearCoordinadoresAseo()" 
-                            style="background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.32); border-radius: 9px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
-                            title="Sortear un coordinador al azar para cada día" aria-label="Sortear">
-                        <i data-lucide="dices" style="width: 16px; height: 16px;"></i>
+                    <button class="aseo-tool-btn" onclick="Views.EquiposTrabajo.sortearCoordinadoresAseo()" 
+                            title="Designar coordinadores al azar" aria-label="Sortear coordinadores">
+                        <i data-lucide="dices" style="width: 15px; height: 15px;"></i>
                     </button>
 
-                    <button class="a360-btn" onclick="Views.EquiposTrabajo.openAseoTasksModal()" 
-                            style="background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.32); border-radius: 9px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
-                            title="Editar actividades de aseo" aria-label="Editar actividades de aseo">
+                    <button class="aseo-tool-btn" onclick="Views.EquiposTrabajo.openAseoTasksModal()" 
+                            title="Editar actividades de aseo" aria-label="Editar actividades">
                         <i data-lucide="pencil" style="width: 15px; height: 15px;"></i>
                     </button>
 
-                    <button class="a360-btn" onclick="Views.EquiposTrabajo.imprimirRolAseo()" 
-                            style="background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.32); border-radius: 9px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
-                            title="Imprimir lámina mural para el aula escolar" aria-label="Imprimir Mural">
-                        <i data-lucide="printer" style="width: 16px; height: 16px;"></i>
+                    <button class="aseo-tool-btn" onclick="Views.EquiposTrabajo.imprimirRolAseo()" 
+                            title="Vista previa e impresión" aria-label="Imprimir">
+                        <i data-lucide="printer" style="width: 15px; height: 15px;"></i>
                     </button>
 
-                    <button class="a360-btn" onclick="Views.EquiposTrabajo.limpiarAseoSchedule()" 
-                            style="background: rgba(254,226,226,0.2); color: #fecaca; border: 1px solid rgba(254,202,202,0.45); border-radius: 9px; width: 36px; height: 34px; padding: 0; cursor: pointer; display: grid; place-items: center;" 
-                            title="Reiniciar y vaciar tabla" aria-label="Reiniciar y vaciar tabla">
+                    <button class="aseo-tool-btn is-danger" onclick="Views.EquiposTrabajo.limpiarAseoSchedule()" 
+                            title="Reiniciar distribución" aria-label="Reiniciar">
                         <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i>
                     </button>
                 </div>
@@ -2952,22 +2982,21 @@ Views.EquiposTrabajo = {
 
             <!-- Tabs para Pantallas Pequeñas / Teléfonos -->
             <div class="aseo-mobile-day-tabs">
-                <span style="font-size: 11px; font-weight: 800; color: #64748b; margin-right: 2px; align-self: center;">Día:</span>
+                <span style="font-size: 11px; font-weight: 700; color: #64748b; margin-right: 2px; align-self: center;">Día:</span>
                 ${dias.map(dKey => {
-                    const theme = this.getDiaTheme(dKey);
                     const dayCount = (schedule[dKey]?.studentIds || []).length;
                     const isTabActive = curTab === dKey;
                     return `
                         <button type="button" onclick="Views.EquiposTrabajo.setAseoTab('${dKey}')" 
-                                style="background: ${isTabActive ? theme.color : '#f1f5f9'}; color: ${isTabActive ? 'white' : '#475569'}; border: 1px solid ${isTabActive ? theme.color : '#e2e8f0'}; border-radius: 7px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 3px; white-space: nowrap;">
+                                style="background: ${isTabActive ? '#0f172a' : '#ffffff'}; color: ${isTabActive ? '#ffffff' : '#475569'}; border: 1px solid ${isTabActive ? '#0f172a' : '#cbd5e1'}; border-radius: 7px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap;">
                             <span>${this.getDiaLabel(dKey).slice(0, 3)}</span>
-                            <span style="opacity: 0.85; font-size: 9.5px;">(${dayCount})</span>
+                            <span style="opacity: 0.75; font-size: 9.5px;">${dayCount}</span>
                         </button>
                     `;
                 }).join('')}
                 <button type="button" onclick="Views.EquiposTrabajo.setAseoTab('todos')" 
-                        style="background: ${curTab === 'todos' ? '#0f172a' : '#f1f5f9'}; color: ${curTab === 'todos' ? 'white' : '#475569'}; border: 1px solid #cbd5e1; border-radius: 7px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                    Ver los 5
+                        style="background: ${curTab === 'todos' ? '#0b4fa3' : '#ffffff'}; color: ${curTab === 'todos' ? '#ffffff' : '#475569'}; border: 1px solid ${curTab === 'todos' ? '#0b4fa3' : '#cbd5e1'}; border-radius: 7px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                    Todos
                 </button>
             </div>
         `;
@@ -3014,53 +3043,48 @@ Views.EquiposTrabajo = {
             html += `
                 <div class="aseo-day-col" 
                      data-day="${dKey}"
-                     ondragover="event.preventDefault(); this.style.borderColor='${theme.color}';"
-                     ondragleave="this.style.borderColor='${theme.border}';"
-                     ondrop="Views.EquiposTrabajo.handleAseoDrop(event, '${dKey}')"
-                     style="border-color: ${theme.border};">
+                     ondragover="event.preventDefault(); this.style.borderColor='#0b4fa3';"
+                     ondragleave="this.style.borderColor='#e2e8f0';"
+                     ondrop="Views.EquiposTrabajo.handleAseoDrop(event, '${dKey}')">
                     
-                    <!-- Header del Día -->
-                    <div class="aseo-day-header" style="background: ${theme.bg}; border-bottom: 1.5px solid ${theme.border};">
-                        <span style="font-size: 11.5px; font-weight: 900; color: ${theme.color}; text-transform: uppercase; letter-spacing: 0.03em;">
+                    <!-- Header del Día (sobrio y formal) -->
+                    <div class="aseo-day-header">
+                        <span style="font-size: 11.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em;">
                             ${this.getDiaLabel(dKey)}
                         </span>
-                        <div style="display: flex; align-items: center; gap: 3px;">
-                            <span style="background: ${theme.color}; color: white; font-size: 9.5px; font-weight: 900; padding: 1px 5px; border-radius: 8px;">
-                                ${studentIds.length}
-                            </span>
-                            <span style="font-size: 9px; font-weight: 800; background: #e0f2fe; color: #0284c7; padding: 1px 4px; border-radius: 4px;">♂${dayM}</span>
-                            <span style="font-size: 9px; font-weight: 800; background: #fce7f3; color: #db2777; padding: 1px 4px; border-radius: 4px;">♀${dayF}</span>
-                        </div>
+                        <span style="background: #e2e8f0; color: #334155; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px;">
+                            ${studentIds.length}
+                        </span>
                     </div>
 
                     <!-- CAJA DEL COORDINADOR DEL DÍA -->
-                    <div class="aseo-coord-box" style="background: ${coordinador ? '#fffbeb' : '#f8fafc'}; border-bottom-color: ${coordinador ? '#fde68a' : '#e2e8f0'};">
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
-                            <div style="display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1;">
-                                <span style="font-size: 11px; flex-shrink: 0;">👑</span>
+                    <div class="aseo-coord-box" style="${coordinador ? 'border-left: 3px solid #0b4fa3; background: #f8fafc;' : 'background: #ffffff;'}">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                            <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+                                <i data-lucide="user-check" style="width: 13px; height: 13px; color: ${coordinador ? '#0b4fa3' : '#94a3b8'}; flex-shrink: 0;"></i>
                                 <div style="min-width: 0; flex: 1;">
                                     ${coordinador ? `
-                                        <div style="font-size: 11px; font-weight: 800; color: #92400e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;">
+                                        <div style="font-size: 11px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15;">
                                             ${this.formatAseoStudentName(coordinador.nombreCompleto)}
                                         </div>
-                                        <div style="font-size: 8.5px; color: #b45309; font-weight: 600; line-height: 1;">Coordinador(a)</div>
+                                        <div style="font-size: 9px; color: #64748b; font-weight: 600; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.03em;">Coordinador(a)</div>
                                     ` : `
-                                        <div style="font-size: 9.5px; color: #94a3b8; font-style: italic;">Sin coordinador (toca ⭐)</div>
+                                        <div style="font-size: 10px; color: #94a3b8;">Sin coordinador asignado</div>
                                     `}
                                 </div>
                             </div>
                             ${coordinador ? `
-                                <button type="button" onclick="Views.EquiposTrabajo.toggleCoordinadorAseo('${dKey}', '${coordinador.id}')" style="background: none; border: none; font-size: 9px; color: #b45309; cursor: pointer; text-decoration: underline; flex-shrink: 0;" title="Quitar rol">Cambiar</button>
+                                <button type="button" onclick="Views.EquiposTrabajo.toggleCoordinadorAseo('${dKey}', '${coordinador.id}')" style="background: none; border: none; font-size: 9.5px; font-weight: 700; color: #475569; cursor: pointer; text-decoration: underline; flex-shrink: 0; padding: 0;" title="Quitar rol">Quitar</button>
                             ` : ''}
                         </div>
                     </div>
 
-                    <!-- LISTA DE ESTUDIANTES DEL DÍA (COMPACTA Y CON AUTOAJUSTE) -->
+                    <!-- LISTA DE ESTUDIANTES DEL DÍA -->
                     <div class="aseo-cards-container">
                         ${studentIds.length === 0 ? `
                             <div style="text-align: center; padding: 20px 8px; color: #94a3b8; font-size: 11px;">
-                                <i data-lucide="inbox" style="width: 22px; height: 22px; opacity: 0.4; margin: 0 auto 4px auto; display: block;"></i>
-                                Arrastra o asigna alumnos aquí
+                                <i data-lucide="inbox" style="width: 20px; height: 20px; opacity: 0.4; margin: 0 auto 4px auto; display: block;"></i>
+                                Sin estudiantes asignados
                             </div>
                         ` : ''}
 
@@ -3068,7 +3092,6 @@ Views.EquiposTrabajo = {
                             const st = studentMap[id];
                             if (!st) return '';
                             const isCoord = dayData.coordinadorId === id;
-                            const gender = this.getStudentGender(st);
                             const initials = this.getInitials(st.nombreCompleto);
                             const task = this.getAseoTask(sIdx);
 
@@ -3076,40 +3099,34 @@ Views.EquiposTrabajo = {
                                 <div class="aseo-card-item"
                                      draggable="true"
                                      ondragstart="Views.EquiposTrabajo.handleAseoDragStart(event, '${st.id}', '${dKey}')"
-                                     style="background: ${isCoord ? '#fffdf5' : '#ffffff'}; border: 1.5px solid ${isCoord ? '#f59e0b' : '#e2e8f0'};">
+                                     style="${isCoord ? 'background: #f8fafc; border-color: #cbd5e1; border-left: 2.5px solid #0b4fa3;' : ''}">
                                     
-                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
-                                        <div style="display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0;">
-                                            <div style="width: 20px; height: 20px; border-radius: 50%; background: ${gender === 'F' ? '#fce7f3' : '#e0f2fe'}; color: ${gender === 'F' ? '#db2777' : '#0284c7'}; display: grid; place-items: center; font-size: 9px; font-weight: 900; flex-shrink: 0; border: 1px solid ${gender === 'F' ? '#fbcfe8' : '#bae6fd'};">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;">
+                                            <div style="width: 22px; height: 22px; border-radius: 6px; background: ${isCoord ? '#0b4fa3' : '#f1f5f9'}; color: ${isCoord ? '#ffffff' : '#475569'}; display: grid; place-items: center; font-size: 9px; font-weight: 800; flex-shrink: 0; border: 1px solid ${isCoord ? '#0b4fa3' : '#e2e8f0'};">
                                                 ${initials}
                                             </div>
                                             <div style="min-width: 0; flex: 1;">
-                                                <div style="font-size: 11px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15;">
+                                                <div style="font-size: 11.5px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;">
                                                     ${this.formatAseoStudentName(st.nombreCompleto)}
                                                 </div>
-                                                <div style="display: flex; align-items: center; gap: 3px; font-size: 8.5px; color: #64748b; line-height: 1; margin-top: 1px;">
-                                                    <span style="font-weight: 800; color: ${gender === 'F' ? '#db2777' : '#0284c7'};">
-                                                        ${gender === 'F' ? '♀' : '♂'}
-                                                    </span>
-                                                    <span style="color: #cbd5e1;">•</span>
-                                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px;" title="${task.label}">
-                                                        ${task.label}
-                                                    </span>
+                                                <div style="font-size: 9.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; margin-top: 1px;" title="${task.label}">
+                                                    ${task.label}
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <!-- Botones de Acción en Tarjeta -->
-                                        <div style="display: flex; align-items: center; gap: 2px; flex-shrink: 0;">
+                                        <!-- Botones de Acción discretos -->
+                                        <div style="display: flex; align-items: center; gap: 3px; flex-shrink: 0;">
                                             <button type="button" 
                                                     onclick="Views.EquiposTrabajo.toggleCoordinadorAseo('${dKey}', '${st.id}')"
-                                                    title="${isCoord ? 'Quitar coordinador' : 'Nombrar coordinador'}"
-                                                    style="background: ${isCoord ? '#f59e0b' : '#f1f5f9'}; border: none; width: 20px; height: 20px; border-radius: 5px; color: ${isCoord ? '#ffffff' : '#94a3b8'}; cursor: pointer; display: grid; place-items: center; font-size: 10px; transition: transform 0.15s;">
-                                                ⭐
+                                                    title="${isCoord ? 'Quitar coordinador' : 'Designar coordinador'}"
+                                                    style="background: ${isCoord ? '#eff6ff' : '#ffffff'}; border: 1px solid ${isCoord ? '#93c5fd' : '#e2e8f0'}; width: 22px; height: 22px; border-radius: 5px; color: ${isCoord ? '#0b4fa3' : '#94a3b8'}; cursor: pointer; display: grid; place-items: center; padding: 0;">
+                                                <i data-lucide="user-check" style="width: 11px; height: 11px;"></i>
                                             </button>
 
                                             <select onchange="Views.EquiposTrabajo.moveAseoStudent('${st.id}', this.value)" 
-                                                    style="width: 18px; height: 20px; border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 8px; cursor: pointer; outline: none; padding: 0; color: #64748b;" 
+                                                    style="width: 20px; height: 22px; border-radius: 5px; border: 1px solid #e2e8f0; background: #ffffff; font-size: 9px; cursor: pointer; outline: none; padding: 0; color: #64748b;" 
                                                     title="Mover a otro día">
                                                 <option value="" disabled selected>⇄</option>
                                                 <option value="lunes">Lunes</option>
@@ -3135,15 +3152,15 @@ Views.EquiposTrabajo = {
         const unassigned = this.aseoSchedule.unassigned || [];
         if (unassigned.length > 0) {
             html += `
-                <div style="margin-top: 5px; background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 8px; padding: 5px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; font-size: 11px;">
+                <div style="margin-top: 6px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; font-size: 11px;">
                     <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
-                        <i data-lucide="alert-circle" style="width: 14px; height: 14px; color: #d97706; flex-shrink: 0;"></i>
-                        <span style="color: #b45309; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            ${unassigned.length} alumnos sin día asignado
+                        <i data-lucide="info" style="width: 14px; height: 14px; color: #475569; flex-shrink: 0;"></i>
+                        <span style="color: #334155; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            ${unassigned.length} estudiantes sin día asignado
                         </span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-                        <button type="button" onclick="Views.EquiposTrabajo.distribuirAseoEquilibrado()" style="font-size: 10px; font-weight: 800; color: #ea580c; background: none; border: none; cursor: pointer; text-decoration: underline;">
+                        <button type="button" onclick="Views.EquiposTrabajo.distribuirAseoEquilibrado()" style="font-size: 10.5px; font-weight: 700; color: #0b4fa3; background: none; border: none; cursor: pointer; text-decoration: underline;">
                             Distribuir automáticamente
                         </button>
                     </div>
