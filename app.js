@@ -11682,17 +11682,19 @@ ${st.observaciones}`;
                                         </span>
                                     </div>
                                 </div>
-                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; background:#f1f5f9; padding:4px; border-radius:999px; border:1px solid #e2e8f0;">
-                                    <span style="font-size:11px; font-weight:700; color:#64748b; padding:0 6px 0 8px;">Modo Rápido:</span>
-                                    <button type="button" onclick="Views.Config.applyPreset('completo')" style="border:1px solid ${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#a7f3d0' : 'transparent'}; background:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#ffffff' : 'transparent'}; color:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#065f46' : '#475569'}; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.18s; box-shadow:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};" title="Activa todas las herramientas de fluidez y todos los módulos">
-                                        <i data-lucide="layers" style="width:13px; height:13px; color:#10b981;"></i> <span>Completo</span>
-                                    </button>
-                                    <button type="button" onclick="Views.Config.applyPreset('esencial')" style="border:1px solid ${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#bfdbfe' : 'transparent'}; background:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#ffffff' : 'transparent'}; color:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#0e7490' : '#475569'}; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.18s; box-shadow:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};" title="Mantiene solo Asistencia, Evaluación, Cuadro #1/SACE y Matrícula en el menú">
-                                        <i data-lucide="check-circle-2" style="width:13px; height:13px; color:#3b82f6;"></i> <span>Esencial</span>
-                                    </button>
-                                    <button type="button" onclick="Views.Config.applyPreset('concentracion')" style="border:1px solid ${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#ddd6fe' : 'transparent'}; background:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#ffffff' : 'transparent'}; color:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#5b21b6' : '#475569'}; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.18s; box-shadow:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};" title="Silencia sonidos, avisos emergentes de horario y botones flotantes">
-                                        <i data-lucide="bell-off" style="width:13px; height:13px; color:#8b5cf6;"></i> <span>Concentración</span>
-                                    </button>
+                                <div style="display:flex; flex-direction:column; gap:6px; width:100%; max-width:420px;">
+                                    <span style="font-size:10.5px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Modo Rápido</span>
+                                    <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:4px; background:#f1f5f9; padding:4px; border-radius:12px; border:1px solid #e2e8f0; width:100%; box-sizing:border-box;">
+                                        <button type="button" onclick="Views.Config.applyPreset('completo')" style="border:1px solid ${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#a7f3d0' : 'transparent'}; background:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#ffffff' : 'transparent'}; color:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '#065f46' : '#475569'}; font-size:11px; font-weight:700; padding:6px 4px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; transition:all 0.18s; min-width:0; box-shadow:${(Store.data.configPreferencias?.presetActivo || 'completo') === 'completo' ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};" title="Activa todas las herramientas de fluidez y todos los módulos">
+                                            <i data-lucide="layers" style="width:13px; height:13px; color:#10b981; flex-shrink:0;"></i> <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Completo</span>
+                                        </button>
+                                        <button type="button" onclick="Views.Config.applyPreset('esencial')" style="border:1px solid ${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#bfdbfe' : 'transparent'}; background:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#ffffff' : 'transparent'}; color:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '#0e7490' : '#475569'}; font-size:11px; font-weight:700; padding:6px 4px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; transition:all 0.18s; min-width:0; box-shadow:${Store.data.configPreferencias?.presetActivo === 'esencial' ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};" title="Mantiene solo Asistencia, Evaluación, Cuadro #1/SACE y Matrícula en el menú">
+                                            <i data-lucide="check-circle-2" style="width:13px; height:13px; color:#3b82f6; flex-shrink:0;"></i> <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Esencial</span>
+                                        </button>
+                                        <button type="button" onclick="Views.Config.applyPreset('concentracion')" style="border:1px solid ${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#ddd6fe' : 'transparent'}; background:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#ffffff' : 'transparent'}; color:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '#5b21b6' : '#475569'}; font-size:11px; font-weight:700; padding:6px 4px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; transition:all 0.18s; min-width:0; box-shadow:${Store.data.configPreferencias?.presetActivo === 'concentracion' ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};" title="Silencia sonidos, avisos emergentes de horario y botones flotantes">
+                                            <i data-lucide="bell-off" style="width:13px; height:13px; color:#8b5cf6; flex-shrink:0;"></i> <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Enfoque</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="card-b" style="display:flex; flex-direction:column; gap:18px;">
@@ -11702,7 +11704,7 @@ ${st.observaciones}`;
                                         <span style="width:26px; height:26px; border-radius:8px; background:linear-gradient(135deg, #ecfdf5, #d1fae5); border:1px solid #a7f3d0; color:#059669; display:inline-flex; align-items:center; justify-content:center;"><i data-lucide="compass" style="width:14px; height:14px;"></i></span>
                                         <span style="font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase; letter-spacing:0.04em;">1. Navegación Fluida y Accesos Rápidos</span>
                                     </div>
-                                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:8px;">
+                                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap:8px; width:100%; box-sizing:border-box;">
                                         ${Views.Config._renderSwitchItem(
                                             'fabRadialMenu',
                                             Store.data.configPreferencias?.fabRadialMenu !== false,
@@ -11742,7 +11744,7 @@ ${st.observaciones}`;
                                         <span style="width:26px; height:26px; border-radius:8px; background:linear-gradient(135deg, #eff6ff, #dbeafe); border:1px solid #bfdbfe; display:inline-flex; align-items:center; justify-content:center;">${UI.getAiSparkleIconSvg(16, false)}</span>
                                         <span style="font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase; letter-spacing:0.04em;">2. Automatización Inteligente y Alertas</span>
                                     </div>
-                                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:8px;">
+                                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap:8px; width:100%; box-sizing:border-box;">
                                         ${Views.Config._renderSwitchItem(
                                             'saludoOrientacionHoraria',
                                             Store.data.configPreferencias?.saludoOrientacionHoraria !== false,
@@ -11787,7 +11789,7 @@ ${st.observaciones}`;
                                             <i data-lucide="shield-check" style="width:13px; height:13px; color:#10b981;"></i> Ocultar un módulo simplifica el menú sin borrar ningún dato
                                         </span>
                                     </div>
-                                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:8px;">
+                                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap:8px; width:100%; box-sizing:border-box;">
                                         ${Views.Config._renderSwitchItem(
                                             'conducta',
                                             Store.data.configPreferencias?.modulosVisibles?.conducta !== false,
