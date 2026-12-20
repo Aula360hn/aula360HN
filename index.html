@@ -2,6 +2,12 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <script>
+        // Si se abre dentro de la APK nativa (Capacitor), saltar la landing page e ir directo a la app
+        if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+            window.location.replace('aula360.html');
+        }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aula 360 HN — Cuaderno Docente Digital para Honduras</title>
     <meta name="description" content="Sistema integral para cualquier docente en Honduras: Personalidad (Asistencia y Conducta), Evaluación SACE, Gestión de Clase, Cursos y Matrícula, Reportes, SART, Bitácoras y Herramientas.">
