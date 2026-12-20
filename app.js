@@ -11592,12 +11592,12 @@ ${st.observaciones}`;
                         <span class="a360-cfg-lbl">Cuenta y Licencia</span>
                         <span class="a360-cfg-sub" style="color:#1e40af;">Perfil y plan</span>
                     </button>
-                    <button type="button" class="a360-cfg-action" onclick="Views.Onboarding.start()" style="background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 62%,#00b49c 100%); border:1.5px solid rgba(255,255,255,0.24); color:#ffffff; box-shadow:0 6px 16px rgba(0,140,168,0.28);">
-                        <span class="a360-cfg-ico" style="background:rgba(255,255,255,0.2); color:#ffffff; border:1px solid rgba(255,255,255,0.28);">
+                    <button type="button" class="a360-cfg-action" onclick="Views.Onboarding.start()" style="background:linear-gradient(135deg,#083b7a 0%,#0b5c9e 55%,#007a8f 100%); border:1.5px solid rgba(255,255,255,0.28); color:#ffffff; box-shadow:0 6px 16px rgba(8,59,122,0.3);">
+                        <span class="a360-cfg-ico" style="background:rgba(255,255,255,0.22); color:#ffffff; border:1px solid rgba(255,255,255,0.34);">
                             <i data-lucide="compass" style="width:16px; height:16px;"></i>
                         </span>
-                        <span class="a360-cfg-lbl">Asistente de Inicio</span>
-                        <span class="a360-cfg-sub" style="color:#e0f2fe;">Guía rápida</span>
+                        <span class="a360-cfg-lbl" style="color:#ffffff; text-shadow:0 1px 2px rgba(0,0,0,0.22);">Asistente de Inicio</span>
+                        <span class="a360-cfg-sub" style="color:#ffffff; opacity:1 !important; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px; font-weight:700;">Guía rápida</span>
                     </button>
                     <button type="button" class="a360-cfg-action" onclick="Router.navigate('cursos')" style="background:linear-gradient(180deg,#ffffff 0%,#ecfdf5 100%); border:1.5px solid #a7f3d0; color:#0f172a; box-shadow:0 4px 12px rgba(5,150,105,0.08);">
                         <span class="a360-cfg-ico" style="background:linear-gradient(135deg,#059669 0%,#0d9488 100%); color:#ffffff; box-shadow:0 3px 8px rgba(5,150,105,0.26);">
