@@ -1474,11 +1474,10 @@
 
             const freeFeatures = [
                 'Crear <strong>1 centro educativo</strong> y <strong>1 curso</strong>',
-                '10 créditos al mes para generar planes, exámenes y rúbricas',
-                'Planes de clase alineados al DCNB y Acuerdo N.º 0158-SE-2025',
                 'Control de matrícula (con importación desde Excel)',
-                'Toma de asistencia diaria, notas por parcial y conducta',
-                'Pizarra interactiva y documentos de apoyo para imprimir'
+                'Toma de asistencia diaria y registro de conducta',
+                'Cuadro Controlador básico y Pizarra interactiva',
+                'Horario personal y vista previa de reportes'
             ];
 
             const proFeatures = [
@@ -1569,7 +1568,7 @@
                         </div>` : ''}
                         <div style="font-size:15px;font-weight:700;color:#1e293b;">Gratuito</div>
                         <div style="font-size:24px;font-weight:800;color:#0b4fa3;line-height:1.15;margin-top:2px;">Gratis</div>
-                        <div style="font-size:12px;font-weight:600;color:#16a34a;margin-top:4px;">Gratis para siempre · 10 créditos al mes</div>
+                        <div style="font-size:12px;font-weight:600;color:#16a34a;margin-top:4px;">Gratis para siempre · Ideal para comenzar</div>
                         <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#0b4fa3;font-size:11.5px;font-weight:600;margin:10px 0 12px;">
                             ⚡ 1 centro educativo · 1 curso
                         </div>
