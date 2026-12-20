@@ -41,6 +41,15 @@
             --text-muted: #6B7280;
             --title-color: #0F172A;
 
+            /* --- ESCALA TIPOGRÁFICA GLOBAL AULA 360 HN --- */
+            --a360-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            --a360-fs-page: 18px;
+            --a360-fs-modal: 16px;
+            --a360-fs-section: 13.5px;
+            --a360-fs-body: 14px;
+            --a360-fs-label: 12px;
+            --a360-fs-caption: 11px;
+
             /* --- TEXT (sidebar / dark surface) --- */
             --panel-text: rgba(255, 255, 255, 0.90);
             --panel-text-soft: rgba(255, 255, 255, 0.55);
