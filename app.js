@@ -11535,8 +11535,8 @@ ${st.observaciones}`;
                     }
                     @media (min-width: 901px) {
                         #content .a360-header > div.a360-cfg-top3 {
-                            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-                            max-width: 680px !important;
+                            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                            max-width: 540px !important;
                         }
                     }
                     #content .a360-cfg-top3 .a360-cfg-action {
@@ -11578,40 +11578,34 @@ ${st.observaciones}`;
                         letter-spacing: -0.01em !important;
                     }
                     #content .a360-cfg-top3 .a360-cfg-sub {
-                        font-size: 10px !important;
+                        font-size: 10.5px !important;
                         font-weight: 600 !important;
-                        line-height: 1.1 !important;
-                        opacity: 0.78 !important;
+                        line-height: 1.15 !important;
+                        color: #64748b !important;
+                        opacity: 1 !important;
                     }
                 </style>
                 <div class="a360-cfg-top3">
-                    <button type="button" class="a360-cfg-action" onclick="window.AuthService && AuthService.openAccountOrLicense()" style="background:linear-gradient(180deg,#ffffff 0%,#f0f7ff 100%); border:1.5px solid #bfdbfe; color:#0f172a; box-shadow:0 4px 12px rgba(11,79,163,0.08);">
-                        <span class="a360-cfg-ico" style="background:linear-gradient(135deg,#2563eb 0%,#0b4fa3 100%); color:#ffffff; box-shadow:0 3px 8px rgba(37,99,235,0.28);">
+                    <button type="button" class="a360-cfg-action" onclick="window.AuthService && AuthService.openAccountOrLicense()" style="background:#ffffff; border:1px solid #e2e8f0; color:#0f172a; box-shadow:0 2px 8px rgba(15,23,42,0.05);">
+                        <span class="a360-cfg-ico" style="background:#eff6ff; color:#0b4fa3; border:1px solid #bfdbfe;">
                             <i data-lucide="user-check" style="width:16px; height:16px;"></i>
                         </span>
-                        <span class="a360-cfg-lbl">Cuenta y Licencia</span>
-                        <span class="a360-cfg-sub" style="color:#1e40af;">Perfil y plan</span>
+                        <span class="a360-cfg-lbl" style="color:#0f172a !important;">Cuenta y Licencia</span>
+                        <span class="a360-cfg-sub">Perfil y plan</span>
                     </button>
-                    <button type="button" class="a360-cfg-action" onclick="Views.Onboarding.start()" style="background:linear-gradient(135deg,#083b7a 0%,#0b5c9e 55%,#007a8f 100%); border:1.5px solid rgba(255,255,255,0.28); color:#ffffff; box-shadow:0 6px 16px rgba(8,59,122,0.3);">
-                        <span class="a360-cfg-ico" style="background:rgba(255,255,255,0.22); color:#ffffff; border:1px solid rgba(255,255,255,0.34);">
+                    <button type="button" class="a360-cfg-action" onclick="Views.Onboarding.start()" style="background:#ffffff; border:1px solid #e2e8f0; color:#0f172a; box-shadow:0 2px 8px rgba(15,23,42,0.05);">
+                        <span class="a360-cfg-ico" style="background:#ecfeff; color:#0e7490; border:1px solid #a5f3fc;">
                             <i data-lucide="compass" style="width:16px; height:16px;"></i>
                         </span>
-                        <span class="a360-cfg-lbl" style="color:#ffffff; text-shadow:0 1px 2px rgba(0,0,0,0.22);">Asistente de Inicio</span>
-                        <span class="a360-cfg-sub" style="color:#ffffff; opacity:1 !important; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:999px; font-weight:700;">Guía rápida</span>
+                        <span class="a360-cfg-lbl" style="color:#0f172a !important;">Asistente de Inicio</span>
+                        <span class="a360-cfg-sub">Guía rápida</span>
                     </button>
-                    <button type="button" class="a360-cfg-action" onclick="Router.navigate('cursos')" style="background:linear-gradient(180deg,#ffffff 0%,#ecfdf5 100%); border:1.5px solid #a7f3d0; color:#0f172a; box-shadow:0 4px 12px rgba(5,150,105,0.08);">
-                        <span class="a360-cfg-ico" style="background:linear-gradient(135deg,#059669 0%,#0d9488 100%); color:#ffffff; box-shadow:0 3px 8px rgba(5,150,105,0.26);">
+                    <button type="button" class="a360-cfg-action" onclick="Router.navigate('cursos')" style="background:#ffffff; border:1px solid #e2e8f0; color:#0f172a; box-shadow:0 2px 8px rgba(15,23,42,0.05);">
+                        <span class="a360-cfg-ico" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;">
                             <i data-lucide="book-open" style="width:16px; height:16px;"></i>
                         </span>
-                        <span class="a360-cfg-lbl">Mis Cursos</span>
-                        <span class="a360-cfg-sub" style="color:#047857;">Grados y aulas</span>
-                    </button>
-                    <button type="button" class="a360-cfg-action a360-desktop-pills" onclick="Router.navigate('panel')" style="background:#ffffff; border:1.5px solid #e2e8f0; color:#475569; box-shadow:0 2px 8px rgba(15,23,42,0.05);">
-                        <span class="a360-cfg-ico" style="background:#f1f5f9; color:#475569;">
-                            <i data-lucide="arrow-left" style="width:16px; height:16px;"></i>
-                        </span>
-                        <span class="a360-cfg-lbl">Volver</span>
-                        <span class="a360-cfg-sub" style="color:#64748b;">Inicio</span>
+                        <span class="a360-cfg-lbl" style="color:#0f172a !important;">Mis Cursos</span>
+                        <span class="a360-cfg-sub">Grados y aulas</span>
                     </button>
                 </div>
             </div>
@@ -11876,22 +11870,17 @@ ${st.observaciones}`;
                             </div>
                         </div>
 
-                        <!-- ═══ ASIGNACIÓN OFICIAL DE MAESTRO(A) GUÍA ═══ -->
-                        <div id="config-maestro-guia-card" style="background: linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(5,150,105,0.03) 100%); border: 1.5px solid #86efac; border-radius: 14px; padding: 16px 18px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.06); transition: box-shadow 0.3s ease;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom: 14px; flex-wrap:wrap;">
-                                <div style="display:flex; align-items:center; gap:12px;">
-                                    <div style="width:40px; height:40px; border-radius:11px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:white; display:grid; place-items:center; box-shadow:0 3px 8px rgba(16,185,129,0.35); flex-shrink:0;">
-                                        <i data-lucide="award" style="width:20px; height:20px;"></i>
-                                    </div>
-                                    <div>
-                                        <div style="font-size:14px; font-weight:900; color:#065f46;">Grados de Maestro(a) Guía</div>
-                                        <div style="font-size:11.5px; color:#047857; margin-top:2px;">
-                                            Puede registrar varios cursos del mismo grado en distintos centros y jornadas. Se vinculan con <strong>Parte Mensual</strong>, <strong>Rol de Aseo</strong>, <strong>Conducta</strong> y <strong>Directivas de Padres y Alumnos</strong>.
-                                        </div>
+                        <!-- ═══ ASIGNACIÓN OFICIAL DE MAESTRO(A) GUÍA (SECCIÓN PLANA SIN TARJETAS ANIDADAS) ═══ -->
+                        <div id="config-maestro-guia-card" style="border-top: 1px solid #e2e8f0; padding-top: 18px; margin-top: 4px; margin-bottom: 22px;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom: 12px; flex-wrap:wrap;">
+                                <div style="min-width:0; flex:1;">
+                                    <div style="font-size:13.5px; font-weight:800; color:#0f172a;">Grados de Maestro(a) Guía</div>
+                                    <div style="font-size:11.5px; color:#64748b; margin-top:2px; line-height:1.35;">
+                                        Vincula los grados donde eres guía para habilitar Parte Mensual, Rol de Aseo, Conducta y Directivas.
                                     </div>
                                 </div>
-                                <button type="button" onclick="Views.Config.addGuiaRow()" style="display:inline-flex; align-items:center; gap:6px; background:#10b981; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-size:12.5px; font-weight:800; cursor:pointer; box-shadow:0 3px 8px rgba(16,185,129,0.3);">
-                                    <i data-lucide="plus" style="width:15px; height:15px;"></i> Agregar Grado Guía
+                                <button type="button" onclick="Views.Config.addGuiaRow()" style="display:inline-flex; align-items:center; gap:6px; background:#0f172a; color:#fff; border:none; padding:8px 13px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; flex-shrink:0;">
+                                    <i data-lucide="plus" style="width:14px; height:14px;"></i> Agregar grado
                                 </button>
                             </div>
 
@@ -11902,8 +11891,8 @@ ${st.observaciones}`;
                             <div id="guias-rows" style="display:flex; flex-direction:column; gap:10px;">
                                 ${(Store.getMaestroGuias ? Store.getMaestroGuias() : []).map(g => Views.Config._guiaRowHtml(g)).join('')}
                             </div>
-                            <div id="guias-empty" style="display:${(Store.getMaestroGuias ? Store.getMaestroGuias() : []).length ? 'none' : 'flex'}; align-items:center; gap:8px; padding:12px 14px; border:1.5px dashed #86efac; border-radius:10px; font-size:12px; color:#047857; background:rgba(255,255,255,0.6);">
-                                <i data-lucide="info" style="width:15px; height:15px;"></i> Aún no ha registrado grados guía. Use <strong>Agregar Grado Guía</strong>.
+                            <div id="guias-empty" style="display:${(Store.getMaestroGuias ? Store.getMaestroGuias() : []).length ? 'none' : 'flex'}; align-items:center; gap:8px; padding:12px 14px; border:1px dashed #cbd5e1; border-radius:10px; font-size:12px; color:#64748b; background:#f8fafc;">
+                                <i data-lucide="info" style="width:15px; height:15px;"></i> Aún no ha registrado grados guía. Use <strong>Agregar grado</strong>.
                             </div>
                         </div>
                         
@@ -13039,40 +13028,43 @@ ${st.observaciones}`;
         _guiaRowHtml(g = {}) {
             const id = g.id || ('guia_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
             const j = (g.jornada || 'matutina').toLowerCase();
-            const inp = 'width:100%; height:38px; padding:0 10px; border:1.5px solid #bbf7d0; border-radius:9px; font-size:13px; font-weight:700; color:#0f172a; background:#fff; box-sizing:border-box;';
-            const lbl = 'font-size:10px; font-weight:800; color:#065f46; text-transform:uppercase; letter-spacing:0.05em; display:block; margin-bottom:4px;';
+            const inp = 'width:100%; max-width:100%; height:38px; padding:0 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; font-weight:600; color:#0f172a; background:#ffffff; box-sizing:border-box; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+            const lbl = 'font-size:10px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.04em; display:block; margin-bottom:4px;';
             const centrosUnicos = [...new Set((Store.data.cursos || []).map(c => String(c.centroEducativo || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
             const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
             const initialCentroFilter = (g.centro && centrosUnicos.includes(g.centro)) ? g.centro : '';
             return `
-                <div class="guia-row" data-id="${id}" style="background:#fff; border:1px solid #bbf7d0; border-radius:12px; padding:12px; display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; align-items:end; position:relative;">
-                    ${centrosUnicos.length > 0 ? `
-                    <div style="grid-column: 1 / -1;">
-                        <label style="${lbl}">Filtrar por Centro Educativo</label>
-                        <select class="guia-centro-filter" onchange="Views.Config.onGuiaCentroFilterChange(this)" style="${inp} background:#f0fdf4;">
-                            <option value="">🏫 Todos los centros (${centrosUnicos.length})</option>
-                            ${centrosUnicos.map(c => `<option value="${esc(c)}" ${initialCentroFilter === c ? 'selected' : ''}>🏫 ${esc(c)}</option>`).join('')}
-                        </select>
-                    </div>` : ''}
-                    <div style="grid-column: 1 / -1; display:flex; gap:8px; align-items:end;">
-                        <div style="flex:1; min-width:0;">
-                            <label style="${lbl}">Vincular por Grado registrado (opcional)</label>
-                            <select class="guia-curso" onchange="Views.Config.onCursoGuiaSelect(this)" style="${inp}">
-                                ${this._renderGuiaGradoOptions(g, initialCentroFilter)}
-                            </select>
-                        </div>
-                        <button type="button" onclick="Views.Config.removeGuiaRow(this)" title="Quitar" style="width:38px; height:38px; flex-shrink:0; border-radius:9px; border:1.5px solid #fecaca; background:#fef2f2; color:#dc2626; display:grid; place-items:center; cursor:pointer;">
-                            <i data-lucide="trash-2" style="width:15px; height:15px;"></i>
+                <div class="guia-row" data-id="${id}" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; width:100%; max-width:100%;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:6px; border-bottom:1px solid #e2e8f0;">
+                        <span style="font-size:11px; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.04em;">Asignación de grado guía</span>
+                        <button type="button" onclick="Views.Config.removeGuiaRow(this)" title="Eliminar grado guía" style="display:inline-flex; align-items:center; gap:4px; background:none; border:none; color:#dc2626; font-size:11.5px; font-weight:700; cursor:pointer; padding:2px 4px;">
+                            <i data-lucide="trash-2" style="width:13px; height:13px;"></i> Quitar
                         </button>
                     </div>
-                    <div><label style="${lbl}">Grado *</label><input class="guia-grado" type="text" value="${esc(g.grado || '')}" placeholder="Ej: 7mo" style="${inp}"></div>
-                    <div><label style="${lbl}">Sección</label><input class="guia-seccion" type="text" value="${esc(g.seccion || '')}" placeholder="Ej: 1, A" style="${inp}"></div>
-                    <div><label style="${lbl}">Jornada</label>
-                        <select class="guia-jornada" style="${inp}">
-                            ${['matutina','vespertina','nocturna','extendida'].map(v => `<option value="${v}" ${j === v ? 'selected' : ''}>${v.charAt(0).toUpperCase() + v.slice(1)}</option>`).join('')}
+                    ${centrosUnicos.length > 0 ? `
+                    <div style="width:100%; min-width:0;">
+                        <label style="${lbl}">Filtrar por centro educativo</label>
+                        <select class="guia-centro-filter" onchange="Views.Config.onGuiaCentroFilterChange(this)" style="${inp}">
+                            <option value="">Todos los centros (${centrosUnicos.length})</option>
+                            ${centrosUnicos.map(c => `<option value="${esc(c)}" ${initialCentroFilter === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+                        </select>
+                    </div>` : ''}
+                    <div style="width:100%; min-width:0;">
+                        <label style="${lbl}">Vincular grado registrado (opcional)</label>
+                        <select class="guia-curso" onchange="Views.Config.onCursoGuiaSelect(this)" style="${inp}">
+                            ${this._renderGuiaGradoOptions(g, initialCentroFilter)}
                         </select>
                     </div>
-                    <div style="grid-column: span 2; min-width:0;"><label style="${lbl}">Centro Educativo</label><input class="guia-centro" type="text" list="guia-centros-list" value="${esc(g.centro || '')}" placeholder="Nombre del centro" style="${inp}"></div>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap:8px; width:100%; min-width:0;">
+                        <div style="min-width:0;"><label style="${lbl}">Grado *</label><input class="guia-grado" type="text" value="${esc(g.grado || '')}" placeholder="Ej: 7mo" style="${inp}"></div>
+                        <div style="min-width:0;"><label style="${lbl}">Sección</label><input class="guia-seccion" type="text" value="${esc(g.seccion || '')}" placeholder="Ej: 1, A" style="${inp}"></div>
+                        <div style="min-width:0;"><label style="${lbl}">Jornada</label>
+                            <select class="guia-jornada" style="${inp}">
+                                ${['matutina','vespertina','nocturna','extendida'].map(v => `<option value="${v}" ${j === v ? 'selected' : ''}>${v.charAt(0).toUpperCase() + v.slice(1)}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div style="width:100%; min-width:0;"><label style="${lbl}">Centro educativo</label><input class="guia-centro" type="text" list="guia-centros-list" value="${esc(g.centro || '')}" placeholder="Nombre del centro" style="${inp}"></div>
                 </div>`;
         },
         onGuiaCentroFilterChange(sel) {

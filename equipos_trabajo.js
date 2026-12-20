@@ -2388,6 +2388,39 @@ Views.EquiposTrabajo = {
         UI.toast('🎲 ' + count + ' coordinadores seleccionados por sorteo');
     },
 
+    openAseoStudentMenu(diaKey, studentId) {
+        const st = (this.students || []).find(s => s.id === studentId);
+        if (!st) return;
+        const dayData = this.aseoSchedule?.schedule?.[diaKey] || {};
+        const isCoord = dayData.coordinadorId === studentId;
+        const dias = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'];
+        const html = `
+            <div style="display:flex; flex-direction:column; gap:12px; text-align:left;">
+                <div style="font-size:13px; font-weight:700; color:#0f172a;">${st.nombreCompleto}</div>
+                <button type="button" onclick="UI.closeModal(); Views.EquiposTrabajo.toggleCoordinadorAseo('${diaKey}', '${studentId}');"
+                        style="width:100%; padding:10px 12px; border-radius:9px; border:1px solid ${isCoord ? '#cbd5e1' : '#0b4fa3'}; background:${isCoord ? '#f8fafc' : '#eff6ff'}; color:${isCoord ? '#334155' : '#0b4fa3'}; font-size:12.5px; font-weight:700; cursor:pointer; text-align:left;">
+                    ${isCoord ? 'Quitar rol de Coordinador(a)' : 'Designar como Coordinador(a) del día'}
+                </button>
+                <div>
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;">Mover a otro día</div>
+                    <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">
+                        ${dias.map(d => `
+                            <button type="button" onclick="UI.closeModal(); Views.EquiposTrabajo.moveAseoStudent('${studentId}', '${d}');"
+                                    style="padding:8px 6px; border-radius:8px; border:1px solid ${d === diaKey ? '#0b4fa3' : '#e2e8f0'}; background:${d === diaKey ? '#0b4fa3' : '#ffffff'}; color:${d === diaKey ? '#ffffff' : '#334155'}; font-size:11.5px; font-weight:700; cursor:pointer;">
+                                ${this.getDiaLabel(d)}
+                            </button>
+                        `).join('')}
+                        <button type="button" onclick="UI.closeModal(); Views.EquiposTrabajo.moveAseoStudent('${studentId}', 'unassigned');"
+                                style="padding:8px 6px; border-radius:8px; border:1px solid #e2e8f0; background:#f8fafc; color:#64748b; font-size:11.5px; font-weight:700; cursor:pointer;">
+                            Sin día
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        UI.modal('Opciones del Estudiante', html, '', { dialog: true, maxWidth: '380px' });
+    },
+
     toggleCoordinadorAseo(diaKey, studentId) {
         if (!this.aseoSchedule || !this.aseoSchedule.schedule[diaKey]) return;
         const dayObj = this.aseoSchedule.schedule[diaKey];
@@ -2612,7 +2645,33 @@ Views.EquiposTrabajo = {
         UI.toast('Actividades restauradas por defecto');
     },
 
-    activeAseoTab: 'todos',
+    activeAseoTab: 'lunes',
+    aseoSidePreview: true,
+
+    toggleAseoSidePreview() {
+        this.aseoSidePreview = !this.aseoSidePreview;
+        this.renderAseoModalBody();
+    },
+
+    getAseoSidePreviewHtml() {
+        const d = this._buildAseoSheetData();
+        return `
+            <aside class="aseo-side-pv" aria-label="Vista previa de impresión">
+                <div class="aseo-side-pv-bar">
+                    <span style="display:inline-flex; align-items:center; gap:6px;">
+                        <i data-lucide="file-text" style="width:14px; height:14px; color:#0b4fa3;"></i>
+                        Vista previa
+                    </span>
+                    <button type="button" class="aseo-side-pv-open" onclick="Views.EquiposTrabajo.imprimirRolAseo()" title="Abrir a pantalla completa e imprimir">
+                        <i data-lucide="printer" style="width:13px; height:13px;"></i> Imprimir
+                    </button>
+                </div>
+                <div class="aseo-side-pv-scroll">
+                    <div class="aseo-page-sheet">${this._buildAseoSheetInner(d)}</div>
+                </div>
+            </aside>
+        `;
+    },
 
     setAseoTab(tab) {
         this.activeAseoTab = tab;
@@ -2746,14 +2805,14 @@ Views.EquiposTrabajo = {
                     width: 100%;
                     max-width: 100%;
                     margin: 0 auto;
-                    padding: 2px 4px;
+                    padding: 4px 6px 24px;
                     font-family: 'Outfit', sans-serif;
                     box-sizing: border-box;
                     display: flex;
                     flex-direction: column;
-                    height: calc(100vh - 80px);
-                    max-height: calc(100vh - 80px);
-                    overflow: hidden;
+                    height: auto;
+                    max-height: none;
+                    overflow: visible;
                 }
                 .aseo-banner-wrap {
                     background: #ffffff;
@@ -2764,72 +2823,268 @@ Views.EquiposTrabajo = {
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
-                    gap: 12px;
+                    flex-wrap: wrap;
+                    gap: 10px;
                     flex-shrink: 0;
                     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
                     border: 1px solid #e2e8f0;
                     border-left: 3.5px solid #0b4fa3;
                 }
-                .aseo-mobile-day-tabs {
-                    display: none;
-                    gap: 5px;
-                    margin-bottom: 8px;
-                    overflow-x: auto;
-                    padding-bottom: 2px;
+                .aseo-split {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 12px;
+                    overflow: visible;
+                }
+                .aseo-split-main {
+                    flex: 1;
+                    min-width: 0;
+                    display: flex;
+                    flex-direction: column;
+                }
+                .aseo-side-pv {
+                    width: 44%;
+                    max-width: 560px;
                     flex-shrink: 0;
+                    display: flex;
+                    flex-direction: column;
+                    background: #f1f5f9;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 10px;
+                    overflow: hidden;
+                    position: sticky;
+                    top: 8px;
+                }
+                .aseo-side-pv-bar {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 8px;
+                    padding: 8px 12px;
+                    background: #ffffff;
+                    border-bottom: 1px solid #e2e8f0;
+                    font-size: 11px;
+                    font-weight: 800;
+                    color: #0f172a;
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
+                }
+                .aseo-side-pv-open {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    background: #0f172a;
+                    color: #ffffff;
+                    border: none;
+                    border-radius: 7px;
+                    padding: 5px 10px;
+                    font-size: 11px;
+                    font-weight: 700;
+                    cursor: pointer;
+                    text-transform: none;
+                    letter-spacing: 0;
+                }
+                .aseo-side-pv-scroll {
+                    padding: 10px;
+                    overflow: visible;
+                }
+                .aseo-side-pv .aseo-page-sheet {
+                    background: #ffffff;
+                    color: #000000;
+                    padding: 14px 16px;
+                    border-radius: 6px;
+                    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+                    font-family: 'Segoe UI', Arial, sans-serif;
+                }
+                .aseo-side-pv .aseo-pv-header { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 8px; text-transform: uppercase; }
+                .aseo-side-pv .aseo-pv-centro { font-size: 10.5px; font-weight: 900; margin: 0; line-height: 1.25; color: #000; }
+                .aseo-side-pv .aseo-pv-title { font-size: 9px; font-weight: 800; margin-top: 2px; color: #000; }
+                .aseo-side-pv .aseo-pv-grado { font-size: 8.5px; font-weight: 800; margin-top: 2px; color: #000; }
+                .aseo-side-pv .aseo-pv-table { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1px solid #000; }
+                .aseo-side-pv .aseo-pv-table th { width: 20%; height: 20px; border: 1px solid #000; padding: 3px 2px; font-size: 7.5px; font-weight: 900; background: #f3f4f6; color: #000; text-align: center; box-sizing: border-box; }
+                .aseo-side-pv .aseo-pv-table td { width: 20%; border: 1px solid #000; vertical-align: middle; padding: 3px 4px; font-size: 7px; color: #000; box-sizing: border-box; word-wrap: break-word; overflow-wrap: anywhere; }
+                .aseo-side-pv .aseo-pv-coord-row td { height: 28px; background: #f8fafc; font-size: 6.5px; font-weight: 800; text-align: center; line-height: 1.2; }
+                .aseo-side-pv .aseo-pv-student-row td { height: 26px; line-height: 1.2; }
+                .aseo-side-pv .aseo-pv-name { font-weight: 700; display: block; }
+                .aseo-side-pv .aseo-pv-task { font-size: 6.2px; color: #333; display: block; margin-top: 1px; }
+                .aseo-side-pv .aseo-pv-note { margin-top: 6px; font-size: 6.5px; color: #333; font-style: italic; text-align: center; }
+                .aseo-side-pv .aseo-pv-signs { margin-top: 16px; display: flex; justify-content: space-around; gap: 10px; text-align: center; }
+                .aseo-side-pv .aseo-pv-sign-block { width: 42%; }
+                .aseo-side-pv .aseo-pv-sign-line { border-top: 1px solid #000; padding-top: 3px; font-size: 7px; font-weight: 900; text-transform: uppercase; }
+                .aseo-side-pv .aseo-pv-sign-role { font-size: 6px; font-weight: 700; color: #333; text-transform: uppercase; }
+                .aseo-day-circle-date {
+                    font-size: 9.5px;
+                    font-weight: 600;
+                    color: #94a3b8;
+                    line-height: 1;
+                }
+                .aseo-day-circle-btn.is-active .aseo-day-circle-date {
+                    color: #0b4fa3;
+                    font-weight: 700;
+                }
+                @media (max-width: 1023px) {
+                    .aseo-side-pv { display: none !important; }
+                }
+                .aseo-day-circles-bar {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 14px;
+                    padding: 8px 10px;
+                    margin-bottom: 10px;
+                    background: #ffffff;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 12px;
+                    flex-shrink: 0;
+                    overflow-x: auto;
                     scrollbar-width: none;
                 }
+                .aseo-day-circles-bar::-webkit-scrollbar {
+                    display: none;
+                }
+                .aseo-day-circle-btn {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 4px;
+                    background: transparent;
+                    border: none;
+                    padding: 2px 4px;
+                    cursor: pointer;
+                    flex-shrink: 0;
+                    -webkit-tap-highlight-color: transparent;
+                    transition: transform 0.14s ease;
+                }
+                .aseo-day-circle-btn:active {
+                    transform: scale(0.94);
+                }
+                .aseo-day-circle-ring {
+                    position: relative;
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 50%;
+                    background: #ffffff;
+                    border: 1.5px solid #cbd5e1;
+                    color: #334155;
+                    font-size: 13.5px;
+                    font-weight: 800;
+                    display: grid;
+                    place-items: center;
+                    transition: all 0.16s ease;
+                }
+                .aseo-day-circle-btn:hover .aseo-day-circle-ring {
+                    border-color: #0b4fa3;
+                    color: #0b4fa3;
+                }
+                .aseo-day-circle-btn.is-active .aseo-day-circle-ring {
+                    background: #0b4fa3;
+                    border-color: #0b4fa3;
+                    color: #ffffff;
+                    box-shadow: 0 0 0 3px rgba(11, 79, 163, 0.16);
+                }
+                .aseo-day-circle-count {
+                    position: absolute;
+                    top: -3px;
+                    right: -4px;
+                    min-width: 17px;
+                    height: 17px;
+                    padding: 0 4px;
+                    border-radius: 999px;
+                    background: #f1f5f9;
+                    border: 1px solid #cbd5e1;
+                    color: #334155;
+                    font-size: 9.5px;
+                    font-weight: 800;
+                    display: grid;
+                    place-items: center;
+                    box-sizing: border-box;
+                }
+                .aseo-day-circle-btn.is-active .aseo-day-circle-count {
+                    background: #0f172a;
+                    border-color: #ffffff;
+                    color: #ffffff;
+                }
+                .aseo-day-circle-lbl {
+                    font-size: 10.5px;
+                    font-weight: 600;
+                    color: #64748b;
+                    line-height: 1.1;
+                }
+                .aseo-day-circle-btn.is-active .aseo-day-circle-lbl {
+                    font-weight: 800;
+                    color: #0f172a;
+                }
                 .aseo-grid-wrap {
-                    flex: 1;
-                    min-height: 0;
                     display: grid;
                     grid-template-columns: repeat(5, minmax(0, 1fr));
                     gap: 8px;
-                    height: 100%;
-                    overflow: hidden;
+                    height: auto;
+                    overflow: visible;
+                }
+                .aseo-grid-wrap[data-active-tab="lunes"],
+                .aseo-grid-wrap[data-active-tab="martes"],
+                .aseo-grid-wrap[data-active-tab="miercoles"],
+                .aseo-grid-wrap[data-active-tab="jueves"],
+                .aseo-grid-wrap[data-active-tab="viernes"] {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+                .aseo-grid-wrap[data-active-tab="lunes"] .aseo-day-col:not([data-day="lunes"]),
+                .aseo-grid-wrap[data-active-tab="martes"] .aseo-day-col:not([data-day="martes"]),
+                .aseo-grid-wrap[data-active-tab="miercoles"] .aseo-day-col:not([data-day="miercoles"]),
+                .aseo-grid-wrap[data-active-tab="jueves"] .aseo-day-col:not([data-day="jueves"]),
+                .aseo-grid-wrap[data-active-tab="viernes"] .aseo-day-col:not([data-day="viernes"]) {
+                    display: none !important;
+                }
+                .aseo-grid-wrap:not([data-active-tab="todos"]) .aseo-cards-container {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+                    align-content: start;
+                    gap: 8px;
+                    padding: 10px;
+                }
+                .aseo-grid-wrap:not([data-active-tab="todos"]) .aseo-card-item {
+                    padding: 9px 11px;
                 }
                 .aseo-day-col {
                     background: #ffffff;
                     border-radius: 10px;
                     display: flex;
                     flex-direction: column;
-                    height: 100%;
-                    min-height: 0;
+                    height: auto;
                     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-                    overflow: hidden;
+                    overflow: visible;
                     border: 1px solid #e2e8f0;
                     border-top: 2.5px solid #334155;
                 }
                 .aseo-day-header {
-                    padding: 7px 10px;
+                    padding: 8px 12px;
                     background: #f8fafc;
                     border-bottom: 1px solid #e2e8f0;
+                    border-radius: 8px 8px 0 0;
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
                     flex-shrink: 0;
                 }
                 .aseo-coord-box {
-                    padding: 6px 10px;
+                    padding: 7px 12px;
                     flex-shrink: 0;
                     background: #f8fafc;
                     border-bottom: 1px solid #e2e8f0;
                 }
                 .aseo-cards-container {
-                    flex: 1;
-                    min-height: 0;
-                    overflow-y: auto;
-                    scrollbar-width: thin;
-                    padding: 6px;
+                    overflow: visible;
+                    padding: 8px;
                     display: flex;
                     flex-direction: column;
-                    gap: 5px;
+                    gap: 6px;
                     background: #fcfcfd;
+                    border-radius: 0 0 10px 10px;
                 }
                 .aseo-card-item {
                     background: #ffffff;
-                    border-radius: 7px;
-                    padding: 6px 8px;
+                    border-radius: 8px;
+                    padding: 7px 10px;
                     border: 1px solid #e2e8f0;
                     box-shadow: none;
                     cursor: grab;
@@ -2845,12 +3100,16 @@ Views.EquiposTrabajo = {
                     color: #334155;
                     border: 1px solid #cbd5e1;
                     border-radius: 8px;
-                    width: 34px;
                     height: 34px;
-                    padding: 0;
+                    padding: 0 11px;
+                    font-size: 11.5px;
+                    font-weight: 700;
                     cursor: pointer;
-                    display: grid;
-                    place-items: center;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 6px;
+                    white-space: nowrap;
                     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
                 }
                 .aseo-tool-btn:hover {
@@ -2866,70 +3125,50 @@ Views.EquiposTrabajo = {
                 .aseo-tool-btn.is-primary:hover {
                     background: #1e293b;
                 }
-                .aseo-tool-btn.is-danger {
-                    background: #ffffff;
-                    color: #991b1b;
-                    border-color: #e2e8f0;
-                }
-                .aseo-tool-btn.is-danger:hover {
-                    background: #fef2f2;
-                    border-color: #fecaca;
-                }
 
                 /* TABLETS (Entre 641px y 1024px) */
                 @media (max-width: 1024px) {
-                    #aseo-view-root, #aseo-modal-root {
-                        height: calc(100vh - 74px);
-                        max-height: calc(100vh - 74px);
-                        padding: 2px;
-                    }
                     .aseo-banner-wrap {
-                        padding: 6px 10px;
-                        margin-bottom: 5px;
+                        padding: 8px 12px;
+                        margin-bottom: 8px;
                     }
                     .aseo-grid-wrap {
-                        gap: 5px;
-                    }
-                    .aseo-card-item {
-                        padding: 3px 5px;
+                        gap: 6px;
                     }
                 }
 
                 /* MÓVILES (<= 640px) */
                 @media (max-width: 640px) {
-                    #aseo-view-root, #aseo-modal-root {
-                        height: auto;
-                        max-height: none;
-                        overflow-y: auto;
-                        padding: 4px;
-                    }
                     .aseo-banner-wrap {
                         flex-direction: column;
                         align-items: flex-start;
-                        gap: 6px;
-                        padding: 8px 10px;
+                        gap: 8px;
+                        padding: 10px 12px;
                     }
-                    .aseo-mobile-day-tabs {
-                        display: flex;
+                    .aseo-split {
+                        display: block;
+                        overflow: visible;
+                    }
+                    .aseo-day-circles-bar {
+                        justify-content: space-between;
+                        gap: 6px;
+                        padding: 7px 8px;
+                    }
+                    .aseo-day-circle-ring {
+                        width: 38px;
+                        height: 38px;
+                        font-size: 12.5px;
                     }
                     .aseo-grid-wrap {
                         display: flex;
                         flex-direction: column;
                         gap: 10px;
-                        height: auto;
-                        overflow: visible;
                     }
-                    .aseo-grid-wrap[data-active-tab="lunes"] .aseo-day-col:not([data-day="lunes"]) { display: none !important; }
-                    .aseo-grid-wrap[data-active-tab="martes"] .aseo-day-col:not([data-day="martes"]) { display: none !important; }
-                    .aseo-grid-wrap[data-active-tab="miercoles"] .aseo-day-col:not([data-day="miercoles"]) { display: none !important; }
-                    .aseo-grid-wrap[data-active-tab="jueves"] .aseo-day-col:not([data-day="jueves"]) { display: none !important; }
-                    .aseo-grid-wrap[data-active-tab="viernes"] .aseo-day-col:not([data-day="viernes"]) { display: none !important; }
-                    .aseo-day-col {
-                        height: auto;
-                        min-height: auto;
-                    }
-                    .aseo-cards-container {
-                        max-height: 480px;
+                    .aseo-grid-wrap:not([data-active-tab="todos"]) .aseo-cards-container {
+                        display: flex;
+                        flex-direction: column;
+                        padding: 8px;
+                        gap: 6px;
                     }
                 }
             </style>
@@ -2951,52 +3190,61 @@ Views.EquiposTrabajo = {
                     </div>
                 </div>
 
-                <!-- Botones de Acción sobrios y homologados -->
-                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-                    <button class="aseo-tool-btn is-primary" onclick="Views.EquiposTrabajo.distribuirAseoEquilibrado()" 
-                            title="Auto-equilibrar estudiantes por día" aria-label="Auto-equilibrar">
-                        <i data-lucide="scale" style="width: 15px; height: 15px;"></i>
-                    </button>
-
-                    <button class="aseo-tool-btn" onclick="Views.EquiposTrabajo.sortearCoordinadoresAseo()" 
-                            title="Designar coordinadores al azar" aria-label="Sortear coordinadores">
-                        <i data-lucide="dices" style="width: 15px; height: 15px;"></i>
+                <!-- Botones de Acción simplificados y claros -->
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0;">
+                    <button class="aseo-tool-btn" onclick="Views.EquiposTrabajo.distribuirAseoEquilibrado()" 
+                            title="Distribuir estudiantes equitativamente en los 5 días">
+                        <i data-lucide="shuffle" style="width: 14px; height: 14px;"></i>
+                        <span>Distribuir</span>
                     </button>
 
                     <button class="aseo-tool-btn" onclick="Views.EquiposTrabajo.openAseoTasksModal()" 
-                            title="Editar actividades de aseo" aria-label="Editar actividades">
-                        <i data-lucide="pencil" style="width: 15px; height: 15px;"></i>
+                            title="Editar actividades de aseo">
+                        <i data-lucide="pencil" style="width: 14px; height: 14px;"></i>
+                        <span>Actividades</span>
                     </button>
 
-                    <button class="aseo-tool-btn" onclick="Views.EquiposTrabajo.imprimirRolAseo()" 
-                            title="Vista previa e impresión" aria-label="Imprimir">
-                        <i data-lucide="printer" style="width: 15px; height: 15px;"></i>
-                    </button>
-
-                    <button class="aseo-tool-btn is-danger" onclick="Views.EquiposTrabajo.limpiarAseoSchedule()" 
-                            title="Reiniciar distribución" aria-label="Reiniciar">
-                        <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i>
+                    <button class="aseo-tool-btn is-primary" onclick="Views.EquiposTrabajo.imprimirRolAseo()" 
+                            title="Vista previa e impresión">
+                        <i data-lucide="printer" style="width: 14px; height: 14px;"></i>
+                        <span>Imprimir</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Tabs para Pantallas Pequeñas / Teléfonos -->
-            <div class="aseo-mobile-day-tabs">
-                <span style="font-size: 11px; font-weight: 700; color: #64748b; margin-right: 2px; align-self: center;">Día:</span>
+            <!-- Selector Circular de Días (estilo Asistencia) -->
+            <div class="aseo-day-circles-bar" role="tablist" aria-label="Días de la semana">
                 ${dias.map(dKey => {
                     const dayCount = (schedule[dKey]?.studentIds || []).length;
                     const isTabActive = curTab === dKey;
+                    const shortMap = { lunes: 'L', martes: 'M', miercoles: 'Mi', jueves: 'J', viernes: 'V' };
+                    const _now = new Date();
+                    const _monday = new Date(_now);
+                    _monday.setDate(_now.getDate() - ((_now.getDay() + 6) % 7));
+                    const _dayDate = new Date(_monday);
+                    _dayDate.setDate(_monday.getDate() + Math.max(0, ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'].indexOf(dKey)));
+                    const dateStr = _dayDate.toLocaleDateString('es-HN', { day: 'numeric', month: 'short' }).replace('.', '');
                     return `
-                        <button type="button" onclick="Views.EquiposTrabajo.setAseoTab('${dKey}')" 
-                                style="background: ${isTabActive ? '#0f172a' : '#ffffff'}; color: ${isTabActive ? '#ffffff' : '#475569'}; border: 1px solid ${isTabActive ? '#0f172a' : '#cbd5e1'}; border-radius: 7px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap;">
-                            <span>${this.getDiaLabel(dKey).slice(0, 3)}</span>
-                            <span style="opacity: 0.75; font-size: 9.5px;">${dayCount}</span>
+                        <button type="button" role="tab" aria-selected="${isTabActive ? 'true' : 'false'}"
+                                class="aseo-day-circle-btn ${isTabActive ? 'is-active' : ''}"
+                                onclick="Views.EquiposTrabajo.setAseoTab('${dKey}')">
+                            <span class="aseo-day-circle-ring">
+                                ${shortMap[dKey] || dKey.charAt(0).toUpperCase()}
+                                <span class="aseo-day-circle-count">${dayCount}</span>
+                            </span>
+                            <span class="aseo-day-circle-lbl">${this.getDiaLabel(dKey)}</span>
+                            <span class="aseo-day-circle-date">${dateStr}</span>
                         </button>
                     `;
                 }).join('')}
-                <button type="button" onclick="Views.EquiposTrabajo.setAseoTab('todos')" 
-                        style="background: ${curTab === 'todos' ? '#0b4fa3' : '#ffffff'}; color: ${curTab === 'todos' ? '#ffffff' : '#475569'}; border: 1px solid ${curTab === 'todos' ? '#0b4fa3' : '#cbd5e1'}; border-radius: 7px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;">
-                    Todos
+                <button type="button" role="tab" aria-selected="${curTab === 'todos' ? 'true' : 'false'}"
+                        class="aseo-day-circle-btn ${curTab === 'todos' ? 'is-active' : ''}"
+                        onclick="Views.EquiposTrabajo.setAseoTab('todos')"
+                        title="Ver los 5 días juntos">
+                    <span class="aseo-day-circle-ring">
+                        <i data-lucide="layout-grid" style="width: 16px; height: 16px;"></i>
+                    </span>
+                    <span class="aseo-day-circle-lbl">Todos</span>
                 </button>
             </div>
         `;
@@ -3022,6 +3270,7 @@ Views.EquiposTrabajo = {
         }
 
         // TABLAS KANBAN DE LOS 5 DÍAS CON AUTOAJUSTE
+        html += `<div class="aseo-split"><div class="aseo-split-main">`;
         html += `<div class="aseo-grid-wrap" data-active-tab="${curTab}">`;
 
         dias.forEach(dKey => {
@@ -3099,44 +3348,19 @@ Views.EquiposTrabajo = {
                                 <div class="aseo-card-item"
                                      draggable="true"
                                      ondragstart="Views.EquiposTrabajo.handleAseoDragStart(event, '${st.id}', '${dKey}')"
-                                     style="${isCoord ? 'background: #f8fafc; border-color: #cbd5e1; border-left: 2.5px solid #0b4fa3;' : ''}">
-                                    
-                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 5px;">
-                                        <div style="display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;">
-                                            <div style="width: 22px; height: 22px; border-radius: 6px; background: ${isCoord ? '#0b4fa3' : '#f1f5f9'}; color: ${isCoord ? '#ffffff' : '#475569'}; display: grid; place-items: center; font-size: 9px; font-weight: 800; flex-shrink: 0; border: 1px solid ${isCoord ? '#0b4fa3' : '#e2e8f0'};">
-                                                ${initials}
+                                     onclick="Views.EquiposTrabajo.openAseoStudentMenu('${dKey}', '${st.id}')"
+                                     title="Toca para designar coordinador o mover de día"
+                                     style="cursor: pointer; ${isCoord ? 'background: #f8fafc; border-color: #cbd5e1; border-left: 2.5px solid #0b4fa3;' : ''}">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                        <div style="min-width: 0; flex: 1;">
+                                            <div style="font-size: 12px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25;">
+                                                ${this.formatAseoStudentName(st.nombreCompleto)}
                                             </div>
-                                            <div style="min-width: 0; flex: 1;">
-                                                <div style="font-size: 11.5px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;">
-                                                    ${this.formatAseoStudentName(st.nombreCompleto)}
-                                                </div>
-                                                <div style="font-size: 9.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; margin-top: 1px;" title="${task.label}">
-                                                    ${task.label}
-                                                </div>
+                                            <div style="font-size: 10.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; margin-top: 2px;" title="${task.label}">
+                                                ${task.label}
                                             </div>
                                         </div>
-
-                                        <!-- Botones de Acción discretos -->
-                                        <div style="display: flex; align-items: center; gap: 3px; flex-shrink: 0;">
-                                            <button type="button" 
-                                                    onclick="Views.EquiposTrabajo.toggleCoordinadorAseo('${dKey}', '${st.id}')"
-                                                    title="${isCoord ? 'Quitar coordinador' : 'Designar coordinador'}"
-                                                    style="background: ${isCoord ? '#eff6ff' : '#ffffff'}; border: 1px solid ${isCoord ? '#93c5fd' : '#e2e8f0'}; width: 22px; height: 22px; border-radius: 5px; color: ${isCoord ? '#0b4fa3' : '#94a3b8'}; cursor: pointer; display: grid; place-items: center; padding: 0;">
-                                                <i data-lucide="user-check" style="width: 11px; height: 11px;"></i>
-                                            </button>
-
-                                            <select onchange="Views.EquiposTrabajo.moveAseoStudent('${st.id}', this.value)" 
-                                                    style="width: 20px; height: 22px; border-radius: 5px; border: 1px solid #e2e8f0; background: #ffffff; font-size: 9px; cursor: pointer; outline: none; padding: 0; color: #64748b;" 
-                                                    title="Mover a otro día">
-                                                <option value="" disabled selected>⇄</option>
-                                                <option value="lunes">Lunes</option>
-                                                <option value="martes">Martes</option>
-                                                <option value="miercoles">Miércoles</option>
-                                                <option value="jueves">Jueves</option>
-                                                <option value="viernes">Viernes</option>
-                                                <option value="unassigned">Sin asignar</option>
-                                            </select>
-                                        </div>
+                                        ${isCoord ? `<span style="font-size: 9.5px; font-weight: 800; color: #0b4fa3; background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 7px; border-radius: 999px; flex-shrink: 0;">Coord.</span>` : ''}
                                     </div>
                                 </div>
                             `;
@@ -3167,6 +3391,8 @@ Views.EquiposTrabajo = {
                 </div>
             `;
         }
+
+        html += `</div>${this.aseoSidePreview ? this.getAseoSidePreviewHtml() : ''}</div>`;
 
         return html;
     },
@@ -3259,8 +3485,8 @@ Views.EquiposTrabajo = {
         }
     },
 
-    imprimirRolAseo() {
-        const course = this.getActiveAseoCourse();
+    _buildAseoSheetData() {
+        const course = this.getActiveAseoCourse() || {};
         const students = this.students || [];
         const studentMap = {};
         students.forEach(s => { studentMap[s.id] = s; });
@@ -3330,39 +3556,83 @@ Views.EquiposTrabajo = {
             .replace(/\s+/g, ' ')
             .trim();
 
-        let colsHtml = '';
-        dias.forEach(dKey => {
+        // Construir tabla matricial rígida: todas las columnas (20%) y todas las filas con medidas idénticas
+        const coordRowCells = dias.map(dKey => {
             const dayData = schedule[dKey] || { coordinadorId: null, studentIds: [] };
-            const studentIds = dayData.studentIds || [];
             const coordinador = dayData.coordinadorId ? studentMap[dayData.coordinadorId] : null;
+            return coordinador
+                ? `<td><span style="display:block; font-size:0.85em; font-weight:700; opacity:0.8;">COORDINADOR(A)</span><strong>${esc(coordinador.nombreCompleto)}</strong></td>`
+                : `<td style="color:#64748b; font-weight:500;">Sin coordinador</td>`;
+        }).join('');
 
-            colsHtml += `<td>`;
-            if (coordinador) {
-                colsHtml += `
-                    <div class="aseo-pv-coord">
-                        COORDINADOR(A):<br>
-                        <strong>${esc(coordinador.nombreCompleto)}</strong>
-                    </div>
-                `;
-            } else {
-                colsHtml += `<div style="font-size:10px; color:#94a3b8; text-align:center; margin-bottom:6px;">Sin coordinador</div>`;
-            }
-
-            studentIds.forEach((id, idx) => {
-                const st = studentMap[id];
-                if (!st) return;
-                const task = this.getAseoTask(idx);
+        const maxRows = Math.max(1, ...dias.map(dKey => (schedule[dKey]?.studentIds || []).length));
+        let studentRowsHtml = '';
+        for (let r = 0; r < maxRows; r++) {
+            const cells = dias.map(dKey => {
+                const studentIds = (schedule[dKey] && schedule[dKey].studentIds) ? schedule[dKey].studentIds : [];
+                const id = studentIds[r];
+                const st = id ? studentMap[id] : null;
+                if (!st) return `<td>&nbsp;</td>`;
+                const task = this.getAseoTask(r);
                 const taskClean = stripIcons(task && task.label ? task.label : '');
+                return `<td><span class="aseo-pv-name">${esc(st.nombreCompleto)}</span>${taskClean ? `<span class="aseo-pv-task">${esc(taskClean)}</span>` : ''}</td>`;
+            }).join('');
+            studentRowsHtml += `<tr class="aseo-pv-student-row">${cells}</tr>`;
+        }
 
-                colsHtml += `
-                    <div class="aseo-pv-student">
-                        <div class="aseo-pv-name">${esc(st.nombreCompleto)}</div>
-                        ${taskClean ? `<span class="aseo-pv-task">${esc(taskClean)}</span>` : ''}
+        const bodyRowsHtml = `<tr class="aseo-pv-coord-row">${coordRowCells}</tr>${studentRowsHtml}`;
+
+        return { headerCentro, anio, headerGrado, bodyRowsHtml, docenteNombre, directorNombre, esc };
+    },
+
+    _buildAseoSheetInner(d) {
+        const { headerCentro, anio, headerGrado, bodyRowsHtml, docenteNombre, directorNombre, esc } = d;
+        return `
+                    <div>
+                        <div class="aseo-pv-header">
+                            <h1 class="aseo-pv-centro">${esc(headerCentro)}</h1>
+                            <div class="aseo-pv-title">HORARIO DE ASEO ${anio}</div>
+                            <div class="aseo-pv-grado">${esc(headerGrado)}</div>
+                        </div>
+
+                        <div class="aseo-pv-table-wrap">
+                            <table class="aseo-pv-table">
+                                <thead>
+                                    <tr>
+                                        <th>LUNES</th>
+                                        <th>MARTES</th>
+                                        <th>MIÉRCOLES</th>
+                                        <th>JUEVES</th>
+                                        <th>VIERNES</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${bodyRowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="aseo-pv-note">
+                            * Los miembros de cada comisión deben presentarse 15 minutos antes o permanecer después de clase para verificar el aseo completo del aula.
+                        </div>
                     </div>
-                `;
-            });
-            colsHtml += `</td>`;
-        });
+
+                    <div class="aseo-pv-signs">
+                        <div class="aseo-pv-sign-block">
+                            <div class="aseo-pv-sign-line">${esc(docenteNombre)}</div>
+                            <div class="aseo-pv-sign-role">Docente</div>
+                        </div>
+                        <div class="aseo-pv-sign-block">
+                            <div class="aseo-pv-sign-line">${esc(directorNombre)}</div>
+                            <div class="aseo-pv-sign-role">Director(a) del Centro Educativo</div>
+                        </div>
+                    </div>
+        `;
+    },
+
+    imprimirRolAseo() {
+        const d = this._buildAseoSheetData();
+        const { headerGrado, esc } = d;
 
         // Limpiar vista previa anterior si existiera
         this.cerrarVistaPreviaAseo();
@@ -3437,13 +3707,12 @@ Views.EquiposTrabajo = {
             .aseo-pv-grado { font-size: 13.5px; font-weight: 800; margin: 4px 0 0 0; letter-spacing: 0.05em; color: #000000; }
             .aseo-pv-table-wrap { width: 100%; overflow-x: auto; }
             .aseo-pv-table { width: 100%; min-width: 680px; border-collapse: collapse; table-layout: fixed; border: 1.5px solid #000000; }
-            .aseo-pv-table th { border: 1px solid #000000; padding: 7px 6px; font-size: 12px; font-weight: 900; text-transform: uppercase; background: #f3f4f6; color: #000000; text-align: center; }
-            .aseo-pv-table td { border: 1px solid #000000; vertical-align: top; padding: 0; font-size: 10.5px; color: #000000; }
-            .aseo-pv-coord { border-bottom: 1px solid #000000; background: #f8fafc; color: #000000; padding: 6px; font-size: 10px; font-weight: 800; text-align: center; }
-            .aseo-pv-student { padding: 5px 7px; border-bottom: 1px solid #000000; line-height: 1.25; }
-            .aseo-pv-student:last-child { border-bottom: none; }
-            .aseo-pv-name { font-weight: 700; color: #000000; }
-            .aseo-pv-task { font-size: 9.5px; color: #333333; font-weight: 500; display: block; margin-top: 1px; }
+            .aseo-pv-table th { width: 20%; height: 32px; border: 1px solid #000000; padding: 6px; font-size: 12px; font-weight: 900; text-transform: uppercase; background: #f3f4f6; color: #000000; text-align: center; box-sizing: border-box; }
+            .aseo-pv-table td { width: 20%; border: 1px solid #000000; vertical-align: middle; padding: 6px 8px; font-size: 10.5px; color: #000000; box-sizing: border-box; word-wrap: break-word; overflow-wrap: anywhere; }
+            .aseo-pv-coord-row td { height: 46px; background: #f8fafc; font-size: 10px; font-weight: 800; text-align: center; line-height: 1.25; }
+            .aseo-pv-student-row td { height: 42px; line-height: 1.25; text-align: left; }
+            .aseo-pv-name { font-weight: 700; color: #000000; display: block; }
+            .aseo-pv-task { font-size: 9.5px; color: #333333; font-weight: 500; display: block; margin-top: 2px; }
             .aseo-pv-note { margin-top: 10px; font-size: 9.5px; color: #333333; font-style: italic; text-align: center; }
             .aseo-pv-signs { margin-top: 32px; display: flex; justify-content: space-around; align-items: flex-start; text-align: center; gap: 24px; flex-wrap: wrap; }
             .aseo-pv-sign-block { width: 240px; }
@@ -3476,47 +3745,7 @@ Views.EquiposTrabajo = {
                 </button>
             </div>
             <div class="aseo-pv-scroll">
-                <div class="aseo-page-sheet">
-                    <div>
-                        <div class="aseo-pv-header">
-                            <h1 class="aseo-pv-centro">${esc(headerCentro)}</h1>
-                            <div class="aseo-pv-title">HORARIO DE ASEO ${anio}</div>
-                            <div class="aseo-pv-grado">${esc(headerGrado)}</div>
-                        </div>
-
-                        <div class="aseo-pv-table-wrap">
-                            <table class="aseo-pv-table">
-                                <thead>
-                                    <tr>
-                                        <th>LUNES</th>
-                                        <th>MARTES</th>
-                                        <th>MIÉRCOLES</th>
-                                        <th>JUEVES</th>
-                                        <th>VIERNES</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>${colsHtml}</tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div class="aseo-pv-note">
-                            * Los miembros de cada comisión deben presentarse 15 minutos antes o permanecer después de clase para verificar el aseo completo del aula.
-                        </div>
-                    </div>
-
-                    <div class="aseo-pv-signs">
-                        <div class="aseo-pv-sign-block">
-                            <div class="aseo-pv-sign-line">${esc(docenteNombre)}</div>
-                            <div class="aseo-pv-sign-role">Docente</div>
-                        </div>
-                        <div class="aseo-pv-sign-block">
-                            <div class="aseo-pv-sign-line">${esc(directorNombre)}</div>
-                            <div class="aseo-pv-sign-role">Director(a) del Centro Educativo</div>
-                        </div>
-                    </div>
-                </div>
+                <div class="aseo-page-sheet">${this._buildAseoSheetInner(d)}</div>
             </div>
         `;
 
