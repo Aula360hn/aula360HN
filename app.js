@@ -11649,14 +11649,24 @@ ${st.observaciones}`;
 
         openSoporteModal(tipo) {
             if (tipo === 'sugerencias') {
-                UI.modal('Enviar Sugerencias', `
-                    <p style="font-size:13px;color:#64748b;margin:0 0 12px;line-height:1.45;">Cuéntanos qué función o mejora te gustaría ver en Aula 360 HN:</p>
-                    <textarea id="cfg-sug-txt" rows="4" class="form-control" placeholder="Escribe tu sugerencia aquí..." style="width:100%;padding:11px 13px;border:1px solid #dbe2ea;border-radius:12px;font-size:13.5px;background:#f8fafc;box-sizing:border-box;margin-bottom:14px;"></textarea>
-                    <div style="display:flex;justify-content:flex-end;gap:8px;">
-                        <button type="button" onclick="UI.closeModal()" style="padding:9px 15px;border-radius:11px;border:1px solid #e2e8f0;background:#fff;color:#475569;font-size:13px;font-weight:600;cursor:pointer;">Cerrar</button>
-                        <button type="button" style="padding:9px 18px;border-radius:11px;border:none;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;font-size:13px;font-weight:700;cursor:pointer;" onclick="const t=(document.getElementById('cfg-sug-txt')?.value||'').trim(); if(!t){UI.toast('Escribe tu sugerencia primero','warning');return;} window.open('https://wa.me/?text='+encodeURIComponent('Sugerencia Aula 360 HN: '+t),'_blank','noopener'); UI.closeModal();">Enviar</button>
+                Views.Config._sugCat = 'Idea nueva';
+                const cats = ['Idea nueva', 'Algo no funciona', 'Mejora', 'Otro'];
+                UI.modal('', `
+                    <div style="display:flex;flex-direction:column;gap:14px;font-family:var(--a360-font-sans,system-ui,sans-serif);">
+                        <div style="font-size:17px;font-weight:700;color:#0f172a;letter-spacing:-0.015em;">Enviar Sugerencias</div>
+                        <div id="cfg-sug-cats" style="display:flex;flex-wrap:wrap;gap:8px;">
+                            ${cats.map((c, i) => `
+                                <button type="button" data-cat="${c}" onclick="Views.Config._sugCat=this.dataset.cat; document.querySelectorAll('#cfg-sug-cats button').forEach(b=>{const a=b.dataset.cat===Views.Config._sugCat; b.style.background=a?'#eff6ff':'#ffffff'; b.style.borderColor=a?'#0b4fa3':'#e2e8f0'; b.style.color=a?'#0b4fa3':'#475569';});"
+                                    style="padding:7px 14px;border-radius:10px;border:1px solid ${i === 0 ? '#0b4fa3' : '#e2e8f0'};background:${i === 0 ? '#eff6ff' : '#ffffff'};color:${i === 0 ? '#0b4fa3' : '#475569'};font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.14s ease;">${c}</button>
+                            `).join('')}
+                        </div>
+                        <textarea id="cfg-sug-txt" rows="4" placeholder="Escribe tu sugerencia o reporte..." style="width:100%;padding:13px 14px;border:1px solid #e6ecf2;border-radius:14px;font-size:13.5px;color:#0f172a;background:#f4f7fb;box-sizing:border-box;outline:none;resize:none;font-family:inherit;line-height:1.45;"></textarea>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px;">
+                            <button type="button" onclick="UI.closeModal()" style="height:44px;border-radius:12px;border:1px solid #e2e8f0;background:#ffffff;color:#64748b;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;">Cancelar</button>
+                            <button type="button" style="height:44px;border-radius:12px;border:none;background:#0b4fa3;color:#ffffff;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;" onclick="const t=(document.getElementById('cfg-sug-txt')?.value||'').trim(); if(!t){UI.toast('Escribe tu sugerencia primero','warning');return;} const cat=Views.Config._sugCat||'Sugerencia'; const waNum=(window.AuthService&&AuthService.CONFIG&&AuthService.CONFIG.supportWhatsapp)||''; const msg='['+cat+'] Aula 360 HN: '+t; window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(msg),'_blank','noopener'); UI.closeModal();">Enviar</button>
+                        </div>
                     </div>
-                `, '', { dialog: true, maxWidth: '430px' });
+                `, '', { dialog: true, maxWidth: '380px', noTopBar: true, bodyPadding: '22px 20px 20px' });
             } else if (tipo === 'tutoriales') {
                 UI.modal('Ayuda y Tutoriales', `
                     <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:#475569;line-height:1.45;">
