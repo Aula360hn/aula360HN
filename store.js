@@ -1111,17 +1111,18 @@ const Store = {
             { fecha: `${anio}-07-30`, razon: 'Vacaciones Medio Año', alcance: 'curso' },
             { fecha: `${anio}-07-31`, razon: 'Vacaciones Medio Año', alcance: 'curso' },
 
-            // Septiembre - Fiestas Patrias y Semana del Receso Académico
+            // Septiembre - Fiestas Patrias, Día del Maestro y Semana del Receso Académico
             { fecha: `${anio}-09-15`, razon: 'Día de la Independencia', alcance: 'global' },
+            { fecha: `${anio}-09-17`, razon: 'Día del Maestro Hondureño', alcance: 'curso' },
             { fecha: `${anio}-09-21`, razon: 'Semana del Receso Académico', alcance: 'curso' },
             { fecha: `${anio}-09-22`, razon: 'Semana del Receso Académico', alcance: 'curso' },
             { fecha: `${anio}-09-23`, razon: 'Semana del Receso Académico', alcance: 'curso' },
             { fecha: `${anio}-09-24`, razon: 'Semana del Receso Académico', alcance: 'curso' },
             { fecha: `${anio}-09-25`, razon: 'Semana del Receso Académico', alcance: 'curso' },
 
-            // Octubre - Continuación Receso y Día de la Raza
-            { fecha: `${anio}-10-05`, razon: 'Día del Maestro', alcance: 'global' },
-            { fecha: `${anio}-10-12`, razon: 'Día de la Raza', alcance: 'global' },
+            // Octubre - Feriados de Ley (Semana Morazánica: 3, 12 y 21 de octubre)
+            { fecha: `${anio}-10-03`, razon: 'Día de Francisco Morazán', alcance: 'global' },
+            { fecha: `${anio}-10-12`, razon: 'Día de la Raza (Hispanidad)', alcance: 'global' },
             { fecha: `${anio}-10-21`, razon: 'Día de las Fuerzas Armadas', alcance: 'global' },
 
             // Diciembre - Finalización año escolar

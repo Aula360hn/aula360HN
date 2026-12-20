@@ -11393,19 +11393,28 @@ ${st.observaciones}`;
             Views.Config.activeTab = tab;
             const carousel = document.getElementById('config-carousel');
             const card = document.getElementById('card-config-' + tab);
-            
+            const mobileSel = document.querySelector('.a360-mobile-select');
+            if (mobileSel && mobileSel.value !== tab) mobileSel.value = tab;
+
             if (carousel && card) {
                 carousel.setAttribute('data-programmatic-scroll', 'true');
-                
+                const prevSnap = carousel.style.scrollSnapType || 'x mandatory';
+                carousel.style.scrollSnapType = 'none';
+
                 const performScroll = () => {
-                    const targetX = card.offsetLeft;
+                    const targetX = Math.max(0, card.offsetLeft - carousel.offsetLeft);
                     carousel.scrollTo({
                         left: targetX,
                         behavior: immediate ? 'auto' : 'smooth'
                     });
+                    // Garantizar llegada exacta aunque WebView/móvil cancele el smooth scroll
                     setTimeout(() => {
+                        if (Math.abs(carousel.scrollLeft - targetX) > 6) {
+                            carousel.scrollLeft = targetX;
+                        }
+                        carousel.style.scrollSnapType = prevSnap;
                         carousel.removeAttribute('data-programmatic-scroll');
-                    }, immediate ? 50 : 350);
+                    }, immediate ? 60 : 420);
                 };
 
                 if (immediate) {
@@ -11460,6 +11469,8 @@ ${st.observaciones}`;
             
             if (Views.Config.activeTab !== activeTab) {
                 Views.Config.activeTab = activeTab;
+                const mobileSel = document.querySelector('.a360-mobile-select');
+                if (mobileSel && mobileSel.value !== activeTab) mobileSel.value = activeTab;
                 const buttons = document.querySelectorAll('.config-tab-btn');
                 buttons.forEach(btn => {
                     const isCurrent = btn.getAttribute('data-tab') === activeTab;
@@ -12009,46 +12020,44 @@ ${st.observaciones}`;
 
                     <p style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:14px;">Componentes Activos</p>
 
-                    <!-- Grid de tarjetas -->
-                    <div class="grid grid-3">
+                    <!-- Grid de tarjetas responsivo -->
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:14px;">
                         ${cfg.dimensions.map((d, idx) => {
                 const theme = Utils.getDimensionTheme(d.nombre, idx);
                 const color = theme.text;
                 return `
-                                <div class="relative bg-white border border-border-soft rounded-xl p-4 hover:border-primary/20 transition-all shadow-sm flex flex-col items-center text-center">
-                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-white border border-border-soft shadow-sm mb-3" style="color:${color};">
-                                        <i data-lucide="${theme.iconName}" class="w-5 h-5"></i>
+                                <div style="position:relative; background:#ffffff; border:1px solid #e2e8f0; border-top:3px solid ${color}; border-radius:16px; padding:16px 14px; box-shadow:0 2px 10px rgba(15,23,42,0.04); display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px;">
+                                    <div style="width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:${color}14; border:1px solid ${color}33; color:${color};">
+                                        <i data-lucide="${theme.iconName}" style="width:20px; height:20px;"></i>
                                     </div>
-                                    <div class="mb-3" style="width: 100%;">
+                                    <div style="width:100%;">
                                         <input
-                                            style="width:100%;background:transparent;border:none;font-weight:800;color:var(--text-main);font-size:14px;outline:none;text-align:center;"
+                                            style="width:100%;background:transparent;border:none;font-weight:800;color:#0f172a;font-size:13.5px;outline:none;text-align:center;"
                                             value="${d.nombre}"
                                             placeholder="Nombre"
                                             onchange="Views.Config.update(${idx}, 'nombre', this.value)">
-                                        <div style="font-size:9px;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:0.08em;margin-top:1px;">Dimensión ${idx + 1}</div>
+                                        <div style="font-size:10px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:0.06em;margin-top:2px;">Dimensión ${idx + 1}</div>
                                     </div>
 
-                                    <div class="flex gap-2">
-                                        <div class="flex-1">
-                                            <label style="display:block;font-size:9px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;">Peso (%)</label>
-                                            <div style="position:relative;">
-                                                <input type="number" min="0" max="100"
-                                                    style="width:100%;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:6px 10px;font-size:13px;font-weight:700;color:var(--text-main);outline:none;"
-                                                    value="${d.porcentaje}"
-                                                    onchange="Views.Config.update(${idx}, 'porcentaje', this.value)">
-                                            </div>
+                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">
+                                        <div>
+                                            <label style="display:block;font-size:9.5px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:3px;">Peso (%)</label>
+                                            <input type="number" min="0" max="100"
+                                                style="width:100%;box-sizing:border-box;text-align:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:7px 6px;font-size:13px;font-weight:800;color:#0f172a;outline:none;"
+                                                value="${d.porcentaje}"
+                                                onchange="Views.Config.update(${idx}, 'porcentaje', this.value)">
                                         </div>
-                                        <div class="flex-1">
-                                            <label style="display:block;font-size:9px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;">Máx. Art.</label>
+                                        <div>
+                                            <label style="display:block;font-size:9.5px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:3px;">Máx. Art.</label>
                                             <input type="number" min="1" max="50"
-                                                style="width:100%;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:6px 10px;font-size:13px;font-weight:700;color:var(--text-main);outline:none;"
+                                                style="width:100%;box-sizing:border-box;text-align:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:7px 6px;font-size:13px;font-weight:800;color:#0f172a;outline:none;"
                                                 value="${d.max || 5}"
                                                 onchange="Views.Config.update(${idx}, 'max', this.value)">
                                         </div>
                                     </div>
                                     
-                                    <div style="margin-top:12px;height:3px;width:100%;background:var(--bg-soft);border-radius:10px;overflow:hidden;">
-                                        <div style="height:100%;width:${d.porcentaje}%;background-color:${color};transition:all 0.5s;"></div>
+                                    <div style="margin-top:2px;height:6px;width:100%;background:#f1f5f9;border-radius:999px;overflow:hidden;">
+                                        <div style="height:100%;width:${Math.min(100, Number(d.porcentaje) || 0)}%;background-color:${color};border-radius:999px;transition:width 0.4s ease;"></div>
                                     </div>
                                 </div>
                             `;
@@ -13205,7 +13214,7 @@ ${st.observaciones}`;
                             <i data-lucide="calendar-days" class="w-5 h-5 text-warning"></i>
                         </div>
                         Parciales del Curso
-                        <span class="text-sm font-medium text-muted ml-2">${course.asignatura} · ${course.grado} ${course.seccion}"</span>
+                        <span style="font-size:12.5px; font-weight:700; color:#64748b; margin-left:6px;">${course.asignatura} · ${course.grado} ${course.seccion}</span>
                     </span>
                     ${parciales.length === 0 ? `
                         <button class="btn btn-primary" onclick="Views.Config.createParciales()">
@@ -13227,7 +13236,7 @@ ${st.observaciones}`;
                             <p class="text-muted text-sm max-w-md mx-auto">Haga clic en el botón superior para generar automáticamente los 4 parciales estándar del año escolar hondureño.</p>
                         </div>
                     ` : `
-                        <div class="grid grid-4" style="gap: 16px; align-items: stretch;">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; align-items:stretch;">
                             ${parciales.map((p, index) => {
                                 const colors = [
                                     { light: '#eff6ff', border: '#bfdbfe', text: '#2563eb', shade: '#dbeafe' }, // P1: Blue
@@ -13380,14 +13389,14 @@ ${st.observaciones}`;
                                         <i data-lucide="plus" class="w-4 h-4"></i> Cargar Calendario 2026
                                     </button>
                                 ` : `
-                                    <div style="display:flex; align-items:center; gap:10px;">
-                                        <span class="px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-pink-300 text-xs font-bold shadow-[0_0_10px_rgba(236,72,153,0.1)]">
+                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                        <span style="padding:4px 11px; border-radius:999px; background:#fdf2f8; border:1px solid #fbcfe8; color:#be185d; font-size:12px; font-weight:800;">
                                             ${courseDays.length} días
                                         </span>
-                                        <button class="btn btn-sm btn-secondary" onclick="Views.Config.addDiaNoLectivo()" style="font-size:12px; padding:4px 12px;">
+                                        <button class="btn btn-sm btn-secondary" onclick="Views.Config.addDiaNoLectivo()" style="font-size:12px; padding:5px 12px; border-radius:9px;">
                                             <i data-lucide="plus" style="width:13px; height:13px;"></i> Agregar Día
                                         </button>
-                                        <button class="btn btn-sm" onclick="Views.Agenda.state && (Router.navigate('agenda'))" style="font-size:12px; padding:4px 12px; background:rgba(16, 185, 129,0.15); border:1px solid rgba(16, 185, 129,0.3); color:var(--primary);">
+                                        <button class="btn btn-sm" onclick="Views.Agenda.state && (Router.navigate('agenda'))" style="font-size:12px; padding:5px 12px; border-radius:9px; background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; font-weight:700;">
                                             <i data-lucide="calendar" style="width:13px; height:13px;"></i> Ver en Agenda
                                         </button>
                                     </div>
@@ -13395,12 +13404,12 @@ ${st.observaciones}`;
                             </div>
                             <div class="card-b pt-2">
                                 ${!hasCalendar ? `
-                                    <div class="text-center p-12 border border-dashed border-white/10 rounded-2xl bg-white/5">
-                                        <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
-                                            <i data-lucide="calendar-x" class="w-8 h-8 text-muted/50"></i>
+                                    <div style="text-align:center; padding:36px 20px; border:1.5px dashed #cbd5e1; border-radius:16px; background:#f8fafc;">
+                                        <div style="width:56px; height:56px; border-radius:50%; background:#fdf2f8; border:1px solid #fbcfe8; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; color:#db2777;">
+                                            <i data-lucide="calendar-x" style="width:26px; height:26px;"></i>
                                         </div>
-                                        <h3 class="text-lg font-semibold text-white mb-1">Calendario no configurado</h3>
-                                        <p class="text-muted text-sm max-w-md mx-auto">No hay días no lectivos configurados. El calendario escolar incluye feriados nacionales, vacaciones y días de evaluación oficial.</p>
+                                        <h3 style="font-size:16px; font-weight:800; color:#0f172a; margin:0 0 6px;">Calendario no configurado</h3>
+                                        <p style="color:#64748b; font-size:13px; max-width:420px; margin:0 auto;">No hay días no lectivos configurados. El calendario escolar incluye feriados nacionales de ley, vacaciones y días de evaluación oficial.</p>
                                     </div>
                                 ` : `
                                     <div class="overflow-x-auto custom-scrollbar">
@@ -13414,50 +13423,55 @@ ${st.observaciones}`;
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                ${courseDays.sort((a, b) => a.fecha.localeCompare(b.fecha)).map(d => `
-                                                    <tr class="group transition-all hover:translate-x-1">
-                                                        <td class="p-3 pl-4 rounded-l-xl bg-gray-50 border-y border-l border-soft group-hover:bg-gray-100 font-mono text-pink-600">
+                                                ${courseDays.sort((a, b) => a.fecha.localeCompare(b.fecha)).map(d => {
+                                                    const esLey = d.alcance === 'global';
+                                                    return `
+                                                    <tr>
+                                                        <td style="padding:11px 12px 11px 14px; border-radius:12px 0 0 12px; background:${esLey ? '#f8fafc' : '#ffffff'}; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; border-left:3px solid ${esLey ? '#6366f1' : '#ec4899'}; font-family:monospace; font-size:12.5px; font-weight:800; color:${esLey ? '#3730a3' : '#be185d'}; white-space:nowrap;">
                                                             ${d.fecha}
                                                         </td>
-                                                        <td class="p-3 bg-gray-50 border-y border-soft group-hover:bg-gray-100 text-main font-semibold">
+                                                        <td style="padding:11px 12px; background:${esLey ? '#f8fafc' : '#ffffff'}; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; color:#0f172a; font-weight:700;">
                                                             ${d.razon}
                                                         </td>
-                                                        <td class="p-3 bg-gray-50 border-y border-soft group-hover:bg-gray-100 text-center">
-                                                            <span class="inline-block px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wide ${d.alcance === 'global' ? 'bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}">
-                                                                ${d.alcance === 'global' ? 'Nacional' : 'Curso'}
+                                                        <td style="padding:11px 10px; background:${esLey ? '#f8fafc' : '#ffffff'}; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; text-align:center;">
+                                                            <span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:10.5px; text-transform:uppercase; font-weight:800; letter-spacing:0.03em; background:${esLey ? '#eef2ff' : '#fdf2f8'}; color:${esLey ? '#4338ca' : '#be185d'}; border:1px solid ${esLey ? '#c7d2fe' : '#fbcfe8'};">
+                                                                ${esLey ? 'Nacional' : 'Curso'}
                                                             </span>
                                                         </td>
-                                                        <td class="p-3 rounded-r-xl bg-gray-50 border-y border-r border-soft group-hover:bg-gray-100 text-center">
-                                                            <div style="display:flex; gap:6px; justify-content:center; align-items:center;">
-                                                                <button onclick="Views.Config.editDiaNoLectivo('${d.id}')" title="Editar"
-                                                                    style="background:rgba(16, 185, 129,0.15); border:1px solid rgba(16, 185, 129,0.3); border-radius:6px; padding:4px 8px; cursor:pointer; color:var(--primary); display:flex; align-items:center; gap:4px; font-size:13px; font-weight:700; transition:all 0.15s;"
-                                                                    onmouseover="this.style.background='rgba(16, 185, 129,0.3)'" onmouseout="this.style.background='rgba(16, 185, 129,0.15)'">
-                                                                    <i data-lucide="pencil" style="width:12px; height:12px;"></i>
-                                                                </button>
-                                                                <button onclick="Views.Config.duplicateDiaNoLectivo('${d.id}')" title="Duplicar"
-                                                                    style="background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.25); border-radius:6px; padding:4px 8px; cursor:pointer; color:#3b82f6; display:flex; align-items:center; gap:4px; font-size:13px; font-weight:700; transition:all 0.15s;"
-                                                                    onmouseover="this.style.background='rgba(59,130,246,0.25)'" onmouseout="this.style.background='rgba(59,130,246,0.1)'">
-                                                                    <i data-lucide="copy" style="width:12px; height:12px;"></i>
-                                                                </button>
-                                                                <button onclick="Views.Config.deleteDiaNoLectivo('${d.id}')" title="Eliminar"
-                                                                    style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.25); border-radius:6px; padding:4px 8px; cursor:pointer; color:#f87171; display:flex; align-items:center; gap:4px; font-size:13px; font-weight:700; transition:all 0.15s;"
-                                                                    onmouseover="this.style.background='rgba(239,68,68,0.25)'" onmouseout="this.style.background='rgba(239,68,68,0.1)'">
-                                                                    <i data-lucide="trash-2" style="width:12px; height:12px;"></i>
-                                                                </button>
-                                                            </div>
+                                                        <td style="padding:11px 12px; border-radius:0 12px 12px 0; background:${esLey ? '#f8fafc' : '#ffffff'}; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; border-right:1px solid #e2e8f0; text-align:center;">
+                                                            ${esLey ? `
+                                                                <span style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; font-size:11px; font-weight:700; white-space:nowrap;" title="Feriado oficial establecido por ley en Honduras (no editable)">
+                                                                    <i data-lucide="lock" style="width:12px; height:12px;"></i> Por ley
+                                                                </span>
+                                                            ` : `
+                                                                <div style="display:flex; gap:6px; justify-content:center; align-items:center;">
+                                                                    <button onclick="Views.Config.editDiaNoLectivo('${d.id}')" title="Editar"
+                                                                        style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:7px; padding:5px 8px; cursor:pointer; color:#047857; display:flex; align-items:center;">
+                                                                        <i data-lucide="pencil" style="width:13px; height:13px;"></i>
+                                                                    </button>
+                                                                    <button onclick="Views.Config.duplicateDiaNoLectivo('${d.id}')" title="Duplicar"
+                                                                        style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:7px; padding:5px 8px; cursor:pointer; color:#1d4ed8; display:flex; align-items:center;">
+                                                                        <i data-lucide="copy" style="width:13px; height:13px;"></i>
+                                                                    </button>
+                                                                    <button onclick="Views.Config.deleteDiaNoLectivo('${d.id}')" title="Eliminar"
+                                                                        style="background:#fef2f2; border:1px solid #fecaca; border-radius:7px; padding:5px 8px; cursor:pointer; color:#b91c1c; display:flex; align-items:center;">
+                                                                        <i data-lucide="trash-2" style="width:13px; height:13px;"></i>
+                                                                    </button>
+                                                                </div>
+                                                            `}
                                                         </td>
-                                                    </tr>
-                                                `).join('')}
+                                                    </tr>`;
+                                                }).join('')}
                                             </tbody>
                                         </table>
                                     </div>
-                                    <div class="mt-6 flex gap-3 p-4 rounded-xl bg-blue-500/5 border border-blue-500/10 backdrop-blur-sm">
-                                        <div class="p-2 rounded-lg bg-blue-500/10 h-fit border border-blue-500/20">
-                                            <i data-lucide="info" class="w-4 h-4 text-blue-400"></i>
+                                    <div style="margin-top:16px; display:flex; gap:10px; padding:12px 14px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe;">
+                                        <div style="width:28px; height:28px; border-radius:8px; background:#dbeafe; color:#1d4ed8; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                            <i data-lucide="info" style="width:15px; height:15px;"></i>
                                         </div>
                                         <div>
-                                            <h5 class="text-sm font-bold text-blue-200 mb-0.5">Información del Sistema</h5>
-                                            <p class="text-xs text-blue-200/70 leading-relaxed">Los días no lectivos se ocultan automáticamente en el calendario de asistencia y no se toman en cuenta para el cálculo de porcentajes de asistencia.</p>
+                                            <h5 style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin:0 0 2px;">Información del Sistema</h5>
+                                            <p style="font-size:12px; color:#334155; margin:0; line-height:1.45;">Los feriados nacionales están protegidos por ley (solo lectura). Los días personalizados agregados por el docente sí pueden editarse o eliminarse y se excluyen automáticamente del cálculo de asistencia.</p>
                                         </div>
                                     </div>
                                 `}
