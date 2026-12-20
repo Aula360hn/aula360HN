@@ -1416,10 +1416,10 @@
                         </div>
 
                         ${!lic.isPro ? `
-                        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="margin-top:14px;width:100%;height:42px;border-radius:12px;background:#fbbf24;color:#0f172a;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-shadow:0 4px 12px rgba(251,191,36,0.28);">
+                        <button type="button" onclick="AuthService.openPlansModal()" style="margin-top:14px;width:100%;height:42px;border-radius:12px;border:none;background:#fbbf24;color:#0f172a;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(251,191,36,0.28);">
                             <i data-lucide="crown" style="width:16px;height:16px;"></i>
-                            <span>Activar Plan Pro</span>
-                        </a>` : ''}
+                            <span>Ver planes</span>
+                        </button>` : ''}
                     </div>
 
                     <!-- Acciones secundarias limpias con chevron -->
@@ -1450,6 +1450,141 @@
 
             if (global.UI && UI.modal) {
                 UI.modal('Cuenta y Licencia', html, '', { dialog: true, maxWidth: '430px' });
+                if (global.lucide) setTimeout(() => global.lucide.createIcons(), 30);
+            }
+        },
+
+        openPlansModal(planId) {
+            const u = this.getCurrentUser() || {};
+            const lic = this.getLicenseStatus();
+            const activePlanId = planId || this._state.selectedPlanId || 'anual';
+            this._state.selectedPlanId = activePlanId;
+            const plans = this.CONFIG.plans || [];
+            const selPlan = plans.find(p => p.id === activePlanId) || plans[2] || { id: 'anual', name: 'Anual', price: 'L 990', period: '/ año', note: 'Equivale a L 82.50 al mes' };
+            const isAnual = activePlanId === 'anual';
+            const waMsg = `Hola, quiero activar el Plan Pro (${selPlan.name} — ${selPlan.price} ${selPlan.period}) de Aula 360 HN.\nNombre: ${u.name || 'Docente'}\nCorreo: ${u.email || ''}\nID: ${u.uid || ''}`;
+            const waUrl = `https://wa.me/${this.CONFIG.supportWhatsapp}?text=${encodeURIComponent(waMsg)}`;
+
+            const checkItem = (txt) => `
+                <div style="display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#334155;line-height:1.4;">
+                    <span style="width:18px;height:18px;border-radius:50%;background:#16a34a;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <span>${txt}</span>
+                </div>
+            `;
+
+            const freeFeatures = [
+                '10 créditos al mes para generar planes, exámenes y rúbricas',
+                'Planes de clase alineados al DCNB y Acuerdo N.º 0158-SE-2025',
+                'Matrícula con importación rápida desde Excel',
+                'Registro de asistencia diaria, notas por parcial y conducta',
+                'Pizarra interactiva y documentos de apoyo para imprimir'
+            ];
+
+            const proFeatures = [
+                '<strong>Todo lo del plan Gratuito</strong>, y además:',
+                '<strong>Centros educativos, grados, secciones y cursos ilimitados</strong>',
+                '<strong>Jornalización HN automática</strong> por unidad y parcial con calendario oficial de días lectivos',
+                '<strong>Planificación Semanal y Diaria ilimitada</strong> alineada al DCNB y Acuerdo N.º 0158-SE-2025, lista en <strong>Word (.doc) y PDF horizontal</strong>',
+                '<strong>Generación ilimitada de evaluaciones:</strong> Exámenes, Pruebas Diagnósticas, Pruebas Formativas, Hojas de Trabajo, Rúbricas y Planes de Recuperación',
+                '<strong>Cuadro Controlador y Exportación Oficial SACE sin marca de agua</strong> (Cuadro #1, Formatos A y B, Boletas y 14 formatos oficiales)',
+                '<strong>Módulo completo de Maestro(a) Guía:</strong> Parte Mensual, Rol de Aseo, Directivas de Grado, Control de Conducta y Comunicados a Padres',
+                '<strong>Alertas tempranas SART y Bitácora docente:</strong> detecta alumnos en riesgo antes de que reprueben con tendencia parcial por parcial y ficha integral',
+                '<strong>Plan Pizarra HN interactivo</strong> conectado a tus planes y <strong>Equipos de Trabajo</strong> automáticos',
+                '<strong>Librería Digital de libros/PDFs, Asistente Tutor 360° y Respaldo en la Nube / Google Drive</strong>'
+            ];
+
+            const html = `
+                <div style="display:flex;flex-direction:column;gap:16px;font-family:var(--a360-font-sans,system-ui,sans-serif);">
+                    <!-- Encabezado limpio -->
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                        <button type="button" onclick="AuthService.openLicenseModal()" style="width:32px;height:32px;border-radius:50%;border:none;background:#f1f5f9;color:#475569;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;" title="Volver">
+                            <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+                        </button>
+                        <div style="font-size:16.5px;font-weight:700;color:#0f172a;letter-spacing:-0.015em;flex:1;text-align:center;">Mejora tu Suscripción</div>
+                        <button type="button" onclick="UI.closeModal()" style="width:32px;height:32px;border-radius:50%;border:none;background:#f1f5f9;color:#64748b;font-size:13px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;" title="Cerrar">✕</button>
+                    </div>
+
+                    <!-- Switch Mensual / Anual -->
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+                        <div style="display:inline-flex;align-items:center;gap:12px;">
+                            <button type="button" onclick="AuthService.openPlansModal('mensual')" style="background:none;border:none;font-size:13.5px;font-weight:${!isAnual ? '700' : '500'};color:${!isAnual ? '#0b4fa3' : '#94a3b8'};cursor:pointer;padding:2px 4px;">Mensual</button>
+                            <button type="button" onclick="AuthService.openPlansModal('${isAnual ? 'mensual' : 'anual'}')" aria-label="Cambiar periodo" style="width:46px;height:26px;border-radius:999px;border:none;background:${isAnual ? '#0b4fa3' : '#cbd5e1'};padding:3px;display:flex;align-items:center;justify-content:${isAnual ? 'flex-end' : 'flex-start'};cursor:pointer;transition:all 0.2s;">
+                                <span style="width:20px;height:20px;border-radius:50%;background:#ffffff;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></span>
+                            </button>
+                            <button type="button" onclick="AuthService.openPlansModal('anual')" style="background:none;border:none;font-size:13.5px;font-weight:${isAnual ? '700' : '500'};color:${isAnual ? '#0b4fa3' : '#94a3b8'};cursor:pointer;padding:2px 4px;">Anual</button>
+                        </div>
+                        <div style="font-size:11.5px;color:#94a3b8;text-align:center;line-height:1.4;max-width:340px;">
+                            Sin cobros ocultos. Al activar aceptas los <button type="button" onclick="AuthService.openLegalModal('terminos')" style="background:none;border:none;color:#0b4fa3;font-weight:600;font-size:11.5px;padding:0;cursor:pointer;">Términos y Privacidad</button> de Aula 360 HN.
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Plan Profesional (Pro) -->
+                    <div style="position:relative;border:1.5px solid #f59e0b;border-radius:20px;padding:20px 18px 18px;background:#ffffff;box-shadow:0 8px 24px rgba(245,158,11,0.10);margin-top:6px;">
+                        <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#fbbf24;color:#0f172a;font-size:11.5px;font-weight:700;padding:3px 14px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(245,158,11,0.25);">
+                            ★ Más Popular
+                        </div>
+                        <div style="font-size:17px;font-weight:700;color:#0b4fa3;margin-bottom:10px;">Profesional (Pro)</div>
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                            ${plans.filter(p => p.id === 'mensual' || p.id === 'anual').map(p => {
+                                const active = p.id === activePlanId;
+                                return `
+                                <button type="button" onclick="AuthService.openPlansModal('${p.id}')" style="text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid ${active ? '#0b4fa3' : '#e2e8f0'};background:${active ? '#f0f7ff' : '#f8fafc'};cursor:pointer;font-family:inherit;">
+                                    <div style="font-size:11.5px;font-weight:600;color:${active ? '#0b4fa3' : '#64748b'};">${p.name}</div>
+                                    <div style="font-size:16px;font-weight:800;color:${active ? '#0b4fa3' : '#334155'};margin-top:2px;">${p.price} <span style="font-size:11.5px;font-weight:500;">${p.period}</span></div>
+                                </button>`;
+                            }).join('')}
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                            ${plans.filter(p => p.id === 'trimestral' || p.id === 'vitalicio').map(p => {
+                                const active = p.id === activePlanId;
+                                return `
+                                <button type="button" onclick="AuthService.openPlansModal('${p.id}')" style="flex:1;padding:6px 10px;border-radius:10px;border:1px solid ${active ? '#0b4fa3' : '#e2e8f0'};background:${active ? '#eff6ff' : '#ffffff'};color:${active ? '#0b4fa3' : '#64748b'};font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;">
+                                    ${p.name}: <strong>${p.price}</strong>
+                                </button>`;
+                            }).join('')}
+                        </div>
+
+                        <div style="font-size:12px;font-weight:600;color:#16a34a;margin-bottom:10px;">
+                            ${selPlan.id === 'anual' ? 'Equivale a L 82.50/mes · Ahorra 31%' : (selPlan.note || '')}
+                        </div>
+                        <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#f1f5f9;color:#0b4fa3;font-size:12px;font-weight:600;margin-bottom:14px;">
+                            ⚡ Ilimitado · Todos los centros y módulos
+                        </div>
+
+                        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px;">
+                            ${proFeatures.map(checkItem).join('')}
+                        </div>
+
+                        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="width:100%;height:45px;border-radius:12px;background:#0b4fa3;color:#ffffff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-shadow:0 6px 16px rgba(11,79,163,0.22);">
+                            <i data-lucide="crown" style="width:16px;height:16px;"></i>
+                            <span>Activar ${this._escapeHtml(selPlan.name)} (${this._escapeHtml(selPlan.price)})</span>
+                        </a>
+                    </div>
+
+                    <!-- Tarjeta Plan Gratuito -->
+                    <div style="position:relative;border:1px solid #e2e8f0;border-radius:20px;padding:18px;background:#ffffff;margin-top:4px;">
+                        ${!lic.isPro ? `
+                        <div style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#f1f5f9;color:#64748b;font-size:11px;font-weight:600;padding:3px 12px;border-radius:999px;border:1px solid #e2e8f0;white-space:nowrap;">
+                            Tu plan actual
+                        </div>` : ''}
+                        <div style="font-size:15px;font-weight:700;color:#1e293b;">Gratuito</div>
+                        <div style="font-size:24px;font-weight:800;color:#0b4fa3;line-height:1.15;margin-top:2px;">Gratis</div>
+                        <div style="font-size:12px;font-weight:600;color:#16a34a;margin-top:4px;">Gratis para siempre · 10 créditos al mes</div>
+                        <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#0b4fa3;font-size:11.5px;font-weight:600;margin:10px 0 12px;">
+                            ⚡ 1 centro · hasta 2 cursos
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px;">
+                            ${freeFeatures.map(checkItem).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (global.UI && UI.modal) {
+                UI.modal('', html, '', { dialog: true, maxWidth: '460px', noTopBar: true, bodyPadding: '20px 18px 22px' });
                 if (global.lucide) setTimeout(() => global.lucide.createIcons(), 30);
             }
         },
