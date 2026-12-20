@@ -1482,13 +1482,15 @@
 
             const proFeatures = [
                 '<strong>Todo lo del plan Gratuito</strong>, y además:',
-                '<strong>Centros educativos, grados, secciones y cursos ilimitados</strong>',
-                '<strong>Jornalización HN automática</strong> por unidad y parcial con calendario oficial de días lectivos',
-                '<strong>Planificación Semanal y Diaria ilimitada</strong> alineada al DCNB y Acuerdo N.º 0158-SE-2025, lista en <strong>Word (.doc) y PDF horizontal</strong>',
-                '<strong>Generación ilimitada de evaluaciones:</strong> Exámenes, Pruebas Diagnósticas, Pruebas Formativas, Hojas de Trabajo, Rúbricas y Planes de Recuperación',
-                '<strong>Cuadro Controlador y Exportación Oficial SACE sin marca de agua</strong> (Cuadro #1, Formatos A y B, Boletas y 14 formatos oficiales)',
-                '<strong>Módulo completo de Maestro(a) Guía:</strong> Parte Mensual, Rol de Aseo, Directivas de Grado, Control de Conducta y Comunicados a Padres',
-                '<strong>Alertas tempranas SART y Bitácora docente:</strong> detecta alumnos en riesgo antes de que reprueben con tendencia parcial por parcial y ficha integral',
+                '<strong>Centros educativos, grados, secciones y cursos ilimitados</strong> (con importación rápida de Matrícula desde Excel)',
+                '<strong>Módulo completo de Asistencia diaria:</strong> toma de lista ágil, estadísticas mensuales, ausencias justificadas y exclusión automática de días no lectivos',
+                '<strong>Módulo de Conducta y Personalidad:</strong> seguimiento en escala oficial 2–4, incidencias y reportes individuales',
+                '<strong>Módulo de Reportes (14 formatos oficiales):</strong> Cuadro #1, Exportación SACE (Formatos A y B), Boletas de Calificaciones, listas y estadísticas <strong>sin marca de agua</strong>',
+                '<strong>Jornalización HN automática</strong> por unidad y parcial con calendario oficial de días lectivos de Honduras',
+                '<strong>Planificación Semanal y Diaria ilimitada</strong> alineada al DCNB y Acuerdo N.º 0158-SE-2025, descargable en <strong>Word (.doc) y PDF horizontal</strong>',
+                '<strong>Evaluación HN ilimitada:</strong> Cuadro Controlador completo, Exámenes, Pruebas Diagnósticas, Formativas, Hojas de Trabajo, Rúbricas y Planes de Recuperación',
+                '<strong>Módulo completo de Maestro(a) Guía:</strong> Parte Mensual, Rol de Aseo, Directivas de Grado y Comunicados a Padres',
+                '<strong>Alertas tempranas SART, Bitácora docente y Agenda Escolar:</strong> detecta alumnos en riesgo antes de que reprueben con tendencia parcial por parcial y ficha integral',
                 '<strong>Plan Pizarra HN interactivo</strong> conectado a tus planes y <strong>Equipos de Trabajo</strong> automáticos',
                 '<strong>Librería Digital de libros/PDFs, Asistente Tutor 360° y Respaldo en la Nube / Google Drive</strong>'
             ];
