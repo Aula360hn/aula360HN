@@ -46,7 +46,7 @@
 
     <!-- Fonts: Outfit (Local Offline Bundle) -->
     <link rel="stylesheet" href="assets/fonts/outfit.css">
-    <link rel="stylesheet" href="style.css?v=20261215215500">
+    <link rel="stylesheet" href="style.css?v=20261220043000">
     <!-- Critical Splash CSS so the branded splash paints immediately before heavy scripts/CSS finish -->
     <style>
         #gdhn-splash{position:fixed;inset:0;z-index:999999;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
@@ -172,7 +172,7 @@
                         <circle cx="118" cy="92" r="44" stroke="rgba(255,255,255,0.10)" stroke-width="9" stroke-dasharray="210 80" stroke-linecap="round"/>
                     </svg>
                 </div>
-                <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Mostrar/Ocultar Menú Lateral" aria-label="Mostrar u ocultar menú lateral">
+                <button class="sidebar-toggle-btn" onclick="toggleSidebar(event)" title="Mostrar/Ocultar Menú Lateral" aria-label="Mostrar u ocultar menú lateral">
                     <svg class="a360-desktop-sidebar-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
                         <rect width="18" height="18" x="3" y="3" rx="2"></rect>
                         <path d="M9 3v18"></path>
@@ -326,7 +326,7 @@
     <script src="store.js?v=20261203213800"></script>
     <script src="auth.js?v=20261204233300"></script>
     <script src="google_sheets_sync.js?v=2026.08.23.01"></script>
-    <script src="ui.js?v=20261215215500"></script>
+    <script src="ui.js?v=20261220043000"></script>
     <script src="ai.js?v=2026.09.29.01"></script>
     <script src="conducta.js?v=20261130296"></script>
     <script src="sace_logic.js?v=2026112702"></script>
@@ -374,7 +374,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261219212931';
+            window.__A360_BUILD_VERSION = 'aula360-20261220043000';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,

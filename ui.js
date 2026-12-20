@@ -1903,14 +1903,29 @@ const UI = {
             this.syncSidebarViewportState(sb);
         }, 10);
     },
+    isDrawerSidebarMode() {
+        if (window.innerWidth <= 1024) return true;
+        try {
+            const isCoarseTouch = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+            const isNativeMobile = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+            const isMobileUA = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+            if (isCoarseTouch || isNativeMobile || isMobileUA) return true;
+        } catch (_) {}
+        return false;
+    },
     syncSidebarViewportState(sb) {
         sb = sb || document.getElementById('sidebar');
         if (!sb) return;
         const st = localStorage.getItem('gdhn_sidebarState');
         const backdrop = document.getElementById('sidebar-backdrop');
-        if (window.innerWidth <= 1024) {
-            // En móvil/tablet el cajón lateral nunca debe heredarse en modo colapsado de escritorio (72px)
+        const isDrawer = this.isDrawerSidebarMode();
+        document.body.classList.toggle('a360-drawer-mode', isDrawer);
+        if (isDrawer) {
+            // En móvil y tablet (vertical u horizontal), usar cajón retráctil oculto por defecto
             sb.classList.remove('collapsed', 'hover-expanded');
+            if (!sb.classList.contains('open') && backdrop) {
+                backdrop.classList.remove('active');
+            }
         } else {
             sb.classList.remove('open');
             if (backdrop) backdrop.classList.remove('active');
@@ -1927,7 +1942,7 @@ const UI = {
         }
         const toggleBtn = document.querySelector('.sidebar-toggle-btn');
         if (toggleBtn) {
-            const expanded = window.innerWidth <= 1024 ? sb.classList.contains('open') : !sb.classList.contains('collapsed');
+            const expanded = isDrawer ? sb.classList.contains('open') : !sb.classList.contains('collapsed');
             toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         }
     },
@@ -2047,7 +2062,7 @@ const UI = {
             };
 
             sb.addEventListener('mouseenter', () => {
-                if (isFineMouse() && window.innerWidth > 1024 && sb.classList.contains('collapsed')) {
+                if (isFineMouse() && !this.isDrawerSidebarMode() && sb.classList.contains('collapsed')) {
                     clearTimeout(hoverTimer);
                     sb.classList.add('hover-expanded');
                 }
@@ -2063,16 +2078,27 @@ const UI = {
 
         if (sb && !sb._hasResizeSync) {
             sb._hasResizeSync = true;
-            let wasMobile = window.innerWidth <= 1024;
-            window.addEventListener('resize', () => {
-                const isMobile = window.innerWidth <= 1024;
-                if (isMobile !== wasMobile) {
-                    wasMobile = isMobile;
+            let wasDrawer = this.isDrawerSidebarMode();
+            const handleViewportChange = () => {
+                const isDrawer = this.isDrawerSidebarMode();
+                if (isDrawer !== wasDrawer) {
+                    wasDrawer = isDrawer;
                     this.syncSidebarViewportState(sb);
+                } else if (isDrawer) {
+                    document.body.classList.add('a360-drawer-mode');
                 }
+            };
+            window.addEventListener('resize', handleViewportChange);
+            window.addEventListener('orientationchange', () => {
+                setTimeout(() => {
+                    this.syncSidebarViewportState(sb);
+                    if (this.isDrawerSidebarMode() && sb.classList.contains('open')) {
+                        window.autoCloseSidebar();
+                    }
+                }, 120);
             });
             document.addEventListener('keydown', (ev) => {
-                if (ev.key === 'Escape' && window.innerWidth <= 1024 && sb.classList.contains('open')) {
+                if (ev.key === 'Escape' && this.isDrawerSidebarMode() && sb.classList.contains('open')) {
                     window.autoCloseSidebar();
                 }
             });
@@ -2191,14 +2217,17 @@ window.openAssistant = function(mod, tab) {
 window.autoCloseSidebar = () => {
     const sb = document.getElementById('sidebar');
     if (!sb) return;
-    
-    // Si estamos en movil o tablet (<= 1024px), cerrar drawer y limpiar estado colapsado de escritorio
-    if (window.innerWidth <= 1024) {
+    const isDrawer = (window.UI && typeof UI.isDrawerSidebarMode === 'function')
+        ? UI.isDrawerSidebarMode()
+        : (window.innerWidth <= 1024);
+
+    if (isDrawer) {
+        document.body.classList.add('a360-drawer-mode');
         sb.classList.remove('open', 'collapsed', 'hover-expanded');
         const backdrop = document.getElementById('sidebar-backdrop');
         if (backdrop) backdrop.classList.remove('active');
     } else {
-        // En escritorio (> 1024px), contraer menú lateral al elegir cualquier opción (si está habilitado en preferencias)
+        // En escritorio (> 1024px con mouse), contraer menú lateral al elegir cualquier opción (si está habilitado en preferencias)
         if (typeof Store === 'undefined' || Store.data?.configPreferencias?.autoColapsarMenu !== false) {
             sb.classList.add('collapsed');
             localStorage.setItem('gdhn_sidebarState', 'collapsed');
@@ -2208,7 +2237,7 @@ window.autoCloseSidebar = () => {
 
     const toggleBtn = document.querySelector('.sidebar-toggle-btn');
     if (toggleBtn) {
-        const expanded = window.innerWidth <= 1024 ? sb.classList.contains('open') : !sb.classList.contains('collapsed');
+        const expanded = isDrawer ? sb.classList.contains('open') : !sb.classList.contains('collapsed');
         toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     }
 
@@ -2223,9 +2252,13 @@ window.toggleSidebar = (e) => {
     const sb = document.getElementById('sidebar');
     if (!sb) return;
     sb.classList.remove('hover-expanded');
+    const isDrawer = (window.UI && typeof UI.isDrawerSidebarMode === 'function')
+        ? UI.isDrawerSidebarMode()
+        : (window.innerWidth <= 1024);
 
-    if (window.innerWidth <= 1024) {
-        // Asegurar que en móvil/tablet siempre se abra en ancho completo con textos visibles
+    if (isDrawer) {
+        document.body.classList.add('a360-drawer-mode');
+        // Asegurar que en móvil/tablet (vertical u horizontal) siempre se abra como cajón completo y se cierre por completo
         sb.classList.remove('collapsed');
         sb.classList.toggle('open');
         let backdrop = document.getElementById('sidebar-backdrop');
@@ -2254,17 +2287,20 @@ window.toggleSidebar = (e) => {
 
     const toggleBtn = document.querySelector('.sidebar-toggle-btn');
     if (toggleBtn) {
-        const expanded = window.innerWidth <= 1024 ? sb.classList.contains('open') : !sb.classList.contains('collapsed');
+        const expanded = isDrawer ? sb.classList.contains('open') : !sb.classList.contains('collapsed');
         toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     }
 };
 
-// Cerrar menu al hacer clic fuera (en movil y en tablet horizontal táctil) y ocultar menu flotante de navegación
+// Cerrar menu al hacer clic fuera (en movil y en tablet vertical/horizontal) y ocultar menu flotante de navegación
 document.addEventListener('click', (e) => {
     const sb = document.getElementById('sidebar');
     const toggle = document.querySelector('.sidebar-toggle-btn') || document.querySelector('.mobile-toggle');
     if (sb && !sb.contains(e.target) && (!toggle || !toggle.contains(e.target))) {
-        if (window.innerWidth <= 1024) {
+        const isDrawer = (window.UI && typeof UI.isDrawerSidebarMode === 'function')
+            ? UI.isDrawerSidebarMode()
+            : (window.innerWidth <= 1024);
+        if (isDrawer) {
             if (sb.classList.contains('open')) {
                 window.autoCloseSidebar();
             }

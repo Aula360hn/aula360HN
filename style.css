@@ -16998,3 +16998,53 @@ input[type="checkbox"]:not(.toggle-input):not([role="switch"]):not(.switch-input
         display: none !important;
     }
 }
+
+/* ============================================================
+   DRAWER RETRÁCTIL UNIFICADO (MÓVIL Y TABLET VERTICAL / HORIZONTAL)
+   Garantiza que el menú lateral se oculte por completo al contraerse
+   también en posición horizontal en tablets y teléfonos táctiles.
+   ============================================================ */
+body.a360-drawer-mode .gdhn-sidebar,
+body.a360-drawer-mode .gdhn-sidebar.collapsed:not(.hover-expanded) {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    width: 268px !important;
+    min-width: 268px !important;
+    max-width: 84vw !important;
+    margin-left: 0 !important;
+    transform: translateX(-105%) !important;
+    z-index: 10005 !important;
+    box-shadow: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease !important;
+}
+body.a360-drawer-mode .gdhn-sidebar.open {
+    transform: translateX(0) !important;
+    margin-left: 0 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    box-shadow: 6px 0 28px rgba(2, 6, 23, 0.45) !important;
+}
+body.a360-drawer-mode .gdhn-sidebar .sidebar-close-btn {
+    display: inline-flex !important;
+}
+body.a360-drawer-mode .sidebar-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(15, 23, 42, 0.46) !important;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 10004 !important;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease !important;
+}
+body.a360-drawer-mode .sidebar-backdrop.active {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
