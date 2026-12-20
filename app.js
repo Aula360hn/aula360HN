@@ -31110,41 +31110,34 @@ Horario: {
                                             const isActive = Store.getActiveCourse()?.id === course.id;
                                             const cl = CONFIG.courseColors[course.accentColor || 'teal'] || CONFIG.courseColors.teal;
                                             const cMain = cl.start;
-                                            
-                                            // More solid colors to avoid "ghost" look
-                                            const cBg = isActive ? cMain + '33' : cMain + '22'; 
-                                            const cBorder = isActive ? cMain + 'AA' : cMain + '66';
-                                            const textColor = isActive ? cMain : '#475569';
-                                            
+                                            const cBg = isActive ? cMain + '1A' : cMain + '0D';
+
                                             const targetDate = weekDates[d.id];
                                             const hasActs = allActividades.some(a => a.cursoId === course.id && a.fecha === targetDate);
                                             const hasEvent = allEventosAgenda.some(e => e.cursoId === course.id && e.fecha === targetDate);
-                                            
+
                                             let alertHtml = '';
                                             if (hasActs || hasEvent) {
                                                 alertHtml = `
                                                 <div class="h-alert-badge" onclick="Views.Horario.handleBellClick(event, '${course.id}', '${targetDate}')" title="Hay evaluación o evento (clic para ver)">
-                                                    <i data-lucide="bell" style="width:12px;height:12px;pointer-events:none;"></i>
+                                                    <i data-lucide="bell" style="width:11px;height:11px;pointer-events:none;"></i>
                                                 </div>`;
                                             }
 
                                             return `
-                                            <td class="h-cell ${d.id === todayId ? 'today-col' : ''}" 
+                                            <td class="h-cell ${d.id === todayId ? 'today-col' : ''}" style="padding:0; background:${cBg}; border-left:3px solid ${cMain};"
                                                 ondragover="Views.Horario.handleDragOver(event)" 
                                                 ondragleave="Views.Horario.handleDragLeave(event)"
                                                 ondrop="Views.Horario.handleDrop(event, '${d.id}', ${s.startM}, ${s.endM})">
                                                 
-                                                <div class="h-block hover-lift" style="background:${cBg}; border-color:${cBorder};"
+                                                <div class="h-block"
                                                      draggable="true"
                                                      ondragstart="Views.Horario.handleDragStart(event, '${course.id}', '${d.id}', ${s.startM}, ${s.endM})"
                                                      onclick="event.stopPropagation(); Views.Horario.openCoursePanel('${course.id}', '${d.id}', ${s.startM}, ${s.endM})"
-                                                     title="Agarrar y arrastrar para mover. Clic para opciones.">
+                                                     title="Arrastra para mover o toca para opciones">
                                                     ${alertHtml}
-                                                    <div class="h-drag-handle"><i data-lucide="grip-vertical" style="width:12px; color:${cMain}"></i></div>
-                                                    <div class="h-b-title" style="color:${isActive ? cMain : 'var(--text-main)'}">${course.asignatura.toUpperCase()}</div>
-                                                    <div class="h-b-meta">
-                                                        <span class="h-badge" style="color:#0F172A">${course.grado}${course.seccion ? ' ' + course.seccion : ''}</span>
-                                                    </div>
+                                                    <div class="h-b-title" style="color:${isActive ? cMain : '#0f172a'};">${course.asignatura}</div>
+                                                    <div class="h-b-meta">${course.grado}${course.seccion ? ' · ' + course.seccion : ''}</div>
                                                 </div>
                                             </td>`;
                                         }
@@ -31203,46 +31196,41 @@ Horario: {
                 .h-action-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #E2E8F0; background: #fff; color: #64748B; display: grid; place-items: center; cursor: pointer; transition: all 0.2s; position: relative; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
                 .h-action-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(var(--primary-rgb,0,200,83),0.05); }
 
-                .h-table-wrap { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; overflow-x: auto; box-shadow: 0 4px 16px rgba(15,23,42,0.03); -webkit-overflow-scrolling: touch; margin-top: 10px; }
-                .h-table { width: 100%; min-width: 800px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-                .h-table th, .h-table td { border-bottom: 1px solid #F1F5F9; border-right: 1px solid #F1F5F9; transition: background 0.2s, box-shadow 0.2s; }
+                .h-table-wrap { background: #fff; border: 1px solid #eef2f6; border-radius: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
+                .h-table { width: 100%; min-width: 720px; border-collapse: collapse; table-layout: fixed; }
+                .h-table th, .h-table td { border-bottom: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; transition: background 0.15s; }
                 .h-table th:last-child, .h-table td:last-child { border-right: none; }
                 .h-table tr:last-child td { border-bottom: none; }
                 
                 /* Sticky First Column */
-                .h-table th:first-child, .h-table td:first-child { position: sticky; left: 0; z-index: 20; background: #F8FAFC; box-shadow: 2px 0 8px rgba(0,0,0,0.04); border-right: 1px solid #E2E8F0; }
+                .h-table th:first-child, .h-table td:first-child { position: sticky; left: 0; z-index: 20; background: #fafbfc; border-right: 1px solid #eef2f6; }
                 .h-table th:first-child { z-index: 30; }
 
-                .h-header-cell { background: #F8FAFC; padding: 12px 10px; text-align: center; vertical-align: middle; border-bottom: 2px solid #E2E8F0 !important; }
-                .h-header-cell.today { background: #F0FDF4; border-bottom-color: var(--primary) !important; }
-                .h-day-name { font-size: 0.9rem; font-weight: 900; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
-                .h-day-date { font-size: 0.7rem; font-weight: 700; color: #64748B; margin-top: 2px; }
-                .h-time-cell { background: #F8FAFC; width: 65px; text-align: center; padding: 8px 4px; vertical-align: middle; }
-                .h-time-start { font-size: 0.8rem; font-weight: 800; color: #334155; }
-                .h-time-end { font-size: 0.65rem; font-weight: 700; color: #94A3B8; margin-top: 1px; }
+                .h-header-cell { background: #fafbfc; padding: 10px 8px; text-align: center; vertical-align: middle; border-bottom: 1px solid #e2e8f0 !important; }
+                .h-header-cell.today { background: #f0f7ff; border-bottom: 2px solid #0b4fa3 !important; }
+                .h-day-name { font-size: 12.5px; font-weight: 700; color: #334155; letter-spacing: 0.02em; }
+                .h-header-cell.today .h-day-name { color: #0b4fa3; }
+                .h-day-date { font-size: 11px; font-weight: 500; color: #94a3b8; margin-top: 1px; }
+                .h-time-cell { background: #fafbfc; width: 66px; text-align: center; padding: 8px 4px; vertical-align: middle; }
+                .h-time-start { font-size: 12px; font-weight: 700; color: #334155; }
+                .h-time-end { font-size: 10.5px; font-weight: 500; color: #94a3b8; margin-top: 1px; }
                 
-                .h-cell { padding: 2px; height: 52px; vertical-align: top; background: #fff; position: relative; cursor: pointer; }
-                .h-cell.empty:hover { background: #F8FAFC; }
-                .h-cell.empty:hover .h-empty-slot { opacity: 1; transform: translateY(0); color: var(--primary); }
-                .h-empty-slot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #CBD5E1; opacity: 0; transform: translateY(-2px); transition: all 0.2s; }
+                .h-cell { padding: 0; height: 50px; vertical-align: middle; background: #fff; position: relative; cursor: pointer; }
+                .h-cell.empty:hover { background: #f8fafc; }
+                .h-cell.empty:hover .h-empty-slot { opacity: 1; color: #0b4fa3; }
+                .h-empty-slot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #cbd5e1; opacity: 0; transition: opacity 0.15s; }
                 
-                .h-cell.today-col { background: #F8FAFC; }
-                .h-cell.recess { background: #FFFBEB !important; text-align: center; vertical-align: middle; }
-                .h-recess-text { font-size: 0.85rem; font-weight: 800; color: #D97706; letter-spacing: 0.4em; display: flex; align-items: center; justify-content: center; gap: 12px; }
+                .h-cell.today-col { background: #fafcff; }
+                .h-cell.recess { background: #fffbeb !important; text-align: center; vertical-align: middle; height: 34px; }
+                .h-recess-text { font-size: 11.5px; font-weight: 600; color: #b45309; letter-spacing: 0.14em; display: flex; align-items: center; justify-content: center; gap: 8px; }
                 
-                .h-block { border-radius: 6px; height: 100%; padding: 4px 4px 4px 14px; position: relative; border: 1.2px solid transparent; display: flex; flex-direction: column; align-items: center; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); cursor: grab; overflow: hidden; }
-                .h-block:active { cursor: grabbing; transform: scale(0.98); opacity: 0.8; }
-                .h-drag-handle { position: absolute; left: 3px; top: 50%; transform: translateY(-50%); opacity: 0.4; transition: opacity 0.2s; pointer-events:none; }
-                .h-block:hover .h-drag-handle { opacity: 1; }
+                .h-block { height: 100%; padding: 6px 8px; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; cursor: pointer; overflow: hidden; box-sizing: border-box; }
+                .h-block:hover { filter: brightness(0.97); }
                 
-                .hover-lift:hover { box-shadow: 0 4px 8px -2px rgba(0,0,0,0.08); transform: translateY(-1px); z-index: 10; }
-                
-                .h-b-title { font-size: 0.65rem; font-weight: 800; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 2px; text-align: center; }
-                .h-b-meta { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.6rem; font-weight: 800; margin-top: auto; text-align: center; }
-                .h-badge { padding: 1px 3px; border-radius: 3px; background: rgba(255,255,255,0.7); box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+                .h-b-title { font-size: 12px; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: left; width: 100%; }
+                .h-b-meta { font-size: 11px; font-weight: 500; color: #64748b; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: left; }
 
-                .h-alert-badge { position: absolute; top: -6px; right: -6px; background: #EF4444; color: #fff; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3); z-index: 10; cursor: pointer; transition: transform 0.2s; pointer-events: auto; }
-                .h-alert-badge:hover { transform: scale(1.15); }
+                .h-alert-badge { position: absolute; top: 4px; right: 4px; background: #ef4444; color: #fff; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; border: 1.5px solid #fff; z-index: 10; cursor: pointer; pointer-events: auto; }
                 
                 @keyframes hpulse { 0%,100%{opacity:1} 50%{opacity:.65} }
                 
@@ -31857,79 +31845,79 @@ Horario: {
                 </button>
             </div>`;
 
-        const slotsHtml = slots.map(s => {
+        const slotsHtml = `<div style="background:#ffffff;border:1px solid #eef2f6;border-radius:16px;overflow:hidden;">` + slots.map((s, sIdx) => {
+            const isLast = sIdx === slots.length - 1;
+            const bBot = isLast ? 'none' : '1px solid #f1f5f9';
             if (s.isRecess) return `
-                <div style="display:flex;border-radius:14px;overflow:hidden;border:1.5px solid #FDE68A;background:#FFFBEB;margin-bottom:12px;box-shadow:0 2px 4px rgba(251,191,36,0.05); transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.01)'" onmouseout="this.style.transform='none'">
-                    <div style="width:75px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;border-right:1px dashed #FDE68A;flex-shrink:0;">
-                        <span style="font-size:0.85rem;font-weight:800;color:#92400E;">${s.start.trim()}</span>
-                        <span style="font-size:0.65rem;font-weight:700;color:#B45309;margin-top:2px;">${s.end.trim()}</span>
+                <div style="display:flex;align-items:center;border-bottom:${bBot};background:#fffbeb;">
+                    <div style="width:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 4px;border-right:1px solid #fef3c7;flex-shrink:0;">
+                        <span style="font-size:12px;font-weight:700;color:#b45309;">${s.start.trim()}</span>
+                        <span style="font-size:10.5px;color:#d97706;">${s.end.trim()}</span>
                     </div>
-                    <div style="flex:1;padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:12px;">
-                        <i data-lucide="coffee" style="width:16px;color:#D97706;"></i>
-                        <span style="font-size:0.85rem;font-weight:800;color:#92400E;letter-spacing:0.1em;">RECREO · 20 min</span>
+                    <div style="flex:1;padding:9px 14px;display:flex;align-items:center;gap:8px;color:#b45309;font-size:12px;font-weight:600;letter-spacing:0.06em;">
+                        <i data-lucide="coffee" style="width:14px;height:14px;"></i> RECREO · 20 min
                     </div>
                 </div>`;
                 
-            // Block 12:00 - 12:40 slot in Matutina except for Wednesday
-                                        const is12Block = this.activeTab === 'matutina' && s.startM === 720;
-                                        const isBlocked = is12Block && todayId !== 'Mi';
+            const is12Block = this.activeTab === 'matutina' && s.startM === 720;
+            const isBlocked = is12Block && todayId !== 'Mi';
 
-                                        if (isBlocked) {
-                                            return `
-                                                <div style="display:flex;border-radius:14px;overflow:hidden;border:1.5px solid #F1F5F9;background:#F8FAFC;margin-bottom:12px;opacity:0.7;">
-                                                    <div style="width:75px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;border-right:1px solid #F1F5F9;flex-shrink:0;">
-                                                        <span style="font-size:0.85rem;font-weight:800;color:#94A3B8;">${s.start.trim()}</span>
-                                                        <span style="font-size:0.65rem;font-weight:700;color:#CBD5E1;margin-top:2px;">${s.end.trim()}</span>
-                                                    </div>
-                                                    <div style="flex:1;padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:12px;">
-                                                        <i data-lucide="lock" style="width:16px;color:#CBD5E1;"></i>
-                                                        <span style="font-size:0.85rem;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">BLOQUEADO</span>
-                                                    </div>
-                                                </div>`;
-                                        }
+            if (isBlocked) {
+                return `
+                    <div style="display:flex;align-items:center;border-bottom:${bBot};background:#fafbfc;opacity:0.65;">
+                        <div style="width:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;border-right:1px solid #f1f5f9;flex-shrink:0;">
+                            <span style="font-size:12px;font-weight:600;color:#94a3b8;">${s.start.trim()}</span>
+                            <span style="font-size:10.5px;color:#cbd5e1;">${s.end.trim()}</span>
+                        </div>
+                        <div style="flex:1;padding:10px 14px;display:flex;align-items:center;gap:8px;color:#94a3b8;font-size:12px;font-weight:500;">
+                            <i data-lucide="lock" style="width:13px;height:13px;"></i> Bloqueado
+                        </div>
+                    </div>`;
+            }
 
-                                        const course = courses.find(c => {
-                                            const h = c.horario?.[todayId];
-                                            if (h) {
-                                                if (h.inicio && h.fin && this.timeToMin(h.inicio) < s.endM && this.timeToMin(h.fin) > s.startM) return true;
-                                                if (h.inicio2 && h.fin2 && this.timeToMin(h.inicio2) < s.endM && this.timeToMin(h.fin2) > s.startM) return true;
-                                                if (h.inicio3 && h.fin3 && this.timeToMin(h.inicio3) < s.endM && this.timeToMin(h.fin3) > s.startM) return true;
-                                            }
-                                            return false;
-                                        });
+            const course = courses.find(c => {
+                const h = c.horario?.[todayId];
+                if (h) {
+                    if (h.inicio && h.fin && this.timeToMin(h.inicio) < s.endM && this.timeToMin(h.fin) > s.startM) return true;
+                    if (h.inicio2 && h.fin2 && this.timeToMin(h.inicio2) < s.endM && this.timeToMin(h.fin2) > s.startM) return true;
+                    if (h.inicio3 && h.fin3 && this.timeToMin(h.inicio3) < s.endM && this.timeToMin(h.fin3) > s.startM) return true;
+                }
+                return false;
+            });
             const isNow = nowMin>=s.startM&&nowMin<s.endM;
             const isPast = nowMin>=s.endM;
             const col = course ? colorOf(course) : null;
             let topic = null;
             if (course) { try { const jorns=Store.get('jornalizaciones')||[],j=jorns.find(x=>x.cursoId===course.id); if(j&&j.dias){const d=j.dias.find(x=>x.fecha===todayStr);topic=d?(d.tema||d.contenido||null):null;} } catch(e){} }
-            const nbCol = isNow?'#10B981':'#E2E8F0';
-            const bgClass = isNow ? 'box-shadow: 0 4px 12px rgba(16, 185, 129,0.15); border-color:#10B981;' : 'border-color:#F1F5F9;';
-            const opac = isPast ? 'opacity:0.6;' : 'opacity:1;';
-            
-            return `<div style="display:flex;border-radius:14px;overflow:hidden;border:1.5px solid; background:#fff; margin-bottom:12px; transition:transform 0.2s; ${bgClass} ${opac}" onmouseover=${!isNow?'this.style.borderColor=\'#CBD5E1\';':''} this.style.transform='translateY(-2px)'" onmouseout=${!isNow?'this.style.borderColor=\'#F1F5F9\';':''} this.style.transform='none'">
-                <div style="width:75px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;border-right:1px solid ${isNow?'#10B981':'#F1F5F9'};flex-shrink:0;background:${isNow?'#10B981':'#F8FAFC'};">
-                    <span style="font-size:0.85rem;font-weight:800;color:${isNow?'#fff':'#334155'};">${s.start.trim()}</span>
-                    <span style="font-size:0.65rem;font-weight:700;color:${isNow?'rgba(255,255,255,0.8)':'#94A3B8'};margin-top:4px;">${s.end.trim()}</span>
+
+            return `
+            <div style="display:flex;align-items:stretch;border-bottom:${bBot};background:${isNow ? '#f0f7ff' : '#ffffff'};opacity:${isPast ? '0.68' : '1'};">
+                <div style="width:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:11px 4px;border-right:1px solid #f1f5f9;flex-shrink:0;background:${isNow ? '#0b4fa3' : '#fafbfc'};">
+                    <span style="font-size:12px;font-weight:700;color:${isNow ? '#ffffff' : '#334155'};">${s.start.trim()}</span>
+                    <span style="font-size:10.5px;font-weight:500;color:${isNow ? 'rgba(255,255,255,0.8)' : '#94a3b8'};margin-top:2px;">${s.end.trim()}</span>
                 </div>
-                <div style="flex:1;padding:14px 16px;display:flex;align-items:center;gap:14px;">
-                    ${course&&col
-                        ? `<div style="width:6px;border-radius:4px;align-self:stretch;flex-shrink:0;background:${col}; box-shadow:0 0 8px ${col}60;"></div>
+                <div style="flex:1;min-width:0;padding:11px 14px;display:flex;align-items:center;gap:11px;">
+                    ${course && col ? `
+                        <div style="width:3px;border-radius:3px;align-self:stretch;flex-shrink:0;background:${col};"></div>
                         <div style="flex:1;min-width:0;cursor:pointer;" onclick="Views.Horario.openCoursePanel('${course.id}', '${todayId}', ${s.startM}, ${s.endM})">
-                            <div style="font-size:1.05rem;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;">${course.asignatura}</div>
-                            <div style="font-size:0.8rem;font-weight:600;color:#64748B;margin-top:4px;">${course.grado}${course.seccion?' '+course.seccion:''}</div>
-                            ${topic?'<div style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:8px;background:#F0FDF4;border:1px solid #BBF7D0;"><i data-lucide="book-open" style="width:12px;color:#16A34A;"></i><span style="font-size:0.75rem;font-weight:700;color:#166534;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+topic+'</span></div>':''}
+                            <div style="font-size:14px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;">${course.asignatura}</div>
+                            <div style="font-size:12px;font-weight:500;color:#64748b;margin-top:2px;">${course.grado}${course.seccion ? ' · Sec. ' + course.seccion : ''}</div>
+                            ${topic ? `<div style="font-size:11.5px;color:#059669;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${topic}</div>` : ''}
                         </div>
-                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
-                            ${isNow?'<span style="background:var(--primary);color:#fff;font-size:0.65rem;font-weight:800;padding:4px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:0.5px;box-shadow:0 2px 4px rgba(16, 185, 129,0.3);">En Curso</span><span style="font-size:0.75rem;font-weight:800;color:var(--primary);">'+(s.endM-nowMin)+' min restantes</span>':''}
-                            ${isPast?'<i data-lucide="check-circle-2" style="width:20px;color:#22C55E;"></i>':''}
-                            ${!isNow && !isPast ? '<i data-lucide="chevron-right" style="width:16px;color:#CBD5E1;"></i>' : ''}
-                        </div>`
-                        : `<div style="flex:1;display:flex;align-items:center;justify-content:center;height:100%; cursor:pointer;" onclick="Views.Horario.openAssignmentModal('${todayId}', ${s.startM}, ${s.endM})">
-                            <span style="font-size:0.85rem;color:#94A3B8;font-weight:600;display:flex;align-items:center;gap:8px;"><i data-lucide="plus" style="width:16px;"></i> Libre / Asignar Clase</span>
-                           </div>`}
+                        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                            ${isNow ? `<span style="background:#0b4fa3;color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;">En curso</span>` : ''}
+                            ${isPast ? '<i data-lucide="check-circle-2" style="width:17px;height:17px;color:#16a34a;"></i>' : ''}
+                            ${!isNow && !isPast ? '<i data-lucide="chevron-right" style="width:16px;height:16px;color:#cbd5e1;"></i>' : ''}
+                        </div>
+                    ` : `
+                        <div style="flex:1;display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="Views.Horario.openAssignmentModal('${todayId}', ${s.startM}, ${s.endM})">
+                            <span style="font-size:12.5px;color:#94a3b8;font-weight:500;">Hora libre</span>
+                            <span style="font-size:11.5px;color:#0b4fa3;font-weight:600;display:inline-flex;align-items:center;gap:4px;"><i data-lucide="plus" style="width:13px;height:13px;"></i> Asignar</span>
+                        </div>
+                    `}
                 </div>
             </div>`;
-        }).join('');
+        }).join('') + `</div>`;
 
         const noteItems = slots.filter(s=>!s.isRecess).map(s=>{
             const c = courses.find(cr=>{
