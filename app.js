@@ -1643,13 +1643,13 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     '</div>' +
                 '</div>' +
 
-                '<!-- 2. EVALUACIÓN SACE (Notas SACE) -->' +
+                '<!-- 2. EVALUACIÓN -->' +
                 '<div style="' + pillarCardStyle + ' border-top:4px solid #F39C12;">' +
                     '<div>' +
                         '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">' +
                             '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
                                 '<div style="width:42px; height:42px; border-radius:8px; background:#f5f6f7; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + (UI.getSaceIconSvg ? UI.getSaceIconSvg('notas', 34) : UI.getModuleIconHtml('cuadro', false, 19)) + '</div>' +
-                                '<span style="font-size:13.5px; font-weight:800; color:#1e293b; line-height:1.2;">Evaluación SACE</span>' +
+                                '<span style="font-size:13.5px; font-weight:800; color:#1e293b; line-height:1.2;">Evaluación</span>' +
                             '</div>' +
                             '<span style="font-size:10.5px; font-weight:800; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">Prom ' + m.promedioAcumulado + '%</span>' +
                         '</div>' +
@@ -1692,10 +1692,10 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                             '<span style="font-size:10.5px; font-weight:800; color:#008ca8; background:#eff6ff; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">' + m.matricula + ' en foco</span>' +
                         '</div>' +
                         '<div style="font-size:26px; font-weight:800; color:#0f172a; line-height:1.1;">' + courseSummaries.length + ' <span style="font-size:14px; font-weight:600; color:#64748b;">cursos · ' + totalAlumnosGlobal + ' est.</span></div>' +
-                        '<div style="font-size:12px; color:#475569; margin-top:4px;">Organización de grupos, matrícula y secciones</div>' +
+                        '<div style="font-size:12px; color:#475569; margin-top:4px;">Horarios, grupos, matrícula y secciones</div>' +
                     '</div>' +
                     '<div style="display:flex; gap:8px;">' +
-                        '<button type="button" onclick="Router.navigate(\'equipos-trabajo\')" style="' + pillarBtnPri + '">Equipos y Plano</button>' +
+                        '<button type="button" onclick="Router.navigate(\'horario\')" style="' + pillarBtnPri + '">Horario</button>' +
                         '<button type="button" onclick="Router.navigate(\'cursos\')" style="' + pillarBtnPri + '">Mis Cursos</button>' +
                     '</div>' +
                 '</div>' +
@@ -1789,10 +1789,77 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 ? (activeCourseLabel + (c.grado ? ' · ' + c.grado + (c.seccion ? ' "' + c.seccion + '"' : '') : ''))
                 : activeCourseLabel;
 
+            // Pulso del Parcial Activo + Días Lectivos Restantes + Catálogo + Respaldo
+            const homePulseHtml = (function() {
+                const pAct = m.activeParcial || (m.allParciales || [])[0] || null;
+                let partialPct = 0, diasRest = null, semAct = 1, semTot = 9;
+                const pLabel = pAct ? (['I', 'II', 'III', 'IV'][(pAct.numero || 1) - 1] + ' Parcial') : 'Parcial';
+                if (pAct && pAct.fechaInicio && pAct.fechaFin) {
+                    const fIni = new Date(pAct.fechaInicio + 'T00:00:00');
+                    const fFin = new Date(pAct.fechaFin + 'T23:59:59');
+                    const hoyD = new Date(todayISO + 'T12:00:00');
+                    const totalMs = Math.max(1, fFin - fIni);
+                    partialPct = Math.max(0, Math.min(100, Math.round(((hoyD - fIni) / totalMs) * 100)));
+                    semTot = Math.max(1, Math.round((fFin - fIni) / (7 * 86400000)));
+                    semAct = Math.max(1, Math.min(semTot, Math.floor((hoyD - fIni) / (7 * 86400000)) + 1));
+                    const nonLect = new Set((Store.data.calendarioEscolar || []).filter(ev => ev && ev.fecha).map(ev => ev.fecha));
+                    let cnt = 0;
+                    const cur = new Date(hoyD > fIni ? hoyD : fIni);
+                    cur.setHours(0, 0, 0, 0);
+                    while (cur <= fFin) {
+                        const dw = cur.getDay();
+                        const iso = cur.toISOString().split('T')[0];
+                        if (dw !== 0 && dw !== 6 && !nonLect.has(iso)) cnt++;
+                        cur.setDate(cur.getDate() + 1);
+                    }
+                    diasRest = hoyD > fFin ? 0 : cnt;
+                }
+                const asigNorm = String(c.asignatura || '').toLowerCase();
+                const gNorm = String(c.grado || '').toLowerCase();
+                const gNum = /9|noven/.test(gNorm) ? '9' : (/8|octav/.test(gNorm) ? '8' : (/7|s[eé]pt/.test(gNorm) ? '7' : ''));
+                const hasCat = (asigNorm.includes('espa') && ['7', '8', '9'].includes(gNum))
+                    || ((/ingl|english/.test(asigNorm)) && ['7', '8'].includes(gNum))
+                    || ((/social|ccss|eess/.test(asigNorm)) && gNum === '9');
+                let bkpText = 'Sin respaldo reciente';
+                let bkpOk = false;
+                try {
+                    const lastBkp = localStorage.getItem('a360_last_backup_at') || Store.data?.meta?.ultimoRespaldo || '';
+                    if (lastBkp) {
+                        const bd = new Date(lastBkp);
+                        if (!isNaN(bd.getTime())) {
+                            const diffD = Math.floor((Date.now() - bd.getTime()) / 86400000);
+                            bkpOk = diffD <= 7;
+                            bkpText = diffD <= 0 ? 'Respaldado hoy' : ('Respaldo hace ' + diffD + ' d');
+                        }
+                    }
+                } catch (_) {}
+
+                const qBtn = 'background:#ffffff; border:1px solid #d8dee6; border-radius:10px; padding:9px 10px; cursor:pointer; display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:800; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.03); min-width:0;';
+                return '<div style="display:flex; flex-direction:column; gap:8px; width:100%;">' +
+                    '<div class="a360-home-quick-grid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px;">' +
+                        '<button type="button" onclick="Router.navigate(\'jornalizacion-hn\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#0284c7; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Jornalización</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'planificacion-hn\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#0b4fa3; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Planificación</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'evaluacion-hn\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#0f766e; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Exámenes 20 pts</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'pizarra\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#F39C12; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pizarra</span></button>' +
+                    '</div>' +
+                    '<div style="background:#ffffff; border:1px solid #d8dee6; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; gap:6px; box-shadow:0 1px 3px rgba(15,23,42,0.03);">' +
+                        '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">' +
+                            '<div style="font-size:11.5px; font-weight:800; color:#0f172a;">' + pLabel + ' · <span style="color:#008ca8;">Semana ' + semAct + ' de ' + semTot + '</span>' + (diasRest !== null ? ' · <span style="color:#475569; font-weight:700;">' + diasRest + ' días lectivos restantes</span>' : '') + '</div>' +
+                            '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                                '<button type="button" onclick="Router.navigate(\'evaluacion-hn\')" style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; border:none; cursor:pointer; background:' + (hasCat ? '#dcfce7' : '#f1f5f9') + '; color:' + (hasCat ? '#15803d' : '#475569') + ';">' + (hasCat ? '✓ Catálogo oficial' : 'Sin catálogo') + '</button>' +
+                                '<button type="button" onclick="Router.navigate(\'respaldo\')" style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; border:none; cursor:pointer; background:' + (bkpOk ? '#e0f2fe' : '#fef3c7') + '; color:' + (bkpOk ? '#0369a1' : '#b45309') + ';">' + bkpText + '</button>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div style="width:100%; height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden;"><div style="width:' + partialPct + '%; height:100%; background:linear-gradient(90deg, #008ca8, #0b4fa3); border-radius:999px;"></div></div>' +
+                    '</div>' +
+                '</div>';
+            })();
+
             return '<style>' +
                 '.sace-portal-tile:focus-visible { outline: 2px solid #008ca8 !important; outline-offset: 2px; }' +
                 '@media (max-width: 640px) {' +
                     '.analytics-dashboard-viewport { gap: 9px !important; padding: 4px 6px 14px !important; }' +
+                    '.a360-home-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }' +
                     '.sace-portal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 9px !important; }' +
                     '.sace-portal-grid.is-cat-pair { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }' +
                     '.sace-portal-grid.is-cat-pair .sace-portal-tile { min-height: 128px !important; }' +
@@ -1819,7 +1886,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     '</button>' +
                 '</div>' +
                 (isSummaryHome
-                    ? pillarsHtml
+                    ? homePulseHtml + pillarsHtml
                     : '<div class="sace-portal-grid' + (isPairGrid ? ' is-cat-pair' : '') + '" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; width:100%;">' + ecoHtml + '</div>'
                 ) +
                 '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; padding-top:4px;">' +
