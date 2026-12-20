@@ -2913,10 +2913,11 @@ Views.EquiposTrabajo = {
                 .aseo-side-pv .aseo-pv-sign-line { border-top: 1px solid #000; padding-top: 3px; font-size: 7px; font-weight: 900; text-transform: uppercase; }
                 .aseo-side-pv .aseo-pv-sign-role { font-size: 6px; font-weight: 700; color: #333; text-transform: uppercase; }
                 .aseo-day-circle-date {
-                    font-size: 9.5px;
+                    font-size: 10.5px;
                     font-weight: 600;
-                    color: #94a3b8;
-                    line-height: 1;
+                    color: #64748b;
+                    line-height: 1.1;
+                    white-space: nowrap;
                 }
                 .aseo-day-circle-btn.is-active .aseo-day-circle-date {
                     color: #0b4fa3;
@@ -2930,11 +2931,12 @@ Views.EquiposTrabajo = {
                     align-items: center;
                     justify-content: center;
                     gap: 14px;
-                    padding: 8px 10px;
+                    padding: 10px 10px;
                     margin-bottom: 10px;
                     background: #ffffff;
                     border: 1px solid #e2e8f0;
-                    border-radius: 12px;
+                    border-radius: 16px;
+                    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
                     flex-shrink: 0;
                     overflow-x: auto;
                     scrollbar-width: none;
@@ -3227,12 +3229,12 @@ Views.EquiposTrabajo = {
                     return `
                         <button type="button" role="tab" aria-selected="${isTabActive ? 'true' : 'false'}"
                                 class="aseo-day-circle-btn ${isTabActive ? 'is-active' : ''}"
-                                onclick="Views.EquiposTrabajo.setAseoTab('${dKey}')">
+                                onclick="Views.EquiposTrabajo.setAseoTab('${dKey}')"
+                                title="${this.getDiaLabel(dKey)} (${dateStr})">
                             <span class="aseo-day-circle-ring">
                                 ${shortMap[dKey] || dKey.charAt(0).toUpperCase()}
                                 <span class="aseo-day-circle-count">${dayCount}</span>
                             </span>
-                            <span class="aseo-day-circle-lbl">${this.getDiaLabel(dKey)}</span>
                             <span class="aseo-day-circle-date">${dateStr}</span>
                         </button>
                     `;

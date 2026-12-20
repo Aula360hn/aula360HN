@@ -15633,23 +15633,26 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
                 : `Mes Completo (${this._lastWeekPickerData.monthRange})`;
             const mobileWeekBtnStatus = activeWeekMeta ? activeWeekMeta.status : monthStatusInfo.status;
 
-            // Day pills LUN, MAR, MIE, JUE, VIE (and SAB if present) for mobile weekly table navigation
-            const dayShort3 = ['DOM', 'LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB'];
+            // Selector circular homologado (L, M, Mi, J, V) para navegación semanal móvil
+            const dayInitMap = ['D', 'L', 'M', 'Mi', 'J', 'V', 'S'];
+            const monthShortLow = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
             const mobileDayPillsHTML = (activeWeekObj && activeWeekObj.cols && activeWeekObj.cols.length > 0) ? `
                 <div class="att-mob-day-strip" style="grid-template-columns:repeat(${activeWeekObj.cols.length}, minmax(0, 1fr));">
                     ${activeWeekObj.cols.map(col => {
                         const isT = col.ds === todayStr;
-                        const isFut = col.ds > todayStr;
                         const dayCnt = attendance.filter(a => a.fecha === col.ds && students.some(st => st.id === a.estudianteId && st.estadoMatricula !== 'Desertor' && st.estadoMatricula !== 'Traslado' && st.estadoMatricula !== 'Inactivo')).length;
                         const actCnt = activeStudents.length;
-                        const dotColor = isFut ? '#cbd5e1' : (dayCnt >= actCnt && actCnt > 0 ? '#10b981' : (dayCnt > 0 ? '#f59e0b' : '#ef4444'));
+                        const isDone = actCnt > 0 && dayCnt >= actCnt;
                         const colDow = new Date(col.year, col.month, col.d).getDay();
-                        const lbl3 = dayShort3[colDow] || col.dayName;
+                        const initLbl = dayInitMap[colDow] || col.dayName;
+                        const shortDate = `${col.d} ${monthShortLow[col.month] || ''}`;
                         return `
-                        <button type="button" class="att-mob-day-pill${isT ? ' is-today' : ''}" data-dp-ds="${col.ds}" onclick="Views.Asistencia.focusTableDay('${col.ds}', this)">
-                            <span class="dp-ltr">${lbl3}</span>
-                            <span class="dp-circle"><span class="dp-num">${col.d}</span></span>
-                            <span class="dp-dot" style="background:${dotColor};"></span>
+                        <button type="button" class="att-mob-day-pill${isT ? ' is-today' : ''}${isDone ? ' is-done' : ''}" data-dp-ds="${col.ds}" onclick="Views.Asistencia.focusTableDay('${col.ds}', this)">
+                            <span class="dp-circle">
+                                <span class="dp-init">${initLbl}</span>
+                                <span class="dp-badge">${dayCnt}</span>
+                            </span>
+                            <span class="dp-date">${shortDate}</span>
                         </button>`;
                     }).join('')}
                 </div>` : '';
@@ -15802,24 +15805,25 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
     .att-mob-day-strip { display:none; }
     .att-col-focused { background:rgba(0, 140, 168, 0.08) !important; }
     th.att-col-focused { background:rgba(0, 140, 168, 0.14) !important; box-shadow:inset 0 -2px 0 #008ca8; }
+    .att-mob-week-circles { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; padding:10px 8px; background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; box-shadow:0 2px 8px rgba(15,23,42,0.04); }
+    .att-mob-day-pill { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:2px 0; border:none; background:transparent; color:#64748b; cursor:pointer; transition:transform 0.14s ease; min-width:0; -webkit-tap-highlight-color:transparent; }
+    .att-mob-day-pill:active { transform:scale(0.94); }
+    .att-mob-day-pill .dp-circle { position:relative; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; border:1.5px solid #cbd5e1; background:#ffffff; color:#334155; font-size:13px; font-weight:800; transition:all 0.16s ease; flex-shrink:0; }
+    .att-mob-day-pill .dp-init { line-height:1; }
+    .att-mob-day-pill .dp-badge { position:absolute; top:-3px; right:-4px; min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; font-size:9.5px; font-weight:800; display:grid; place-items:center; box-sizing:border-box; line-height:1; }
+    .att-mob-day-pill.is-done .dp-badge { background:#dcfce7; border-color:#86efac; color:#166534; }
+    .att-mob-day-pill .dp-date { font-size:10.5px; font-weight:600; color:#64748b; line-height:1.1; white-space:nowrap; }
+    .att-mob-day-pill.is-today:not(.is-active) .dp-circle { border-color:#0b4fa3; background:#eff6ff; color:#0b4fa3; }
+    .att-mob-day-pill.is-active .dp-circle { background:#0b4fa3; border-color:#0b4fa3; color:#ffffff; box-shadow:0 0 0 3px rgba(11, 79, 163, 0.16); }
+    .att-mob-day-pill.is-active .dp-badge { background:#0f172a; border-color:#ffffff; color:#ffffff; }
+    .att-mob-day-pill.is-active .dp-date { color:#0b4fa3; font-weight:700; }
     @media (max-width: 768px) {
         .att-main-header { display: none !important; }
         .att-header-actions { display: none !important; }
-        .att-mob-day-strip { display:grid; gap:4px; padding:8px 8px 9px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
-        .att-mob-day-pill { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:2px 0; border:none; background:transparent; color:#64748b; cursor:pointer; transition:all 0.16s ease; min-width:0; }
-        .att-mob-day-pill .dp-ltr { font-size:10px; font-weight:800; line-height:1; letter-spacing:0.04em; color:#64748b; text-transform:uppercase; }
-        .att-mob-day-pill .dp-circle { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1.5px solid #e2e8f0; background:#ffffff; box-shadow:0 2px 6px rgba(15,23,42,0.04); transition:all 0.16s ease; flex-shrink:0; }
-        .att-mob-day-strip .att-mob-day-pill .dp-circle { width:32px; height:32px; }
-        .att-mob-day-pill .dp-num { font-size:13.5px; font-weight:800; line-height:1; color:#0f172a; font-variant-numeric:tabular-nums; }
-        .att-mob-day-strip .att-mob-day-pill .dp-num { font-size:12.5px; }
-        .att-mob-day-pill .dp-dot { width:5px; height:5px; border-radius:50%; }
-        .att-mob-day-pill.is-today .dp-ltr { color:#0e7490; }
-        .att-mob-day-pill.is-today .dp-circle { border-color:#00b49c; background:#ecfeff; }
-        .att-mob-day-pill.is-today .dp-num { color:#0e7490; }
-        .att-mob-day-pill.is-active .dp-ltr { color:#008ca8; }
-        .att-mob-day-pill.is-active .dp-circle { background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border-color:transparent; box-shadow:0 4px 12px rgba(0, 140, 168, 0.30); transform:translateY(-1px); }
-        .att-mob-day-pill.is-active .dp-num { color:#ffffff; }
-        .att-mob-day-pill:active .dp-circle { transform:scale(0.93); }
+        .att-mob-day-strip { display:grid; gap:4px; padding:10px 8px; background:#ffffff; border-bottom:1px solid #e2e8f0; }
+        .att-mob-day-strip .att-mob-day-pill .dp-circle { width:36px; height:36px; font-size:12px; }
+        .att-mob-day-strip .att-mob-day-pill .dp-badge { min-width:16px; height:16px; font-size:9px; top:-3px; right:-3px; }
+        .att-mob-day-strip .att-mob-day-pill .dp-date { font-size:10px; }
         .att-pro-table .th-student,
         .att-pro-table .td-student { min-width: 115px !important; max-width: 125px !important; width: 120px !important; font-size: 11.5px !important; padding: 6px 8px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .att-pro-table th:not(.th-student),
@@ -16199,15 +16203,16 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const dow = selDt.getDay();
             const diffToMon = dow === 0 ? -6 : (1 - dow);
             const monday = new Date(selDt.getFullYear(), selDt.getMonth(), selDt.getDate() + diffToMon);
-            const dayLabels = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE'];
+            const dayInitials = ['L', 'M', 'Mi', 'J', 'V'];
+            const monthShortLow = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
             const activeIds = new Set(activeStudents.map(s => s.id));
-            const weekDays = dayLabels.map((lbl, idx) => {
+            const weekDays = dayInitials.map((initLbl, idx) => {
                 const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
                 const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
                 const dayCnt = attRecords.filter(a => a.cursoId === c.id && a.fecha === ds && activeIds.has(a.estudianteId)).length;
-                const isFut = ds > todayStr;
-                const dotColor = isFut ? '#cbd5e1' : (dayCnt >= totalSt && totalSt > 0 ? '#10b981' : (dayCnt > 0 ? '#f59e0b' : '#ef4444'));
-                return { lbl, num: d.getDate(), ds, dotColor, isSelected: ds === selectedDate, isFuture: isFut, isToday: ds === todayStr };
+                const isDone = totalSt > 0 && dayCnt >= totalSt;
+                const shortDate = `${d.getDate()} ${monthShortLow[d.getMonth()] || ''}`;
+                return { initLbl, shortDate, dayCnt, isDone, ds, isSelected: ds === selectedDate, isToday: ds === todayStr };
             });
 
             const dayRecs = attRecords.filter(a => a.cursoId === c.id && a.fecha === selectedDate);
@@ -16244,13 +16249,14 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             if (activeTab === 'hoy') {
                 const weekStripHtml = `
-                    <div class="att-mob-week-circles" style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; padding:4px 0;">
+                    <div class="att-mob-week-circles">
                         ${weekDays.map(d => `
-                            <button type="button" class="att-mob-day-pill${d.isToday ? ' is-today' : ''}${d.isSelected ? ' is-active' : ''}" onclick="Views.Asistencia._mobileSetDate('${d.ds}')"
-                                style="-webkit-tap-highlight-color:transparent;">
-                                <span class="dp-ltr">${d.lbl}</span>
-                                <span class="dp-circle"><span class="dp-num">${d.num}</span></span>
-                                <span class="dp-dot" style="background:${d.dotColor};"></span>
+                            <button type="button" class="att-mob-day-pill${d.isToday ? ' is-today' : ''}${d.isSelected ? ' is-active' : ''}${d.isDone ? ' is-done' : ''}" onclick="Views.Asistencia._mobileSetDate('${d.ds}')">
+                                <span class="dp-circle">
+                                    <span class="dp-init">${d.initLbl}</span>
+                                    <span class="dp-badge">${d.dayCnt}</span>
+                                </span>
+                                <span class="dp-date">${d.shortDate}</span>
                             </button>`).join('')}
                     </div>
                 `;
