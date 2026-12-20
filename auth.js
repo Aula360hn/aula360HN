@@ -21,7 +21,7 @@
                 youtube: ''
             },
             trialDays: 14,
-            maxTrialCourses: 2,
+            maxTrialCourses: 1,
             maxTrialCenters: 1,
             // Pega aquí tu configuración de Firebase Web App (Plan Spark $0) para activar Auth + Firestore en la nube:
             firebaseConfig: {
@@ -1473,26 +1473,22 @@
             `;
 
             const freeFeatures = [
+                'Crear <strong>1 centro educativo</strong> y <strong>1 curso</strong>',
                 '10 créditos al mes para generar planes, exámenes y rúbricas',
                 'Planes de clase alineados al DCNB y Acuerdo N.º 0158-SE-2025',
-                'Matrícula con importación rápida desde Excel',
-                'Registro de asistencia diaria, notas por parcial y conducta',
+                'Control de matrícula (con importación desde Excel)',
+                'Toma de asistencia diaria, notas por parcial y conducta',
                 'Pizarra interactiva y documentos de apoyo para imprimir'
             ];
 
             const proFeatures = [
                 '<strong>Todo lo del plan Gratuito</strong>, y además:',
-                '<strong>Centros educativos, grados, secciones y cursos ilimitados</strong> (con importación rápida de Matrícula desde Excel)',
-                '<strong>Módulo completo de Asistencia diaria:</strong> toma de lista ágil, estadísticas mensuales, ausencias justificadas y exclusión automática de días no lectivos',
-                '<strong>Módulo de Conducta y Personalidad:</strong> seguimiento en escala oficial 2–4, incidencias y reportes individuales',
-                '<strong>Módulo de Reportes (14 formatos oficiales):</strong> Cuadro #1, Exportación SACE (Formatos A y B), Boletas de Calificaciones, listas y estadísticas <strong>sin marca de agua</strong>',
-                '<strong>Jornalización HN automática</strong> por unidad y parcial con calendario oficial de días lectivos de Honduras',
-                '<strong>Planificación Semanal y Diaria ilimitada</strong> alineada al DCNB y Acuerdo N.º 0158-SE-2025, descargable en <strong>Word (.doc) y PDF horizontal</strong>',
-                '<strong>Evaluación HN ilimitada:</strong> Cuadro Controlador completo, Exámenes, Pruebas Diagnósticas, Formativas, Hojas de Trabajo, Rúbricas y Planes de Recuperación',
-                '<strong>Módulo completo de Maestro(a) Guía:</strong> Parte Mensual, Rol de Aseo, Directivas de Grado y Comunicados a Padres',
-                '<strong>Alertas tempranas SART, Bitácora docente y Agenda Escolar:</strong> detecta alumnos en riesgo antes de que reprueben con tendencia parcial por parcial y ficha integral',
-                '<strong>Plan Pizarra HN interactivo</strong> conectado a tus planes y <strong>Equipos de Trabajo</strong> automáticos',
-                '<strong>Librería Digital de libros/PDFs, Asistente Tutor 360° y Respaldo en la Nube / Google Drive</strong>'
+                '<strong>Gestión completa:</strong> Jornalización HN, Planificación Semanal y Diaria (DCNB y Acuerdo N.º 0158-SE-2025 en Word y PDF horizontal), Pizarra interactiva, Agenda Escolar, Equipos de Trabajo, Roles de Aseo, Organización de Grado, Librería Digital y Enlace Familiar',
+                '<strong>Evaluación completa:</strong> Diseño de Instrumentos de Evaluación, Cuadro Controlador, Tabulación de Pruebas Diagnósticas (Español y Matemáticas), Pruebas Formativas (Español y Matemáticas), Exámenes, Rúbricas y Planes de Recuperación',
+                '<strong>Personalidad y Seguimiento:</strong> Toma de Asistencia diaria, Control de Conducta (escala 2–4), Módulo de Alertas tempranas (SART) y Bitácoras docentes',
+                '<strong>Cursos y Horarios ilimitados:</strong> Creación de Cursos y Centros Educativos sin límite, Control de Matrículas (con importación Excel), Horario Personal y Horario de Aseo',
+                '<strong>Reportes Oficiales (14 formatos sin marca de agua):</strong> Cuadro #1, Exportación SACE (Formatos A y B), Parte Mensual, Boletas de Calificaciones y Estadísticas',
+                '<strong>Respaldo y Copiloto:</strong> Asistente Tutor 360° y Respaldo automático en la Nube / Google Drive'
             ];
 
             const html = `
@@ -1575,7 +1571,7 @@
                         <div style="font-size:24px;font-weight:800;color:#0b4fa3;line-height:1.15;margin-top:2px;">Gratis</div>
                         <div style="font-size:12px;font-weight:600;color:#16a34a;margin-top:4px;">Gratis para siempre · 10 créditos al mes</div>
                         <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#0b4fa3;font-size:11.5px;font-weight:600;margin:10px 0 12px;">
-                            ⚡ 1 centro · hasta 2 cursos
+                            ⚡ 1 centro educativo · 1 curso
                         </div>
                         <div style="display:flex;flex-direction:column;gap:8px;">
                             ${freeFeatures.map(checkItem).join('')}
