@@ -22,8 +22,12 @@
             { id: 'reunion', label: 'Convocatoria a reunión' },
             { id: 'conducta', label: 'Reporte de conducta' },
             { id: 'felicitacion', label: 'Felicitación / Mérito' },
+            { id: 'progreso', label: 'Informe de progreso académico' },
+            { id: 'autorizacion', label: 'Solicitud de autorización' },
+            { id: 'materiales', label: 'Solicitud de materiales' },
+            { id: 'suspension', label: 'Suspensión de clases' },
+            { id: 'salida_temprana', label: 'Salida temprana' },
             { id: 'aviso', label: 'Aviso general' },
-            { id: 'aprendimos', label: 'Lo que aprendimos' },
             { id: 'otro', label: 'Otro' }
         ],
 
@@ -954,7 +958,7 @@
                 ? (isFem ? `la alumna ${stuName}` : (isMasc ? `el alumno ${stuName}` : `el estudiante ${stuName}`))
                 : 'su hijo(a)';
             const suHijoEs = isFem ? 'su hija' : (isMasc ? 'su hijo' : 'su hijo(a)');
-            const isIndividual = Boolean(stuName) || f.tipo === 'conducta' || f.tipo === 'felicitacion';
+            const isIndividual = Boolean(stuName) || f.tipo === 'conducta' || f.tipo === 'felicitacion' || f.tipo === 'progreso';
             const includeAppointment = (f.tipo === 'reunion') || Boolean(f.incluirCita);
             const lugarVal = this._resolveLugarText(f);
             const fechaHum = this._formatHumanDateEs(f.fecha);
@@ -970,12 +974,15 @@
                 const lugarPart = lugarVal ? ` en ${lugarVal}` : '';
                 const whenWhere = `${fechaPart}${horaPart}${lugarPart}`;
 
-                if (f.tipo === 'conducta') {
-                    const stuClause = stuName ? `el seguimiento de ${stuName}` : 'esta situación';
+                if (f.tipo === 'conducta' || f.tipo === 'progreso') {
                     if (whenWhere) {
-                        return `Con el fin de conversar personalmente sobre ${stuClause} y llegar a acuerdos conjuntos que favorezcan su formación y buen desempeño, le solicito cordialmente presentarse${whenWhere}.`;
+                        return isClose
+                            ? `Por lo tanto, le solicito de manera atenta presentarse${whenWhere}, con el fin de conversar personalmente sobre esta situación y establecer acuerdos conjuntos en beneficio de ${suHijoEs}.`
+                            : `Por lo tanto, se le convoca en debida forma a presentarse${whenWhere}, con el propósito de dialogar personalmente sobre esta situación y establecer acuerdos conjuntos en beneficio de ${suHijoEs}.`;
                     }
-                    return `Con el fin de conversar personalmente sobre ${stuClause} y llegar a acuerdos conjuntos, le solicito cordialmente coordinar una breve reunión en el centro educativo; le confirmaré la fecha y hora por este mismo medio.`;
+                    return isClose
+                        ? `Por lo tanto, le solicito coordinar una breve reunión en el centro educativo para conversar personalmente y llegar a acuerdos en beneficio de ${suHijoEs}; le confirmaré la fecha y hora por este medio.`
+                        : `Por lo tanto, se le convoca a sostener una reunión de seguimiento en el centro educativo para establecer acuerdos conjuntos en beneficio de ${suHijoEs}; la fecha y hora exactas le serán confirmadas oportunamente.`;
                 }
                 if (whenWhere) {
                     return `La reunión se llevará a cabo${whenWhere}.`;
@@ -986,10 +993,10 @@
             const buildCitaParagraphEn = () => {
                 if (!includeAppointment) return '';
                 const whenWhere = [f.fecha ? `on ${f.fecha}` : '', f.hora ? `at ${f.hora}` : '', lugarVal ? `at ${lugarVal}` : ''].filter(Boolean).join(' ');
-                if (f.tipo === 'conducta') {
+                if (f.tipo === 'conducta' || f.tipo === 'progreso') {
                     return whenWhere
-                        ? `To discuss this matter personally and reach joint agreements in support of your child’s progress, I kindly request your attendance ${whenWhere}.`
-                        : 'To discuss this matter personally and reach joint agreements, I kindly request a brief meeting; I will confirm the date and time through this channel.';
+                        ? `Therefore, you are formally requested to attend a meeting ${whenWhere} to discuss this matter personally and reach joint agreements in support of your child’s progress.`
+                        : 'Therefore, you are kindly requested to attend a brief follow-up meeting; I will confirm the date and time through this channel.';
                 }
                 return whenWhere ? `The meeting will take place ${whenWhere}.` : 'The date, time, and location will be confirmed shortly.';
             };
@@ -1006,8 +1013,12 @@
                     reunion: 'Parent-Teacher Meeting Invitation',
                     conducta: 'Student Behavior Report',
                     felicitacion: 'Student Recognition & Congratulations',
+                    progreso: 'Academic Progress Report',
+                    autorizacion: 'Parent Authorization Request',
+                    materiales: 'School Materials Notice',
+                    suspension: 'Notice of Class Suspension',
+                    salida_temprana: 'Early Dismissal Notice',
                     aviso: 'General School Notice',
-                    aprendimos: 'What We Learned in Class',
                     otro: 'School Communication'
                 };
                 const greet = isIndividual
@@ -1018,8 +1029,12 @@
                     reunion: `I cordially invite you to a parent-teacher meeting${gradoTxt} to review our students’ academic progress and coordinate our joint support.`,
                     conducta: `I am writing to share a follow-up regarding the behavior and classroom conduct of ${stuRef}${gradoTxt}, with the aim of working together on their holistic development.`,
                     felicitacion: `I am delighted to congratulate you on the dedication, responsibility, and positive attitude shown by ${stuRef}${gradoTxt}.`,
+                    progreso: `I am writing to share an academic progress update regarding ${stuRef}${gradoTxt}, so we can continue strengthening their learning together.`,
+                    autorizacion: `I am writing to request your signed authorization for the participation of ${stuRef}${gradoTxt} in an upcoming educational activity organized by the school.`,
+                    materiales: `I am writing to inform you about the materials required for our upcoming classroom activities${gradoTxt}, so students can come prepared.`,
+                    suspension: `I am writing to inform you that classes${gradoTxt} will be temporarily suspended as indicated below, and will resume according to official school instructions.`,
+                    salida_temprana: `I am writing to inform you that students${gradoTxt} will have an early dismissal, so please arrange timely pickup.`,
                     aviso: `I am sharing an important notice regarding our upcoming school activities${gradoTxt}.`,
-                    aprendimos: `I would like to share what we worked on in class today${gradoTxt} so you can reinforce it at home.`,
                     otro: `I am reaching out to share important information regarding the educational process${gradoTxt}.`
                 };
                 const parts = [greet, defaultEn[f.tipo] || defaultEn.otro];
@@ -1038,8 +1053,12 @@
                 reunion: 'Convocatoria a reunión de padres de familia',
                 conducta: 'Reporte de conducta y convivencia',
                 felicitacion: 'Felicitación y reconocimiento al mérito',
+                progreso: 'Informe de progreso académico',
+                autorizacion: 'Solicitud de autorización',
+                materiales: 'Solicitud de materiales escolares',
+                suspension: 'Aviso de suspensión de clases',
+                salida_temprana: 'Aviso de salida temprana',
                 aviso: 'Aviso general para padres de familia',
-                aprendimos: 'Lo que aprendimos hoy en clase',
                 otro: 'Comunicado escolar'
             };
             const saludo = isIndividual
@@ -1054,26 +1073,38 @@
                 reunion: `Le escribo con mucho aprecio para invitarle a una reunión de padres de familia${gradoTxt}, donde conversaremos sobre cómo van avanzando sus hijos y cómo podemos apoyarlos juntos.`,
                 conducta: `Le escribo de manera cercana para compartirle un seguimiento sobre el comportamiento y la convivencia en el aula ${stuDelEs}${gradoTxt}, con el deseo de apoyarle juntos en su formación.`,
                 felicitacion: `Le escribo con mucha alegría para felicitarle por la dedicación, responsabilidad y excelente actitud demostrada en clase por ${stuPorEs}${gradoTxt}. ¡Gracias por ese gran apoyo desde casa!`,
+                progreso: `Le escribo para compartirle cómo va avanzando el rendimiento académico ${stuDelEs}${gradoTxt}, con el propósito de seguir acompañando su aprendizaje juntos.`,
+                autorizacion: `Le escribo para solicitar su autorización para que ${stuPorEs}${gradoTxt} pueda participar en una actividad educativa programada por el centro.`,
+                materiales: `Le escribo para comentarle sobre los materiales que necesitaremos en clase${gradoTxt}, con el fin de que su hijo pueda venir preparado y aprovechar mejor la actividad.`,
+                suspension: `Le escribo para informarle de manera oportuna sobre la suspensión temporal de clases${gradoTxt}, con el fin de que pueda tomar las previsiones necesarias en casa.`,
+                salida_temprana: `Le escribo para avisarle con anticipación que los estudiantes${gradoTxt} tendrán salida temprana, por lo que le agradezco coordinar su retiro puntual.`,
                 aviso: `Le escribo para compartirle un aviso importante sobre nuestras próximas actividades escolares${gradoTxt}.`,
-                aprendimos: `Quiero compartirle lo que trabajamos hoy en clase${gradoTxt} para que puedan conversarlo en casa y reforzar lo aprendido.`,
                 otro: `Le escribo para compartirle una información importante relacionada con el proceso educativo${gradoTxt}.`
             } : {
                 reunion: `Me dirijo a ustedes para invitarles cordialmente a una reunión de padres de familia${gradoTxt}, con el propósito de analizar el avance académico de los estudiantes y establecer acuerdos de acompañamiento conjunto.`,
                 conducta: `Me dirijo a usted con el propósito de presentarle un reporte de seguimiento sobre el comportamiento y la convivencia en el aula ${stuDelEs}${gradoTxt}, a fin de fortalecer en conjunto su formación integral.`,
                 felicitacion: `Me dirijo a usted con especial satisfacción para felicitarle por la dedicación, responsabilidad y destacada actitud demostrada en clase por ${stuPorEs}${gradoTxt}. Le animo a continuar respaldando este esfuerzo desde el hogar.`,
+                progreso: `Me dirijo a usted con el propósito de informarle sobre el progreso y rendimiento académico ${stuDelEs}${gradoTxt}, a fin de coordinar oportunamente las acciones de acompañamiento necesarias.`,
+                autorizacion: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} con el propósito de solicitar su autorización formal para la participación ${stuDelEs}${gradoTxt} en la actividad educativa organizada por el centro.`,
+                materiales: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para informarle${isIndividual ? '' : 's'} los materiales escolares requeridos para las próximas actividades académicas${gradoTxt}, agradeciendo su apoyo para que sean presentados a tiempo.`,
+                suspension: `Me dirijo a ustedes para comunicarles oficialmente la suspensión temporal de clases${gradoTxt}, agradeciendo tomar las medidas correspondientes mientras se reanudan las actividades académicas.`,
+                salida_temprana: `Me dirijo a ustedes para comunicarles oficialmente que los estudiantes${gradoTxt} tendrán salida temprana, por lo que les agradezco prever el retiro puntual de sus hijos.`,
                 aviso: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para comunicarle${isIndividual ? '' : 's'} un aviso importante relacionado con la organización de las actividades escolares${gradoTxt}.`,
-                aprendimos: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para informarle${isIndividual ? '' : 's'} sobre los contenidos trabajados hoy en clase${gradoTxt}, con el fin de reforzarlos en el hogar.`,
                 otro: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para remitirle${isIndividual ? '' : 's'} información relevante sobre el proceso educativo${gradoTxt}.`
             };
             const cierre = f.tipo === 'reunion'
                 ? (isClose
                     ? 'Su presencia es muy importante para acompañar a tiempo el aprendizaje de cada estudiante. Si no le es posible asistir, por favor avíseme para coordinar otro momento.'
                     : 'Su presencia es fundamental para acompañar oportunamente el proceso de aprendizaje. En caso de no poder asistir, le agradeceré notificarlo con anticipación para reprogramar la atención.')
-                : (isIndividual
-                    ? (isClose
-                        ? `Muchas gracias por su atención, el diálogo en casa y el apoyo constante para el bienestar de ${suHijoEs}.`
-                        : `Agradezco de antemano su atención, el acompañamiento en casa y su apoyo constante para el bienestar y aprovechamiento escolar de ${suHijoEs}.`)
-                    : 'Agradezco de antemano su compromiso, comunicación y apoyo constante.');
+                : (f.tipo === 'autorizacion'
+                    ? 'Le agradeceré devolver la presente autorización firmada o confirmar su aprobación por este mismo medio.'
+                    : (f.tipo === 'suspension' || f.tipo === 'salida_temprana'
+                        ? 'Agradezco su comprensión, puntualidad y estar atento(a) a cualquier nueva indicación oficial del centro educativo.'
+                        : (isIndividual
+                            ? (isClose
+                                ? `Muchas gracias por su atención, el diálogo en casa y el apoyo constante para el bienestar de ${suHijoEs}.`
+                                : `Agradezco de antemano su atención, el acompañamiento en casa y su apoyo constante para el bienestar y aprovechamiento escolar de ${suHijoEs}.`)
+                            : 'Agradezco de antemano su compromiso, comunicación y apoyo constante.')));
 
             const parts = [saludo, defaultBody[f.tipo] || defaultBody.otro];
             if (condBlockEs) parts.push(condBlockEs);
