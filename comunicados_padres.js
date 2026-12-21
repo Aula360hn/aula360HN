@@ -868,21 +868,25 @@
 
         _getDetailLabel: function (tipo) {
             const map = {
+                reunion: 'Motivo u objetivo de la reunión (reemplaza el texto base)',
+                citatorio: 'Motivo del citatorio (reemplaza el texto base)',
                 acta_reunion: 'Acuerdos y puntos tratados en la reunión',
                 incidente_salud: 'Descripción del incidente o malestar y atención brindada',
                 riesgo_academico: 'Asignaturas, tareas pendientes o plan de apoyo sugerido',
                 evaluaciones: 'Temario, fechas o indicaciones de evaluación',
-                autorizacion: 'Nombre de la actividad, destino y recomendaciones',
+                autorizacion: 'Actividad, destino y recomendaciones',
                 materiales: 'Listado de materiales solicitados',
                 suspension: 'Motivo de la suspensión (opcional)',
                 salida_temprana: 'Motivo de la salida temprana (opcional)',
                 reglamento: 'Normas clave adicionales del aula (opcional)'
             };
-            return map[tipo] || 'Detalle o motivo adicional (opcional)';
+            return map[tipo] || 'Detalle o motivo (reemplaza o complementa el texto base)';
         },
 
         _getDetailPlaceholder: function (tipo) {
             const map = {
+                reunion: 'Ej. Organizar el comité de apoyo de aula para el año lectivo 2027...',
+                citatorio: 'Ej. Conversar sobre el rendimiento en Matemáticas y acordar refuerzo...',
                 acta_reunion: 'Ej. 1. Elección de directiva. 2. Acuerdos de refuerzo académico...',
                 incidente_salud: 'Ej. Presentó fiebre leve durante el recreo; fue atendido en enfermería...',
                 riesgo_academico: 'Ej. Requiere reforzar tareas pendientes de Español y entregar guía el viernes...',
@@ -892,7 +896,7 @@
                 suspension: 'Ej. Consejo técnico docente / Alerta meteorológica...',
                 salida_temprana: 'Ej. Reunión administrativa del personal docente...'
             };
-            return map[tipo] || 'Ej. Observaciones específicas, acuerdos o indicaciones para la familia...';
+            return map[tipo] || 'Ej. Escribe el motivo específico del comunicado...';
         },
 
         _renderHistory: function (hist) {
@@ -1327,9 +1331,36 @@
                         ? 'Estimados padres de familia,\n\nEspero que se encuentren muy bien.'
                         : 'Estimados padres de familia,\n\nReciban un cordial y respetuoso saludo.'));
 
+            const rawDetalle = String(f.detalle || '').trim();
+            const detalleInline = rawDetalle
+                ? (rawDetalle.charAt(0).toLowerCase() + rawDetalle.slice(1)).replace(/[.]+$/, '')
+                : '';
+            let detalleConsumed = false;
+
+            const reunionFormal = rawDetalle
+                ? (detalleConsumed = true, `Me dirijo a ustedes para invitarles cordialmente a una junta general de padres de familia${gradoTxt}, con el propósito de ${detalleInline}.`)
+                : `Me dirijo a ustedes para invitarles cordialmente a una junta general de padres de familia${gradoTxt}, con el propósito de analizar el avance académico y establecer acuerdos de acompañamiento conjunto.`;
+            const reunionClose = rawDetalle
+                ? (detalleConsumed = true, `Le escribo con mucho aprecio para invitarle a una reunión de padres de familia${gradoTxt}, con el propósito de ${detalleInline}.`)
+                : `Le escribo con mucho aprecio para invitarle a una reunión de padres de familia${gradoTxt}, donde conversaremos sobre el avance de sus hijos y cómo apoyarlos juntos.`;
+
+            const citatorioFormal = rawDetalle
+                ? (detalleConsumed = true, `Me dirijo a usted para convocarle a una reunión individual relacionada con ${stuDelEs}${gradoTxt}, con el propósito de ${detalleInline}.`)
+                : `Me dirijo a usted para convocarle a una reunión individual relacionada con el seguimiento escolar ${stuDelEs}${gradoTxt}, con el fin de dialogar personalmente y coordinar acciones de apoyo.`;
+            const citatorioClose = rawDetalle
+                ? (detalleConsumed = true, `Le escribo de manera cercana para invitarle a una breve reunión individual sobre ${stuDelEs}${gradoTxt}, con el fin de ${detalleInline}.`)
+                : `Le escribo de manera cercana para invitarle a una breve reunión individual sobre el avance ${stuDelEs}${gradoTxt}, y así conversar con tranquilidad sobre cómo apoyarle mejor.`;
+
+            const avisoFormal = rawDetalle
+                ? (detalleConsumed = true, `Me dirijo a ustedes para comunicarles lo siguiente respecto a las actividades escolares${gradoTxt}: ${rawDetalle}`)
+                : `Me dirijo a ustedes para comunicarles una circular informativa relacionada con las actividades escolares${gradoTxt}${fechaHum ? ' programadas para el ' + fechaHum : ''}.`;
+            const otroFormal = rawDetalle
+                ? (detalleConsumed = true, `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para comunicarle${isIndividual ? '' : 's'} lo siguiente${gradoTxt}: ${rawDetalle}`)
+                : `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para remitirle${isIndividual ? '' : 's'} información relevante sobre el proceso educativo${gradoTxt}.`;
+
             const bodyFormal = {
-                reunion: `Me dirijo a ustedes para invitarles cordialmente a una junta general de padres de familia${gradoTxt}, con el propósito de analizar el avance académico y establecer acuerdos de acompañamiento conjunto.`,
-                citatorio: `Me dirijo a usted para convocarle a una reunión individual relacionada con el seguimiento escolar ${stuDelEs}${gradoTxt}, con el fin de dialogar personalmente y coordinar acciones de apoyo.`,
+                reunion: reunionFormal,
+                citatorio: citatorioFormal,
                 entrega_notas: `Me dirijo a ustedes para informarles sobre la entrega oficial de boletines y calificaciones${gradoTxt}, espacio oportuno para revisar el rendimiento de cada estudiante.`,
                 acta_reunion: `Se desarrolló la agenda programada con la participación de los padres de familia asistentes, dejando registrados los siguientes puntos y acuerdos para seguimiento conjunto:`,
                 conducta: `Me dirijo a usted con el propósito de presentarle un reporte de seguimiento sobre el comportamiento y la convivencia en el aula ${stuDelEs}${gradoTxt}, a fin de fortalecer en conjunto su formación integral.`,
@@ -1344,16 +1375,16 @@
                 suspension: `Me dirijo a ustedes para comunicarles oficialmente la suspensión temporal de clases${gradoTxt}${fechaHum ? ' el día ' + fechaHum : ''}${reanudHum ? ', reanudándose las labores el ' + reanudHum : ''}.`,
                 salida_temprana: `Me dirijo a ustedes para comunicarles oficialmente que los estudiantes${gradoTxt} tendrán salida temprana${fechaHum ? ' el día ' + fechaHum : ''}${horaHum ? ' a las ' + horaHum : ''}, por lo que les agradezco prever su retiro puntual.`,
                 materiales: `Me dirijo a ustedes para informarle los útiles y materiales escolares requeridos para las próximas actividades académicas${gradoTxt}${fechaHum ? ' para el día ' + fechaHum : ''}, agradeciendo su apoyo para presentarlos a tiempo.`,
-                aviso: `Me dirijo a ustedes para comunicarles una circular informativa relacionada con las actividades escolares${gradoTxt}${fechaHum ? ' programadas para el ' + fechaHum : ''}.`,
+                aviso: avisoFormal,
                 bienvenida: `Me dirijo a ustedes con entusiasmo para darles una cordial bienvenida al presente ciclo escolar${gradoTxt}. Será un honor acompañar la formación académica y en valores de sus hijos junto a sus familias.`,
                 reglamento: `Me dirijo a ustedes para compartir el reglamento del aula y las normas básicas de convivencia${gradoTxt}, fundamentadas en el respeto, la puntualidad, la responsabilidad y el cuidado del espacio escolar.`,
-                otro: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para remitirle${isIndividual ? '' : 's'} información relevante sobre el proceso educativo${gradoTxt}.`
+                otro: otroFormal
             };
 
             const bodyClose = {
                 ...bodyFormal,
-                reunion: `Le escribo con mucho aprecio para invitarle a una reunión de padres de familia${gradoTxt}, donde conversaremos sobre el avance de sus hijos y cómo apoyarlos juntos.`,
-                citatorio: `Le escribo de manera cercana para invitarle a una breve reunión individual sobre el avance ${stuDelEs}${gradoTxt}, y así conversar con tranquilidad sobre cómo apoyarle mejor.`,
+                reunion: reunionClose,
+                citatorio: citatorioClose,
                 conducta: `Le escribo de manera cercana para compartirle un seguimiento sobre el comportamiento y la convivencia en el aula ${stuDelEs}${gradoTxt}, con el deseo de apoyarle juntos en su formación.`,
                 felicitacion: `Le escribo con mucha alegría para felicitarle por la dedicación, responsabilidad y excelente actitud demostrada en clase por ${stuPorEs}${gradoTxt}. ¡Gracias por ese gran apoyo desde casa!`,
                 riesgo_academico: `Le escribo con aprecio y sentido de prevención para comentarle que ${stuPorEs}${gradoTxt} necesita un refuerzo adicional en sus actividades escolares; trabajando en equipo podremos nivelar su rendimiento a tiempo.`,
@@ -1377,7 +1408,7 @@
             const parts = [saludo, (isClose ? bodyClose : bodyFormal)[f.tipo] || bodyFormal.otro];
             if (condBlockEs) parts.push(condBlockEs);
             if (attBlockEs) parts.push(attBlockEs);
-            if (f.detalle) parts.push(f.detalle);
+            if (rawDetalle && !(detalleConsumed && ['reunion', 'citatorio', 'aviso', 'otro'].includes(f.tipo))) parts.push(rawDetalle);
             const citaEs = buildCitaParagraphEs();
             if (citaEs) parts.push(citaEs);
             parts.push(cierre);
