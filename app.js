@@ -13159,29 +13159,43 @@ ${st.observaciones}`;
         openParcialesModal(opts = {}) {
             this._parcialesModalOpts = opts || {};
             const map = this.getParcialesFechasMap(opts.cursoId || null);
-            const confirmLabel = opts.confirmLabel || 'Guardar';
+            const subtitle = opts.subtitle || 'Define la fecha de inicio y final de cada parcial.';
             const html = `
                 <div style="display:flex; flex-direction:column; gap:12px;">
+                    <p style="font-size:12.5px; color:#64748b; margin:0; line-height:1.4;">${Views.Config._escCfg(subtitle)}</p>
                     ${this.renderParcialesFechasCards(map, {
                         prefix: 'a360-pm',
+                        hideHeader: true,
                         highlightNum: opts.onlyNum ? 0 : (opts.highlightNum || 0),
                         onlyNum: opts.onlyNum || 0,
-                        subtitle: opts.subtitle || 'Define la fecha de inicio y final de cada parcial.'
+                        subtitle
                     })}
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; flex-wrap:wrap;">
-                        <button type="button" onclick="Views.Config._resetParcialesModalDefaults()" style="display:inline-flex; align-items:center; gap:5px; height:40px; padding:0 12px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; font-size:12px; font-weight:700; cursor:pointer;">
-                            <i data-lucide="rotate-ccw" style="width:13px; height:13px;"></i> Oficiales
+                        <button type="button" onclick="Views.Config._resetParcialesModalDefaults()" title="Restaurar fechas oficiales SEDUC" aria-label="Restaurar fechas oficiales" style="display:inline-flex; align-items:center; justify-content:center; gap:5px; height:40px; padding:0 12px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; font-size:12px; font-weight:700; cursor:pointer;">
+                            <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Oficiales
                         </button>
-                        <div style="display:flex; align-items:center; gap:8px; flex:1; justify-content:flex-end;">
+                        <div style="display:flex; align-items:center; gap:8px; justify-content:flex-end;">
                             <button type="button" onclick="UI.closeModal()" style="height:40px; padding:0 14px; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
-                            <button type="button" onclick="Views.Config._submitParcialesModal()" style="height:40px; padding:0 18px; border-radius:12px; border:none; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color:#ffffff; font-size:12.5px; font-weight:800; box-shadow:0 6px 16px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-                                <i data-lucide="save" style="width:15px; height:15px;"></i> ${Views.Config._escCfg(confirmLabel)}
+                            <button type="button" onclick="Views.Config._submitParcialesModal()" title="Guardar fechas de parciales" aria-label="Guardar" style="width:42px; height:40px; padding:0; border-radius:12px; border:none; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color:#ffffff; box-shadow:0 4px 12px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                                <i data-lucide="save" style="width:18px; height:18px;"></i>
                             </button>
                         </div>
                     </div>
                 </div>
             `;
             UI.modal('Períodos y Parciales', html, '', { dialog: true, maxWidth: '520px' });
+            const ov = document.getElementById('modal-overlay');
+            if (ov) {
+                const mBox = ov.querySelector('.modal, .modal-content, .modal-box');
+                const mHdr = ov.querySelector('.modal-header');
+                if (mBox) { mBox.style.borderTop = 'none'; }
+                if (mHdr) {
+                    mHdr.style.borderTop = 'none';
+                    mHdr.style.background = '#ffffff';
+                    mHdr.style.color = '#0f172a';
+                    mHdr.style.borderBottom = '1px solid #f1f5f9';
+                }
+            }
             if (window.lucide) lucide.createIcons();
         },
 

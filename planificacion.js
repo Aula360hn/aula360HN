@@ -812,7 +812,7 @@
             const ready = this._getCatalogIng7();
             if (ready) return Promise.resolve(ready);
             if (this._catIng7Promise) return this._catIng7Promise;
-            this._catIng7Promise = this._loadLocalCatalogJson('catalogo_ingles_7.json', '?v=20261219030500')
+            this._catIng7Promise = this._loadLocalCatalogJson('catalogo_ingles_7.json', '?v=20261221143000')
                 .then(json => {
                     this._catIng7Promise = null;
                     if (json && Array.isArray(json.lecciones)) {
@@ -841,7 +841,7 @@
             const ready = this._getCatalogIng8();
             if (ready) return Promise.resolve(ready);
             if (this._catIng8Promise) return this._catIng8Promise;
-            this._catIng8Promise = this._loadLocalCatalogJson('catalogo_ingles_8.json', '?v=20261220091000')
+            this._catIng8Promise = this._loadLocalCatalogJson('catalogo_ingles_8.json', '?v=20261221143000')
                 .then(json => {
                     this._catIng8Promise = null;
                     if (json && Array.isArray(json.lecciones)) {

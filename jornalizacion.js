@@ -161,14 +161,14 @@
 
         _preloadCatalogIng7: function () {
             if (this._catIng7) return Promise.resolve(this._catIng7);
-            return this._loadLocalCatalogJson('catalogo_ingles_7.json', '?v=20261219030500')
+            return this._loadLocalCatalogJson('catalogo_ingles_7.json', '?v=20261221143000')
                 .then(json => { if (json && Array.isArray(json.lecciones)) this._catIng7 = json; return this._catIng7; })
                 .catch(() => null);
         },
 
         _preloadCatalogIng8: function () {
             if (this._catIng8) return Promise.resolve(this._catIng8);
-            return this._loadLocalCatalogJson('catalogo_ingles_8.json', '?v=20261220091000')
+            return this._loadLocalCatalogJson('catalogo_ingles_8.json', '?v=20261221143000')
                 .then(json => { if (json && Array.isArray(json.lecciones)) this._catIng8 = json; return this._catIng8; })
                 .catch(() => null);
         },
