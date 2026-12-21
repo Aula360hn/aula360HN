@@ -381,7 +381,7 @@
             const ca = sd.configAcademica || sd.config || {};
             const docente = this._getDocenteReal();
             const centers = this._getConfiguredCenters();
-            const centro = (centers[0] && centers[0].nombre) || ca.centroEducativo || '';
+            const centro = '';
             const jornada = (centers[0] && centers[0].jornada) || ca.jornada || 'Matutina';
             const parcial = this._normalizeParcial(ca.parcialActivo || sd.parcialActivo || 'I Parcial');
             return {
@@ -422,12 +422,8 @@
             if (!this.draft) {
                 this.draft = this._getContextDefaults();
             } else {
-                // Sincronizar nombre del docente y centro si aún estaban vacíos
+                // Sincronizar nombre del docente si aún estaba vacío (sin pre-seleccionar centro)
                 if (!this.draft.docente) this.draft.docente = this._getDocenteReal();
-                if (!this.draft.centro) {
-                    const cts = this._getConfiguredCenters();
-                    if (cts[0]) { this.draft.centro = cts[0].nombre; if (cts[0].jornada) this.draft.jornada = cts[0].jornada; }
-                }
             }
             return this.draft;
         },
@@ -2021,6 +2017,7 @@
                             <label class="pl-lbl">Centro Educativo</label>
                             ${centers.length ? `
                                 <select class="pl-sel" onchange="Views.Planificacion.selectCenter(this.value)">
+                                    <option value="" ${!d.centro ? 'selected' : ''}>Seleccionar...</option>
                                     ${centers.map(ct => `<option value="${this._esc(ct.nombre)}" ${d.centro === ct.nombre ? 'selected' : ''}>${this._esc(this._formatCenterLabel(ct.nombre))}</option>`).join('')}
                                 </select>
                             ` : `<input class="pl-inp" placeholder="Nombre del centro educativo" value="${this._esc(this._formatCenterLabel(d.centro))}" oninput="Views.Planificacion.draft.centro=this.value">
@@ -2666,7 +2663,7 @@
 
             const doneTitle = isEval ? '¡Su evaluación ha sido generada correctamente!' : '¡Su planificación ha sido generada correctamente!';
             const previewAct = isEval ? 'Views.Planificacion._closeModuleGenModal(); Views.Planificacion.openEvalPreviewModal();' : 'Views.Planificacion._closeModuleGenModal();';
-            const saveAct = isEval ? 'Views.Planificacion.saveCurrentEval();' : 'Views.Planificacion.saveCurrentPlan();';
+            const saveAct = isEval ? 'Views.Planificacion.saveCurrentEval(); Views.Planificacion._closeModuleGenModal();' : 'Views.Planificacion.saveCurrentPlan(); Views.Planificacion._closeModuleGenModal();';
             const pdfAct = isEval ? 'Views.Planificacion._closeModuleGenModal(); Views.Planificacion.printEvalDoc();' : 'Views.Planificacion._closeModuleGenModal(); Views.Planificacion.exportPrint();';
             const wordAct = isEval ? 'Views.Planificacion._closeModuleGenModal(); Views.Planificacion.exportEvalWord();' : 'Views.Planificacion._closeModuleGenModal(); Views.Planificacion.exportWord();';
 
@@ -2710,6 +2707,7 @@
             if (i >= 0) hist[i] = this.activePlan;
             else hist.unshift(this.activePlan);
             this._saveHistory(hist);
+            this._closeModuleGenModal();
             if (window.UI && UI.toast) UI.toast('✅ Planificación guardada en el historial.', 'success');
         },
 
@@ -2743,7 +2741,10 @@
                 else list.unshift(record);
                 localStorage.setItem(key, JSON.stringify(list.slice(0, 60)));
             } catch (_) {}
-            if (!silent && window.UI && UI.toast) UI.toast('✅ Evaluación guardada en el historial.', 'success');
+            if (!silent) {
+                this._closeModuleGenModal();
+                if (window.UI && UI.toast) UI.toast('✅ Evaluación guardada en el historial.', 'success');
+            }
         },
 
         _loadEvalHistory: function () {

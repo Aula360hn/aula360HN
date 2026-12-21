@@ -896,7 +896,7 @@
                         <button type="button" class="jn-gen-act-btn" style="background:linear-gradient(135deg,#0b4fa3 0%,#00b49c 100%);color:#ffffff;border:none;grid-column:span 2;" onclick="Views.Jornalizacion.closeGenModal(); Views.Jornalizacion.openPreview();">
                             <i data-lucide="eye" style="width:16px;height:16px;"></i><span>Vista Previa</span>
                         </button>
-                        <button type="button" class="jn-gen-act-btn" style="background:#f0f9ff;color:#0b4fa3;border:1.5px solid #bae6fd;" onclick="Views.Jornalizacion.saveCurrent();">
+                        <button type="button" class="jn-gen-act-btn" style="background:#f0f9ff;color:#0b4fa3;border:1.5px solid #bae6fd;" onclick="Views.Jornalizacion.closeGenModal(); Views.Jornalizacion.saveCurrent();">
                             <i data-lucide="save" style="width:15px;height:15px;"></i><span>Guardar</span>
                         </button>
                         <button type="button" class="jn-gen-act-btn" style="background:#fff7ed;color:#c2410c;border:1.5px solid #fed7aa;" onclick="Views.Jornalizacion.closeGenModal(); Views.Jornalizacion.exportPrint();">
@@ -4342,6 +4342,7 @@
             if (idx >= 0) list[idx] = copy; else list.unshift(copy);
             this._saveHistory(list);
             if (!silent) {
+                this.closeGenModal();
                 if (window.UI && UI.toast) UI.toast('✅ Jornalización de 9 semanas guardada.', 'success');
                 this.render();
             }
