@@ -24581,7 +24581,6 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 <style>
                     .a360-ext-overlay { position:fixed; inset:0; z-index:100025; background:rgba(15,23,42,0.48); display:flex; align-items:center; justify-content:center; padding:18px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); animation:fadeIn 0.18s ease-out; box-sizing:border-box; width:100%; max-width:100%; overflow:hidden; }
                     .a360-ext-dialog { background:#ffffff; border-radius:22px; max-width:440px; width:100%; box-shadow:0 24px 60px rgba(15,23,42,0.18), 0 4px 14px rgba(15,23,42,0.06); overflow:hidden; border:1px solid rgba(15,23,42,0.08); animation:scaleUp 0.2s cubic-bezier(0.16,1,0.3,1); display:flex; flex-direction:column; max-height:90vh; box-sizing:border-box; position:relative; }
-                    .a360-ext-dialog::before { content:""; display:block; height:3px; width:100%; background:linear-gradient(90deg, #0b4fa3 0%, #008ca8 54%, #00b49c 100%); flex-shrink:0; }
                     .a360-ext-header { background:#ffffff; padding:16px 18px 14px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; gap:12px; flex-shrink:0; min-width:0; box-sizing:border-box; }
                     .a360-ext-icon { width:38px; height:38px; border-radius:12px; background:#ecfeff; color:#008ca8; border:1px solid #cffafe; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
                     .a360-ext-close { width:32px; height:32px; border-radius:50%; border:none; background:#f1f5f9; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:background 0.15s ease, color 0.15s ease, transform 0.12s ease; }
@@ -24770,12 +24769,24 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 step1Dismiss.onclick = () => {
                     if (!Store.data.dismissedExtReminders) Store.data.dismissedExtReminders = {};
                     const set = new Set(Store.data.dismissedExtReminders[course.id] || []);
-                    pendingItems.forEach(p => set.add(`${p.actividadId}|${p.estudianteId}`));
+                    const actIds = new Set();
+                    pendingItems.forEach(p => {
+                        set.add(`${p.actividadId}|${p.estudianteId}`);
+                        actIds.add(p.actividadId);
+                    });
                     Store.data.dismissedExtReminders[course.id] = Array.from(set);
+                    if (Array.isArray(Store.data.agendaEventos)) {
+                        Store.data.agendaEventos = Store.data.agendaEventos.filter(ev => !(
+                            ev &&
+                            (ev.tipo === 'revision_extemporanea' || ev.type === 'revision_extemporanea') &&
+                            String(ev.cursoId || ev.courseId) === String(course.id) &&
+                            (!ev.actividadId || actIds.has(ev.actividadId))
+                        ));
+                    }
                     if (typeof Store.save === 'function') Store.save();
                     const ov = document.getElementById(modalId);
                     if (ov) ov.remove();
-                    if (window.UI && typeof UI.toast === 'function') UI.toast('Revisiones pendientes descartadas', 'info');
+                    if (window.UI && typeof UI.toast === 'function') UI.toast('Pendientes eliminados.', 'success');
                     if (typeof onProceed === 'function') onProceed();
                 };
             }
@@ -24998,7 +25009,6 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const html = `
             <div id="${modalId}" style="position:fixed; inset:0; z-index:100025; background:rgba(15,23,42,0.48); display:flex; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);">
                 <div style="background:#ffffff; border-radius:22px; max-width:460px; width:100%; border:1px solid rgba(15,23,42,0.08); box-shadow:0 24px 60px rgba(15,23,42,0.18), 0 4px 14px rgba(15,23,42,0.06); overflow:hidden; display:flex; flex-direction:column; max-height:90vh;">
-                    <div style="height:3px; width:100%; background:linear-gradient(90deg, #0b4fa3 0%, #008ca8 54%, #00b49c 100%); flex-shrink:0;"></div>
                     <div style="background:#ffffff; padding:16px 18px 14px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; gap:10px;">
                         <div style="min-width:0;">
                             <h3 style="margin:0; font-size:15.5px; font-weight:800; color:#0f172a; letter-spacing:-0.015em;">Calificar Revisión Extemporánea</h3>

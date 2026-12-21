@@ -2312,54 +2312,77 @@ ${!esPFAcumulativo ? `
             `\n*Criterios a evaluar:*\n${criterios.map(c => `• ${c}`).join('\n')}`
         ].filter(Boolean).join('\n');
 
+        const formatConsignaListHtml = (raw) => {
+            let txt = String(raw || '').trim();
+            if (!txt) return '';
+            // Separar ítems numerados en línea (1. ... 2. ... 3. ...) o saltos de línea
+            let items = txt.split(/\r?\n+/).map(s => s.trim()).filter(Boolean);
+            if (items.length === 1 && /\s+\d+[\.\)]\s+/.test(txt)) {
+                items = txt.split(/\s+(?=\d+[\.\)]\s+)/).map(s => s.trim()).filter(Boolean);
+            } else if (items.length === 1 && /\?\s+(?=[A-Z¿¡])/.test(txt)) {
+                items = txt.split(/(?<=\?)\s+(?=[A-Z¿¡])/).map(s => s.trim()).filter(Boolean);
+            } else if (items.length === 1 && /\s*;\s+/.test(txt)) {
+                items = txt.split(/\s*;\s+/).map(s => s.trim()).filter(Boolean);
+            }
+            if (items.length <= 1) {
+                return `<div style="font-size:11.5px; color:#334155; line-height:1.4;">${esc(txt)}</div>`;
+            }
+            return `<ol style="margin:3px 0 0 0; padding-left:18px; display:flex; flex-direction:column; gap:3px; font-size:11.5px; color:#334155; line-height:1.35;">${items.map(it => `<li>${esc(it.replace(/^\d+[\.\)]\s*/, ''))}</li>`).join('')}</ol>`;
+        };
+
         const html = `
             <div style="display:flex; flex-direction:column; gap:8px; font-family:inherit;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; border-bottom:1px solid #f1f5f9; padding-bottom:7px;">
-                    <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                        <span style="font-size:10.5px; font-weight:800; color:#0b4fa3; background:#eff6ff; padding:2px 8px; border-radius:999px;">Seg. ${idx + 1}</span>
-                        ${t.leccionNum ? `<span style="font-size:10.5px; font-weight:700; color:#047857; background:#ecfdf5; padding:2px 8px; border-radius:999px;">${subjKey === 'ingles' ? 'Ch.' : 'L.'} ${esc(t.leccionNum)}</span>` : ''}
-                        ${t.modalidad ? `<span style="font-size:10.5px; font-weight:700; color:#0369a1; background:#e0f2fe; padding:2px 8px; border-radius:999px;">${esc(t.modalidad)}</span>` : ''}
-                        ${t.paginas ? `<span style="font-size:10.5px; font-weight:600; color:#475569; background:#f1f5f9; padding:2px 8px; border-radius:999px; max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(t.paginas)}</span>` : ''}
+                    <div style="font-size:11.5px; font-weight:700; color:#475569; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                        ${esc(dimObj.nombre)} <span style="color:#94a3b8;">/</span> <span style="color:#0b4fa3;">${esc(act.nombre || 'Actividades del Libro')}</span>
                     </div>
-                    <span style="font-size:10.5px; font-weight:800; color:${stats.estado.color}; background:${stats.estado.bg}; border:1px solid ${stats.estado.border}; padding:2px 8px; border-radius:999px;">${esc(stats.estado.label)}</span>
+                    <span style="font-size:10.5px; font-weight:700; color:${stats.estado.color}; background:${stats.estado.bg}; border:1px solid ${stats.estado.border}; padding:2px 8px; border-radius:999px; flex-shrink:0;">${esc(stats.estado.label)}</span>
                 </div>
 
-                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; border-bottom:1px solid #f1f5f9; padding-bottom:7px;">
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                    <span style="font-size:10.5px; font-weight:700; color:#0b4fa3; background:#eff6ff; padding:2px 8px; border-radius:999px;">Seguimiento ${idx + 1}</span>
+                    ${t.leccionNum ? `<span style="font-size:10.5px; font-weight:700; color:#047857; background:#ecfdf5; padding:2px 8px; border-radius:999px;">${subjKey === 'ingles' ? 'Chapter' : 'Lección'} ${esc(t.leccionNum)}</span>` : ''}
+                    ${t.modalidad ? `<span style="font-size:10.5px; font-weight:700; color:#0369a1; background:#e0f2fe; padding:2px 8px; border-radius:999px;">${esc(t.modalidad)}</span>` : ''}
+                    ${t.paginas ? `<span style="font-size:10.5px; font-weight:600; color:#475569; background:#f1f5f9; padding:2px 8px; border-radius:999px; max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(t.paginas)}</span>` : ''}
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; border-top:1px solid #f1f5f9; border-bottom:1px solid #f1f5f9; padding:7px 0;">
                     <div>
-                        <div style="font-size:9.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Valor</div>
-                        <div style="font-size:12.5px; font-weight:900; color:#0f172a; margin-top:1px;">${esc(f.puntaje)} pts <span style="font-size:10.5px; font-weight:700; color:#64748b;">(${pctPeso}%)</span></div>
+                        <div style="font-size:10.5px; font-weight:700; color:#64748b;">Valor</div>
+                        <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-top:1px;">${esc(f.puntaje)} pts <span style="font-size:10.5px; font-weight:600; color:#64748b;">(${pctPeso}%)</span></div>
                     </div>
                     <div>
-                        <div style="font-size:9.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Entrega</div>
-                        <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-top:1px;">${esc(fechaHumana)}</div>
+                        <div style="font-size:10.5px; font-weight:700; color:#64748b;">Entrega</div>
+                        <div style="font-size:12.5px; font-weight:700; color:#0f172a; margin-top:1px;">${esc(fechaHumana)}</div>
                     </div>
                     <div>
-                        <div style="font-size:9.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Desempeño</div>
-                        <div id="evf-task-nivel-box" style="font-size:11.5px; font-weight:800; color:#0f172a; margin-top:1px; display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                        <div style="font-size:10.5px; font-weight:700; color:#64748b;">Desempeño</div>
+                        <div id="evf-task-nivel-box" style="font-size:11.5px; font-weight:700; color:#0f172a; margin-top:1px; display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
                             ${stats.avgNivel
-                                ? `<span>${stats.avgNota}/${stats.maxF}</span> <span style="font-size:9.5px; font-weight:800; color:${stats.avgNivel.color}; background:${stats.avgNivel.bg}; border:1px solid ${stats.avgNivel.border}; padding:1px 5px; border-radius:999px;">${stats.avgNivel.label}</span>`
-                                : `<span style="color:#94a3b8; font-weight:700;">Sin nota</span>`
+                                ? `<span>${stats.avgNota}/${stats.maxF}</span> <span style="font-size:10px; font-weight:700; color:${stats.avgNivel.color}; background:${stats.avgNivel.bg}; border:1px solid ${stats.avgNivel.border}; padding:1px 6px; border-radius:999px;">${stats.avgNivel.label}</span>`
+                                : `<span style="color:#94a3b8; font-weight:600;">Sin nota</span>`
                             }
                         </div>
                     </div>
                 </div>
 
                 <div style="border-bottom:1px solid #f1f5f9; padding-bottom:7px;">
-                    <div style="font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Criterios de Evaluación</div>
+                    <div style="font-size:11px; font-weight:800; color:#475569; margin-bottom:4px;">Criterios de evaluación</div>
                     <div style="display:flex; flex-direction:column; gap:3px;">
                         ${criterios.map(c => `
-                        <div style="display:flex; align-items:flex-start; gap:6px; font-size:11.5px; color:#1e293b; line-height:1.3;">
+                        <div style="display:flex; align-items:flex-start; gap:6px; font-size:11.5px; color:#1e293b; line-height:1.32;">
                             <span style="color:#10b981; font-weight:900; flex-shrink:0;">✓</span>
                             <span>${esc(c)}</span>
                         </div>`).join('')}
                     </div>
                     ${t.estrategia ? `
-                    <div style="margin-top:6px; padding-top:6px; border-top:1px dashed #e2e8f0; font-size:11.5px; color:#334155; line-height:1.35;">
-                        <strong style="color:#0f172a;">${subjKey === 'ingles' ? 'Instructions:' : 'Consigna:'}</strong> ${esc(t.estrategia)}
+                    <div style="margin-top:6px; padding-top:6px; border-top:1px dashed #e2e8f0;">
+                        <div style="font-size:11px; font-weight:800; color:#0f172a; margin-bottom:2px;">${subjKey === 'ingles' ? 'Instructions' : 'Consigna'}</div>
+                        ${formatConsignaListHtml(t.estrategia)}
                     </div>` : ''}
                     ${t.claveRespuestas ? `
                     <details style="margin-top:5px;">
-                        <summary style="cursor:pointer; font-size:11px; font-weight:800; color:#047857; list-style:none;">🔑 ${subjKey === 'ingles' ? 'Model / Answer Key ▾' : 'Clave / Respuesta modelo ▾'}</summary>
+                        <summary style="cursor:pointer; font-size:11px; font-weight:700; color:#047857; list-style:none;">🔑 ${subjKey === 'ingles' ? 'Model / Answer key ▾' : 'Clave / Respuesta modelo ▾'}</summary>
                         <div style="margin-top:4px; font-size:11.5px; color:#065f46; background:#ecfdf5; border-radius:8px; padding:6px 9px; line-height:1.35;">${esc(t.claveRespuestas)}</div>
                     </details>` : ''}
                 </div>
@@ -2370,8 +2393,8 @@ ${!esPFAcumulativo ? `
                         <option value="__general__">👥 Observación general (${stats.gradedCount}/${stats.total} evaluados)</option>
                         ${stats.perStudent.map(st => `<option value="${esc(st.id)}">${esc(st.nombre)} — ${st.nota !== null ? `${st.nota}/${stats.maxF} pts` : 'Pendiente'}${st.observacion ? ' 📝' : ''}</option>`).join('')}
                     </select>` : ''}
-                    <div style="display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding:1px 0;">
-                        ${['Excelente trabajo', 'Buen avance, reforzar ortografía', 'Entregó incompleto', 'Pendiente de revisión', 'No presentó'].map(preset => `<button type="button" onclick="(function(){const ta=document.getElementById('evf-task-obs'); if(!ta)return; const v=ta.value.trim(); ta.value=v?(v.includes('${preset}')?v:(v+'. ${preset}')):'${preset}';})()" style="flex-shrink:0; font-size:10.5px; font-weight:700; color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:999px; padding:3px 8px; cursor:pointer; font-family:inherit; white-space:nowrap;">${preset}</button>`).join('')}
+                    <div style="display:flex; flex-wrap:wrap; gap:5px; padding:1px 0;">
+                        ${['Excelente trabajo', 'Buen avance, reforzar ortografía', 'Entregó incompleto', 'Pendiente de revisión', 'No presentó'].map(preset => `<button type="button" onclick="(function(){const ta=document.getElementById('evf-task-obs'); if(!ta)return; const v=ta.value.trim(); ta.value=v?(v.includes('${preset}')?v:(v+'. ${preset}')):'${preset}';})()" style="font-size:10.5px; font-weight:600; color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:999px; padding:3px 8px; cursor:pointer; font-family:inherit;">${preset}</button>`).join('')}
                     </div>
                     <textarea id="evf-task-obs" rows="1" placeholder="Observaciones..." style="width:100%; box-sizing:border-box; padding:6px 10px; border-radius:9px; border:1.5px solid #e2e8f0; font-size:12px; color:#0f172a; font-family:inherit; resize:vertical; outline:none; min-height:34px;" onfocus="this.style.borderColor='#0b4fa3'" onblur="this.style.borderColor='#e2e8f0'">${esc(f.observacion || '')}</textarea>
                 </div>
@@ -3060,7 +3083,7 @@ ${!esPFAcumulativo ? `
             </div>
         `;
 
-        UI.modal('Sugerencia de Autocompletado', html);
+        UI.modal('Sugerencia de autocompletado', html, '', { dialog: true, maxWidth: '430px' });
         if (window.lucide) window.lucide.createIcons();
     };
 
