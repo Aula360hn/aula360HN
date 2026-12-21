@@ -209,11 +209,13 @@
                 if (!byName.has(k)) {
                     byName.set(k, {
                         nombre: nm,
+                        genero: String(s.genero || s.sexo || '').trim().toUpperCase(),
                         studentIds: [s.id],
                         courseIds: [s._courseId || s.cursoId]
                     });
                 } else {
                     const e = byName.get(k);
+                    if (!e.genero && (s.genero || s.sexo)) e.genero = String(s.genero || s.sexo).trim().toUpperCase();
                     if (s.id && !e.studentIds.includes(s.id)) e.studentIds.push(s.id);
                     const cid = s._courseId || s.cursoId;
                     if (cid && !e.courseIds.includes(cid)) e.courseIds.push(cid);
@@ -915,29 +917,82 @@
             return lines;
         },
 
+        _formatHumanDateEs: function (iso) {
+            if (!iso) return '';
+            const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!m) return iso;
+            const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+            return `${Number(m[3])} de ${meses[Number(m[2]) - 1] || m[2]} de ${m[1]}`;
+        },
+
+        _formatHumanTime: function (hhmm) {
+            if (!hhmm) return '';
+            const m = String(hhmm).match(/^(\d{1,2}):(\d{2})/);
+            if (!m) return hhmm;
+            let h = Number(m[1]);
+            const min = m[2];
+            const ampm = h >= 12 ? 'p. m.' : 'a. m.';
+            h = h % 12 || 12;
+            return `${h}:${min} ${ampm}`;
+        },
+
         _buildLocalComunicado: function (f, meta, conductLines) {
             const isEn = f.idioma === 'Inglés';
             const isClose = f.tono === 'Cercano';
             const centroFull = (meta && meta.nombre) ? meta.nombre : this._expandCentroNombre(f.centro);
             const gradoTxt = f.grado ? (isEn ? ` (${f.grado})` : ` de ${f.grado}`) : '';
             const stuName = String(f.estudiante || '').trim();
+            const stuList = this._getStudentsForSelection(f);
+            const stuEntry = stuList.find(s => s.nombre === stuName) || null;
+            const gCode = String((stuEntry && stuEntry.genero) || '').toUpperCase();
+            const isFem = gCode === 'F' || gCode.startsWith('FEM') || gCode.startsWith('MUJ') || gCode.startsWith('NIÑ');
+            const isMasc = gCode === 'M' || gCode.startsWith('MASC') || gCode.startsWith('HOM') || gCode.startsWith('VAR');
+            const stuDelEs = stuName
+                ? (isFem ? `de la alumna ${stuName}` : (isMasc ? `del alumno ${stuName}` : `del estudiante ${stuName}`))
+                : 'de su hijo(a)';
+            const stuPorEs = stuName
+                ? (isFem ? `la alumna ${stuName}` : (isMasc ? `el alumno ${stuName}` : `el estudiante ${stuName}`))
+                : 'su hijo(a)';
+            const suHijoEs = isFem ? 'su hija' : (isMasc ? 'su hijo' : 'su hijo(a)');
+            const isIndividual = Boolean(stuName) || f.tipo === 'conducta' || f.tipo === 'felicitacion';
             const includeAppointment = (f.tipo === 'reunion') || Boolean(f.incluirCita);
             const lugarVal = this._resolveLugarText(f);
-            const hasAppointmentData = f.fecha || f.hora || lugarVal;
+            const fechaHum = this._formatHumanDateEs(f.fecha);
+            const horaHum = this._formatHumanTime(f.hora);
 
             const cargoEs = f.grado ? `Maestro Guía de ${f.grado}` : 'Maestro Guía';
             const cargoEn = f.grado ? `Homeroom Teacher — ${f.grado}` : 'Homeroom Teacher';
 
-            const logLineEs = includeAppointment
-                ? (hasAppointmentData
-                    ? `Detalles de la cita:${f.fecha ? '\n• Fecha: ' + f.fecha : ''}${f.hora ? '\n• Hora: ' + f.hora : ''}${lugarVal ? '\n• Lugar: ' + lugarVal : ''}`
-                    : 'La fecha, hora y lugar se los confirmaremos por este mismo medio y/o en el cuaderno de comunicación de su hijo o hija.')
-                : '';
-            const logLineEn = includeAppointment
-                ? (hasAppointmentData
-                    ? `Meeting details:${f.fecha ? '\n• Date: ' + f.fecha : ''}${f.hora ? '\n• Time: ' + f.hora : ''}${lugarVal ? '\n• Location: ' + lugarVal : ''}`
-                    : 'The exact date, time, and location will be confirmed through this channel and/or your child’s school notebook.')
-                : '';
+            const buildCitaParagraphEs = () => {
+                if (!includeAppointment) return '';
+                const fechaPart = fechaHum ? ` el día ${fechaHum}` : '';
+                const horaPart = horaHum ? ` a las ${horaHum}` : '';
+                const lugarPart = lugarVal ? ` en ${lugarVal}` : '';
+                const whenWhere = `${fechaPart}${horaPart}${lugarPart}`;
+
+                if (f.tipo === 'conducta') {
+                    const stuClause = stuName ? `el seguimiento de ${stuName}` : 'esta situación';
+                    if (whenWhere) {
+                        return `Con el fin de conversar personalmente sobre ${stuClause} y llegar a acuerdos conjuntos que favorezcan su formación y buen desempeño, le solicito cordialmente presentarse${whenWhere}.`;
+                    }
+                    return `Con el fin de conversar personalmente sobre ${stuClause} y llegar a acuerdos conjuntos, le solicito cordialmente coordinar una breve reunión en el centro educativo; le confirmaré la fecha y hora por este mismo medio.`;
+                }
+                if (whenWhere) {
+                    return `La reunión se llevará a cabo${whenWhere}.`;
+                }
+                return 'La fecha, hora y lugar se los confirmaré oportunamente por este mismo medio.';
+            };
+
+            const buildCitaParagraphEn = () => {
+                if (!includeAppointment) return '';
+                const whenWhere = [f.fecha ? `on ${f.fecha}` : '', f.hora ? `at ${f.hora}` : '', lugarVal ? `at ${lugarVal}` : ''].filter(Boolean).join(' ');
+                if (f.tipo === 'conducta') {
+                    return whenWhere
+                        ? `To discuss this matter personally and reach joint agreements in support of your child’s progress, I kindly request your attendance ${whenWhere}.`
+                        : 'To discuss this matter personally and reach joint agreements, I kindly request a brief meeting; I will confirm the date and time through this channel.';
+                }
+                return whenWhere ? `The meeting will take place ${whenWhere}.` : 'The date, time, and location will be confirmed shortly.';
+            };
 
             const condBlockEs = (conductLines && conductLines.length)
                 ? `${f.tipo === 'felicitacion' ? 'Méritos y aspectos destacados:' : 'Aspectos registrados en el seguimiento de conducta:'}\n${conductLines.join('\n')}`
@@ -955,20 +1010,23 @@
                     aprendimos: 'What We Learned in Class',
                     otro: 'School Communication'
                 };
-                const greet = isClose ? 'Dear parents and families,\n\nWarm greetings!' : 'Dear Parents and Guardians,\n\nPlease receive a respectful greeting.';
+                const greet = isIndividual
+                    ? (isClose ? 'Dear parent or guardian,\n\nWarm greetings.' : 'Dear Parent or Guardian,\n\nPlease receive a respectful greeting.')
+                    : (isClose ? 'Dear parents and families,\n\nWarm greetings.' : 'Dear Parents and Guardians,\n\nPlease receive a respectful greeting.');
                 const stuRef = stuName ? `student ${stuName}` : 'your child';
                 const defaultEn = {
-                    reunion: `We cordially invite you to a parent-teacher meeting${gradoTxt} to review our students’ academic progress and coordinate our joint support.`,
-                    conducta: `We are writing to share a brief follow-up regarding the behavior and classroom conduct of ${stuRef}${gradoTxt}, with the aim of working together on their holistic development.`,
-                    felicitacion: `We are delighted to congratulate you on the dedication, responsibility, and positive attitude shown by ${stuRef}${gradoTxt}.`,
-                    aviso: `We are sharing an important notice regarding our upcoming school activities${gradoTxt}.`,
-                    aprendimos: `We would like to share what we worked on in class today${gradoTxt} so you can reinforce it at home.`,
-                    otro: `We are reaching out to share important information regarding the educational process${gradoTxt}.`
+                    reunion: `I cordially invite you to a parent-teacher meeting${gradoTxt} to review our students’ academic progress and coordinate our joint support.`,
+                    conducta: `I am writing to share a follow-up regarding the behavior and classroom conduct of ${stuRef}${gradoTxt}, with the aim of working together on their holistic development.`,
+                    felicitacion: `I am delighted to congratulate you on the dedication, responsibility, and positive attitude shown by ${stuRef}${gradoTxt}.`,
+                    aviso: `I am sharing an important notice regarding our upcoming school activities${gradoTxt}.`,
+                    aprendimos: `I would like to share what we worked on in class today${gradoTxt} so you can reinforce it at home.`,
+                    otro: `I am reaching out to share important information regarding the educational process${gradoTxt}.`
                 };
                 const parts = [greet, defaultEn[f.tipo] || defaultEn.otro];
                 if (condBlockEn) parts.push(condBlockEn);
                 if (f.detalle) parts.push(f.detalle);
-                if (logLineEn) parts.push(logLineEn);
+                const citaEn = buildCitaParagraphEn();
+                if (citaEn) parts.push(citaEn);
                 parts.push(f.tipo === 'reunion'
                     ? 'Your attendance is very valuable for supporting each student’s learning on time.'
                     : 'Thank you in advance for your continued support and partnership.');
@@ -984,28 +1042,44 @@
                 aprendimos: 'Lo que aprendimos hoy en clase',
                 otro: 'Comunicado escolar'
             };
-            const saludo = isClose
-                ? 'Queridos padres y madres de familia,\n\n¡Reciban un afectuoso saludo!'
-                : 'Estimados padres de familia,\n\nReciban un cordial y respetuoso saludo.';
-            const stuRefEs = stuName ? `del alumno(a) ${stuName}` : 'de su hijo(a)';
-            const defaultBody = {
-                reunion: `Les invitamos cordialmente a participar en una reunión de padres de familia${gradoTxt} con el fin de conversar sobre el avance académico de sus hijos e hijas y acordar acciones de acompañamiento conjunto.`,
-                conducta: `Nos dirigimos a ustedes para compartir un seguimiento sobre el comportamiento y convivencia en el aula ${stuRefEs}${gradoTxt}, con el propósito de trabajar juntos en su formación integral.`,
-                felicitacion: `Con mucha alegría queremos felicitarles por la dedicación, responsabilidad y excelente actitud demostrada en clase por ${stuName ? `el alumno(a) ${stuName}` : 'su hijo(a)'}${gradoTxt}. ¡Sigan apoyando ese gran esfuerzo en casa!`,
-                aviso: `Por medio de la presente les compartimos un aviso importante para la organización de nuestras actividades escolares${gradoTxt}.`,
-                aprendimos: `Queremos compartirles lo que trabajamos hoy en clase${gradoTxt} para que puedan conversar en casa con sus hijos e hijas y reforzar lo aprendido.`,
-                otro: `Nos comunicamos con ustedes para compartir información importante relacionada con el proceso educativo${gradoTxt}.`
+            const saludo = isIndividual
+                ? (isClose
+                    ? 'Estimado padre o madre de familia,\n\nEspero que usted y su familia se encuentren muy bien.'
+                    : 'Estimado padre, madre o encargado de familia,\n\nReciba un cordial y respetuoso saludo.')
+                : (isClose
+                    ? 'Estimados padres de familia,\n\nEspero que se encuentren muy bien.'
+                    : 'Estimados padres de familia,\n\nReciban un cordial y respetuoso saludo.');
+
+            const defaultBody = isClose ? {
+                reunion: `Le escribo con mucho aprecio para invitarle a una reunión de padres de familia${gradoTxt}, donde conversaremos sobre cómo van avanzando sus hijos y cómo podemos apoyarlos juntos.`,
+                conducta: `Le escribo de manera cercana para compartirle un seguimiento sobre el comportamiento y la convivencia en el aula ${stuDelEs}${gradoTxt}, con el deseo de apoyarle juntos en su formación.`,
+                felicitacion: `Le escribo con mucha alegría para felicitarle por la dedicación, responsabilidad y excelente actitud demostrada en clase por ${stuPorEs}${gradoTxt}. ¡Gracias por ese gran apoyo desde casa!`,
+                aviso: `Le escribo para compartirle un aviso importante sobre nuestras próximas actividades escolares${gradoTxt}.`,
+                aprendimos: `Quiero compartirle lo que trabajamos hoy en clase${gradoTxt} para que puedan conversarlo en casa y reforzar lo aprendido.`,
+                otro: `Le escribo para compartirle una información importante relacionada con el proceso educativo${gradoTxt}.`
+            } : {
+                reunion: `Me dirijo a ustedes para invitarles cordialmente a una reunión de padres de familia${gradoTxt}, con el propósito de analizar el avance académico de los estudiantes y establecer acuerdos de acompañamiento conjunto.`,
+                conducta: `Me dirijo a usted con el propósito de presentarle un reporte de seguimiento sobre el comportamiento y la convivencia en el aula ${stuDelEs}${gradoTxt}, a fin de fortalecer en conjunto su formación integral.`,
+                felicitacion: `Me dirijo a usted con especial satisfacción para felicitarle por la dedicación, responsabilidad y destacada actitud demostrada en clase por ${stuPorEs}${gradoTxt}. Le animo a continuar respaldando este esfuerzo desde el hogar.`,
+                aviso: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para comunicarle${isIndividual ? '' : 's'} un aviso importante relacionado con la organización de las actividades escolares${gradoTxt}.`,
+                aprendimos: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para informarle${isIndividual ? '' : 's'} sobre los contenidos trabajados hoy en clase${gradoTxt}, con el fin de reforzarlos en el hogar.`,
+                otro: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para remitirle${isIndividual ? '' : 's'} información relevante sobre el proceso educativo${gradoTxt}.`
             };
             const cierre = f.tipo === 'reunion'
-                ? 'Su presencia es muy valiosa para acompañar a tiempo el aprendizaje de cada estudiante. Si no le es posible asistir, le agradeceremos avisarnos con anticipación para coordinar otro momento de atención.'
-                : (f.tipo === 'conducta'
-                    ? 'Agradecemos su atención, diálogo en casa y apoyo constante para fortalecer la convivencia y el aprovechamiento escolar.'
-                    : 'Agradecemos de antemano su compromiso, comunicación y apoyo constante.');
+                ? (isClose
+                    ? 'Su presencia es muy importante para acompañar a tiempo el aprendizaje de cada estudiante. Si no le es posible asistir, por favor avíseme para coordinar otro momento.'
+                    : 'Su presencia es fundamental para acompañar oportunamente el proceso de aprendizaje. En caso de no poder asistir, le agradeceré notificarlo con anticipación para reprogramar la atención.')
+                : (isIndividual
+                    ? (isClose
+                        ? `Muchas gracias por su atención, el diálogo en casa y el apoyo constante para el bienestar de ${suHijoEs}.`
+                        : `Agradezco de antemano su atención, el acompañamiento en casa y su apoyo constante para el bienestar y aprovechamiento escolar de ${suHijoEs}.`)
+                    : 'Agradezco de antemano su compromiso, comunicación y apoyo constante.');
 
             const parts = [saludo, defaultBody[f.tipo] || defaultBody.otro];
             if (condBlockEs) parts.push(condBlockEs);
             if (f.detalle) parts.push(f.detalle);
-            if (logLineEs) parts.push(logLineEs);
+            const citaEs = buildCitaParagraphEs();
+            if (citaEs) parts.push(citaEs);
             parts.push(cierre);
             parts.push(`Atentamente,\n${f.docente}\n${cargoEs}\n${centroFull}`);
             return { asunto: titlesEs[f.tipo] || titlesEs.otro, cuerpo: parts.join('\n\n') };
