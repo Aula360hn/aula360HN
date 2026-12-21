@@ -214,38 +214,81 @@ Views.Sace = {
         }
     },
 
+    formatSaceOrdinalGrade(rawGrade) {
+        const num = this.normalizeGradeNumber(rawGrade);
+        const ordMap = {
+            '1': 'PRIMER', '2': 'SEGUNDO', '3': 'TERCER', '4': 'CUARTO',
+            '5': 'QUINTO', '6': 'SEXTO', '7': 'SÉPTIMO', '8': 'OCTAVO',
+            '9': 'NOVENO', '10': 'DÉCIMO', '11': 'UNDÉCIMO', '12': 'DUODÉCIMO'
+        };
+        if (ordMap[num]) return `${ordMap[num]} GRADO`;
+        const clean = String(rawGrade || '').trim().toUpperCase();
+        if (!clean) return 'GRADO';
+        return clean.includes('GRADO') ? clean : `${clean} GRADO`;
+    },
+
+    getOfficialSaceHeaderMeta(course) {
+        const config = (typeof Store !== 'undefined' && Store.data && Store.data.configAcademica) ? Store.data.configAcademica : {};
+        const centros = (typeof Store !== 'undefined' && Store.data && Array.isArray(Store.data.centrosEducativos)) ? Store.data.centrosEducativos : [];
+        const cNameRaw = (course && course.centroEducativo) || config.centroEducativo || config.centro || '';
+        const matchedCentro = centros.find(ct => ct && String(ct.nombre || '').trim().toLowerCase() === String(cNameRaw).trim().toLowerCase()) || centros[0] || null;
+
+        const centerName = String(cNameRaw || (matchedCentro && matchedCentro.nombre) || 'CENTRO EDUCATIVO').trim().toUpperCase();
+        const centerCode = String((course && course.codigoCentro) || (matchedCentro && matchedCentro.codigoCentro) || config.codigoCentro || '000000000000').trim().toUpperCase();
+        const modalidad = String((course && (course.saceModalidad || course.modalidad)) || 'NO APLICA').trim().toUpperCase().replace(/^MODALIDAD:\s*/i, '');
+        const gradoOrd = this.formatSaceOrdinalGrade(course && course.grado);
+        const seccionStr = String((course && course.seccion) || '1').trim().toUpperCase();
+        const jornadaRaw = String((course && course.jornada) || (matchedCentro && matchedCentro.jornada) || 'MATUTINA').trim().toUpperCase().replace(/^JORNADA\s+/i, '');
+        const asignaturaStr = String((course && (course.saceSubjectLabel || course.asignatura)) || 'ASIGNATURA').trim().toUpperCase();
+        const sheetName = String((course && course.saceSheetName) || (this.sheetName && !this.subjectMismatch ? this.sheetName : '') || '1').trim();
+
+        return {
+            centerCode,
+            centerName,
+            row1: `${centerCode} | ${centerName}`,
+            row2: `MODALIDAD: ${modalidad || 'NO APLICA'}`,
+            row3: `${gradoOrd} SECCIÓN ${seccionStr}`,
+            row4: `JORNADA ${jornadaRaw}`,
+            row5: asignaturaStr,
+            gradoOrd,
+            seccionStr,
+            jornadaRaw,
+            asignaturaStr,
+            sheetName
+        };
+    },
+
     // ────────────────────────────────────────────────────────────────────────
     // PASO 1: Descargar
     // ────────────────────────────────────────────────────────────────────────
-    generateDirectSaceFile(courseId, parcialId, macroType) {
-        if (!courseId) {
+    generateDirectSaceFile(courseId, parcialId = 'all', macroType = 'notas_inasistencias') {
+        const targetCourseId = courseId || this.selectedCourseId || (Store.data && Store.data.activeCourseId);
+        if (!targetCourseId) {
             UI.toast('Por favor, seleccione un curso.', 'warning');
             return;
         }
 
-        const course = Store.get('cursos').find(c => c.id === courseId);
+        const course = Store.get('cursos').find(c => c.id === targetCourseId);
         if (!course) {
             UI.toast('Curso local no encontrado.', 'error');
             return;
         }
 
-        const students = Store.getStudentsByCourse(course.id) || [];
+        // Usar orden oficial SACE (Femenino A-Z -> Masculino A-Z, o el orden exacto de la macro cargada)
+        const prevCourseId = this.selectedCourseId;
+        this.selectedCourseId = course.id;
+        const students = this.getCourseStudentList();
+        this.selectedCourseId = prevCourseId || course.id;
+
         if (students.length === 0) {
             UI.toast('El curso seleccionado no tiene alumnos matriculados.', 'warning');
             return;
         }
 
-        UI.toast('Generando plantilla oficial SACE en 1 Clic...', 'info');
+        UI.toast('Generando archivo oficial SACE (.xls)...', 'info');
 
         try {
-            const config = Store.data.configAcademica || {};
-            const centerName = (course.centroEducativo || config.centro || 'CENTRO EDUCATIVO').toUpperCase();
-            const centerCode = (course.codigoCentro || '050300022B09').toUpperCase();
-            const gradoStr = `${course.grado || '7'} GRADO`.toUpperCase();
-            const seccionStr = String(course.seccion || '1');
-            const jornadaStr = (course.jornada || 'VESPERTINA').toUpperCase();
-            const asignaturaStr = (course.asignatura || 'ESPAÑOL (COMUNICACIÓN)').toUpperCase();
-
+            const meta = this.getOfficialSaceHeaderMeta(course);
             const parcialStrMap = { p1: 'PARCIAL I', p2: 'PARCIAL II', p3: 'PARCIAL III', p4: 'PARCIAL IV', all: 'PARCIAL I' };
             const pLabel = parcialStrMap[parcialId] || 'PARCIAL I';
 
@@ -254,16 +297,16 @@ Views.Sace = {
 
             if (macroType === 'personalidad') {
                 sheetData.push(['Por favor llene las celdas de personalidad de los alumnos siguiendo la Escala:', null, null, null, 'INFORMACIÓN']);
-                sheetData.push(['4:Sobresaliente', null, null, null, `CENTRO: ( ${centerCode} ) - ${centerName}`]);
-                sheetData.push(['3:Muy Bueno', null, null, null, 'MODALIDAD: 0 | NO APLICA']);
-                sheetData.push(['2:Bueno', null, null, null, `CURSO: ${gradoStr}`]);
-                sheetData.push(['Nota: La opción "No Satisfactorio" ha dejado de utilizarse.', null, null, null, `SECCIÓN: ${seccionStr}`]);
+                sheetData.push(['4:Sobresaliente', null, null, null, `CENTRO: ( ${meta.centerCode} ) - ${meta.centerName}`]);
+                sheetData.push(['3:Muy Bueno', null, null, null, `MODALIDAD: 0 | ${meta.row2.replace(/^MODALIDAD:\s*/i, '')}`]);
+                sheetData.push(['2:Bueno', null, null, null, `CURSO: ${meta.gradoOrd}`]);
+                sheetData.push(['Nota: La opción "No Satisfactorio" ha dejado de utilizarse.', null, null, null, `SECCIÓN: ${meta.seccionStr}`]);
                 sheetData.push([]);
                 sheetData.push(['INFORMACIÓN DEL ALUMNO', null, null, null, `PERSONALIDAD (${pLabel})`]);
                 sheetData.push(['No', 'TIPO ID', 'IDENTIDAD', 'NOMBRE', 'PUNTUALIDAD', 'ESPÍRITU DE TRABAJO', 'ORDEN Y PRESENTACIÓN', 'SOCIABILIDAD', 'MORALIDAD']);
 
                 students.forEach((st, idx) => {
-                    const traits = this.getPersonalityTraits(st.id, parcialId);
+                    const traits = this.getPersonalityTraits(st.id, parcialId === 'all' ? 'p1' : parcialId);
                     sheetData.push([
                         idx + 1,
                         'HND',
@@ -277,11 +320,11 @@ Views.Sace = {
                     ]);
                 });
             } else if (macroType === 'notas_solas') {
-                sheetData.push([`${centerCode} | ${centerName}`]);
-                sheetData.push(['MODALIDAD: NO APLICA']);
-                sheetData.push([`${gradoStr} SECCIÓN ${seccionStr}`]);
-                sheetData.push([`JORNADA ${jornadaStr}`]);
-                sheetData.push([`${asignaturaStr}`]);
+                sheetData.push([meta.row1]);
+                sheetData.push([meta.row2]);
+                sheetData.push([meta.row3]);
+                sheetData.push([meta.row4]);
+                sheetData.push([meta.row5]);
                 sheetData.push(['DOCUMENTO', 'IDENTIDAD', 'NOMBRE', 'PARCIAL I', 'PARCIAL II', 'PARCIAL III', 'PARCIAL IV', 'RECUPERACIÓN']);
                 sheetData.push([null, null, null, 'NOTA TOTAL', 'NOTA TOTAL', 'NOTA TOTAL', 'NOTA TOTAL', null]);
 
@@ -291,21 +334,30 @@ Views.Sace = {
                         'HND',
                         this.cleanID(st.identidad) || st.identidad || '',
                         (st.nombreCompleto || '').toUpperCase(),
-                        gr.p1_nt !== '' ? Number(gr.p1_nt) : '',
-                        gr.p2_nt !== '' ? Number(gr.p2_nt) : '',
-                        gr.p3_nt !== '' ? Number(gr.p3_nt) : '',
-                        gr.p4_nt !== '' ? Number(gr.p4_nt) : '',
-                        gr.recuperacion !== '' ? Number(gr.recuperacion) : ''
+                        gr.p1_nt !== '' && gr.p1_nt !== null && gr.p1_nt !== undefined ? Number(gr.p1_nt) : '',
+                        gr.p2_nt !== '' && gr.p2_nt !== null && gr.p2_nt !== undefined ? Number(gr.p2_nt) : '',
+                        gr.p3_nt !== '' && gr.p3_nt !== null && gr.p3_nt !== undefined ? Number(gr.p3_nt) : '',
+                        gr.p4_nt !== '' && gr.p4_nt !== null && gr.p4_nt !== undefined ? Number(gr.p4_nt) : '',
+                        gr.recuperacion !== '' && gr.recuperacion !== null && gr.recuperacion !== undefined ? Number(gr.recuperacion) : ''
                     ]);
                 });
+                sheetData.push(['**********************Fin del documento**********************']);
+                sheetData.push(['Nota: Únicamente ingrese notas en las casillas generadas por el sistema para este documento, de ninguna forma altere el formato y diseño de este.']);
             } else {
-                sheetData.push([`${centerCode} | ${centerName}`]);
-                sheetData.push(['MODALIDAD: NO APLICA']);
-                sheetData.push([`${gradoStr} SECCIÓN ${seccionStr}`]);
-                sheetData.push([`JORNADA ${jornadaStr}`]);
-                sheetData.push([`${asignaturaStr}`]);
+                // ESTRUCTURA OFICIAL EXACTA SACE (12 COLUMNAS A-L)
+                sheetData.push([meta.row1]);
+                sheetData.push([meta.row2]);
+                sheetData.push([meta.row3]);
+                sheetData.push([meta.row4]);
+                sheetData.push([meta.row5]);
                 sheetData.push(['DOCUMENTO', 'IDENTIDAD', 'NOMBRE', 'PARCIAL I', null, 'PARCIAL II', null, 'PARCIAL III', null, 'PARCIAL IV', null, 'RECUPERACIÓN']);
                 sheetData.push([null, null, null, 'INASISTENCIAS', 'NOTA TOTAL', 'INASISTENCIAS', 'NOTA TOTAL', 'INASISTENCIAS', 'NOTA TOTAL', 'INASISTENCIAS', 'NOTA TOTAL', null]);
+
+                const fmtNum = (val) => (val !== '' && val !== null && val !== undefined && !isNaN(Number(val))) ? Number(val) : '';
+                const fmtInas = (inasVal, notaVal) => {
+                    if (inasVal !== '' && inasVal !== null && inasVal !== undefined && !isNaN(Number(inasVal))) return Number(inasVal);
+                    return (notaVal !== '' && notaVal !== null && notaVal !== undefined) ? 0 : 0;
+                };
 
                 students.forEach(st => {
                     const gr = this.calculateStudentGrades(st.id, course.id);
@@ -313,22 +365,37 @@ Views.Sace = {
                         'HND',
                         this.cleanID(st.identidad) || st.identidad || '',
                         (st.nombreCompleto || '').toUpperCase(),
-                        gr.p1_in !== '' ? Number(gr.p1_in) : '',
-                        gr.p1_nt !== '' ? Number(gr.p1_nt) : '',
-                        gr.p2_in !== '' ? Number(gr.p2_in) : '',
-                        gr.p2_nt !== '' ? Number(gr.p2_nt) : '',
-                        gr.p3_in !== '' ? Number(gr.p3_in) : '',
-                        gr.p3_nt !== '' ? Number(gr.p3_nt) : '',
-                        gr.p4_in !== '' ? Number(gr.p4_in) : '',
-                        gr.p4_nt !== '' ? Number(gr.p4_nt) : '',
-                        gr.recuperacion !== '' ? Number(gr.recuperacion) : ''
+                        fmtInas(gr.p1_in, gr.p1_nt),
+                        fmtNum(gr.p1_nt),
+                        fmtInas(gr.p2_in, gr.p2_nt),
+                        fmtNum(gr.p2_nt),
+                        fmtInas(gr.p3_in, gr.p3_nt),
+                        fmtNum(gr.p3_nt),
+                        fmtInas(gr.p4_in, gr.p4_nt),
+                        fmtNum(gr.p4_nt),
+                        fmtNum(gr.recuperacion)
                     ]);
                 });
+                sheetData.push(['**********************Fin del documento**********************']);
+                sheetData.push(['Nota: Únicamente ingrese notas en las casillas generadas por el sistema para este documento, de ninguna forma altere el formato y diseño de este.']);
             }
 
             const sheet = XLSX.utils.aoa_to_sheet(sheetData);
 
+            // Asegurar que la columna IDENTIDAD (col B) se guarde como texto exacto (13 dígitos con cero inicial)
+            const startDataRow = macroType === 'personalidad' ? 8 : 7;
+            const idColIdx = macroType === 'personalidad' ? 2 : 1;
+            for (let i = 0; i < students.length; i++) {
+                const cellRef = XLSX.utils.encode_cell({ r: startDataRow + i, c: idColIdx });
+                if (sheet[cellRef] && sheet[cellRef].v !== undefined && sheet[cellRef].v !== '') {
+                    sheet[cellRef].t = 's';
+                    sheet[cellRef].v = String(sheet[cellRef].v);
+                    sheet[cellRef].z = '@';
+                }
+            }
+
             const merges = [];
+            const footerStartRow = 7 + students.length;
             if (macroType === 'personalidad') {
                 merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }, { s: { r: 0, c: 4 }, e: { r: 0, c: 8 } });
                 merges.push({ s: { r: 1, c: 0 }, e: { r: 1, c: 3 } }, { s: { r: 1, c: 4 }, e: { r: 1, c: 8 } });
@@ -347,42 +414,64 @@ Views.Sace = {
                 merges.push({ s: { r: 5, c: 1 }, e: { r: 6, c: 1 } });
                 merges.push({ s: { r: 5, c: 2 }, e: { r: 6, c: 2 } });
                 merges.push({ s: { r: 5, c: 7 }, e: { r: 6, c: 7 } });
+                merges.push({ s: { r: footerStartRow, c: 0 }, e: { r: footerStartRow, c: 7 } });
+                merges.push({ s: { r: footerStartRow + 1, c: 0 }, e: { r: footerStartRow + 1, c: 7 } });
             } else {
                 merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: 11 } });
                 merges.push({ s: { r: 1, c: 0 }, e: { r: 1, c: 11 } });
                 merges.push({ s: { r: 2, c: 0 }, e: { r: 2, c: 11 } });
                 merges.push({ s: { r: 3, c: 0 }, e: { r: 3, c: 11 } });
                 merges.push({ s: { r: 4, c: 0 }, e: { r: 4, c: 11 } });
+                merges.push({ s: { r: 5, c: 0 }, e: { r: 6, c: 0 } });
+                merges.push({ s: { r: 5, c: 1 }, e: { r: 6, c: 1 } });
+                merges.push({ s: { r: 5, c: 2 }, e: { r: 6, c: 2 } });
                 merges.push({ s: { r: 5, c: 3 }, e: { r: 5, c: 4 } });
                 merges.push({ s: { r: 5, c: 5 }, e: { r: 5, c: 6 } });
                 merges.push({ s: { r: 5, c: 7 }, e: { r: 5, c: 8 } });
                 merges.push({ s: { r: 5, c: 9 }, e: { r: 5, c: 10 } });
-                merges.push({ s: { r: 5, c: 0 }, e: { r: 6, c: 0 } });
-                merges.push({ s: { r: 5, c: 1 }, e: { r: 6, c: 1 } });
-                merges.push({ s: { r: 5, c: 2 }, e: { r: 6, c: 2 } });
                 merges.push({ s: { r: 5, c: 11 }, e: { r: 6, c: 11 } });
+                merges.push({ s: { r: footerStartRow, c: 0 }, e: { r: footerStartRow, c: 11 } });
+                merges.push({ s: { r: footerStartRow + 1, c: 0 }, e: { r: footerStartRow + 1, c: 11 } });
+
+                // Colores oficiales de encabezado SACE y anchos de columna
+                const fillHeader = (ref, rgb) => {
+                    if (sheet[ref]) sheet[ref].s = { fill: { fgColor: { rgb } }, font: { bold: true }, alignment: { horizontal: 'center', vertical: 'center' } };
+                };
+                fillHeader('D6', 'CCCCFF');
+                fillHeader('F6', 'CC99FF');
+                fillHeader('H6', 'C0C0C0');
+                fillHeader('J6', '9999FF');
+                sheet['!cols'] = [
+                    { wch: 12 }, { wch: 16 }, { wch: 38 },
+                    { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 12 },
+                    { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 12 },
+                    { wch: 15 }
+                ];
             }
             sheet['!merges'] = merges;
 
-            const sheetName = '1';
-            XLSX.utils.book_append_sheet(wb, sheet, sheetName);
+            const safeSheetName = String(meta.sheetName || '1').replace(/[\\/?*[\]:]/g, '').slice(0, 31) || '1';
+            XLSX.utils.book_append_sheet(wb, sheet, safeSheetName);
 
-            const outBuffer = XLSX.write(wb, { bookType: 'biff8', type: 'array' });
-            const typeSlug = macroType === 'personalidad' ? 'PERSONALIDAD' : (macroType === 'notas_solas' ? 'NOTAS_SOLAS' : 'NOTAS_INASISTENCIAS');
-            const filename = `SACE_${typeSlug}_${(course.grado || 'Grado').replace(/\s+/g, '_')}_SEC_${course.seccion}_${parcialId.toUpperCase()}.xls`;
+            const outBuffer = XLSX.write(wb, { bookType: 'biff8', type: 'array', cellStyles: true });
+            const typeSlug = macroType === 'personalidad' ? 'PERSONALIDAD' : (macroType === 'notas_solas' ? 'NOTAS_SOLAS' : 'NOTAS');
+            const cleanSubj = (course.asignatura || 'Asignatura').replace(/[^\w\sáéíóúñÁÉÍÓÚÑ]/g, '').trim().replace(/\s+/g, '_');
+            const filename = (safeSheetName && safeSheetName !== '1' && macroType !== 'personalidad')
+                ? `${safeSheetName}_${cleanSubj}.xls`
+                : `SACE_${typeSlug}_${(course.grado || 'Grado').replace(/\s+/g, '_')}_SEC_${meta.seccionStr}.xls`;
 
             this.saveOrShareExcelBuffer(outBuffer, filename);
 
             this.saveHistory({
                 fecha: new Date().toISOString(),
                 tipo: macroType.includes('notas') ? 'notas' : 'personalidad',
-                curso: `${course.grado}° - Sec. ${course.seccion}`,
+                curso: `${course.grado} - Sec. ${meta.seccionStr}`,
                 parcial: parcialId,
                 alumnosProcesados: students.length,
                 nombreArchivo: filename
             });
 
-            UI.toast(`¡Plantilla SACE generada exitosamente! ${filename}`, 'success');
+            UI.toast(`¡Archivo SACE oficial generado! (${filename})`, 'success');
         } catch (err) {
             console.error(err);
             UI.toast('Error al generar la plantilla SACE: ' + err.message, 'error');
@@ -625,21 +714,22 @@ Views.Sace = {
         }
 
         const activeCourse = courses.find(c => c.id === this.selectedCourseId);
+        const saceMeta = this.getOfficialSaceHeaderMeta(activeCourse);
         const courseOptionsHtml = this.renderCourseOptions(this.selectedCourseId);
 
         const students = this.getCourseStudentList();
         const totalStudents = students.length;
         let studentsWithGrades = 0;
 
-        // Renderizar filas de la tabla con los 4 parciales completos
-        const tableRows = students.map((st, idx) => {
+        // Renderizar filas con el formato oficial exacto SACE (12 columnas A-L)
+        const tableRows = students.map((st) => {
             const gr = this.calculateStudentGrades(st.id, this.selectedCourseId);
 
             const hasAnyGrade = [gr.p1_nt, gr.p2_nt, gr.p3_nt, gr.p4_nt].some(n => n !== '' && n !== null && n !== undefined);
             if (hasAnyGrade) studentsWithGrades++;
 
-            const formatInas = (val) => (val !== '' && val !== null && val !== undefined && Number(val) > 0) ? String(val) : '0';
-            const formatNota = (val) => (val !== '' && val !== null && val !== undefined) ? String(val) : '—';
+            const formatInas = (val) => (val !== '' && val !== null && val !== undefined && !isNaN(Number(val))) ? String(Number(val)) : '0';
+            const formatNota = (val) => (val !== '' && val !== null && val !== undefined && val !== '') ? String(val) : '';
 
             const p1_in = formatInas(gr.p1_in);
             const p1_nt = formatNota(gr.p1_nt);
@@ -649,83 +739,41 @@ Views.Sace = {
             const p3_nt = formatNota(gr.p3_nt);
             const p4_in = formatInas(gr.p4_in);
             const p4_nt = formatNota(gr.p4_nt);
-
-            const validGrades = [gr.p1_nt, gr.p2_nt, gr.p3_nt, gr.p4_nt]
-                .filter(n => n !== '' && n !== null && n !== undefined && !isNaN(Number(n)))
-                .map(Number);
-
-            let promDisplay = '—';
-            let promNum = null;
-            if (validGrades.length > 0) {
-                promNum = Math.round(validGrades.reduce((a, b) => a + b, 0) / validGrades.length);
-                promDisplay = String(promNum);
-            }
-
-            let desempeno = 'Avanzado (91-100%)';
-            let badgeColor = 'var(--primary)';
-            let badgeBg = 'rgba(0, 200, 83, 0.08)';
-
-            if (promNum === null) {
-                desempeno = 'Sin Calificación';
-                badgeColor = '#64748b';
-                badgeBg = '#f1f5f9';
-            } else if (promNum < 60) {
-                desempeno = 'Insuficiente (0-59%)';
-                badgeColor = '#dc2626';
-                badgeBg = 'rgba(220, 38, 38, 0.08)';
-            } else if (promNum <= 69) {
-                desempeno = 'Básico (60-69%)';
-                badgeColor = '#f59e0b';
-                badgeBg = 'rgba(245, 158, 11, 0.08)';
-            } else if (promNum <= 80) {
-                desempeno = 'Satisfactorio (70-80%)';
-                badgeColor = 'var(--info)';
-                badgeBg = 'rgba(41, 121, 255, 0.08)';
-            } else if (promNum <= 90) {
-                desempeno = 'Muy Satisfactorio (81-90%)';
-                badgeColor = 'var(--brand-purple)';
-                badgeBg = 'rgba(123, 31, 162, 0.08)';
-            }
+            const rec_nt = formatNota(gr.recuperacion);
 
             const getGradeColor = (notaStr) => {
-                if (notaStr === '—') return 'var(--text-muted)';
+                if (!notaStr) return '#94a3b8';
                 const num = Number(notaStr);
-                if (num >= 70) return 'var(--primary)';
-                if (num >= 60) return '#f59e0b';
+                if (num >= 70) return '#0f172a';
                 return '#dc2626';
             };
 
-            const promColor = promNum !== null ? (promNum >= 70 ? 'var(--primary)' : '#dc2626') : 'var(--text-muted)';
+            const dniClean = this.cleanID(st.identidad) || st.identidad || '';
 
             return `
-                <tr style="border-bottom: 1px solid var(--border-soft); background: var(--surface);">
-                    <td style="padding: 4px 6px; text-align: center; font-weight: 700; color: var(--text-muted); width: 28px; border-right: 1px solid var(--border-soft); font-size: 11px;">${idx + 1}</td>
-                    <td style="padding: 4px 6px; font-weight: 700; font-family: monospace; color: var(--text-main); font-size: 10.5px; width: 105px; border-right: 1px solid var(--border-soft); white-space: nowrap;">${st.identidad || 'SIN DNI'}</td>
-                    <td style="padding: 4px 8px; font-weight: 700; color: var(--text-main); white-space: nowrap; border-right: 1px solid var(--border-soft); font-size: 11px; max-width: 190px; overflow: hidden; text-overflow: ellipsis;" title="${(st.nombreCompleto || '').toUpperCase()}">${(st.nombreCompleto || '').toUpperCase()}</td>
-                    
-                    <!-- I PARCIAL -->
-                    <td style="padding: 4px 3px; text-align: center; color: ${Number(p1_in) > 0 ? '#d97706' : 'var(--text-muted)'}; font-weight: ${Number(p1_in) > 0 ? '700' : '500'}; font-size: 11px; width: 34px;">${p1_in}</td>
-                    <td style="padding: 4px 3px; text-align: center; font-weight: 900; color: ${getGradeColor(p1_nt)}; font-size: 11.5px; border-right: 1.5px solid var(--border-soft); width: 44px; background: rgba(0,200,83,0.02);">${p1_nt}</td>
-                    
-                    <!-- II PARCIAL -->
-                    <td style="padding: 4px 3px; text-align: center; color: ${Number(p2_in) > 0 ? '#d97706' : 'var(--text-muted)'}; font-weight: ${Number(p2_in) > 0 ? '700' : '500'}; font-size: 11px; width: 34px;">${p2_in}</td>
-                    <td style="padding: 4px 3px; text-align: center; font-weight: 900; color: ${getGradeColor(p2_nt)}; font-size: 11.5px; border-right: 1.5px solid var(--border-soft); width: 44px; background: rgba(0,200,83,0.02);">${p2_nt}</td>
-                    
-                    <!-- III PARCIAL -->
-                    <td style="padding: 4px 3px; text-align: center; color: ${Number(p3_in) > 0 ? '#d97706' : 'var(--text-muted)'}; font-weight: ${Number(p3_in) > 0 ? '700' : '500'}; font-size: 11px; width: 34px;">${p3_in}</td>
-                    <td style="padding: 4px 3px; text-align: center; font-weight: 900; color: ${getGradeColor(p3_nt)}; font-size: 11.5px; border-right: 1.5px solid var(--border-soft); width: 44px; background: rgba(0,200,83,0.02);">${p3_nt}</td>
-                    
-                    <!-- IV PARCIAL -->
-                    <td style="padding: 4px 3px; text-align: center; color: ${Number(p4_in) > 0 ? '#d97706' : 'var(--text-muted)'}; font-weight: ${Number(p4_in) > 0 ? '700' : '500'}; font-size: 11px; width: 34px;">${p4_in}</td>
-                    <td style="padding: 4px 3px; text-align: center; font-weight: 900; color: ${getGradeColor(p4_nt)}; font-size: 11.5px; border-right: 1.5px solid var(--border-soft); width: 44px; background: rgba(0,200,83,0.02);">${p4_nt}</td>
-                    
-                    <!-- PROMEDIO -->
-                    <td style="padding: 4px 3px; text-align: center; font-weight: 900; color: ${promColor}; font-size: 12px; border-right: 1px solid var(--border-soft); width: 44px; background: var(--bg-muted);">${promDisplay}</td>
-                    
-                    <!-- DESEMPEÑO -->
-                    <td style="padding: 4px 4px; text-align: center; width: 85px;">
-                        <span style="font-size: 9px; font-weight: 800; color: ${badgeColor}; background: ${badgeBg}; padding: 2px 6px; border-radius: 99px; white-space: nowrap; border: 1px solid ${badgeColor}; display: inline-block;">${desempeno}</span>
-                    </td>
+                <tr style="border-bottom: 1px solid #cbd5e1; background: #ffffff;">
+                    <td style="padding: 5px 6px; text-align: center; font-weight: 700; color: #0f172a; border-right: 1px solid #cbd5e1; font-size: 11px; white-space: nowrap;">HND</td>
+                    <td style="padding: 5px 6px; font-weight: 600; font-family: monospace; color: #0f172a; font-size: 11px; border-right: 1px solid #cbd5e1; white-space: nowrap;">${dniClean}</td>
+                    <td style="padding: 5px 8px; font-weight: 700; color: #0f172a; white-space: nowrap; border-right: 1px solid #cbd5e1; font-size: 11px;">${(st.nombreCompleto || '').toUpperCase()}</td>
+
+                    <!-- PARCIAL I -->
+                    <td style="padding: 5px 4px; text-align: center; color: ${Number(p1_in) > 0 ? '#b45309' : '#334155'}; font-weight: ${Number(p1_in) > 0 ? '800' : '600'}; font-size: 11px; border-right: 1px solid #cbd5e1;">${p1_in}</td>
+                    <td style="padding: 5px 4px; text-align: center; font-weight: 800; color: ${getGradeColor(p1_nt)}; font-size: 11.5px; border-right: 1px solid #cbd5e1;">${p1_nt}</td>
+
+                    <!-- PARCIAL II -->
+                    <td style="padding: 5px 4px; text-align: center; color: ${Number(p2_in) > 0 ? '#b45309' : '#334155'}; font-weight: ${Number(p2_in) > 0 ? '800' : '600'}; font-size: 11px; border-right: 1px solid #cbd5e1;">${p2_in}</td>
+                    <td style="padding: 5px 4px; text-align: center; font-weight: 800; color: ${getGradeColor(p2_nt)}; font-size: 11.5px; border-right: 1px solid #cbd5e1;">${p2_nt}</td>
+
+                    <!-- PARCIAL III -->
+                    <td style="padding: 5px 4px; text-align: center; color: ${Number(p3_in) > 0 ? '#b45309' : '#334155'}; font-weight: ${Number(p3_in) > 0 ? '800' : '600'}; font-size: 11px; border-right: 1px solid #cbd5e1;">${p3_in}</td>
+                    <td style="padding: 5px 4px; text-align: center; font-weight: 800; color: ${getGradeColor(p3_nt)}; font-size: 11.5px; border-right: 1px solid #cbd5e1;">${p3_nt}</td>
+
+                    <!-- PARCIAL IV -->
+                    <td style="padding: 5px 4px; text-align: center; color: ${Number(p4_in) > 0 ? '#b45309' : '#334155'}; font-weight: ${Number(p4_in) > 0 ? '800' : '600'}; font-size: 11px; border-right: 1px solid #cbd5e1;">${p4_in}</td>
+                    <td style="padding: 5px 4px; text-align: center; font-weight: 800; color: ${getGradeColor(p4_nt)}; font-size: 11.5px; border-right: 1px solid #cbd5e1;">${p4_nt}</td>
+
+                    <!-- RECUPERACIÓN -->
+                    <td style="padding: 5px 4px; text-align: center; font-weight: 800; color: ${getGradeColor(rec_nt)}; font-size: 11.5px;">${rec_nt}</td>
                 </tr>
             `;
         }).join('');
@@ -862,13 +910,16 @@ Views.Sace = {
                         </div>
                     </div>
 
-                    <!-- Botones de Acción de Copiado Rápido -->
+                    <!-- Botones de Acción Directa y Copiado Rápido -->
                     <div class="sace-exec-actions" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        <button onclick="Views.Sace.copyAllParciales()" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 11px; padding: 5px 10px; border-radius: 6px; background: #008ca8; border-color: #1c5f6f; box-shadow: 0 1px 4px rgba(0, 140, 168,0.25);">
-                            <i data-lucide="copy" style="width: 13px; height: 13px;"></i> Copiar Año (D9:K9)
+                        <button type="button" onclick="Views.Sace.generateDirectSaceFile(Views.Sace.selectedCourseId, 'all', 'notas_inasistencias')" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 11px; padding: 5px 10px; border-radius: 6px; background: linear-gradient(135deg,#0b4fa3,#008ca8); border: none; color: #ffffff; box-shadow: 0 2px 6px rgba(11,79,163,0.22);">
+                            <i data-lucide="file-down" style="width: 13px; height: 13px;"></i> Generar Macro SACE (.xls)
+                        </button>
+                        <button onclick="Views.Sace.copyAllParciales()" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 11px; padding: 5px 10px; border-radius: 6px; background: #f0f9ff; border: 1px solid #bae6fd; color: #0b4fa3;">
+                            <i data-lucide="copy" style="width: 13px; height: 13px;"></i> Copiar Año (D8:K8)
                         </button>
                         <button onclick="Views.Sace.copyPersonalityTraits()" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 11px; padding: 5px 9px; border-radius: 6px; background: #fffbf2; border: 1px solid #F39C12; color: #b45309;">
-                            <i data-lucide="heart-handshake" style="width: 13px; height: 13px; color: #F39C12;"></i> Copiar Conducta (E9)
+                            <i data-lucide="heart-handshake" style="width: 13px; height: 13px; color: #F39C12;"></i> Conducta (E9)
                         </button>
                         <span class="sace-student-count-badge" style="font-size: 10px; font-weight: 800; color: #008ca8; background: #eff6ff; border: 1px solid #b8dce4; padding: 2px 8px; border-radius: 6px;">
                             ${totalStudents} alumnos
@@ -914,124 +965,106 @@ Views.Sace = {
                     <span>↔ Desliza la tabla horizontalmente para ver los 4 parciales</span>
                 </div>
 
-                <!-- Tabla de los 4 Parciales con Máximo Aprovechamiento de Pantalla -->
+                <!-- Tabla Oficial Exacta SACE (12 columnas A-L, idéntica al archivo .xls de SACE) -->
                 <div style="width: 100%; box-sizing: border-box;">
-                    <div class="sace-table-scroll" style="overflow-x: auto; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: 8px; max-height: calc(100vh - 195px); min-height: 480px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); background: #ffffff;">
-                        <table class="sace-main-table" style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; min-width: 820px;">
-                            <thead style="background: var(--bg-muted); border-bottom: 2px solid var(--border-soft); position: sticky; top: 0; z-index: 10;">
-                                <!-- Fila 1 de Encabezados -->
-                                <tr>
-                                    <th rowspan="2" style="padding: 4px 5px; color: var(--text-muted); font-weight: 800; width: 28px; text-align: center; border-right: 1px solid var(--border-soft); font-size: 10px;">No.</th>
-                                    <th rowspan="2" style="padding: 4px 5px; color: var(--text-muted); font-weight: 800; width: 105px; border-right: 1px solid var(--border-soft); font-size: 10px;">Identidad (DNI)</th>
-                                    <th rowspan="2" style="padding: 4px 6px; color: var(--text-muted); font-weight: 800; min-width: 150px; border-right: 1px solid var(--border-soft); font-size: 10px;">Nombre del Estudiante</th>
-
-                                    <!-- I PARCIAL -->
-                                    <th colspan="2" style="padding: 3px 5px; text-align: center; border-right: 1.5px solid var(--border-soft); background: rgba(0, 200, 83, 0.05); width: 80px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
-                                            <span style="font-weight: 900; color: var(--text-main); font-size: 10px;">I PARCIAL</span>
-                                            <button onclick="Views.Sace.copyParcial('p1', 'both')" title="Copiar Parcial Completo: Faltas y Notas (Pegar en celda D9 en Excel)" style="padding: 1px 5px; font-size: 9.5px; font-weight: 800; border-radius: 4px; background: var(--primary); color: #fff; border: none; display: inline-flex; align-items: center; gap: 2px; cursor: pointer;">
-                                                <i data-lucide="copy" style="width: 11px; height: 11px;"></i> D9
-                                            </button>
-                                        </div>
-                                    </th>
-
-                                    <!-- II PARCIAL -->
-                                    <th colspan="2" style="padding: 3px 5px; text-align: center; border-right: 1.5px solid var(--border-soft); background: rgba(0, 200, 83, 0.05); width: 80px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
-                                            <span style="font-weight: 900; color: var(--text-main); font-size: 10px;">II PARCIAL</span>
-                                            <button onclick="Views.Sace.copyParcial('p2', 'both')" title="Copiar Parcial Completo: Faltas y Notas (Pegar en celda F9 en Excel)" style="padding: 1px 5px; font-size: 9.5px; font-weight: 800; border-radius: 4px; background: var(--primary); color: #fff; border: none; display: inline-flex; align-items: center; gap: 2px; cursor: pointer;">
-                                                <i data-lucide="copy" style="width: 11px; height: 11px;"></i> F9
-                                            </button>
-                                        </div>
-                                    </th>
-
-                                    <!-- III PARCIAL -->
-                                    <th colspan="2" style="padding: 3px 5px; text-align: center; border-right: 1.5px solid var(--border-soft); background: rgba(0, 200, 83, 0.05); width: 80px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
-                                            <span style="font-weight: 900; color: var(--text-main); font-size: 10px;">III PARCIAL</span>
-                                            <button onclick="Views.Sace.copyParcial('p3', 'both')" title="Copiar Parcial Completo: Faltas y Notas (Pegar en celda H9 en Excel)" style="padding: 1px 5px; font-size: 9.5px; font-weight: 800; border-radius: 4px; background: var(--primary); color: #fff; border: none; display: inline-flex; align-items: center; gap: 2px; cursor: pointer;">
-                                                <i data-lucide="copy" style="width: 11px; height: 11px;"></i> H9
-                                            </button>
-                                        </div>
-                                    </th>
-
-                                    <!-- IV PARCIAL -->
-                                    <th colspan="2" style="padding: 3px 5px; text-align: center; border-right: 1.5px solid var(--border-soft); background: rgba(0, 200, 83, 0.05); width: 80px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
-                                            <span style="font-weight: 900; color: var(--text-main); font-size: 10px;">IV PARCIAL</span>
-                                            <button onclick="Views.Sace.copyParcial('p4', 'both')" title="Copiar Parcial Completo: Faltas y Notas (Pegar en celda J9 en Excel)" style="padding: 1px 5px; font-size: 9.5px; font-weight: 800; border-radius: 4px; background: var(--primary); color: #fff; border: none; display: inline-flex; align-items: center; gap: 2px; cursor: pointer;">
-                                                <i data-lucide="copy" style="width: 11px; height: 11px;"></i> J9
-                                            </button>
-                                        </div>
-                                    </th>
-
-                                    <th rowspan="2" style="padding: 4px 5px; text-align: center; color: var(--text-muted); font-weight: 800; width: 44px; border-right: 1px solid var(--border-soft); font-size: 10px;">Prom.</th>
-                                    <th rowspan="2" style="padding: 4px 5px; text-align: center; color: var(--text-muted); font-weight: 800; width: 85px; font-size: 10px;">Desempeño</th>
+                    <div class="sace-table-scroll" style="overflow-x: auto; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; max-height: calc(100vh - 195px); min-height: 460px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); background: #ffffff;">
+                        <table class="sace-main-table" style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; min-width: 920px;">
+                            <thead>
+                                <!-- 5 Filas Oficiales de Membrete SACE (A1:L5) -->
+                                <tr style="background: #ffffff; border-bottom: 1px solid #e2e8f0;">
+                                    <th colspan="12" style="padding: 5px 10px; text-align: center; font-size: 12px; font-weight: 800; color: #0f172a; letter-spacing: 0.02em;">${saceMeta.row1}</th>
+                                </tr>
+                                <tr style="background: #ffffff; border-bottom: 1px solid #e2e8f0;">
+                                    <th colspan="12" style="padding: 4px 10px; text-align: center; font-size: 11px; font-weight: 700; color: #334155;">${saceMeta.row2}</th>
+                                </tr>
+                                <tr style="background: #ffffff; border-bottom: 1px solid #e2e8f0;">
+                                    <th colspan="12" style="padding: 4px 10px; text-align: center; font-size: 11.5px; font-weight: 800; color: #0f172a;">${saceMeta.row3}</th>
+                                </tr>
+                                <tr style="background: #ffffff; border-bottom: 1px solid #e2e8f0;">
+                                    <th colspan="12" style="padding: 4px 10px; text-align: center; font-size: 11px; font-weight: 700; color: #334155;">${saceMeta.row4}</th>
+                                </tr>
+                                <tr style="background: #f8fafc; border-bottom: 1.5px solid #94a3b8;">
+                                    <th colspan="12" style="padding: 5px 10px; text-align: center; font-size: 11.5px; font-weight: 900; color: #0f172a;">${saceMeta.row5}</th>
                                 </tr>
 
-                                <!-- Fila 2 de Subencabezados (Compactos) -->
-                                <tr style="font-size: 9px; color: var(--text-muted); border-top: 1px solid var(--border-soft);">
-                                    <th style="padding: 2px 3px; text-align: center; border-right: 1px solid var(--border-soft); font-weight: 600; width: 34px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 2px;">
-                                            <span>FAL</span>
-                                            <button onclick="Views.Sace.copyParcial('p1', 'absences')" title="Copiar Inasistencias (Pegar en celda D9)" style="padding: 1px 3px; border-radius: 3px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; display: inline-flex; cursor: pointer;"><i data-lucide="copy" style="width: 10px; height: 10px;"></i></button>
-                                        </div>
-                                    </th>
-                                    <th style="padding: 2px 3px; text-align: center; border-right: 1.5px solid var(--border-soft); font-weight: 800; color: var(--primary); width: 44px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 2px;">
-                                            <span>NOTA</span>
-                                            <button onclick="Views.Sace.copyParcial('p1', 'grades')" title="Copiar Notas (Pegar en celda E9)" style="padding: 1px 3px; border-radius: 3px; border: 1px solid var(--primary); background: rgba(0,200,83,0.1); color: var(--primary); display: inline-flex; cursor: pointer;"><i data-lucide="copy" style="width: 10px; height: 10px;"></i></button>
+                                <!-- Fila 6 de Encabezados Oficiales SACE -->
+                                <tr style="background: #f1f5f9; border-bottom: 1px solid #94a3b8;">
+                                    <th rowspan="2" style="padding: 6px 6px; color: #0f172a; font-weight: 800; text-align: center; border-right: 1px solid #94a3b8; font-size: 10px; white-space: nowrap;">DOCUMENTO</th>
+                                    <th rowspan="2" style="padding: 6px 6px; color: #0f172a; font-weight: 800; text-align: center; border-right: 1px solid #94a3b8; font-size: 10px; white-space: nowrap;">IDENTIDAD</th>
+                                    <th rowspan="2" style="padding: 6px 8px; color: #0f172a; font-weight: 800; text-align: center; min-width: 210px; border-right: 1px solid #94a3b8; font-size: 10px;">NOMBRE</th>
+
+                                    <!-- PARCIAL I (#CCCCFF) -->
+                                    <th colspan="2" style="padding: 4px 5px; text-align: center; border-right: 1px solid #94a3b8; background: #CCCCFF; color: #0f172a;">
+                                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                                            <span style="font-weight: 900; font-size: 10px;">PARCIAL I</span>
+                                            <button type="button" onclick="Views.Sace.copyParcial('p1', 'both')" title="Copiar Parcial I (pegar en D8)" style="padding: 1px 4px; font-size: 9px; font-weight: 800; border-radius: 4px; background: rgba(15,23,42,0.12); color: #0f172a; border: none; display: inline-flex; align-items: center; cursor: pointer;">
+                                                <i data-lucide="copy" style="width: 10px; height: 10px;"></i>
+                                            </button>
                                         </div>
                                     </th>
 
-                                    <th style="padding: 2px 3px; text-align: center; border-right: 1px solid var(--border-soft); font-weight: 600; width: 34px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 2px;">
-                                            <span>FAL</span>
-                                            <button onclick="Views.Sace.copyParcial('p2', 'absences')" title="Copiar Inasistencias (Pegar en celda F9)" style="padding: 1px 3px; border-radius: 3px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; display: inline-flex; cursor: pointer;"><i data-lucide="copy" style="width: 10px; height: 10px;"></i></button>
-                                        </div>
-                                    </th>
-                                    <th style="padding: 2px 3px; text-align: center; border-right: 1.5px solid var(--border-soft); font-weight: 800; color: var(--primary); width: 44px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 2px;">
-                                            <span>NOTA</span>
-                                            <button onclick="Views.Sace.copyParcial('p2', 'grades')" title="Copiar Notas (Pegar en celda G9)" style="padding: 1px 3px; border-radius: 3px; border: 1px solid var(--primary); background: rgba(0,200,83,0.1); color: var(--primary); display: inline-flex; cursor: pointer;"><i data-lucide="copy" style="width: 10px; height: 10px;"></i></button>
+                                    <!-- PARCIAL II (#CC99FF) -->
+                                    <th colspan="2" style="padding: 4px 5px; text-align: center; border-right: 1px solid #94a3b8; background: #CC99FF; color: #0f172a;">
+                                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                                            <span style="font-weight: 900; font-size: 10px;">PARCIAL II</span>
+                                            <button type="button" onclick="Views.Sace.copyParcial('p2', 'both')" title="Copiar Parcial II (pegar en F8)" style="padding: 1px 4px; font-size: 9px; font-weight: 800; border-radius: 4px; background: rgba(15,23,42,0.12); color: #0f172a; border: none; display: inline-flex; align-items: center; cursor: pointer;">
+                                                <i data-lucide="copy" style="width: 10px; height: 10px;"></i>
+                                            </button>
                                         </div>
                                     </th>
 
-                                    <th style="padding: 2px 3px; text-align: center; border-right: 1px solid var(--border-soft); font-weight: 600; width: 34px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 2px;">
-                                            <span>FAL</span>
-                                            <button onclick="Views.Sace.copyParcial('p3', 'absences')" title="Copiar Inasistencias (Pegar en celda H9)" style="padding: 1px 3px; border-radius: 3px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; display: inline-flex; cursor: pointer;"><i data-lucide="copy" style="width: 10px; height: 10px;"></i></button>
-                                        </div>
-                                    </th>
-                                    <th style="padding: 2px 3px; text-align: center; border-right: 1.5px solid var(--border-soft); font-weight: 800; color: var(--primary); width: 44px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 2px;">
-                                            <span>NOTA</span>
-                                            <button onclick="Views.Sace.copyParcial('p3', 'grades')" title="Copiar Notas (Pegar en celda I9)" style="padding: 1px 3px; border-radius: 3px; border: 1px solid var(--primary); background: rgba(0,200,83,0.1); color: var(--primary); display: inline-flex; cursor: pointer;"><i data-lucide="copy" style="width: 10px; height: 10px;"></i></button>
+                                    <!-- PARCIAL III (#C0C0C0) -->
+                                    <th colspan="2" style="padding: 4px 5px; text-align: center; border-right: 1px solid #94a3b8; background: #C0C0C0; color: #0f172a;">
+                                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                                            <span style="font-weight: 900; font-size: 10px;">PARCIAL III</span>
+                                            <button type="button" onclick="Views.Sace.copyParcial('p3', 'both')" title="Copiar Parcial III (pegar en H8)" style="padding: 1px 4px; font-size: 9px; font-weight: 800; border-radius: 4px; background: rgba(15,23,42,0.12); color: #0f172a; border: none; display: inline-flex; align-items: center; cursor: pointer;">
+                                                <i data-lucide="copy" style="width: 10px; height: 10px;"></i>
+                                            </button>
                                         </div>
                                     </th>
 
-                                    <th style="padding: 2px 3px; text-align: center; border-right: 1px solid var(--border-soft); font-weight: 600; width: 34px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 2px;">
-                                            <span>FAL</span>
-                                            <button onclick="Views.Sace.copyParcial('p4', 'absences')" title="Copiar Inasistencias (Pegar en celda J9)" style="padding: 1px 3px; border-radius: 3px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; display: inline-flex; cursor: pointer;"><i data-lucide="copy" style="width: 10px; height: 10px;"></i></button>
+                                    <!-- PARCIAL IV (#9999FF) -->
+                                    <th colspan="2" style="padding: 4px 5px; text-align: center; border-right: 1px solid #94a3b8; background: #9999FF; color: #0f172a;">
+                                        <div style="display: flex; align-items: center; justify-content: center; gap: 4px;">
+                                            <span style="font-weight: 900; font-size: 10px;">PARCIAL IV</span>
+                                            <button type="button" onclick="Views.Sace.copyParcial('p4', 'both')" title="Copiar Parcial IV (pegar en J8)" style="padding: 1px 4px; font-size: 9px; font-weight: 800; border-radius: 4px; background: rgba(15,23,42,0.12); color: #0f172a; border: none; display: inline-flex; align-items: center; cursor: pointer;">
+                                                <i data-lucide="copy" style="width: 10px; height: 10px;"></i>
+                                            </button>
                                         </div>
                                     </th>
-                                    <th style="padding: 2px 3px; text-align: center; border-right: 1.5px solid var(--border-soft); font-weight: 800; color: var(--primary); width: 44px;">
-                                        <div style="display: flex; align-items: center; justify-content: center; gap: 2px;">
-                                            <span>NOTA</span>
-                                            <button onclick="Views.Sace.copyParcial('p4', 'grades')" title="Copiar Notas (Pegar en celda K9)" style="padding: 1px 3px; border-radius: 3px; border: 1px solid var(--primary); background: rgba(0,200,83,0.1); color: var(--primary); display: inline-flex; cursor: pointer;"><i data-lucide="copy" style="width: 10px; height: 10px;"></i></button>
-                                        </div>
-                                    </th>
+
+                                    <th rowspan="2" style="padding: 6px 6px; text-align: center; color: #0f172a; font-weight: 800; font-size: 10px; white-space: nowrap;">RECUPERACIÓN</th>
+                                </tr>
+
+                                <!-- Fila 7 de Subencabezados Oficiales SACE -->
+                                <tr style="font-size: 9.5px; color: #0f172a; background: #f8fafc; border-bottom: 1.5px solid #94a3b8;">
+                                    <th style="padding: 4px 4px; text-align: center; border-right: 1px solid #cbd5e1; font-weight: 700; white-space: nowrap;">INASISTENCIAS</th>
+                                    <th style="padding: 4px 4px; text-align: center; border-right: 1px solid #94a3b8; font-weight: 800; white-space: nowrap;">NOTA TOTAL</th>
+
+                                    <th style="padding: 4px 4px; text-align: center; border-right: 1px solid #cbd5e1; font-weight: 700; white-space: nowrap;">INASISTENCIAS</th>
+                                    <th style="padding: 4px 4px; text-align: center; border-right: 1px solid #94a3b8; font-weight: 800; white-space: nowrap;">NOTA TOTAL</th>
+
+                                    <th style="padding: 4px 4px; text-align: center; border-right: 1px solid #cbd5e1; font-weight: 700; white-space: nowrap;">INASISTENCIAS</th>
+                                    <th style="padding: 4px 4px; text-align: center; border-right: 1px solid #94a3b8; font-weight: 800; white-space: nowrap;">NOTA TOTAL</th>
+
+                                    <th style="padding: 4px 4px; text-align: center; border-right: 1px solid #cbd5e1; font-weight: 700; white-space: nowrap;">INASISTENCIAS</th>
+                                    <th style="padding: 4px 4px; text-align: center; border-right: 1px solid #94a3b8; font-weight: 800; white-space: nowrap;">NOTA TOTAL</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 ${tableRows.length > 0 ? tableRows : `
                                     <tr>
-                                        <td colspan="13" style="padding: 24px; text-align: center; color: var(--text-muted); font-style: italic;">
+                                        <td colspan="12" style="padding: 24px; text-align: center; color: var(--text-muted); font-style: italic;">
                                             No hay alumnos matriculados en el curso seleccionado.
                                         </td>
                                     </tr>
                                 `}
+                                <tr style="background: #f8fafc; border-top: 1.5px solid #94a3b8;">
+                                    <td colspan="12" style="padding: 6px 10px; text-align: center; font-weight: 700; font-size: 11px; color: #334155;">**********************Fin del documento**********************</td>
+                                </tr>
+                                <tr style="background: #ffffff; border-top: 1px solid #e2e8f0;">
+                                    <td colspan="12" style="padding: 6px 10px; text-align: center; font-size: 10.5px; color: #475569;">Nota: Únicamente ingrese notas en las casillas generadas por el sistema para este documento, de ninguna forma altere el formato y diseño de este.</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -1786,6 +1819,15 @@ Views.Sace = {
 
                 if (this.selectedCourseId && this.fileType !== 'unknown') {
                     this.recalculateMatches();
+                    if (!this.subjectMismatch && this.fileType === 'notas' && this.sheetName) {
+                        const curC = (Store.get('cursos') || []).find(c => c.id === this.selectedCourseId);
+                        if (curC) {
+                            let dirty = false;
+                            if (curC.saceSheetName !== this.sheetName) { curC.saceSheetName = this.sheetName; dirty = true; }
+                            if (this.detectedSubject && curC.saceSubjectLabel !== this.detectedSubject) { curC.saceSubjectLabel = this.detectedSubject; dirty = true; }
+                            if (dirty) Store.save();
+                        }
+                    }
                 }
                 
                 Router.render();
