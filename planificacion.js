@@ -937,14 +937,19 @@
             return this._getCatalogFor(asignaturaRaw, gradoRaw);
         },
 
-        _aggregateUnitCatalogData: function (activeCat, uNum, lNum) {
+        _aggregateUnitCatalogData: function (activeCat, uNum, lNumOrArr) {
             if (!activeCat || !Array.isArray(activeCat.lecciones) || !activeCat.lecciones.length) return null;
             const unitNum = Number(uNum) || 1;
-            const lecNum = Number(lNum) || 0;
+            const isMulti = Array.isArray(lNumOrArr) && lNumOrArr.length > 0;
+            const lecNum = (!isMulti && Number(lNumOrArr)) ? Number(lNumOrArr) : 0;
             let unitLecs = activeCat.lecciones.filter(l => Number(l.unidad) === unitNum);
             if (!unitLecs.length) unitLecs = activeCat.lecciones.slice();
             let orderedLecs = unitLecs.slice();
-            if (lecNum) {
+            if (isMulti) {
+                const selSet = new Set(lNumOrArr.map(n => Number(n)).filter(Boolean));
+                const picked = unitLecs.filter(l => selSet.has(Number(l.leccion)));
+                if (picked.length) orderedLecs = picked;
+            } else if (lecNum) {
                 const exact = unitLecs.find(l => Number(l.leccion) === lecNum);
                 if (exact) {
                     orderedLecs = [exact, ...unitLecs.filter(l => l !== exact)];
@@ -988,7 +993,7 @@
                     l.sesiones.forEach(s => sesiones.push(s));
                 }
             });
-            const primaryLec = lecNum ? orderedLecs[0] : null;
+            const primaryLec = lecNum ? orderedLecs[0] : (isMulti && orderedLecs.length === 1 ? orderedLecs[0] : null);
             return {
                 primaryLec,
                 leccionesCount: orderedLecs.length,
@@ -3914,6 +3919,7 @@
                 parcial: '',
                 unidadNum: '',
                 leccionNum: '',
+                leccionNums: [],
                 leccionTitulo: '',
                 tema: ''
             };
@@ -3968,6 +3974,7 @@
             f.planId = '__manual__';
             f.sourceKey = '';
             f.leccionNum = '';
+            f.leccionNums = [];
             f.leccionTitulo = '';
             f.tema = '';
             this.activePlan = null;
@@ -3981,6 +3988,7 @@
             f.planId = '__manual__';
             f.sourceKey = '';
             f.leccionNum = '';
+            f.leccionNums = [];
             f.leccionTitulo = '';
             f.tema = '';
             this.activePlan = null;
@@ -3994,8 +4002,49 @@
             f.planId = '__manual__';
             f.sourceKey = '';
             f.leccionNum = '';
+            f.leccionNums = [];
             f.leccionTitulo = '';
             f.tema = '';
+            this.activePlan = null;
+            this.renderEvalHub();
+        },
+
+        toggleEvalLessonMulti: function (lecNum) {
+            const f = this._ensureEvalForm();
+            const n = Number(lecNum);
+            if (!n) return;
+            if (!Array.isArray(f.leccionNums)) f.leccionNums = [];
+            const idx = f.leccionNums.indexOf(n);
+            if (idx >= 0) f.leccionNums.splice(idx, 1);
+            else f.leccionNums.push(n);
+            f.leccionNums.sort((a, b) => a - b);
+            f.planId = '__manual__';
+            f.sourceKey = '';
+            f.leccionNum = f.leccionNums.length === 1 ? f.leccionNums[0] : '';
+            f.leccionTitulo = '';
+            f.tema = f.leccionNums.length ? `Lecciones ${f.leccionNums.join(', ')}` : '';
+            this.activePlan = null;
+            this.renderEvalHub();
+        },
+
+        setEvalLessonsPreset: function (mode) {
+            const f = this._ensureEvalForm();
+            const uNum = Number(f.unidadNum) || this._normalizeParcialNum(f.parcial);
+            const activeCat = this._getCatalogFor ? this._getCatalogFor(f.asignatura, f.grado) : null;
+            const unitLecs = (activeCat && Array.isArray(activeCat.lecciones))
+                ? activeCat.lecciones.filter(l => Number(l.unidad) === uNum)
+                : [];
+            const allNums = unitLecs.map(l => Number(l.leccion)).filter(Boolean).sort((a, b) => a - b);
+            const mid = Math.ceil(allNums.length / 2);
+            if (mode === 'first') f.leccionNums = allNums.slice(0, mid);
+            else if (mode === 'second') f.leccionNums = allNums.slice(mid);
+            else if (mode === 'all') f.leccionNums = allNums.slice();
+            else f.leccionNums = [];
+            f.planId = '__manual__';
+            f.sourceKey = '';
+            f.leccionNum = f.leccionNums.length === 1 ? f.leccionNums[0] : '';
+            f.leccionTitulo = '';
+            f.tema = f.leccionNums.length ? `Lecciones ${f.leccionNums.join(', ')}` : '';
             this.activePlan = null;
             this.renderEvalHub();
         },
@@ -4118,8 +4167,9 @@
 
                 const uNum = Number(f.unidadNum) || this._normalizeParcialNum(f.parcial);
                 const lNum = Number(f.leccionNum) || '';
+                const selNums = (Array.isArray(f.leccionNums) && f.leccionNums.length) ? f.leccionNums.slice() : null;
                 const activeCat = await this._ensureCatalogFor(f.asignatura, f.grado);
-                const aggUnit = this._aggregateUnitCatalogData(activeCat, uNum, lNum);
+                const aggUnit = this._aggregateUnitCatalogData(activeCat, uNum, selNums || lNum);
                 const catLec = aggUnit && aggUnit.primaryLec ? aggUnit.primaryLec : null;
 
                 // Si es sin plan guardado, armar plan completo conectado al catálogo oficial del grado/asignatura
@@ -4144,6 +4194,7 @@
                             parcial: f.parcial || 'I Parcial',
                             unidadNum: uNum,
                             leccionNum: lNum,
+                            leccionNums: selNums || (lNum ? [lNum] : []),
                             leccionTitulo: f.leccionTitulo || (catLec && catLec.titulo) || '',
                             catalogKey: lNum ? `${uNum}-${lNum}` : '',
                             tema: f.tema || (catLec && catLec.titulo) || `Unidad ${uNum} · ${f.asignatura || 'Español'}`,
@@ -4634,21 +4685,54 @@
                         </div>
 
                         <div class="ev-field">
-                            <label class="ev-lbl">Lección del catálogo o plan (opcional)</label>
-                            <select class="ev-sel" onchange="Views.Planificacion.selectEvalSourceLesson(this.value)" ${!readyForTopics ? 'disabled' : ''}>
-                                <option value="">${!readyForTopics ? 'Elige grado, asignatura y parcial primero...' : '✎ Tema manual o general del parcial'}</option>
-                                ${catLecs.length ? `<optgroup label="Catálogo oficial · Unidad ${uNum}">` + catLecs.map(l => {
-                                    const val = `cat:${l.unidad}-${l.leccion}`;
-                                    const lbl = `${l.chapter ? `Chapter ${l.chapter}` : `Lección ${l.leccion}`}: ${l.titulo}`;
-                                    return `<option value="${val}" ${f.sourceKey === val ? 'selected' : ''}>${this._esc(lbl)}</option>`;
-                                }).join('') + `</optgroup>` : ''}
-                                ${matchingPlans.length ? `<optgroup label="Planes de clase guardados">` + matchingPlans.map(p => {
-                                    const pm = p.meta || {};
-                                    const val = `plan:${p.id}`;
-                                    const lec = pm.leccionNum ? `Lección ${pm.leccionNum}${pm.leccionTitulo ? ' – ' + pm.leccionTitulo : ''}` : (pm.tema || pm.bloque || 'Plan de clase');
-                                    return `<option value="${val}" ${f.sourceKey === val ? 'selected' : ''}>${this._esc(pm.asignatura || '')} · ${this._esc(lec)}</option>`;
-                                }).join('') + `</optgroup>` : ''}
-                            </select>
+                            ${(isTest && readyForTopics && catLecs.length > 0) ? (() => {
+                                const selArr = Array.isArray(f.leccionNums) ? f.leccionNums : [];
+                                const allNums = catLecs.map(l => Number(l.leccion)).filter(Boolean).sort((a, b) => a - b);
+                                const mid = Math.ceil(allNums.length / 2);
+                                const p1Lbl = allNums.length > 1 ? `${allNums[0]}–${allNums[mid - 1]}` : '';
+                                const p2Lbl = allNums.length > mid ? `${allNums[mid]}–${allNums[allNums.length - 1]}` : '';
+                                const selCountTxt = selArr.length ? `${selArr.length} de ${catLecs.length}` : `Todas (${catLecs.length})`;
+                                const selTitles = selArr.length
+                                    ? catLecs.filter(l => selArr.includes(Number(l.leccion))).map(l => `L${l.leccion}: ${l.titulo}`).join(' · ')
+                                    : `Sin selección: incluye todas las lecciones de la Unidad ${uNum}`;
+                                return `
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                                        <label class="ev-lbl" style="margin-bottom:0;">Lecciones a evaluar (Unidad ${uNum})</label>
+                                        <span style="font-size:11px;font-weight:700;color:#0b4fa3;background:#eff6ff;padding:2px 8px;border-radius:999px;">${selCountTxt}</span>
+                                    </div>
+                                    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;">
+                                        ${p1Lbl ? `<button type="button" onclick="Views.Planificacion.setEvalLessonsPreset('first')" style="padding:4px 9px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:11px;font-weight:700;cursor:pointer;">Lecc. ${p1Lbl}</button>` : ''}
+                                        ${p2Lbl ? `<button type="button" onclick="Views.Planificacion.setEvalLessonsPreset('second')" style="padding:4px 9px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:11px;font-weight:700;cursor:pointer;">Lecc. ${p2Lbl}</button>` : ''}
+                                        <button type="button" onclick="Views.Planificacion.setEvalLessonsPreset('all')" style="padding:4px 9px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:11px;font-weight:700;cursor:pointer;">Todas</button>
+                                        ${selArr.length ? `<button type="button" onclick="Views.Planificacion.setEvalLessonsPreset('clear')" style="padding:4px 9px;border-radius:999px;border:1px solid #fecaca;background:#fff5f5;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer;">Limpiar</button>` : ''}
+                                    </div>
+                                    <div class="ev-chips">
+                                        ${catLecs.map(l => {
+                                            const n = Number(l.leccion);
+                                            const isOn = selArr.includes(n);
+                                            const shortTag = l.chapter ? `Ch. ${l.chapter}` : `L${n}`;
+                                            return `<button type="button" class="ev-chip${isOn ? ' active' : ''}" onclick="Views.Planificacion.toggleEvalLessonMulti(${n})" title="${this._esc(`${shortTag}: ${l.titulo || ''}`)}" style="${isOn ? 'background:#0b4fa3;border-color:#0b4fa3;color:#ffffff;' : ''}">${isOn ? '✓ ' : ''}${shortTag}</button>`;
+                                        }).join('')}
+                                    </div>
+                                    <div style="font-size:11px;color:#64748b;margin-top:6px;line-height:1.35;">${this._esc(selTitles)}</div>
+                                `;
+                            })() : `
+                                <label class="ev-lbl">Lección del catálogo o plan (opcional)</label>
+                                <select class="ev-sel" onchange="Views.Planificacion.selectEvalSourceLesson(this.value)" ${!readyForTopics ? 'disabled' : ''}>
+                                    <option value="">${!readyForTopics ? 'Elige grado, asignatura y parcial primero...' : '✎ Tema manual o general del parcial'}</option>
+                                    ${catLecs.length ? `<optgroup label="Catálogo oficial · Unidad ${uNum}">` + catLecs.map(l => {
+                                        const val = `cat:${l.unidad}-${l.leccion}`;
+                                        const lbl = `${l.chapter ? `Chapter ${l.chapter}` : `Lección ${l.leccion}`}: ${l.titulo}`;
+                                        return `<option value="${val}" ${f.sourceKey === val ? 'selected' : ''}>${this._esc(lbl)}</option>`;
+                                    }).join('') + `</optgroup>` : ''}
+                                    ${matchingPlans.length ? `<optgroup label="Planes de clase guardados">` + matchingPlans.map(p => {
+                                        const pm = p.meta || {};
+                                        const val = `plan:${p.id}`;
+                                        const lec = pm.leccionNum ? `Lección ${pm.leccionNum}${pm.leccionTitulo ? ' – ' + pm.leccionTitulo : ''}` : (pm.tema || pm.bloque || 'Plan de clase');
+                                        return `<option value="${val}" ${f.sourceKey === val ? 'selected' : ''}>${this._esc(pm.asignatura || '')} · ${this._esc(lec)}</option>`;
+                                    }).join('') + `</optgroup>` : ''}
+                                </select>
+                            `}
                         </div>
 
                         <div class="ev-field">
@@ -5897,7 +5981,8 @@
                     (o.includeClave ? `\n\nCLAVE: ${claveLines.join(' · ')}` : '');
             } else if (tipo === 'examen') {
                 const totalPct = Math.max(1, Math.min(100, Math.round(Number(o.examValor) || 20)));
-                const lecNum = Number(m.leccionNum) || 0;
+                const selNumsMeta = Array.isArray(m.leccionNums) && m.leccionNums.length ? m.leccionNums : [];
+                const lecNum = selNumsMeta.length ? Math.min(...selNumsMeta) : (Number(m.leccionNum) || 0);
                 const examOrdinal = lecNum >= 5 ? 'II' : 'I';
                 const rangoLec = lecNum >= 5 ? 'Lecciones 5–8 / 6–9' : 'Lecciones 1–4 / 1–5';
                 const asigUpper = String(m.asignatura || 'ASIGNATURA').toUpperCase();
