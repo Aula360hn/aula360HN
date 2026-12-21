@@ -13130,14 +13130,14 @@ ${st.observaciones}`;
                                 <div style="font-size:12px; font-weight:900; color:${pc.accent}; letter-spacing:0.03em;">${pc.title}</div>
                                 ${isHi ? `<span style="font-size:10px; font-weight:800; color:#ffffff; background:${pc.accent}; padding:2px 8px; border-radius:999px;">Seleccionado</span>` : ''}
                             </div>
-                            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
-                                <div>
-                                    <label for="${prefix}-ini-${pc.n}" style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:4px;">Inicio</label>
-                                    <input id="${prefix}-ini-${pc.n}" type="date" class="form-control" value="${cur.inicio || ''}"${onIni} style="width:100%; box-sizing:border-box; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700; color:#0f172a; padding:0 4px; text-align:center;">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px;">
+                                <div style="min-width:0;">
+                                    <label for="${prefix}-ini-${pc.n}" style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px;">Inicio</label>
+                                    <input id="${prefix}-ini-${pc.n}" type="date" class="form-control" value="${cur.inicio || ''}"${onIni} style="width:100%; min-width:0; box-sizing:border-box; height:40px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; font-size:13px; font-weight:700; color:#0f172a; padding:0 10px; font-variant-numeric:tabular-nums;">
                                 </div>
-                                <div>
-                                    <label for="${prefix}-fin-${pc.n}" style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:4px;">Final</label>
-                                    <input id="${prefix}-fin-${pc.n}" type="date" class="form-control" value="${cur.fin || ''}"${onFin} style="width:100%; box-sizing:border-box; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700; color:#0f172a; padding:0 4px; text-align:center;">
+                                <div style="min-width:0;">
+                                    <label for="${prefix}-fin-${pc.n}" style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px;">Final</label>
+                                    <input id="${prefix}-fin-${pc.n}" type="date" class="form-control" value="${cur.fin || ''}"${onFin} style="width:100%; min-width:0; box-sizing:border-box; height:40px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; font-size:13px; font-weight:700; color:#0f172a; padding:0 10px; font-variant-numeric:tabular-nums;">
                                 </div>
                             </div>
                         </div>`;
@@ -13169,7 +13169,7 @@ ${st.observaciones}`;
                     </div>
                 </div>
             `;
-            UI.modal('Períodos y Parciales', html, '', { dialog: true, maxWidth: '480px' });
+            UI.modal('Períodos y Parciales', html, '', { dialog: true, maxWidth: '520px' });
             if (window.lucide) lucide.createIcons();
         },
 
