@@ -5903,14 +5903,14 @@
                                 <tbody>
                                     ${pool.parColA.map((a, i) => `
                                         <tr>
-                                            <td style="${tdS}"><strong>${a.num}.</strong> ${this._esc(a.term)} &nbsp; ( &nbsp;&nbsp; )</td>
+                                            <td style="${tdS}"><strong>${a.num}.</strong> ( &nbsp;&nbsp; ) ${this._esc(a.term)}</td>
                                             <td style="${tdS}"><strong>${pool.parColB[i].letter})</strong> ${this._esc(pool.parColB[i].def)}</td>
                                         </tr>`).join('')}
                                 </tbody>
                             </table>
                         `);
                         claveLines.push(`${rNum}. Pareo [Enciclopédica / Léxica]: ${pool.parClave.join(' · ')}`);
-                        partsTxt.push(`${rNum}. PAREO\n` + pool.parColA.map((a, i) => `${a.num}. ${a.term} ( )   |   ${pool.parColB[i].letter}) ${pool.parColB[i].def}`).join('\n'));
+                        partsTxt.push(`${rNum}. PAREO\n` + pool.parColA.map((a, i) => `${a.num}. (  ) ${a.term}   |   ${pool.parColB[i].letter}) ${pool.parColB[i].def}`).join('\n'));
                     } else if (bType === 'Tabla') {
                         const rowsTbl = (pool.conceptos.length ? pool.conceptos : [temaLimpio, 'Característica principal', 'Ejemplo práctico']).slice(0, 4);
                         partsHtml.push(`
@@ -6059,7 +6059,7 @@
                         <tbody>
                             ${pool.parColA.map((a, i) => `
                                 <tr>
-                                    <td style="${tdS}"><strong>${a.num}.</strong> ${this._esc(a.term)} &nbsp; ( &nbsp;&nbsp; )</td>
+                                    <td style="${tdS}"><strong>${a.num}.</strong> ( &nbsp;&nbsp; ) ${this._esc(a.term)}</td>
                                     <td style="${tdS}"><strong>${pool.parColB[i].letter})</strong> ${this._esc(pool.parColB[i].def)}</td>
                                 </tr>`).join('')}
                         </tbody>
@@ -6070,7 +6070,7 @@
                     inline: pool.parClave.map(x => this._esc(x)).join(' &nbsp;·&nbsp; '),
                     txt: 'V. Términos Pareados: ' + pool.parClave.join(' · ')
                 });
-                txtBlocks.push(`V. TÉRMINOS PAREADOS (${secPts[4]}%)\n` + pool.parColA.map((a, i) => `${a.num}. ${a.term} ( )   |   ${pool.parColB[i].letter}) ${pool.parColB[i].def}`).join('\n'));
+                txtBlocks.push(`V. TÉRMINOS PAREADOS (${secPts[4]}%)\n` + pool.parColA.map((a, i) => `${a.num}. (  ) ${a.term}   |   ${pool.parColB[i].letter}) ${pool.parColB[i].def}`).join('\n'));
 
                 if (hasAp) {
                     blocks.push(`<div style="font-weight:800;color:#0b4fa3;margin:8px 0 4px;">VI. TIPO APLICACIÓN PRÁCTICA (Valor: ${secPts[5]}%) — Resuelva aplicando lo aprendido en clase.</div>` +
