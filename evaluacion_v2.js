@@ -1554,10 +1554,15 @@ ${!esPFAcumulativo ? `
                 ` : ''}
                 ${act.customFollowups.map((f, i) => {
                     const isActivo = f.activo !== false;
+                    const subjKeyHdr = Views.Evaluacion._canonicalSubjKey((course && course.asignatura) || (f.tareaResumen && f.tareaResumen.asignatura) || '');
+                    const rawHdr = (f.tareaResumen && f.tareaResumen.tituloCompleto) || f.nombre || `Seg. ${i + 1}`;
+                    const pedHdr = (!esPFAcumulativo && typeof Views.Evaluacion.formatPedagogicalTaskName === 'function')
+                        ? Views.Evaluacion.formatPedagogicalTaskName(rawHdr, { ...(f.tareaResumen || {}), leccionNum: (f.tareaResumen && f.tareaResumen.leccionNum) || (i + 1) }, subjKeyHdr, i)
+                        : rawHdr;
                     const shortName = (!esPFAcumulativo && typeof Views.Evaluacion.buildShortTaskLabel === 'function')
-                        ? Views.Evaluacion.buildShortTaskLabel(f.nombre, f.tareaResumen && f.tareaResumen.leccionNum, i)
+                        ? Views.Evaluacion.buildShortTaskLabel(pedHdr, f.tareaResumen && f.tareaResumen.leccionNum, i)
                         : (f.nombre || `Seg. ${i + 1}`);
-                    const fullTip = (f.tareaResumen && f.tareaResumen.tituloCompleto) || f.criterio || f.nombre || '';
+                    const fullTip = pedHdr || f.criterio || f.nombre || '';
                     return `
                 <th data-seg-col="${i}" style="padding: 8px 4px; font-weight:800; color:#475569; text-align:center; border-bottom:2px solid #e2e8f0; min-width:${esPFAcumulativo ? '70px' : '116px'}; max-width:${esPFAcumulativo ? '75px' : '148px'}; ${!isActivo ? 'opacity: 0.5; background: #f8fafc;' : ''}" title="${String(fullTip).replace(/"/g, '&quot;')}">
                     <div style="font-size:11px; color:#0f172a; font-weight:900; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
@@ -1718,21 +1723,101 @@ ${!esPFAcumulativo ? `
         }
     };
 
+    Views.Evaluacion.formatPedagogicalTaskName = function(rawTitle, meta, subjKey, idx) {
+        let raw = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+        const m = meta || {};
+        const cleanTopic = (str) => String(str || '')
+            .replace(/^(lecci[oó]n|chapter|unidad|tema|bloque)\s*\d*\s*[:.\-–·]\s*/i, '')
+            .replace(/\s*\/\s*lectura\s*:.*$/i, '')
+            .replace(/\b(actividad(?:es)?\s+(?:de\s+cierre|sumativa|del\s+libro|de\s+aula|pr[aá]ctica)|evaluaci[oó]n\s+sumativa|y\s+evaluaci[oó]n|evaluaci[oó]n\s+de\s+cierre)\b/gi, '')
+            .replace(/^\s*[:.\-–·]+\s*|\s*[:.\-–·]+\s*$/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        const hasConcreteProduct = /^(mapa\s+(mental|conceptual)|ensayo|exposici[oó]n|resoluci[oó]n\s+de|prototipo|cuadro\s+(comparativo|sin[oó]ptico)|l[ií]nea\s+de\s+tiempo|infograf[ií]a|di[aá]logo|gu[ií]a\s+de|ficha\s+(de|pr[aá]ctica)|taller\s+pr[aá]ctico|cuestionario|redacci[oó]n|elaboraci[oó]n|lectura\s+comprensiva|dramatizaci[oó]n|debate|resumen|glosario|portafolio|maqueta|experimento|informe|carta|cuento|poema|afiche|tr[ií]ptico|historieta|presentaci[oó]n\s+oral|pr[aá]ctica\s+de|ejercicios\s+de|role[\s-]?play|dialogue|oral\s+presentation|reading\s+comprehension|paragraph|poster|worksheet|vocabulary\s+chart|grammar\s+practice)/i;
+
+        if (raw && hasConcreteProduct.test(raw) && !/^(actividad\s+sumativa|tarea\s*\d+|seguimiento\s*\d+)/i.test(raw)) {
+            return raw.charAt(0).toUpperCase() + raw.slice(1);
+        }
+
+        const isAbstract = !raw
+            || /^(actividad\s+sumativa|tarea\s*\d+|seguimiento\s*\d+|cierre\s+de\s+lecci[oó]n|integraci[oó]n\s+comunicativa|evaluaci[oó]n|repaso|unidad\s*\d+|chapter\s*\d+\s*·\s*practice)/i.test(raw)
+            || /\by\s+evaluaci[oó]n\b/i.test(raw);
+
+        const temaBase = cleanTopic(isAbstract ? (m.leccionTitulo || m.contenido || raw) : raw)
+            || cleanTopic(m.leccionTitulo)
+            || cleanTopic(m.contenido)
+            || cleanTopic(raw);
+
+        const probe = `${raw} ${m.leccionTitulo || ''} ${m.estrategia || ''}`.toLowerCase();
+        const sk = String(subjKey || '').toLowerCase();
+        let producto = '';
+
+        if (/comunicativ|oral|di[aá]logo|conversaci|speaking|entrevista|debate/.test(probe)) {
+            producto = 'Diálogo oral';
+        } else if (/lectura|comprensi[oó]n|reading|cuento|f[aá]bula|texto\s+narrativo/.test(probe)) {
+            producto = 'Guía de lectura';
+        } else if (/ensayo|argumentativ|opini[oó]n/.test(probe)) {
+            producto = 'Ensayo breve';
+        } else if (/redacci[oó]n|escritura|writing|p[aá]rrafo|carta|noticia/.test(probe)) {
+            producto = 'Redacción guiada';
+        } else if (/gram[aá]tica|ortograf[ií]a|grammar|vocabulario|vocabulary/.test(probe)) {
+            producto = 'Ficha práctica';
+        } else if (/ecuaci[oó]n|problema|operaci[oó]n|c[aá]lculo|geometr|fracci|matem/.test(probe) || sk === 'matematicas') {
+            producto = 'Resolución de problemas';
+        } else if (/mapa|geograf|historia|civilizaci|independencia|social/.test(probe) || sk === 'sociales') {
+            const socialPool = ['Cuadro comparativo', 'Línea de tiempo', 'Mapa conceptual', 'Ficha de análisis'];
+            producto = socialPool[(idx || 0) % socialPool.length];
+        } else if (/experimento|ecosistema|c[eé]lula|energ[ií]a|agua|natural|biolog|f[ií]sic|qu[ií]mic/.test(probe) || sk === 'naturales') {
+            const natPool = ['Mapa mental', 'Informe práctico', 'Cuadro comparativo', 'Exposición oral'];
+            producto = natPool[(idx || 0) % natPool.length];
+        } else if (sk === 'ingles') {
+            const ingPool = ['Diálogo oral', 'Ficha práctica', 'Guía de lectura', 'Redacción de párrafo'];
+            producto = ingPool[(idx || 0) % ingPool.length];
+        } else {
+            const espPool = ['Mapa mental', 'Guía de lectura', 'Cuadro comparativo', 'Redacción guiada', 'Exposición oral', 'Taller práctico'];
+            producto = espPool[(idx || 0) % espPool.length];
+        }
+
+        if (!temaBase) return `${producto} · Lección ${(m.leccionNum || (idx || 0) + 1)}`;
+        const temaCap = temaBase.charAt(0).toUpperCase() + temaBase.slice(1);
+        const temaShort = temaCap.length > 56 ? temaCap.slice(0, 54).replace(/\s+\S*$/, '') + '…' : temaCap;
+        return `${producto}: ${temaShort}`;
+    };
+
+    Views.Evaluacion._formatShortHumanDate = function(isoOrStr) {
+        const s = String(isoOrStr || '').trim();
+        if (!s) return '';
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return s;
+        const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+        const d = parseInt(m[3], 10);
+        const mo = meses[parseInt(m[2], 10) - 1] || m[2];
+        return `${d} de ${mo}`;
+    };
+
+    Views.Evaluacion._getPerformanceLevel = function(pct) {
+        if (pct >= 91) return { label: 'Avanzado', color: '#047857', bg: '#ecfdf5', border: '#a7f3d0' };
+        if (pct >= 80) return { label: 'Satisfactorio', color: '#0b4fa3', bg: '#eff6ff', border: '#bfdbfe' };
+        if (pct >= 70) return { label: 'Debe Mejorar', color: '#b45309', bg: '#fffbeb', border: '#fde68a' };
+        return { label: 'Insatisfactorio', color: '#b91c1c', bg: '#fef2f2', border: '#fecaca' };
+    };
+
     Views.Evaluacion.buildShortTaskLabel = function(rawTitle, leccionNum, idx) {
         let s = String(rawTitle || '').replace(/\s+/g, ' ').trim();
         if (!s) return `Seg. ${(idx || 0) + 1}`;
-        // Si ya tiene formato corto tipo "L1 · ..." o <= 22 caracteres, conservar limpio
-        if (/^L\d+\s*[·\-:]/.test(s) && s.length <= 24) return s;
+        // Si ya tiene formato corto tipo "L1 · ..." o <= 24 caracteres, conservar limpio
+        if (/^L\d+\s*[·\-:]/.test(s) && s.length <= 26) return s;
         // Quitar prefijos genéricos largos para dejar el nombre técnico comprensible
         s = s
             .replace(/^(lecci[oó]n\s*\d+\s*[:.\-–·]\s*)/i, '')
             .replace(/^(actividad(?:es)?\s+(?:de\s+cierre|sumativa|del\s+libro|de\s+aula|pr[aá]ctica)\s*[:.\-–]?\s*)/i, '')
-            .replace(/^(desarrollo\s+de\s+(?:la\s+|el\s+|las\s+|los\s+)?|elaboraci[oó]n\s+de\s+(?:un\s+|una\s+)?|realizaci[oó]n\s+de\s+(?:un\s+|una\s+)?|resoluci[oó]n\s+de\s+(?:la\s+|el\s+)?|trabajo\s+en\s+clase\s*[:.\-–]?\s*|tarea\s*[:.\-–]?\s*)/i, '')
+            .replace(/^(desarrollo\s+de\s+(?:la\s+|el\s+|las\s+|los\s+)?|elaboraci[oó]n\s+de\s+(?:un\s+|una\s+)?|realizaci[oó]n\s+de\s+(?:un\s+|una\s+)?|trabajo\s+en\s+clase\s*[:.\-–]?\s*|tarea\s*[:.\-–]?\s*)/i, '')
             .trim();
         if (!s) s = String(rawTitle || '').trim();
         s = s.charAt(0).toUpperCase() + s.slice(1);
         const prefix = (leccionNum && Number(leccionNum) > 0) ? `L${Number(leccionNum)} · ` : '';
-        const maxCore = prefix ? 18 : 22;
+        const maxCore = prefix ? 20 : 24;
         if (s.length > maxCore) {
             const cut = s.slice(0, maxCore);
             const lastSp = cut.lastIndexOf(' ');
@@ -1893,16 +1978,23 @@ ${!esPFAcumulativo ? `
 
         const sourceRows = (Array.isArray(jorn.cotejo) && jorn.cotejo.length) ? jorn.cotejo : weeksFallbackRows;
         if (!sourceRows.length) return [];
+        const subjKey = Views.Evaluacion._canonicalSubjKey(jorn.asignatura || '');
 
         return sourceRows.map((row, idx) => {
             const lNum = Number(row.leccionNum || row.chapterNum || (idx + 1));
             const meta = lessonMeta[lNum] || {};
-            const tituloCompleto = String(row.actividad || `Tarea Lección ${lNum}`).trim();
+            const rawAct = String(row.actividad || `Tarea Lección ${lNum}`).trim();
+            const tituloCompleto = Views.Evaluacion.formatPedagogicalTaskName(rawAct, { ...meta, leccionNum: lNum }, subjKey, idx);
             const criteriosActivos = CRITERIOS.filter((_, ci) => Array.isArray(row.criterios) ? Boolean(row.criterios[ci]) : true);
+            const criterioPrincipal = criteriosActivos.length
+                ? criteriosActivos.slice(0, 3).join(', ')
+                : 'Comprensión del contenido, coherencia y presentación';
             return {
                 leccionNum: lNum,
                 nombreCorto: Views.Evaluacion.buildShortTaskLabel(tituloCompleto, lNum, idx),
                 tituloCompleto,
+                tituloOriginal: rawAct,
+                criterioPrincipal,
                 porcentaje: Number(row.porcentaje) || 1,
                 semana: meta.semana || '',
                 fecha: meta.fecha || '',
@@ -1937,7 +2029,8 @@ ${!esPFAcumulativo ? `
                 nombre: t.nombreCorto,
                 puntaje: pts > 0 ? pts : Math.round((maxPts / tasks.length) * 10) / 10,
                 fecha: t.fecha || (oldF && oldF.fecha) || '',
-                criterio: t.tituloCompleto,
+                criterio: t.criterioPrincipal || t.tituloCompleto,
+                observacion: (oldF && oldF.observacion) || '',
                 activo: oldF ? (oldF.activo !== false) : true,
                 tareaResumen: t
             };
@@ -2057,6 +2150,125 @@ ${!esPFAcumulativo ? `
         Views.Evaluacion.selectFollowupCol(actId, idxStr);
     };
 
+    Views.Evaluacion._computeFollowupStats = function(act, f) {
+        const allStudents = (Store.get('estudiantes') || []).filter(s => s && String(s.cursoId) === String(act.cursoId) && (!s.estado || s.estado === 'ACTIVO'));
+        allStudents.sort((a, b) => String(a.nombreCompleto || '').localeCompare(String(b.nombreCompleto || ''), 'es'));
+        const califs = (Store.get('calificaciones') || []).filter(c => c && c.actividadId === act.id);
+        const califByStu = {};
+        califs.forEach(c => { califByStu[String(c.estudianteId)] = c; });
+        const maxF = parseFloat(f.puntaje) || 1;
+        let gradedCount = 0;
+        let sumNota = 0;
+        const perStudent = allStudents.map(s => {
+            const c = califByStu[String(s.id)];
+            const fg = c && c.followups && c.followups[f.id];
+            const rawN = fg && fg.nota !== undefined && fg.nota !== '' && fg.nota !== null ? parseFloat(fg.nota) : null;
+            const hasGrade = rawN !== null && !isNaN(rawN);
+            if (hasGrade) { gradedCount++; sumNota += rawN; }
+            const pct = hasGrade ? Math.round((rawN / maxF) * 100) : null;
+            return {
+                id: s.id,
+                nombre: s.nombreCompleto || 'Estudiante',
+                nota: hasGrade ? rawN : null,
+                pct,
+                nivel: hasGrade ? Views.Evaluacion._getPerformanceLevel(pct) : null,
+                observacion: (fg && fg.observacion) || ''
+            };
+        });
+        const total = allStudents.length;
+        const avgNota = gradedCount > 0 ? Math.round((sumNota / gradedCount) * 10) / 10 : null;
+        const avgPct = gradedCount > 0 ? Math.round((avgNota / maxF) * 100) : null;
+        const avgNivel = avgPct !== null ? Views.Evaluacion._getPerformanceLevel(avgPct) : null;
+        let estado = { label: 'Pendiente de evaluar', color: '#64748b', bg: '#f1f5f9', border: '#cbd5e1' };
+        if (total > 0 && gradedCount >= total) {
+            estado = { label: `Evaluado (${gradedCount}/${total})`, color: '#047857', bg: '#ecfdf5', border: '#a7f3d0' };
+        } else if (gradedCount > 0) {
+            estado = { label: `En progreso (${gradedCount}/${total})`, color: '#b45309', bg: '#fffbeb', border: '#fde68a' };
+        }
+        return { total, gradedCount, maxF, avgNota, avgPct, avgNivel, estado, perStudent };
+    };
+
+    Views.Evaluacion.onFollowupModalStudentChange = function(actId, followupIdx) {
+        const act = (Store.get('actividades') || []).find(a => a.id === actId);
+        if (!act || !Array.isArray(act.customFollowups)) return;
+        const f = act.customFollowups[followupIdx];
+        if (!f) return;
+        const sel = document.getElementById('evf-task-student-sel');
+        const obsEl = document.getElementById('evf-task-obs');
+        const obsLbl = document.getElementById('evf-task-obs-lbl');
+        const nivelBox = document.getElementById('evf-task-nivel-box');
+        if (!sel || !obsEl) return;
+        const val = sel.value;
+        const stats = Views.Evaluacion._computeFollowupStats(act, f);
+        if (val === '__general__') {
+            obsEl.value = f.observacion || '';
+            if (obsLbl) obsLbl.textContent = 'Observaciones (general de la tarea)';
+            if (nivelBox) {
+                nivelBox.innerHTML = stats.avgNivel
+                    ? `<span style="font-weight:800; color:#0f172a;">Promedio: ${stats.avgNota} / ${stats.maxF} pts (${stats.avgPct}%)</span> <span style="font-size:11px; font-weight:800; color:${stats.avgNivel.color}; background:${stats.avgNivel.bg}; border:1px solid ${stats.avgNivel.border}; padding:2px 8px; border-radius:999px;">${stats.avgNivel.label}</span>`
+                    : `<span style="color:#64748b;">Sin calificaciones registradas aún</span>`;
+            }
+        } else {
+            const stu = stats.perStudent.find(x => String(x.id) === String(val));
+            obsEl.value = (stu && stu.observacion) || '';
+            if (obsLbl) obsLbl.textContent = `Observaciones para ${stu ? stu.nombre : 'estudiante'}`;
+            if (nivelBox && stu) {
+                nivelBox.innerHTML = stu.nivel
+                    ? `<span style="font-weight:800; color:#0f172a;">${stu.nota} / ${stats.maxF} pts (${stu.pct}%)</span> <span style="font-size:11px; font-weight:800; color:${stu.nivel.color}; background:${stu.nivel.bg}; border:1px solid ${stu.nivel.border}; padding:2px 8px; border-radius:999px;">${stu.nivel.label}</span>`
+                    : `<span style="color:#64748b;">Pendiente de calificar</span>`;
+            }
+        }
+    };
+
+    Views.Evaluacion.saveFollowupTaskDetails = function(actId, followupIdx) {
+        const act = (Store.get('actividades') || []).find(a => a.id === actId);
+        if (!act || !Array.isArray(act.customFollowups)) return;
+        const idx = Math.max(0, Math.min(act.customFollowups.length - 1, Number(followupIdx) || 0));
+        const f = act.customFollowups[idx];
+        if (!f) return;
+
+        const titleEl = document.getElementById('evf-task-title');
+        const critEl = document.getElementById('evf-task-criterio');
+        const fechaEl = document.getElementById('evf-task-fecha');
+        const obsEl = document.getElementById('evf-task-obs');
+        const selEl = document.getElementById('evf-task-student-sel');
+
+        const newTitle = titleEl ? titleEl.value.trim() : '';
+        const newCrit = critEl ? critEl.value.trim() : '';
+        const newFecha = fechaEl ? fechaEl.value.trim() : '';
+        const newObs = obsEl ? obsEl.value.trim() : '';
+        const stuVal = selEl ? selEl.value : '__general__';
+
+        if (!f.tareaResumen || typeof f.tareaResumen !== 'object') f.tareaResumen = {};
+        if (newTitle) {
+            f.tareaResumen.tituloCompleto = newTitle;
+            f.nombre = Views.Evaluacion.buildShortTaskLabel(newTitle, f.tareaResumen.leccionNum, idx);
+        }
+        f.criterio = newCrit;
+        f.tareaResumen.criterioPrincipal = newCrit;
+        f.fecha = newFecha;
+        f.tareaResumen.fecha = newFecha;
+
+        if (stuVal === '__general__') {
+            f.observacion = newObs;
+        } else {
+            if (!Array.isArray(Store.data.calificaciones)) Store.data.calificaciones = [];
+            let calif = Store.data.calificaciones.find(c => c.actividadId === actId && String(c.estudianteId) === String(stuVal));
+            if (!calif) {
+                calif = { id: 'cal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), actividadId: actId, estudianteId: stuVal, nota: 0, puntajeObtenido: 0, followups: {} };
+                Store.data.calificaciones.push(calif);
+            }
+            if (!calif.followups || typeof calif.followups !== 'object') calif.followups = {};
+            if (!calif.followups[f.id]) calif.followups[f.id] = {};
+            calif.followups[f.id].observacion = newObs;
+        }
+
+        Store.save();
+        UI.closeModal();
+        if (window.UI && UI.toast) UI.toast('✅ Ficha de tarea guardada.', 'success');
+        Views.Evaluacion.gradeFollowupActivity(actId, false);
+    };
+
     Views.Evaluacion.openFollowupTaskModal = function(actId, followupIdx) {
         const act = (Store.get('actividades') || []).find(a => a.id === actId);
         if (!act || !Array.isArray(act.customFollowups)) return;
@@ -2069,83 +2281,127 @@ ${!esPFAcumulativo ? `
         const dimObj = dims.find(d => d.key === act.dimensionKey) || { nombre: 'Actividades de Aula' };
         const t = f.tareaResumen || {};
         const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const subjKey = Views.Evaluacion._canonicalSubjKey(course.asignatura || t.asignatura || '');
 
-        const titulo = t.tituloCompleto || f.criterio || f.nombre || `Seguimiento ${idx + 1}`;
+        const rawTitulo = t.tituloCompleto || f.nombre || `Seguimiento ${idx + 1}`;
+        const titulo = Views.Evaluacion.formatPedagogicalTaskName(rawTitulo, { ...t, leccionNum: t.leccionNum || (idx + 1) }, subjKey, idx);
         const criterios = Array.isArray(t.criteriosCotejo) && t.criteriosCotejo.length
             ? t.criteriosCotejo
-            : ['Completa la actividad', 'Comprende el contenido', 'Sigue instrucciones'];
+            : ['Comprensión del tema', 'Claridad y orden', 'Ortografía y presentación', 'Sigue instrucciones'];
+        const criterioPrincipal = t.criterioPrincipal
+            || (f.criterio && f.criterio !== rawTitulo ? f.criterio : '')
+            || criterios.slice(0, 3).join(', ');
+        const fechaRaw = f.fecha || t.fecha || '';
+        const fechaIso = /^\d{4}-\d{2}-\d{2}/.test(fechaRaw) ? fechaRaw.slice(0, 10) : '';
+        const fechaHumana = fechaRaw ? Views.Evaluacion._formatShortHumanDate(fechaRaw) : 'Sin definir';
+        const actMax = parseFloat(act.puntajeMax) || 10;
+        const pctPeso = Math.round(((parseFloat(f.puntaje) || 0) / actMax) * 100);
+        const stats = Views.Evaluacion._computeFollowupStats(act, f);
 
         const waMsg = [
             `📘 *TAREA · ${course.asignatura || t.asignatura || ''}* (${course.grado || t.grado || ''}${course.seccion ? ' Sec. ' + course.seccion : ''})`,
-            `*Actividad:* ${act.nombre || 'Actividades del Libro'} — Seguimiento ${idx + 1}`,
-            `*Tarea:* ${titulo}`,
-            t.leccionNum ? `*Lección:* ${t.leccionNum}${t.leccionTitulo ? ' · ' + t.leccionTitulo : ''}` : '',
-            (t.fecha || f.fecha) ? `*Fecha:* ${t.fecha || f.fecha}` : '',
-            t.paginas ? `*Páginas del libro:* ${t.paginas}` : '',
+            `*Tarea / Evidencia:* ${titulo}`,
+            `*Criterio principal:* ${criterioPrincipal}`,
+            fechaRaw ? `*Fecha de entrega:* ${fechaHumana}` : '',
             `*Valor:* ${f.puntaje} pts (${dimObj.nombre})`,
-            t.estrategia ? `\n*Instrucciones / Desarrollo:*\n${t.estrategia}` : '',
+            t.paginas ? `*Páginas del libro:* ${t.paginas}` : '',
+            t.estrategia ? `\n*Instrucciones:*\n${t.estrategia}` : '',
             `\n*Criterios a evaluar:*\n${criterios.map(c => `• ${c}`).join('\n')}`
         ].filter(Boolean).join('\n');
 
         const html = `
-            <div style="display:flex; flex-direction:column; gap:14px; font-family:inherit;">
-                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
-                    <div style="min-width:0; flex:1;">
-                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
-                            <span style="font-size:11px; font-weight:800; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px;">Seguimiento ${idx + 1}</span>
-                            ${t.leccionNum ? `<span style="font-size:11px; font-weight:700; color:#047857; background:#ecfdf5; padding:3px 9px; border-radius:999px;">Lección ${esc(t.leccionNum)}</span>` : ''}
-                            ${t.semana ? `<span style="font-size:11px; font-weight:700; color:#475569; background:#f1f5f9; padding:3px 9px; border-radius:999px;">Semana ${esc(t.semana)}</span>` : ''}
-                            <span style="font-size:11px; font-weight:800; color:#7c3aed; background:#f5f3ff; padding:3px 9px; border-radius:999px;">${esc(f.puntaje)} pts</span>
-                        </div>
-                        <div style="font-size:15.5px; font-weight:800; color:#0f172a; line-height:1.35;">${esc(titulo)}</div>
-                        <div style="font-size:12px; color:#64748b; margin-top:4px;">
-                            ${esc(course.asignatura || t.asignatura || '')} · ${esc(dimObj.nombre)}${(t.fecha || f.fecha) ? ` · 📅 ${esc(t.fecha || f.fecha)}` : ''}${t.paginas ? ` · 📖 Pág. ${esc(t.paginas)}` : ''}
-                        </div>
+            <div style="display:flex; flex-direction:column; gap:12px; font-family:inherit;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; border-bottom:1px solid #f1f5f9; padding-bottom:10px;">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span style="font-size:11px; font-weight:800; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px;">Seguimiento ${idx + 1}</span>
+                        ${t.leccionNum ? `<span style="font-size:11px; font-weight:700; color:#047857; background:#ecfdf5; padding:3px 9px; border-radius:999px;">Lección ${esc(t.leccionNum)}</span>` : ''}
+                        <span style="font-size:11px; font-weight:800; color:#7c3aed; background:#f5f3ff; padding:3px 9px; border-radius:999px;">${esc(f.puntaje)} pts (${pctPeso}%)</span>
                     </div>
+                    <span style="font-size:11px; font-weight:800; color:${stats.estado.color}; background:${stats.estado.bg}; border:1px solid ${stats.estado.border}; padding:3px 10px; border-radius:999px;">${esc(stats.estado.label)}</span>
                 </div>
-
-                ${(t.bloque || t.estandar || t.expectativa) ? `
-                <div style="display:flex; flex-direction:column; gap:8px; border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
-                    <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em;">Alineación Curricular (Jornalización / CNB)</div>
-                    ${t.bloque ? `<div style="font-size:12.5px; color:#334155; line-height:1.45;"><strong style="color:#0f172a;">Bloque / Tema:</strong> ${esc(t.bloque)}${t.leccionTitulo ? ' — ' + esc(t.leccionTitulo) : ''}</div>` : ''}
-                    ${t.estandar ? `<div style="font-size:12.5px; color:#334155; line-height:1.45;"><strong style="color:#0f172a;">Estándar:</strong> ${esc(t.estandar)}</div>` : ''}
-                    ${t.expectativa ? `<div style="font-size:12.5px; color:#334155; line-height:1.45;"><strong style="color:#0f172a;">Expectativa de logro:</strong> ${esc(t.expectativa)}</div>` : ''}
-                </div>` : ''}
-
-                ${(t.contenido || t.estrategia) ? `
-                <div style="display:flex; flex-direction:column; gap:6px; border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
-                    <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em;">Consigna y Desarrollo Didáctico</div>
-                    ${t.contenido ? `<div style="font-size:12.5px; color:#334155; line-height:1.45;"><strong style="color:#0f172a;">Contenido:</strong> ${esc(t.contenido)}</div>` : ''}
-                    ${t.estrategia ? `<div style="font-size:12.5px; color:#334155; line-height:1.5; white-space:pre-line;">${esc(t.estrategia)}</div>` : ''}
-                </div>` : ''}
 
                 <div>
-                    <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px;">Criterios de Evaluación (Lista de Cotejo)</div>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                        ${criterios.map(c => `<span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:#1e293b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:999px; padding:4px 10px;"><span style="color:#10b981; font-weight:900;">✓</span>${esc(c)}</span>`).join('')}
+                    <label for="evf-task-title" style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Tarea / Evidencia</label>
+                    <input type="text" id="evf-task-title" value="${esc(titulo)}" placeholder="Ej. Mapa mental: Causas de la contaminación" style="width:100%; box-sizing:border-box; height:40px; padding:0 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13.5px; font-weight:700; color:#0f172a; font-family:inherit; outline:none;" onfocus="this.style.borderColor='#0b4fa3'" onblur="this.style.borderColor='#cbd5e1'">
+                </div>
+
+                <div>
+                    <label for="evf-task-criterio" style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Criterio principal / Indicador de logro</label>
+                    <input type="text" id="evf-task-criterio" value="${esc(criterioPrincipal)}" placeholder="Ej. Jerarquía de ideas, ortografía y claridad visual" style="width:100%; box-sizing:border-box; height:38px; padding:0 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:12.5px; font-weight:600; color:#1e293b; font-family:inherit; outline:none;" onfocus="this.style.borderColor='#0b4fa3'" onblur="this.style.borderColor='#cbd5e1'">
+                    <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
+                        ${criterios.map(c => `<span style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:#334155; background:#f8fafc; border:1px solid #e2e8f0; border-radius:999px; padding:2px 8px;"><span style="color:#10b981; font-weight:900;">✓</span>${esc(c)}</span>`).join('')}
                     </div>
                 </div>
 
-                ${!t.tituloCompleto ? `
-                <div style="font-size:12px; color:#64748b; background:#f8fafc; border-radius:10px; padding:10px 12px; line-height:1.45;">
-                    Este seguimiento aún no está vinculado a una Jornalización. Toca <strong>Sincronizar Jornalización</strong> para traer automáticamente los nombres, estándares y criterios de cada lección.
-                </div>` : ''}
+                <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
+                    <div>
+                        <label for="evf-task-fecha" style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Fecha de entrega</label>
+                        <input type="date" id="evf-task-fecha" value="${esc(fechaIso)}" style="width:100%; box-sizing:border-box; height:38px; padding:0 10px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13px; font-weight:600; color:#0f172a; font-family:inherit; background:#ffffff;">
+                    </div>
+                    <div>
+                        <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Ponderación / Valor</div>
+                        <div style="height:38px; padding:0 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:800; color:#0f172a;">
+                            <span>${esc(f.puntaje)} pts</span>
+                            <span style="font-size:11px; font-weight:700; color:#64748b;">${pctPeso}% de ${esc(actMax)} pts</span>
+                        </div>
+                    </div>
+                </div>
 
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:4px;">
-                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <button type="button" onclick="window.open('https://wa.me/?text=${encodeURIComponent(waMsg)}','_blank')" style="display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 13px; border-radius:10px; border:none; background:#16a34a; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer;">
+                <div style="display:flex; flex-direction:column; gap:8px; border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                        <span style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em;">Nivel / Nota</span>
+                        <div id="evf-task-nivel-box" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12.5px;">
+                            ${stats.avgNivel
+                                ? `<span style="font-weight:800; color:#0f172a;">Promedio: ${stats.avgNota} / ${stats.maxF} pts (${stats.avgPct}%)</span> <span style="font-size:11px; font-weight:800; color:${stats.avgNivel.color}; background:${stats.avgNivel.bg}; border:1px solid ${stats.avgNivel.border}; padding:2px 8px; border-radius:999px;">${stats.avgNivel.label}</span>`
+                                : `<span style="color:#64748b;">Sin calificaciones registradas aún</span>`
+                            }
+                        </div>
+                    </div>
+                    ${stats.perStudent.length > 0 ? `
+                    <div>
+                        <select id="evf-task-student-sel" onchange="Views.Evaluacion.onFollowupModalStudentChange('${actId}', ${idx})" style="width:100%; box-sizing:border-box; height:36px; padding:0 10px; border-radius:10px; border:1.5px solid #e2e8f0; background:#f8fafc; font-size:12.5px; font-weight:700; color:#1e293b; font-family:inherit;">
+                            <option value="__general__">👥 Vista general del grupo (${stats.gradedCount}/${stats.total} evaluados)</option>
+                            ${stats.perStudent.map(st => `<option value="${esc(st.id)}">${esc(st.nombre)} — ${st.nota !== null ? `${st.nota}/${stats.maxF} pts (${st.nivel.label})` : 'Pendiente'}${st.observacion ? ' 📝' : ''}</option>`).join('')}
+                        </select>
+                    </div>` : ''}
+                    <div>
+                        <label id="evf-task-obs-lbl" for="evf-task-obs" style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Observaciones (general de la tarea)</label>
+                        <textarea id="evf-task-obs" rows="2" placeholder="Ej. Muy buena síntesis. Faltó incluir un ejemplo local." style="width:100%; box-sizing:border-box; padding:8px 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:12.5px; color:#0f172a; font-family:inherit; resize:vertical; outline:none;" onfocus="this.style.borderColor='#0b4fa3'" onblur="this.style.borderColor='#cbd5e1'">${esc(f.observacion || '')}</textarea>
+                    </div>
+                </div>
+
+                ${(t.bloque || t.estandar || t.expectativa || t.estrategia || t.paginas) ? `
+                <details style="border-bottom:1px solid #f1f5f9; padding-bottom:10px;">
+                    <summary style="cursor:pointer; font-size:11.5px; font-weight:800; color:#0b4fa3; list-style:none; display:flex; align-items:center; justify-content:space-between;">
+                        <span>📚 Alineación Curricular (CNB / Jornalización)${t.paginas ? ` · Pág. ${esc(t.paginas)}` : ''}</span>
+                        <span style="font-size:11px; color:#64748b;">Ver detalle ▾</span>
+                    </summary>
+                    <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px; font-size:12px; color:#334155; line-height:1.45;">
+                        ${t.bloque ? `<div><strong style="color:#0f172a;">Bloque / Lección:</strong> ${esc(t.bloque)}${t.leccionTitulo ? ' — ' + esc(t.leccionTitulo) : ''}</div>` : ''}
+                        ${t.estandar ? `<div><strong style="color:#0f172a;">Estándar:</strong> ${esc(t.estandar)}</div>` : ''}
+                        ${t.expectativa ? `<div><strong style="color:#0f172a;">Expectativa de logro:</strong> ${esc(t.expectativa)}</div>` : ''}
+                        ${t.estrategia ? `<div style="white-space:pre-line;"><strong style="color:#0f172a;">Consigna:</strong> ${esc(t.estrategia)}</div>` : ''}
+                    </div>
+                </details>` : ''}
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:2px;">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <button type="button" onclick="Views.Evaluacion.saveFollowupTaskDetails('${actId}', ${idx})" style="display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 15px; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">
+                            <i data-lucide="save" style="width:14px; height:14px;"></i> Guardar
+                        </button>
+                        <button type="button" onclick="window.open('https://wa.me/?text=${encodeURIComponent(waMsg)}','_blank')" style="display:inline-flex; align-items:center; gap:5px; height:38px; padding:0 11px; border-radius:10px; border:none; background:#16a34a; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer;">
                             <i data-lucide="share-2" style="width:14px; height:14px;"></i> WhatsApp
                         </button>
-                        <button type="button" onclick="UI.closeModal(); Views.Evaluacion.syncFollowupsFromJornalizacion('${actId}', false);" style="display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 13px; border-radius:10px; border:1px solid #bae6fd; background:#f0f9ff; color:#0b4fa3; font-size:12px; font-weight:700; cursor:pointer;">
+                        <button type="button" onclick="UI.closeModal(); Views.Evaluacion.syncFollowupsFromJornalizacion('${actId}', false);" style="display:inline-flex; align-items:center; gap:5px; height:38px; padding:0 11px; border-radius:10px; border:1px solid #bae6fd; background:#f0f9ff; color:#0b4fa3; font-size:12px; font-weight:700; cursor:pointer;">
                             <i data-lucide="refresh-cw" style="width:14px; height:14px;"></i> Sincronizar
                         </button>
                     </div>
-                    <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 16px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12.5px; font-weight:700; cursor:pointer;">Cerrar</button>
+                    <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 14px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12.5px; font-weight:700; cursor:pointer;">Cerrar</button>
                 </div>
             </div>
         `;
 
-        UI.modal(`Resumen de Tarea · Seguimiento ${idx + 1}`, html, '', { dialog: true, maxWidth: '540px' });
+        UI.modal(`Ficha de Tarea · Seguimiento ${idx + 1}`, html, '', { dialog: true, maxWidth: '540px' });
         if (window.lucide) lucide.createIcons();
     };
 
@@ -2171,8 +2427,12 @@ ${!esPFAcumulativo ? `
             if (f) {
                 const numEl = document.getElementById(`evf-active-task-num-${actId}`);
                 const titleEl = document.getElementById(`evf-active-task-title-${actId}`);
+                const courseObj = (Store.get('cursos') || []).find(c => c.id === act.cursoId) || Store.getActiveCourse() || {};
+                const subjKey = Views.Evaluacion._canonicalSubjKey(courseObj.asignatura || (f.tareaResumen && f.tareaResumen.asignatura) || '');
+                const rawT = (f.tareaResumen && f.tareaResumen.tituloCompleto) || f.nombre || `Seguimiento ${idx + 1}`;
+                const formattedT = Views.Evaluacion.formatPedagogicalTaskName(rawT, { ...(f.tareaResumen || {}), leccionNum: (f.tareaResumen && f.tareaResumen.leccionNum) || (idx + 1) }, subjKey, idx);
                 if (numEl) numEl.textContent = (f.tareaResumen && f.tareaResumen.leccionNum) ? `L${f.tareaResumen.leccionNum}` : `S${idx + 1}`;
-                if (titleEl) titleEl.textContent = (f.tareaResumen && f.tareaResumen.tituloCompleto) || f.nombre || `Seguimiento ${idx + 1}`;
+                if (titleEl) titleEl.textContent = formattedT;
             }
         }
     };
