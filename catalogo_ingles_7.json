@@ -454,7 +454,8 @@
               "criterios_calificacion": [
                 "Completa sin errores los 7 diálogos del ejercicio A del Workbook (0.75%).",
                 "Formula y responde las 4 preguntas de información personal con claridad (0.50%)."
-              ]
+              ],
+              "modalidad": "Parejas"
             },
             {
               "id": "C1-S1-EXTRA",
@@ -473,7 +474,8 @@
               "criterios_calificacion": [
                 "Transcribe y define correctamente los términos de Vocabulary Preview en su cuaderno (0.60%).",
                 "Completa con precisión todos los datos de su Student Identification Card en inglés (0.65%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Solicitar y brindar información personal básica en inglés mediante la práctica en parejas de 'What's Your Name?' y el ejercicio A del Workbook, empleando correctamente las contracciones 'What's' e 'I'm' con claridad.",
@@ -614,7 +616,8 @@
               "criterios_calificacion": [
                 "Escribe correctamente los números del 0 al 10 en cifras y en palabras en el ejercicio D (0.60%).",
                 "Identifica y registra los números dictados en los ejercicios C y E (0.65%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Dramatizar saludos y entrevistas de información personal y escribir los números del 0 al 10 mediante el 'Role Play' de la página 3 y los ejercicios C, D y E del Workbook, demostrando cortesía y precisión ortográfica.",
@@ -734,7 +737,8 @@
               "criterios_calificacion": [
                 "Empareja sin error los 6 datos de Reading Check-Up y acierta los 6 ítems de Listening (0.65%).",
                 "Completa el deletreo de apellidos y los diálogos de saludo en WB p. 5 (0.60%)."
-              ]
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C1-S3-ACT",
@@ -872,7 +876,8 @@
               "criterios_calificacion": [
                 "Incluye saludo, nombre completo, dirección, teléfono y procedencia usando correctamente 'am/is' y contracciones (1.50%).",
                 "Aplica uso correcto de mayúsculas en nombres propios y lugares y puntuación final (1.00%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Redactar un párrafo de presentación personal y pronunciar enlaces consonante-vocal mediante los ejercicios de 'Linked Sounds' y 'Side by Side Journal' de la página 6, aplicando correctamente el verbo 'to be' y las mayúsculas.",
@@ -982,7 +987,8 @@
               "criterios_calificacion": [
                 "Escribe sin errores ortográficos las palabras dictadas del Key Vocabulary (0.60%).",
                 "Ordena correctamente la estructura interrogativa y afirmativa con To Be (0.65%)."
-              ]
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C1-S5-EXTRA",
@@ -999,8 +1005,11 @@
               "producto_evidencia": "Glosario bilingüe y oraciones de ejemplo en el cuaderno de práctica.",
               "instrumento": "Rúbrica de cuaderno de práctica / Practice Notebook Rubric.",
               "criterios_calificacion": [
-                "Incluye los 15 términos y expresiones del Key Vocabulary de la página 6 con significado exacto y oración contextualizada (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Sistematizar las formas del verbo 'To Be' y el vocabulario clave del Capítulo 1 mediante el 'Chapter Summary' de la página 6 y el dictado léxico, verificando la ortografía y el orden oracional en su cuaderno de práctica.",
@@ -1284,7 +1293,8 @@
               "criterios_calificacion": [
                 "Resuelve correctamente el crucigrama A y los 6 ítems auditivos B del Workbook (0.60%).",
                 "Redacta y presenta en parejas una lista completa de los objetos del aula (0.40%)."
-              ]
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C2-S1-EXTRA",
@@ -1301,8 +1311,11 @@
               "producto_evidencia": "Vocabulario ilustrado y 5 oraciones en el cuaderno de práctica.",
               "instrumento": "Lista de cotejo de cuaderno de práctica / Practice Notebook Checklist.",
               "criterios_calificacion": [
-                "Copia sin faltas ortográficas todo el vocabulario de las páginas 7 y 8 y redacta 5 oraciones correctas (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Identificar y ubicar objetos del aula en inglés mediante el diálogo modelo 'Where Is It?', 'Make a List!' y los ejercicios A y B del Workbook (pág. 6), empleando correctamente 'Where's' e 'It's on the...' con precisión.",
@@ -1417,8 +1430,11 @@
               "producto_evidencia": "Ejercicio C del Workbook resuelto (items 1-8) y práctica oral en parejas.",
               "instrumento": "Clave de corrección del Workbook / Workbook Answer Key (TG p. 38).",
               "criterios_calificacion": [
-                "Completa sin errores los 8 diálogos del ejercicio C del Workbook usando 'I'm, We're, They're' y las habitaciones correctas (0.75%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "objetivo_operativo_clase": "Ubicar personas en las habitaciones del hogar en inglés mediante los diálogos de 'Where Are You?' (SB p. 11) y el ejercicio C del Workbook (pág. 7), utilizando adecuadamente las contracciones 'I'm, We're, They're' y la preposición 'in'.",
@@ -1534,7 +1550,8 @@
               "criterios_calificacion": [
                 "Sustituye correctamente los sujetos por 'he, she, it, we, they' y sus contracciones en WB p. 8 (0.40%).",
                 "Completa sin errores el texto y preguntas de 'The Baker Family' en WB p. 9 (0.35%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Emplear los pronombres 'he, she, it' y sus contracciones con el verbo 'to be' mediante la práctica de 'Where's Bob?' (SB p. 12) y los ejercicios D a H del Workbook (págs. 8-9), discriminando género y número con exactitud.",
@@ -1653,8 +1670,11 @@
               "producto_evidencia": "Respuestas de True/False y pareo L resueltos.",
               "instrumento": "Clave de corrección / Answer Key (TG pp. 29, 39).",
               "criterios_calificacion": [
-                "Responde correctamente los 6 ítems de True/False y los 7 pares de nacionalidad-ciudad (0.75%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C2-S4-ACT",
@@ -1781,7 +1801,8 @@
               "criterios_calificacion": [
                 "Completa sin errores los 8 rótulos y oraciones de 'What's the Sign?' en WB p. 10 (0.45%).",
                 "Redacta y practica 3 preguntas y respuestas originales sobre lugares de la ciudad (0.30%)."
-              ]
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "objetivo_operativo_clase": "Formular preguntas y respuestas sobre la ubicación de personas en lugares de la ciudad mediante los ejercicios de 'Where Are They?' (SB p. 14) y 'What's the Sign?' del Workbook (pág. 10), empleando correctamente 'in the...' con fluidez.",
@@ -1889,7 +1910,8 @@
               "criterios_calificacion": [
                 "Responde con oraciones completas las 4 preguntas de Reading Check-Up (0.50%).",
                 "Acierta los ítems de comprensión auditiva de SB p. 15 y WB p. 11 (0.50%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Interpretar información específica sobre la ubicación de personas ausentes mediante la lectura 'All the Students in My English Class Are Absent Today' y los ejercicios de comprensión y escucha de SB p. 15 y WB p. 11, respondiendo con precisión.",
@@ -2028,7 +2050,8 @@
               "criterios_calificacion": [
                 "Dibuja y etiqueta correctamente en inglés todas las habitaciones de su casa o apartamento en el Journal (2.00%).",
                 "Transcribe y define sin errores todo el Key Vocabulary de la página 16 en su cuaderno de práctica (1.75%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Elaborar planos etiquetados del hogar y del aula y consolidar el vocabulario del Capítulo 2 mediante 'Side by Side Journal', 'Project' y el 'Chapter Summary' de la página 16, aplicando correctamente la ortografía y pronunciación.",
@@ -2331,8 +2354,11 @@
               "producto_evidencia": "Página 13 del Workbook resuelta y práctica oral en parejas.",
               "instrumento": "Clave de corrección del Workbook / Workbook Answer Key (TG p. 57).",
               "criterios_calificacion": [
-                "Completa sin errores los 7 diálogos en Present Continuous del ejercicio A del Workbook (0.75%)."
-              ]
+                "Formula y responde preguntas usando el modelo comunicativo del capítulo",
+                "Pronuncia con claridad y entonación comprensible las palabras clave",
+                "Interactúa con fluidez, cortesía y respeto en su participación"
+              ],
+              "modalidad": "Parejas"
             },
             {
               "id": "C3-S1-EXTRA",
@@ -2349,8 +2375,11 @@
               "producto_evidencia": "Vocabulario ilustrado de 15 verbos en el cuaderno de práctica.",
               "instrumento": "Lista de cotejo de cuaderno de práctica / Practice Notebook Checklist.",
               "criterios_calificacion": [
-                "Registra correctamente los 15 verbos con terminación -ing, significado exacto e ilustración (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Formular preguntas y respuestas sobre acciones en progreso mediante los diálogos de 'What Are You Doing?' (SB pp. 18-19) y el ejercicio A del Workbook (pág. 13), aplicando la estructura 'to be + verb-ing' con exactitud.",
@@ -2467,7 +2496,8 @@
               "criterios_calificacion": [
                 "Completa sin error los 11 verbos en -ing y los 10 ítems de escucha (0.40%).",
                 "Redacta correctamente las 12 preguntas con 'Where' y 'What' en WB p. 17 (0.35%)."
-              ]
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C3-S2-ACT",
@@ -2599,8 +2629,11 @@
               "producto_evidencia": "Ejercicios de comprensión lectora y auditiva resueltos.",
               "instrumento": "Clave de corrección / Answer Key (TG pp. 52-53).",
               "criterios_calificacion": [
-                "Responde sin errores los 6 ítems de True/False y los 6 ítems de Listening (0.75%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C3-S3-EXTRA",
@@ -2617,8 +2650,11 @@
               "producto_evidencia": "Párrafo narrativo 'At the Beach' redactado en el cuaderno.",
               "instrumento": "Rúbrica de composición guiada / Guided Composition Rubric.",
               "criterios_calificacion": [
-                "Describe las acciones de todos los personajes (Mr. & Mrs. Martinez, Alex, Tina, Jimmy) usando 'is/are + verb-ing' y ortografía cuidada (1.25%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Comprender narraciones breves en Present Continuous y redactar el relato 'At the Beach' mediante las lecturas de la página 22 y 'In Your Own Words' (SB p. 23), aplicando concordancia verbal y coherencia narrativa.",
@@ -2732,7 +2768,8 @@
               "criterios_calificacion": [
                 "Redacta al menos 6 oraciones coherentes en Present Continuous sobre sí mismo y sus amigos en el Journal (1.25%).",
                 "Copia y define sin errores todo el Key Vocabulary de la página 24 en su cuaderno de práctica (1.25%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Redactar una entrada de diario en Present Continuous y sistematizar el vocabulario clave del Capítulo 3 mediante 'Side by Side Journal' y el 'Chapter Summary' de la página 24, aplicando contracciones y concordancia verbal.",
@@ -2843,7 +2880,8 @@
               "criterios_calificacion": [
                 "Clasifica correctamente instrumentos (con 'the'), deportes y juegos (0.40%).",
                 "Empareja sin error los 7 mensajes telefónicos de Bob (0.35%)."
-              ]
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C3-S5-ACT",
@@ -2967,7 +3005,8 @@
               "criterios_calificacion": [
                 "Responde correctamente las 3 preguntas personales (A) y los 6 ítems de selección (B) (0.80%).",
                 "Completa sin error los 10 espacios de gramática (C) y los 6 ítems de escucha (D) (1.20%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Resolver el 'Check-Up Test: Chapters 1-3' del Workbook (pág. 20) mediante ejercicios de respuesta personal, selección, completación y escucha, demostrando dominio de los contenidos de los tres primeros capítulos.",
@@ -3255,7 +3294,8 @@
               "criterios_calificacion": [
                 "Completa sin errores los 5 diálogos de WB p. 21 y las 7 oraciones de WB p. 22 (0.75%).",
                 "Resuelve correctamente la escucha C y el crucigrama D en WB p. 22 (0.50%)."
-              ]
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C4-S1-EXTRA",
@@ -3272,8 +3312,11 @@
               "producto_evidencia": "Vocabulario y 7 oraciones con adjetivos posesivos en el cuaderno de práctica.",
               "instrumento": "Lista de cotejo de cuaderno de práctica / Practice Notebook Checklist.",
               "criterios_calificacion": [
-                "Copia el vocabulario y redacta 7 oraciones concordantes usando my, his, her, its, our, your y their (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Emplear adjetivos posesivos concordantes con el poseedor mediante los diálogos de 'I'm Fixing My Sink' (SB p. 28) y los ejercicios A a D del Workbook (págs. 21-22), discriminando 'his/he's' y 'their/they're' con exactitud.",
@@ -3395,7 +3438,8 @@
               "criterios_calificacion": [
                 "Escribe sin errores las 8 respuestas cortas en WB p. 23 y los 6 ítems auditivos en WB p. 24 (0.65%).",
                 "Completa las 6 oraciones de H y selecciona las opciones correctas en los 8 ítems de I en WB p. 25 (0.60%)."
-              ]
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C4-S2-ACT",
@@ -3527,8 +3571,11 @@
               "producto_evidencia": "Página 26 del Activity Workbook resuelta (items 1-22) y práctica oral.",
               "instrumento": "Clave de corrección del Workbook / Workbook Answer Key (TG p. 80).",
               "criterios_calificacion": [
-                "Completa con exactitud los 22 espacios del ejercicio J 'A Busy Day' en WB p. 26 (1.25%)."
-              ]
+                "Formula y responde preguntas usando el modelo comunicativo del capítulo",
+                "Pronuncia con claridad y entonación comprensible las palabras clave",
+                "Interactúa con fluidez, cortesía y respeto en su participación"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "objetivo_operativo_clase": "Describir dónde están las personas y qué están haciendo mediante el intercambio oral 'Talk About It!' (SB p. 31) y el texto integrador J 'A Busy Day' del Workbook (pág. 26), integrando lugares, pronombres y adjetivos posesivos.",
@@ -3634,8 +3681,11 @@
               "producto_evidencia": "Ejercicios de lectura y escucha resueltos.",
               "instrumento": "Clave de corrección / Answer Key (TG pp. 74-75).",
               "criterios_calificacion": [
-                "Responde sin error los 5 ítems de True/False (0.65%) y los 6 ítems de Listening (0.60%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C4-S4-EXTRA",
@@ -3652,8 +3702,11 @@
               "producto_evidencia": "Historia '320 Main Street' redactada en el cuaderno.",
               "instrumento": "Rúbrica de composición paralela / Parallel Composition Rubric.",
               "criterios_calificacion": [
-                "Describe a los 7 grupos de vecinos de 320 Main Street usando 'is/are + verb-ing' y los adjetivos posesivos correctos (1.25%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Comprender la lectura 'A Busy Day' y redactar una historia paralela sobre '320 Main Street' mediante los ejercicios de las páginas 32 y 33 del Student Book, aplicando correctamente adjetivos posesivos y verbos en Present Continuous.",
@@ -3766,7 +3819,8 @@
               "criterios_calificacion": [
                 "Describe con claridad en inglés un lugar de su comunidad y las acciones de las personas usando Present Continuous y posesivos (1.25%).",
                 "Registra y traduce sin errores todo el Key Vocabulary de la página 34 en su cuaderno de práctica (1.25%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Redactar una descripción sobre actividades en su comunidad y sistematizar el vocabulario clave del Capítulo 4 mediante 'Side by Side Journal' y el 'Chapter Summary' de la página 34, aplicando correctamente la pronunciación y gramática.",
@@ -4162,8 +4216,11 @@
               "producto_evidencia": "Página 27 del Workbook resuelta.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Resuelve correctamente A, B y C en WB p. 27 (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C5-S1-EXTRA",
@@ -4180,8 +4237,11 @@
               "producto_evidencia": "Glosario de opuestos en el cuaderno de práctica.",
               "instrumento": "Lista de cotejo de cuaderno de práctica.",
               "criterios_calificacion": [
-                "Transcribe e ilustra los 12 pares de adjetivos opuestos (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Describir personas y objetos usando adjetivos opuestos mediante 'Tall or Short?' (SB pp. 36-37) y WB p. 27, aplicando correctamente la conjunción 'or' y los posesivos con 's.",
@@ -4276,8 +4336,11 @@
               "producto_evidencia": "Página 28 del Workbook resuelta.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Resuelve D y E con exactitud gramatical (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C5-S2-ACT",
@@ -4387,8 +4450,11 @@
               "producto_evidencia": "Ejercicios G, H, I y J del Workbook resueltos.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa sin errores los ejercicios de posesivos, lectura y clima (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C5-S3-ACT",
@@ -4498,8 +4564,11 @@
               "producto_evidencia": "8 ítems resueltos y corregidos.",
               "instrumento": "Clave de corrección del Teacher's Guide.",
               "criterios_calificacion": [
-                "Responde sin error los 8 ítems de True/False (1.00%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Analizar la carta 'Dear Mother' mediante la lectura guiada y 'Reading Check-Up' (SB pp. 42-43), discriminando información verdadera y falsa.",
@@ -4588,8 +4657,11 @@
               "producto_evidencia": "Páginas 33 y 34 del Workbook resueltas.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Escribe correctamente números 0-100 y resuelve el pareo Q (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Escribir números del 0 al 100 y emparejar preguntas de sí/no con respuestas cortas mediante WB pp. 33-34.",
@@ -4683,7 +4755,8 @@
               "criterios_calificacion": [
                 "Redacta la carta con clima y Present Continuous (2.00%).",
                 "Registra el Key Vocabulary completo de SB p. 44 (1.75%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Redactar una carta breve sobre el clima y sistematizar el vocabulario clave de Chapter 5 mediante 'Side by Side Journal' (SB p. 44), aplicando formato epistolar básico.",
@@ -4876,8 +4949,11 @@
               "producto_evidencia": "Página 35 del Workbook resuelta.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa correctamente los 20 parentescos (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C6-S1-EXTRA",
@@ -4894,8 +4970,11 @@
               "producto_evidencia": "Lista bilingüe de parentescos en el cuaderno.",
               "instrumento": "Lista de cotejo de cuaderno de práctica.",
               "criterios_calificacion": [
-                "Transcribe correctamente los 17 términos familiares (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Describir fotografías familiares en inglés mediante 'My Favorite Photographs' (SB pp. 46-48) y WB p. 35, usando correctamente preposiciones de lugar.",
@@ -4984,8 +5063,11 @@
               "producto_evidencia": "Ejercicios de lectura y categorización resueltos.",
               "instrumento": "Clave de corrección.",
               "criterios_calificacion": [
-                "Acierta los 6 ítems de lectura y los 10 de categorización (1.00%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Identificar información específica en 'Arthur Is Very Angry' y clasificar vocabulario mediante SB p. 49 y WB p. 36.",
@@ -5077,8 +5159,11 @@
               "producto_evidencia": "Respuestas escritas completas.",
               "instrumento": "Clave de corrección.",
               "criterios_calificacion": [
-                "Responde con oraciones completas y gramática correcta (1.00%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C6-S3-ACT",
@@ -5187,7 +5272,8 @@
               "criterios_calificacion": [
                 "Redacta la descripción fotográfica completa (2.00%).",
                 "Registra el Key Vocabulary de SB p. 52 (1.75%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Redactar una descripción sobre una fotografía favorita y sistematizar el vocabulario familiar mediante SB p. 52.",
@@ -5363,8 +5449,11 @@
               "producto_evidencia": "Página 40 del Workbook resuelta.",
               "instrumento": "Clave oficial del Check-Up Test.",
               "criterios_calificacion": [
-                "Completa correctamente las secciones A-E de WB p. 40 (2.00%)."
-              ]
+                "Aplica con exactitud las estructuras gramaticales evaluadas en el capítulo",
+                "Escribe correctamente el vocabulario clave sin errores ortográficos",
+                "Resuelve de forma autónoma y completa todos los ítems de la prueba"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Resolver el 'Check-Up Test: Chapters 4-6' (WB p. 40) demostrando dominio integral de posesivos, adjetivos y familia.",
@@ -5556,8 +5645,11 @@
               "producto_evidencia": "Páginas 41 y 42 del Workbook resueltas.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Usa correctamente next to, across from, between, around the corner from (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C7-S1-EXTRA",
@@ -5574,8 +5666,11 @@
               "producto_evidencia": "Glosario de lugares en el cuaderno.",
               "instrumento": "Lista de cotejo de cuaderno de práctica.",
               "criterios_calificacion": [
-                "Copia sin errores los 15 lugares (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Ubicar establecimientos usando preposiciones de lugar mediante SB pp. 56-57 y WB pp. 41-42, expresando gratitud con cortesía.",
@@ -5664,8 +5759,11 @@
               "producto_evidencia": "9 respuestas correctas en WB p. 43.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Responde correctamente Yes, there is / No, there isn't (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C7-S2-ACT",
@@ -5772,8 +5870,11 @@
               "producto_evidencia": "Ejercicios F y H resueltos.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Usa correctamente there is/are/isn't/aren't (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C7-S3-ACT",
@@ -5877,8 +5978,11 @@
               "producto_evidencia": "Ejercicios de lectura resueltos.",
               "instrumento": "Clave de corrección.",
               "criterios_calificacion": [
-                "Responde sin errores ambas comprobaciones de lectura (1.00%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Analizar textos descriptivos sobre comercios y vecindarios mediante SB pp. 63-64, extrayendo ideas principales y detalles.",
@@ -5968,8 +6072,11 @@
               "producto_evidencia": "Página 48 del Workbook resuelta.",
               "instrumento": "Clave de corrección.",
               "criterios_calificacion": [
-                "Completa correctamente los 20 ítems de anuncios (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Interpretar abreviaturas de anuncios clasificados y describir vecindarios mediante WB p. 48 y SB p. 65.",
@@ -6058,7 +6165,8 @@
               "criterios_calificacion": [
                 "Describe su hogar y vecindario con There is/are y preposiciones (2.00%).",
                 "Registra el Key Vocabulary de SB p. 66 (1.75%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Redactar una descripción sobre su vivienda y vecindario mediante 'Side by Side Journal' (SB p. 66), aplicando 'There is/are' y preposiciones.",
@@ -6256,8 +6364,11 @@
               "producto_evidencia": "Páginas 50-51 resueltas.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa sin errores a/an y plurales (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C8-S1-EXTRA",
@@ -6274,8 +6385,11 @@
               "producto_evidencia": "Glosario bilingüe y plurales irregulares.",
               "instrumento": "Lista de cotejo de cuaderno de práctica.",
               "criterios_calificacion": [
-                "Registra correctamente prendas y plurales (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Formar y pronunciar plurales de prendas de vestir mediante SB p. 69 y WB pp. 50-51, diferenciando [s], [z], [iz] e irregulares.",
@@ -6364,8 +6478,11 @@
               "producto_evidencia": "Ejercicios F y G resueltos.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Coloca el color antes del sustantivo con concordancia singular/plural (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Describir prendas y colores en situaciones de compra mediante SB pp. 70-71 y WB pp. 52-53, colocando el adjetivo antes del sustantivo.",
@@ -6452,8 +6569,11 @@
               "producto_evidencia": "Página 56 resuelta.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Transforma correctamente singular/plural y demostrativos (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C8-S3-ACT",
@@ -6562,7 +6682,8 @@
               "criterios_calificacion": [
                 "Describe su ropa y colores con precisión (2.00%).",
                 "Registra el Key Vocabulary de SB p. 76 (1.75%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Describir su vestimenta y analizar significados culturales de los colores mediante SB pp. 75-78, usando adjetivos correctamente.",
@@ -6648,8 +6769,11 @@
               "producto_evidencia": "Páginas 60-61 del Workbook resueltas.",
               "instrumento": "Clave oficial del Check-Up Test.",
               "criterios_calificacion": [
-                "Completa correctamente las secciones A-F (2.00%)."
-              ]
+                "Aplica con exactitud las estructuras gramaticales evaluadas en el capítulo",
+                "Escribe correctamente el vocabulario clave sin errores ortográficos",
+                "Resuelve de forma autónoma y completa todos los ítems de la prueba"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Resolver el 'Check-Up Test: Chapters 7-8' (WB pp. 60-61) demostrando dominio de preposiciones, plurales y demostrativos.",
@@ -6956,8 +7080,11 @@
               "producto_evidencia": "Ejercicios A y B resueltos.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa sin errores do/live/speak/eat/watch (1.00%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Parejas"
             },
             {
               "id": "C9-S1-EXTRA",
@@ -6974,8 +7101,11 @@
               "producto_evidencia": "Glosario de 15 verbos.",
               "instrumento": "Lista de cotejo de cuaderno de práctica.",
               "criterios_calificacion": [
-                "Transcribe correctamente los 15 verbos (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Formular preguntas y respuestas sobre residencia, idioma y hábitos con 'do' mediante SB p. 80 y WB pp. 62-63.",
@@ -7064,8 +7194,11 @@
               "producto_evidencia": "Ejercicios F, H e I resueltos.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Aplica correctamente -s en he/she/it (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Aplicar el auxiliar 'does' y la terminación '-s' de tercera persona mediante SB pp. 81-82 y WB pp. 66-67.",
@@ -7157,8 +7290,11 @@
               "producto_evidencia": "20 ítems resueltos.",
               "instrumento": "Clave de corrección.",
               "criterios_calificacion": [
-                "Responde correctamente lectura y concordancia verbal (1.00%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C9-S3-ACT",
@@ -7265,8 +7401,11 @@
               "producto_evidencia": "Página 68 del Workbook resuelta.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa y lee correctamente las 6 oraciones (1.00%)."
-              ]
+                "Formula y responde preguntas usando el modelo comunicativo del capítulo",
+                "Pronuncia con claridad y entonación comprensible las palabras clave",
+                "Interactúa con fluidez, cortesía y respeto en su participación"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C9-S4-ACT",
@@ -7373,8 +7512,11 @@
               "producto_evidencia": "Párrafo personal en el Journal.",
               "instrumento": "Rúbrica de escritura.",
               "criterios_calificacion": [
-                "Responde las 3 preguntas con Simple Present correcto (2.00%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Redactar un párrafo sobre su rutina diaria y lengua mediante 'Side by Side Journal' (SB p. 86), aplicando correctamente el Simple Present.",
@@ -7464,8 +7606,11 @@
               "producto_evidencia": "Dictado y ejercicio D resueltos.",
               "instrumento": "Lista de cotejo.",
               "criterios_calificacion": [
-                "Ortografía exacta de nacionalidades e idiomas (1.00%)."
-              ]
+                "Aplica con exactitud las estructuras gramaticales evaluadas en el capítulo",
+                "Escribe correctamente el vocabulario clave sin errores ortográficos",
+                "Resuelve de forma autónoma y completa todos los ítems de la prueba"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C9-S6-EXTRA",
@@ -7482,8 +7627,11 @@
               "producto_evidencia": "Glosario completo en el cuaderno.",
               "instrumento": "Rúbrica de cuaderno de práctica.",
               "criterios_calificacion": [
-                "Incluye todos los verbos, nacionalidades e idiomas (1.75%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Sistematizar las reglas del Simple Present y el vocabulario de nacionalidades e idiomas mediante SB p. 86 y WB p. 64.",
@@ -7681,8 +7829,11 @@
               "producto_evidencia": "Páginas 69-70 resueltas.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Usa correctamente do/does/don't/doesn't (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C10-S1-EXTRA",
@@ -7699,8 +7850,11 @@
               "producto_evidencia": "Lista bilingüe en el cuaderno.",
               "instrumento": "Lista de cotejo.",
               "criterios_calificacion": [
-                "Escribe los días con mayúscula inicial (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Formular preguntas Yes/No y respuestas cortas negativas con 'do/does' mediante SB pp. 88-89 y WB pp. 69-70.",
@@ -7789,8 +7943,11 @@
               "producto_evidencia": "Página 71 resuelta.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa sin errores E y F (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Diferenciar el uso de 'do/does' y 'don't/doesn't' mediante 'Busy People!' (SB pp. 90-91) y WB p. 71.",
@@ -7878,8 +8035,11 @@
               "producto_evidencia": "Ejercicios de SB p. 93 resueltos.",
               "instrumento": "Clave de corrección.",
               "criterios_calificacion": [
-                "Responde correctamente todos los ítems de SB p. 93 (1.00%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Analizar rutinas familiares y rasgos de personalidad mediante SB pp. 92-94, utilizando 'do/does' y 'don't/doesn't'.",
@@ -7990,7 +8150,8 @@
               "criterios_calificacion": [
                 "Redacta rutinas claras (2.00%).",
                 "Registra el Key Vocabulary completo (1.75%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Entrevistar a un compañero sobre intereses y redactar su rutina semanal mediante SB pp. 95-96.",
@@ -8165,8 +8326,11 @@
               "producto_evidencia": "Página 75 del Workbook resuelta.",
               "instrumento": "Clave oficial del Check-Up Test.",
               "criterios_calificacion": [
-                "Completa correctamente las secciones A-D (2.00%)."
-              ]
+                "Aplica con exactitud las estructuras gramaticales evaluadas en el capítulo",
+                "Escribe correctamente el vocabulario clave sin errores ortográficos",
+                "Resuelve de forma autónoma y completa todos los ítems de la prueba"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Resolver el 'Check-Up Test: Chapters 9-10' (WB p. 75) demostrando dominio del Simple Present.",
@@ -8364,8 +8528,11 @@
               "producto_evidencia": "Páginas 76-77 resueltas.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Usa correctamente los pronombres objeto (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C11-S1-EXTRA",
@@ -8382,8 +8549,11 @@
               "producto_evidencia": "Tabla y 7 oraciones.",
               "instrumento": "Lista de cotejo.",
               "criterios_calificacion": [
-                "Aplica correctamente los 7 pronombres objeto (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Emplear pronombres objeto en oraciones y diálogos mediante SB pp. 99-100 y WB pp. 76-77, diferenciando sujeto y objeto.",
@@ -8472,8 +8642,11 @@
               "producto_evidencia": "Página 78 resuelta.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Aplica correctamente -s y pareo lógico (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C11-S2-ACT",
@@ -8580,8 +8753,11 @@
               "producto_evidencia": "Página 80 resuelta.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Diferencia correctamente have y has (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Diferenciar el uso de 'have' y 'has' mediante WB p. 80 y SB pp. 103-104.",
@@ -8667,8 +8843,11 @@
               "producto_evidencia": "Página 81 resuelta.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa correctamente las comparaciones físicas y rutinas (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Analizar el texto comparativo 'Two Brothers' (WB p. 81) diferenciando 'to be', 'have/has' y verbos en presente.",
@@ -8778,7 +8957,8 @@
               "criterios_calificacion": [
                 "Redacta descripción con frecuencia y have/has (2.00%).",
                 "Registra el Key Vocabulary completo (1.75%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Aplicar preposiciones de lugar y tiempo y sistematizar el Capítulo 11 mediante SB p. 106 y WB p. 82.",
@@ -8865,8 +9045,11 @@
               "producto_evidencia": "10 oraciones correctas.",
               "instrumento": "Lista de cotejo.",
               "criterios_calificacion": [
-                "Acierta las 10 oraciones (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Grupal"
             }
           ],
           "objetivo_operativo_clase": "Consolidar los contenidos de Chapter 11 mediante un taller de 10 oraciones en parejas.",
@@ -9063,8 +9246,11 @@
               "producto_evidencia": "Páginas 83-84 resueltas.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa sin errores A y B (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C12-S1-EXTRA",
@@ -9081,8 +9267,11 @@
               "producto_evidencia": "Glosario ilustrado.",
               "instrumento": "Lista de cotejo.",
               "criterios_calificacion": [
-                "Incluye las 12 emociones correctamente (1.25%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Expresar sentimientos y causas usando 'because' y 'when' mediante WB pp. 83-84.",
@@ -9168,8 +9357,11 @@
               "producto_evidencia": "Página 87 resuelta.",
               "instrumento": "Clave de corrección.",
               "criterios_calificacion": [
-                "Contrasta ambos tiempos correctamente (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C12-S2-ACT",
@@ -9275,8 +9467,11 @@
               "producto_evidencia": "Página 88 resuelta.",
               "instrumento": "Clave de corrección.",
               "criterios_calificacion": [
-                "Usa correctamente las WH-words (1.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Formular preguntas con WH-words mediante WB p. 88, eligiendo el auxiliar correcto.",
@@ -9365,7 +9560,8 @@
               "criterios_calificacion": [
                 "Contrasta ambos tiempos correctamente (2.00%).",
                 "Registra el Key Vocabulary completo (1.75%)."
-              ]
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Redactar un párrafo contrastando actividades usuales e inusuales mediante SB p. 114.",
@@ -9451,8 +9647,11 @@
               "producto_evidencia": "Página 91 resuelta.",
               "instrumento": "Clave oficial del Check-Up Test.",
               "criterios_calificacion": [
-                "Completa correctamente las secciones A-E (2.00%)."
-              ]
+                "Aplica con exactitud las estructuras gramaticales evaluadas en el capítulo",
+                "Escribe correctamente el vocabulario clave sin errores ortográficos",
+                "Resuelve de forma autónoma y completa todos los ítems de la prueba"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Resolver el 'Check-Up Test: Chapters 11-12' (WB p. 91) demostrando dominio integral de ambos capítulos.",
@@ -9737,8 +9936,11 @@
               "producto_evidencia": "Ejercicios resueltos.",
               "instrumento": "Clave de corrección.",
               "criterios_calificacion": [
-                "Usa correctamente can/can't y ocupaciones (2.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C13-S1-ACT",
@@ -9773,8 +9975,11 @@
               "producto_evidencia": "Cuaderno de práctica.",
               "instrumento": "Lista de cotejo.",
               "criterios_calificacion": [
-                "Ortografía y uso correcto (2.00%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Expresar habilidades y ocupaciones mediante WB pp. 92-94, aplicando 'can' y 'can't' con precisión.",
@@ -9863,8 +10068,11 @@
               "producto_evidencia": "Ejercicios resueltos.",
               "instrumento": "Clave de corrección.",
               "criterios_calificacion": [
-                "Usa correctamente have to/has to (2.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C13-S2-EXTRA",
@@ -9881,8 +10089,11 @@
               "producto_evidencia": "Párrafo en el cuaderno.",
               "instrumento": "Lista de cotejo.",
               "criterios_calificacion": [
-                "Redacta deberes con claridad (2.00%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Reportar obligaciones cotidianas mediante WB pp. 96-97, aplicando 'have to' y 'has to' con precisión.",
@@ -10271,8 +10482,11 @@
               "producto_evidencia": "Ejercicios A, B y C resueltos y corregidos en el Workbook.",
               "instrumento": "Clave de corrección del Workbook (Answer Key).",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C14-S1-EXTRA",
@@ -10289,8 +10503,11 @@
               "producto_evidencia": "Lista de vocabulario y 6 oraciones en el cuaderno de práctica.",
               "instrumento": "Lista de cotejo de cuaderno de práctica.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Formular planes futuros inmediatos con \"be + going to\" y expresiones de tiempo mediante SB pp. 127-129 y WB pp. 100-102.",
@@ -10399,8 +10616,11 @@
               "producto_evidencia": "Ejercicios D, E y F resueltos en el Workbook.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C14-S2-EXTRA",
@@ -10417,8 +10637,11 @@
               "producto_evidencia": "Cuadro ilustrado de pronóstico semanal en el cuaderno.",
               "instrumento": "Lista de cotejo de vocabulario e ortografía.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Describir meses, estaciones y pronósticos del clima usando \"It's going to be...\" mediante SB pp. 130-131 y WB pp. 103-105.",
@@ -10521,8 +10744,11 @@
               "producto_evidencia": "Ejercicios G, H e I completos en el Workbook.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C14-S3-EXTRA",
@@ -10539,8 +10765,11 @@
               "producto_evidencia": "Relojes ilustrados y 5 oraciones en el cuaderno.",
               "instrumento": "Lista de cotejo de precisión gramatical.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Expresar deseos con \"want to/wants to\" e indicar la hora exacta mediante SB pp. 132-134 y WB pp. 106-108.",
@@ -10647,8 +10876,11 @@
               "producto_evidencia": "Cuestionario Check-Up y ejercicios J y K resueltos.",
               "instrumento": "Clave de corrección y lista de cotejo de comprensión lectora.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C14-S4-EXTRA",
@@ -10665,8 +10897,11 @@
               "producto_evidencia": "Párrafo escrito en el cuaderno de práctica.",
               "instrumento": "Rúbrica breve de redacción en inglés.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Comprender la lectura \"Happy New Year!\" y redactar propósitos personales mediante SB pp. 135-137 y WB pp. 109-111.",
@@ -10765,8 +11000,11 @@
               "producto_evidencia": "Check-Up Test Chapter 14 resuelto.",
               "instrumento": "Clave de corrección del Check-Up Test.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Aplica con exactitud las estructuras gramaticales evaluadas en el capítulo",
+                "Escribe correctamente el vocabulario clave sin errores ortográficos",
+                "Resuelve de forma autónoma y completa todos los ítems de la prueba"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C14-S5-EXTRA",
@@ -10783,8 +11021,11 @@
               "producto_evidencia": "Entrada de Journal en el cuaderno de práctica.",
               "instrumento": "Rúbrica de redacción del Journal.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Integrar los contenidos del Capítulo 14 mediante Gazette 6, el Check-Up Test (WB pp. 112-113) y el Journal (SB p. 140).",
@@ -10950,8 +11191,11 @@
               "producto_evidencia": "Ejercicios A y B resueltos en el Workbook.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C15-S1-EXTRA",
@@ -10968,8 +11212,11 @@
               "producto_evidencia": "Tabla de verbos y 5 oraciones en el cuaderno.",
               "instrumento": "Lista de cotejo de cuaderno de práctica.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Relatar actividades pasadas usando verbos regulares (-ed/-d/-ied) mediante SB pp. 141-142 y WB pp. 114-115.",
@@ -11074,8 +11321,11 @@
               "producto_evidencia": "Ejercicios C y D resueltos en el Workbook.",
               "instrumento": "Clave de corrección y escala breve de pronunciación.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Formula y responde preguntas usando el modelo comunicativo del capítulo",
+                "Pronuncia con claridad y entonación comprensible las palabras clave",
+                "Interactúa con fluidez, cortesía y respeto en su participación"
+              ],
+              "modalidad": "Parejas"
             },
             {
               "id": "C15-S2-EXTRA",
@@ -11092,8 +11342,11 @@
               "producto_evidencia": "Cuadro fonético de 3 columnas en el cuaderno.",
               "instrumento": "Lista de cotejo de clasificación fonética.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Discriminar y pronunciar las terminaciones \"-ed\" (/t/, /d/, /ɪd/) mediante SB p. 143 y WB pp. 116-117.",
@@ -11197,8 +11450,11 @@
               "producto_evidencia": "Ejercicios E y F resueltos en el Workbook.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C15-S3-EXTRA",
@@ -11215,8 +11471,11 @@
               "producto_evidencia": "12 flashcards y 5 oraciones en el cuaderno.",
               "instrumento": "Lista de cotejo de producto.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Clasifica e ilustra correctamente el vocabulario clave del capítulo",
+                "Escribe los términos en inglés con ortografía exacta",
+                "Aplica el vocabulario nuevo en oraciones o ejemplos propios"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Aplicar verbos irregulares en pasado y vocabulario de dolencias mediante SB pp. 144-145 y WB pp. 118-119.",
@@ -11326,8 +11585,11 @@
               "producto_evidencia": "Reading Check-Up y ejercicio G resueltos.",
               "instrumento": "Clave de corrección y lista de cotejo.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C15-S4-EXTRA",
@@ -11344,8 +11606,11 @@
               "producto_evidencia": "Guion de diálogo en el cuaderno.",
               "instrumento": "Lista de cotejo de diálogo escrito.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Formula y responde preguntas usando el modelo comunicativo del capítulo",
+                "Pronuncia con claridad y entonación comprensible las palabras clave",
+                "Interactúa con fluidez, cortesía y respeto en su participación"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "objetivo_operativo_clase": "Comprender relatos en pasado y redactar diálogos de cita médica mediante SB pp. 146-147 y WB p. 120.",
@@ -11443,8 +11708,11 @@
               "producto_evidencia": "Check-Up Test resuelto y dramatización oral.",
               "instrumento": "Clave de corrección y escala breve oral.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Aplica con exactitud las estructuras gramaticales evaluadas en el capítulo",
+                "Escribe correctamente el vocabulario clave sin errores ortográficos",
+                "Resuelve de forma autónoma y completa todos los ítems de la prueba"
+              ],
+              "modalidad": "Grupal"
             },
             {
               "id": "C15-S5-EXTRA",
@@ -11461,8 +11729,11 @@
               "producto_evidencia": "Entrada de Journal en el cuaderno de práctica.",
               "instrumento": "Rúbrica de redacción del Journal.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Consolidar el pasado simple regular e irregular mediante el Check-Up Test (WB p. 121) y el Journal (SB p. 148).",
@@ -11626,8 +11897,11 @@
               "producto_evidencia": "Ejercicios A y B resueltos en el Workbook.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C16-S1-EXTRA",
@@ -11644,8 +11918,11 @@
               "producto_evidencia": "Lista de verbos y 6 pares pregunta/respuesta en el cuaderno.",
               "instrumento": "Lista de cotejo de cuaderno de práctica.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Formular preguntas cerradas en pasado con \"Did\" y respuestas cortas mediante SB pp. 149-150 y WB pp. 122-123.",
@@ -11746,8 +12023,11 @@
               "producto_evidencia": "Ejercicios C y D resueltos en el Workbook.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C16-S2-EXTRA",
@@ -11764,8 +12044,11 @@
               "producto_evidencia": "Entrevista escrita en el cuaderno de práctica.",
               "instrumento": "Lista de cotejo de estructura interrogativa.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Formula y responde preguntas usando el modelo comunicativo del capítulo",
+                "Pronuncia con claridad y entonación comprensible las palabras clave",
+                "Interactúa con fluidez, cortesía y respeto en su participación"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "objetivo_operativo_clase": "Construir oraciones negativas con \"didn't\" y WH-Questions en pasado mediante SB pp. 151-152 y WB pp. 124-125.",
@@ -11870,8 +12153,11 @@
               "producto_evidencia": "Ejercicios E y F resueltos en el Workbook.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C16-S3-EXTRA",
@@ -11888,8 +12174,11 @@
               "producto_evidencia": "4 mini-diálogos en el cuaderno.",
               "instrumento": "Lista de cotejo de coherencia y cortesía.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Formula y responde preguntas usando el modelo comunicativo del capítulo",
+                "Pronuncia con claridad y entonación comprensible las palabras clave",
+                "Interactúa con fluidez, cortesía y respeto en su participación"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "objetivo_operativo_clase": "Reconocer la pronunciación natural de \"Did you\" y formular excusas en pasado mediante SB p. 153 y WB p. 126.",
@@ -11993,8 +12282,11 @@
               "producto_evidencia": "Reading Check-Up y ejercicio G resueltos.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C16-S4-EXTRA",
@@ -12011,8 +12303,11 @@
               "producto_evidencia": "Relato escrito en el cuaderno.",
               "instrumento": "Rúbrica breve de escritura narrativa.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Comprender relatos en pasado y redactar una narración paralela con conectores mediante SB pp. 154-155 y WB p. 127.",
@@ -12108,8 +12403,11 @@
               "producto_evidencia": "Check-Up Test Chapter 16 resuelto.",
               "instrumento": "Clave de corrección del Check-Up Test.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Aplica con exactitud las estructuras gramaticales evaluadas en el capítulo",
+                "Escribe correctamente el vocabulario clave sin errores ortográficos",
+                "Resuelve de forma autónoma y completa todos los ítems de la prueba"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C16-S5-EXTRA",
@@ -12126,8 +12424,11 @@
               "producto_evidencia": "Entrada de Journal en el cuaderno.",
               "instrumento": "Rúbrica de redacción del Journal.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Evaluar el dominio de preguntas, negativas e irregulares en pasado mediante WB p. 128 y el Journal (SB p. 156).",
@@ -12291,8 +12592,11 @@
               "producto_evidencia": "Ejercicios A, B y C resueltos en el Workbook.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Identifica información específica y detalles clave del texto o audio",
+                "Responde preguntas True/False o de comprensión con precisión",
+                "Reconoce y aplica el vocabulario del capítulo en sus respuestas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C17-S1-EXTRA",
@@ -12309,8 +12613,11 @@
               "producto_evidencia": "8 oraciones en el cuaderno de práctica.",
               "instrumento": "Lista de cotejo de concordancia sujeto-verbo.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Emplear el pasado del verbo To Be (was/were) en afirmaciones, negativas y preguntas mediante SB pp. 157-159 y WB pp. 129-131.",
@@ -12416,8 +12723,11 @@
               "producto_evidencia": "Ejercicios D y E resueltos en el Workbook.",
               "instrumento": "Clave de corrección del Workbook.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C17-S2-EXTRA",
@@ -12434,8 +12744,11 @@
               "producto_evidencia": "Ficha biográfica en el cuaderno.",
               "instrumento": "Lista de cotejo de ficha biográfica.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Resuelve correctamente los ejercicios asignados del Workbook/Student Book",
+                "Aplica la regla gramatical del capítulo en cada ítem completado",
+                "Entrega la evidencia completa, ordenada y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Intercambiar datos biográficos usando \"was/were born\" y pasado simple mediante SB pp. 160-161 y WB pp. 132-133.",
@@ -12539,8 +12852,11 @@
               "producto_evidencia": "Ejercicios F y G resueltos en el Workbook.",
               "instrumento": "Clave de corrección y lista de cotejo.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.18%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C17-S3-EXTRA",
@@ -12557,8 +12873,11 @@
               "producto_evidencia": "Minibiografía ilustrada en el cuaderno o cartulina.",
               "instrumento": "Rúbrica de minibiografía.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (0.97%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Comprender biografías breves y redactar una minibiografía mediante SB pp. 162-164 y WB pp. 134-135.",
@@ -12656,8 +12975,11 @@
               "producto_evidencia": "Check-Up Test resuelto y presentación oral.",
               "instrumento": "Clave de corrección y rúbrica oral de cierre.",
               "criterios_calificacion": [
-                "Completa con precisión gramatical los ejercicios asignados (1.26%)."
-              ]
+                "Aplica con exactitud las estructuras gramaticales evaluadas en el capítulo",
+                "Escribe correctamente el vocabulario clave sin errores ortográficos",
+                "Resuelve de forma autónoma y completa todos los ítems de la prueba"
+              ],
+              "modalidad": "Individual"
             },
             {
               "id": "C17-S4-EXTRA",
@@ -12674,8 +12996,11 @@
               "producto_evidencia": "Journal final de cierre en el cuaderno.",
               "instrumento": "Rúbrica de portafolio final.",
               "criterios_calificacion": [
-                "Entrega completa, ordenada y sin errores de ortografía (1.04%)."
-              ]
+                "Redacta oraciones completas aplicando la estructura gramatical del capítulo",
+                "Emplea correctamente el vocabulario clave y conectores básicos",
+                "Presenta el escrito con ortografía, puntuación y limpieza adecuadas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "objetivo_operativo_clase": "Integrar los tiempos pasado, presente y futuro del IV Parcial mediante el Check-Up Test (WB pp. 136-137) y la exposición \"My Past & My Future\".",

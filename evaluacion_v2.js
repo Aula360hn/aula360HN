@@ -1931,12 +1931,12 @@ ${!esPFAcumulativo ? `
     Views.Evaluacion._extractJornalizacionTasks = function(jorn) {
         if (!jorn) return [];
         const CRITERIOS = [
-            'Completa la actividad',
-            'Comprende el contenido',
-            'Aplica los contenidos',
-            'Usa vocabulario adecuado',
-            'Presenta coherencia',
-            'Sigue instrucciones'
+            'Completa todos los ítems de la actividad',
+            'Identifica y aplica los conceptos clave',
+            'Utiliza vocabulario técnico adecuado',
+            'Redacta con coherencia y claridad',
+            'Sigue las instrucciones establecidas',
+            'Presenta orden y ortografía adecuada'
         ];
         // Indexar filas de semanas por número de lección para enriquecer estándar, expectativa, páginas, fecha y consigna
         const lessonMeta = {};
@@ -1985,15 +1985,17 @@ ${!esPFAcumulativo ? `
             const meta = lessonMeta[lNum] || {};
             const rawAct = String(row.actividad || `Tarea Lección ${lNum}`).trim();
             const tituloCompleto = Views.Evaluacion.formatPedagogicalTaskName(rawAct, { ...meta, leccionNum: lNum }, subjKey, idx);
-            const criteriosActivos = CRITERIOS.filter((_, ci) => Array.isArray(row.criterios) ? Boolean(row.criterios[ci]) : true);
+            const criteriosDetalle = Array.isArray(row.criteriosDetalle) && row.criteriosDetalle.length ? row.criteriosDetalle : null;
+            const criteriosActivos = criteriosDetalle || CRITERIOS.filter((_, ci) => Array.isArray(row.criterios) ? Boolean(row.criterios[ci]) : true);
             const criterioPrincipal = criteriosActivos.length
-                ? criteriosActivos.slice(0, 3).join(', ')
-                : 'Comprensión del contenido, coherencia y presentación';
+                ? criteriosActivos.slice(0, 2).join(' · ')
+                : 'Identifica y aplica los conceptos clave con claridad';
             return {
                 leccionNum: lNum,
                 nombreCorto: Views.Evaluacion.buildShortTaskLabel(tituloCompleto, lNum, idx),
                 tituloCompleto,
                 tituloOriginal: rawAct,
+                modalidad: row.modalidad || '',
                 criterioPrincipal,
                 porcentaje: Number(row.porcentaje) || 1,
                 semana: meta.semana || '',
@@ -2003,8 +2005,8 @@ ${!esPFAcumulativo ? `
                 expectativa: meta.expectativa || '',
                 leccionTitulo: meta.leccionTitulo || '',
                 contenido: meta.contenido || '',
-                estrategia: meta.estrategia || '',
-                paginas: meta.paginas || '',
+                estrategia: row.consigna || meta.estrategia || '',
+                paginas: row.paginas || meta.paginas || '',
                 criteriosCotejo: criteriosActivos,
                 asignatura: jorn.asignatura || '',
                 grado: jorn.grado || '',
@@ -2314,7 +2316,8 @@ ${!esPFAcumulativo ? `
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; border-bottom:1px solid #f1f5f9; padding-bottom:10px;">
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                         <span style="font-size:11px; font-weight:800; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px;">Seguimiento ${idx + 1}</span>
-                        ${t.leccionNum ? `<span style="font-size:11px; font-weight:700; color:#047857; background:#ecfdf5; padding:3px 9px; border-radius:999px;">Lección ${esc(t.leccionNum)}</span>` : ''}
+                        ${t.leccionNum ? `<span style="font-size:11px; font-weight:700; color:#047857; background:#ecfdf5; padding:3px 9px; border-radius:999px;">${subjKey === 'ingles' ? 'Chapter' : 'Lección'} ${esc(t.leccionNum)}</span>` : ''}
+                        ${t.modalidad ? `<span style="font-size:11px; font-weight:700; color:#0369a1; background:#e0f2fe; padding:3px 9px; border-radius:999px;">${esc(t.modalidad)}</span>` : ''}
                         <span style="font-size:11px; font-weight:800; color:#7c3aed; background:#f5f3ff; padding:3px 9px; border-radius:999px;">${esc(f.puntaje)} pts (${pctPeso}%)</span>
                     </div>
                     <span style="font-size:11px; font-weight:800; color:${stats.estado.color}; background:${stats.estado.bg}; border:1px solid ${stats.estado.border}; padding:3px 10px; border-radius:999px;">${esc(stats.estado.label)}</span>

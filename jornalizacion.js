@@ -3997,6 +3997,10 @@
                                     leccionNum: chapNum,
                                     chapterNum: chapNum,
                                     actividad: nom,
+                                    modalidad: ev.modalidad || '',
+                                    criteriosDetalle: Array.isArray(ev.criterios_calificacion) ? ev.criterios_calificacion.slice() : [],
+                                    consigna: ev.consigna_literal_alumno_es || ev.consigna_literal_alumno || '',
+                                    paginas: ev.seccion_libro || s.paginas || '',
                                     criterios: [false, false, false, false, false, false],
                                     porcentaje: valNum
                                 });
@@ -4037,7 +4041,15 @@
                                 seen.add(key);
                                 const nom = String(ev.nombre_corto || ev.producto_evidencia || ev.texto_docente_plan || '').trim();
                                 if (nom && !/^¿?qu[eé]\s+aprend[ií]\??$/i.test(nom)) {
-                                    sumItems.push({ actividad: nom, porcentaje: valInt, exact: true });
+                                    sumItems.push({
+                                        actividad: nom,
+                                        modalidad: ev.modalidad || '',
+                                        criteriosDetalle: Array.isArray(ev.criterios_calificacion) ? ev.criterios_calificacion.slice() : [],
+                                        consigna: ev.consigna_literal_alumno_es || ev.consigna_literal_alumno || '',
+                                        paginas: ev.seccion_libro || s.paginas || '',
+                                        porcentaje: valInt,
+                                        exact: true
+                                    });
                                 }
                             });
                         });
@@ -4078,7 +4090,15 @@
                                 seen.add(key);
                                 const nom = String(ev.nombre_corto || ev.producto_evidencia || ev.texto_docente_plan || '').trim();
                                 if (nom && !/^¿?qu[eé]\s+aprend[ií]\??$/i.test(nom)) {
-                                    sumItems.push({ actividad: nom, porcentaje: this._toPctVal(ev.valor, isIng), exact: true });
+                                    sumItems.push({
+                                        actividad: nom,
+                                        modalidad: ev.modalidad || '',
+                                        criteriosDetalle: Array.isArray(ev.criterios_calificacion) ? ev.criterios_calificacion.slice() : [],
+                                        consigna: ev.consigna_literal_alumno_es || ev.consigna_literal_alumno || '',
+                                        paginas: ev.seccion_libro || '',
+                                        porcentaje: this._toPctVal(ev.valor, isIng),
+                                        exact: true
+                                    });
                                 }
                             });
                             return;
@@ -4129,6 +4149,10 @@
                             leccionNum: isIng ? chapNum : (i + 1),
                             chapterNum: isIng ? chapNum : undefined,
                             actividad: item.actividad,
+                            modalidad: item.modalidad || '',
+                            criteriosDetalle: Array.isArray(item.criteriosDetalle) ? item.criteriosDetalle.slice() : [],
+                            consigna: item.consigna || '',
+                            paginas: item.paginas || '',
                             criterios: [false, false, false, false, false, false],
                             porcentaje: isIng ? (Math.round((Number(item.porcentaje) || 1) * 100) / 100) : Math.max(1, Math.round(Number(item.porcentaje) || 1))
                         });

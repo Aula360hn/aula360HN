@@ -474,17 +474,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~1-10)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 1",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 1",
+              "nombre_corto": "Ficha gramatical: Tiempos verbales y pronombres de objeto indirecto (Ch. 1)",
+              "nombre_corto_en": "Grammar Worksheet: Verb Tenses & Indirect Object Pronouns (Ch. 1)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Simple Present vs. Present Continuous vs. Simple Past vs. Going to; Indirect Object Pronouns (me, you, him, her, us, them).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Simple Present vs. Present Continuous vs. Simple Past vs. Going to; Indirect Object Pronouns (me, you, him, her, us, them).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 1.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 1.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ficha de ejercicios resuelta en Workbook (SB/WB Ch. 1)",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Conjuga correctamente Simple Present, Present Continuous, Simple Past y Going to",
+                "Aplica pronombres de objeto indirecto (me, you, him, her, us, them) sin errores",
+                "Completa todos los ejercicios asignados con orden y ortografía"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -561,17 +564,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~1-10)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 1",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 1",
+              "nombre_corto": "Guía de lectura: Cumpleaños, regalos y amistad (Ch. 1)",
+              "nombre_corto_en": "Reading Guide: Birthdays, Gifts & Friendship (Ch. 1)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Simple Present vs. Present Continuous vs. Simple Past vs. Going to; Indirect Object Pronouns (me, you, him, her, us, them).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Simple Present vs. Present Continuous vs. Simple Past vs. Going to; Indirect Object Pronouns (me, you, him, her, us, them).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 1.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 1.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up resuelto con respuestas completas",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica ideas principales y detalles específicos del texto leído",
+                "Responde preguntas de comprensión usando el tiempo verbal adecuado",
+                "Extrae y utiliza vocabulario clave de celebraciones y relaciones"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -648,17 +654,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~1-10)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 1",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 1",
+              "nombre_corto": "Redacción guiada: Mi último cumpleaños y planes (Ch. 1)",
+              "nombre_corto_en": "Guided Writing: My Last Birthday & Plans (Ch. 1)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Simple Present vs. Present Continuous vs. Simple Past vs. Going to; Indirect Object Pronouns (me, you, him, her, us, them).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Simple Present vs. Present Continuous vs. Simple Past vs. Going to; Indirect Object Pronouns (me, you, him, her, us, them).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 1.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 1.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Párrafo escrito (6–8 líneas) integrando pasado y futuro con going to",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Redacta oraciones coherentes combinando Simple Past y Going to",
+                "Incluye pronombres de objeto indirecto al describir regalos o acciones",
+                "Presenta puntuación, mayúsculas y ortografía correctas en inglés"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -735,17 +744,20 @@
               "seccion_libro": "Communicative Task, Review & Formative Check (SB ~1-10)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Integración comunicativa y evaluación — Chapter 1",
-              "nombre_corto_en": "Communicative Task, Review & Formative Check — Chapter 1",
+              "nombre_corto": "Diálogo oral: Intercambio de regalos y preferencias (Ch. 1)",
+              "nombre_corto_en": "Oral Dialogue: Giving Gifts & Preferences (Ch. 1)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Simple Present vs. Present Continuous vs. Simple Past vs. Going to; Indirect Object Pronouns (me, you, him, her, us, them).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Simple Present vs. Present Continuous vs. Simple Past vs. Going to; Indirect Object Pronouns (me, you, him, her, us, them).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 1.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 1.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Presentación oral breve en parejas (6–8 intervenciones)",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Formula y responde preguntas con What did you give...? y Like to",
+                "Pronuncia con claridad y entonación natural el vocabulario del capítulo",
+                "Mantiene fluidez, cortesía y escucha activa durante el diálogo"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -961,17 +973,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~11-18)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 2",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 2",
+              "nombre_corto": "Cuadro clasificatorio: Sustantivos contables e incontables (Ch. 2)",
+              "nombre_corto_en": "Classification Chart: Count & Non-Count Nouns (Ch. 2)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Count vs. Non-Count Nouns; Too much / Too many; A little / A few; Some / Any.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Count vs. Non-Count Nouns; Too much / Too many; A little / A few; Some / Any.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 2.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 2.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Cuadro de alimentos y ejercicios de cuantificadores en Workbook",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Clasifica correctamente alimentos en sustantivos contables e incontables",
+                "Aplica How much / How many y a little / a few según el sustantivo",
+                "Completa los ejercicios del Workbook con limpieza y precisión"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -1048,17 +1063,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~11-18)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 2",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 2",
+              "nombre_corto": "Guía de lectura: Compras en el supermercado (Ch. 2)",
+              "nombre_corto_en": "Reading Guide: Grocery Shopping & Mealtime (Ch. 2)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Count vs. Non-Count Nouns; Too much / Too many; A little / A few; Some / Any.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Count vs. Non-Count Nouns; Too much / Too many; A little / A few; Some / Any.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 2.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 2.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up y lista de compras extraída de la lectura",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica productos, cantidades y precios mencionados en el texto",
+                "Diferencia expresiones de cantidad en respuestas escritas",
+                "Justifica sus respuestas con evidencia directa de la lectura"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -1135,17 +1153,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~11-18)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 2",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 2",
+              "nombre_corto": "Lista de compras y menú: Alimentos saludables (Ch. 2)",
+              "nombre_corto_en": "Shopping List & Menu: Healthy Foods (Ch. 2)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Count vs. Non-Count Nouns; Too much / Too many; A little / A few; Some / Any.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Count vs. Non-Count Nouns; Too much / Too many; A little / A few; Some / Any.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 2.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 2.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Lista de compras ilustrada + 6 oraciones con cuantificadores",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Redacta una lista de compras usando vocabulario correcto de alimentos",
+                "Construye oraciones con There is / There are, some, any, a little y a few",
+                "Organiza la información visualmente con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -1222,17 +1243,20 @@
               "seccion_libro": "Communicative Task, Review & Formative Check (SB ~11-18)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Integración comunicativa y evaluación — Chapter 2",
-              "nombre_corto_en": "Communicative Task, Review & Formative Check — Chapter 2",
+              "nombre_corto": "Juego de roles: Comprando en el mercado (Ch. 2)",
+              "nombre_corto_en": "Role-Play: At the Grocery Store (Ch. 2)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Count vs. Non-Count Nouns; Too much / Too many; A little / A few; Some / Any.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Count vs. Non-Count Nouns; Too much / Too many; A little / A few; Some / Any.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 2.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 2.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Dramatización breve cliente–vendedor usando cuantificadores",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Solicita productos y pregunta cantidades usando How much / How many",
+                "Pronuncia adecuadamente el vocabulario de comidas y bebidas",
+                "Interactúa con cortesía y turnos equilibrados en pareja"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -1448,17 +1472,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~19-28)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 3",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 3",
+              "nombre_corto": "Ficha práctica: Partitivos e imperativos de cocina (Ch. 3)",
+              "nombre_corto_en": "Practice Worksheet: Partitives & Kitchen Imperatives (Ch. 3)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Partitives (a loaf of bread, a can of soup); Imperatives for recipes and instructions.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Partitives (a loaf of bread, a can of soup); Imperatives for recipes and instructions.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 3.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 3.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ejercicios de partitivos (a cup of, a slice of) e imperativos",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Asocia correctamente partitivos con alimentos y bebidas específicos",
+                "Escribe instrucciones claras usando verbos en modo imperativo",
+                "Resuelve de forma completa los ejercicios del Workbook"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -1535,17 +1562,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~19-28)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 3",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 3",
+              "nombre_corto": "Guía de lectura: Recetas y etiquetas de restaurante (Ch. 3)",
+              "nombre_corto_en": "Reading Guide: Recipes & Restaurant Etiquette (Ch. 3)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Partitives (a loaf of bread, a can of soup); Imperatives for recipes and instructions.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Partitives (a loaf of bread, a can of soup); Imperatives for recipes and instructions.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 3.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 3.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up y secuencia ordenada de una receta",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica ingredientes, medidas y pasos en una receta en inglés",
+                "Ordena cronológicamente instrucciones usando First, Next, Then, Finally",
+                "Responde con precisión las preguntas de comprensión lectora"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -1622,17 +1652,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~19-28)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 3",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 3",
+              "nombre_corto": "Recetario ilustrado: Mi plato típico favorito (Ch. 3)",
+              "nombre_corto_en": "Illustrated Recipe Card: My Favorite Dish (Ch. 3)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Partitives (a loaf of bread, a can of soup); Imperatives for recipes and instructions.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Partitives (a loaf of bread, a can of soup); Imperatives for recipes and instructions.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 3.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 3.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ficha de receta en inglés con ingredientes (partitivos) y 6 pasos",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Enumera ingredientes empleando partitivos y unidades de medida exactas",
+                "Redacta pasos de preparación con imperativos claros y conectores de secuencia",
+                "Presenta la ficha con diseño limpio, imágenes y ortografía correcta"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -1709,17 +1742,20 @@
               "seccion_libro": "Communicative Task, Review & Formative Check (SB ~19-28)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Integración comunicativa y evaluación — Chapter 3",
-              "nombre_corto_en": "Communicative Task, Review & Formative Check — Chapter 3",
+              "nombre_corto": "Simulación oral: Ordenando en un restaurante (Ch. 3)",
+              "nombre_corto_en": "Role-Play: Ordering at a Restaurant (Ch. 3)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Partitives (a loaf of bread, a can of soup); Imperatives for recipes and instructions.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Partitives (a loaf of bread, a can of soup); Imperatives for recipes and instructions.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 3.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 3.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Escena corta mesero–comensales usando menú del capítulo",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Utiliza expresiones corteses para pedir y ofrecer alimentos (I would like...)",
+                "Aplica partitivos y vocabulario de menú con pronunciación comprensible",
+                "Coordina la participación equitativa de todos los integrantes"
+              ],
+              "modalidad": "Grupal (3–4 estudiantes)"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -1935,17 +1971,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~29-38)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 4",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 4",
+              "nombre_corto": "Ficha gramatical: Futuro con Will, Won't y Might (Ch. 4)",
+              "nombre_corto_en": "Grammar Worksheet: Future with Will, Won't & Might (Ch. 4)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Future with Will / Won't; Might for possibility; Future time expressions.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Future with Will / Won't; Might for possibility; Future time expressions.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 4.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 4.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ejercicios de predicciones y probabilidad en Workbook",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Diferencia el uso de will (certeza) y might (posibilidad) en oraciones",
+                "Forma correctamente oraciones afirmativas, negativas e interrogativas",
+                "Completa la ficha con ortografía y estructura sintáctica correctas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -2022,17 +2061,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~29-38)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 4",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 4",
+              "nombre_corto": "Guía de lectura: Predicciones y advertencias cotidianas (Ch. 4)",
+              "nombre_corto_en": "Reading Guide: Predictions & Everyday Warnings (Ch. 4)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Future with Will / Won't; Might for possibility; Future time expressions.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Future with Will / Won't; Might for possibility; Future time expressions.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 4.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 4.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up y cuadro de causa–efecto",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica predicciones y advertencias explícitas en la lectura",
+                "Relaciona cada situación con su consecuencia probable",
+                "Redacta respuestas completas usando will / might"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -2109,17 +2151,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~29-38)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 4",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 4",
+              "nombre_corto": "Pronóstico escrito: Mi futuro en 10 años (Ch. 4)",
+              "nombre_corto_en": "Written Forecast: My Life in 10 Years (Ch. 4)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Future with Will / Won't; Might for possibility; Future time expressions.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Future with Will / Won't; Might for possibility; Future time expressions.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 4.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 4.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Texto breve (6–8 oraciones) sobre metas y posibilidades futuras",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Redacta metas seguras con will y posibilidades con might",
+                "Emplea expresiones de tiempo futuro correctamente",
+                "Mantiene coherencia, puntuación y ortografía adecuada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -2196,17 +2241,20 @@
               "seccion_libro": "Communicative Task, Review & Formative Check (SB ~29-38)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Integración comunicativa y evaluación — Chapter 4",
-              "nombre_corto_en": "Communicative Task, Review & Formative Check — Chapter 4",
+              "nombre_corto": "Exposición breve: Pronóstico del tiempo y consejos (Ch. 4)",
+              "nombre_corto_en": "Short Presentation: Weather Forecast & Warnings (Ch. 4)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Future with Will / Won't; Might for possibility; Future time expressions.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Future with Will / Won't; Might for possibility; Future time expressions.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 4.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 4.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Presentación oral tipo reporte del clima con advertencias",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Comunica predicciones climáticas usando It will / It might",
+                "Emite advertencias preventivas claras para la audiencia",
+                "Habla con volumen, entonación y apoyo visual adecuados"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -2422,17 +2470,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~39-50)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 5",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 5",
+              "nombre_corto": "Ficha comparativa: Adjetivos comparativos y Should (Ch. 5)",
+              "nombre_corto_en": "Practice Worksheet: Comparatives, Should & Possessive Pronouns (Ch. 5)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Comparative adjectives (-er / more + adj); Should / Shouldn't for advice; Possessive pronouns (mine, yours, his, hers, ours, theirs).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Comparative adjectives (-er / more + adj); Should / Shouldn't for advice; Possessive pronouns (mine, yours, his, hers, ours, theirs).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 5.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 5.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ejercicios de comparativos (-er / more), should y pronombres posesivos",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Forma correctamente comparativos de adjetivos cortos, largos e irregulares",
+                "Aplica should / shouldn't para dar consejos pertinentes",
+                "Sustituye correctamente sustantivos por pronombres posesivos (mine, yours, hers...)"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -2509,17 +2560,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~39-50)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 5",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 5",
+              "nombre_corto": "Guía de lectura: Comparando productos y opiniones (Ch. 5)",
+              "nombre_corto_en": "Reading Guide: Comparing Products & Opinions (Ch. 5)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Comparative adjectives (-er / more + adj); Should / Shouldn't for advice; Possessive pronouns (mine, yours, his, hers, ours, theirs).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Comparative adjectives (-er / more + adj); Should / Shouldn't for advice; Possessive pronouns (mine, yours, his, hers, ours, theirs).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 5.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 5.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up y tabla comparativa de dos opciones",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica ventajas y desventajas señaladas en el texto",
+                "Extrae adjetivos comparativos y consejos presentes en la lectura",
+                "Responde con precisión las preguntas de comprensión"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -2596,17 +2650,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~39-50)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 5",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 5",
+              "nombre_corto": "Cuadro comparativo y consejo: Elección inteligente (Ch. 5)",
+              "nombre_corto_en": "Comparison Chart & Advice: Smart Choice (Ch. 5)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Comparative adjectives (-er / more + adj); Should / Shouldn't for advice; Possessive pronouns (mine, yours, his, hers, ours, theirs).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Comparative adjectives (-er / more + adj); Should / Shouldn't for advice; Possessive pronouns (mine, yours, his, hers, ours, theirs).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 5.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 5.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Cuadro comparativo de dos objetos/lugares + recomendación con should",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Compara al menos 4 características usando estructuras comparativas correctas",
+                "Redacta una recomendación final fundamentada con should",
+                "Presenta el cuadro con claridad visual y buena ortografía"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -2683,17 +2740,20 @@
               "seccion_libro": "Communicative Task, Review & Formative Check (SB ~39-50)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Integración comunicativa y evaluación — Chapter 5",
-              "nombre_corto_en": "Communicative Task, Review & Formative Check — Chapter 5",
+              "nombre_corto": "Debate en parejas: ¿Cuál opción recomiendas? (Ch. 5)",
+              "nombre_corto_en": "Pair Discussion: Which Option Do You Recommend? (Ch. 5)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Comparative adjectives (-er / more + adj); Should / Shouldn't for advice; Possessive pronouns (mine, yours, his, hers, ours, theirs).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Comparative adjectives (-er / more + adj); Should / Shouldn't for advice; Possessive pronouns (mine, yours, his, hers, ours, theirs).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 5.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 5.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Intercambio oral defendiendo preferencias y consejos",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Expresa opiniones y comparaciones usando estructuras del capítulo",
+                "Sugiere alternativas pertinentes con should / shouldn't",
+                "Demuestra pronunciación clara y respeto por los turnos de habla"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -2907,17 +2967,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~51-58)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 6",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 6",
+              "nombre_corto": "Ficha gramatical: Superlativos y descripción de personas (Ch. 6)",
+              "nombre_corto_en": "Grammar Worksheet: Superlatives & Descriptions (Ch. 6)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Superlative adjectives (the -est / the most + adj); Irregular forms (good-better-best, bad-worse-worst).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Superlative adjectives (the -est / the most + adj); Irregular forms (good-better-best, bad-worse-worst).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 6.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 6.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ejercicios de superlativos (the -est / the most) en Workbook",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Construye correctamente superlativos regulares e irregulares (the best, the worst)",
+                "Aplica vocabulario de descripción física, lugares y tienda departamental",
+                "Entrega los ejercicios completos y corregidos"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -2993,17 +3056,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~51-58)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 6",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 6",
+              "nombre_corto": "Guía de lectura: Compras en la tienda departamental (Ch. 6)",
+              "nombre_corto_en": "Reading Guide: Department Store Shopping (Ch. 6)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Superlative adjectives (the -est / the most + adj); Irregular forms (good-better-best, bad-worse-worst).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Superlative adjectives (the -est / the most + adj); Irregular forms (good-better-best, bad-worse-worst).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 6.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 6.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up y ubicación de departamentos",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica secciones, artículos y descripciones superlativas en el texto",
+                "Responde preguntas de detalle sin copiar fragmentos inconexos",
+                "Utiliza el vocabulario de compras correctamente"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -3079,17 +3145,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~51-58)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 6",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 6",
+              "nombre_corto": "Afiche descriptivo: Lo mejor de mi comunidad (Ch. 6)",
+              "nombre_corto_en": "Descriptive Poster: The Best of My Community (Ch. 6)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Superlative adjectives (the -est / the most + adj); Irregular forms (good-better-best, bad-worse-worst).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Superlative adjectives (the -est / the most + adj); Irregular forms (good-better-best, bad-worse-worst).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 6.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 6.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Mini-afiche con 6 oraciones en grado superlativo",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Redacta al menos 6 descripciones usando superlativos correctos",
+                "Integra vocabulario de lugares y personas con coherencia",
+                "Incluye elementos visuales ordenados y ortografía correcta"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -3165,17 +3234,20 @@
               "seccion_libro": "Communicative Task, Review & Formative Check (SB ~51-58)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Integración comunicativa y evaluación — Chapter 6",
-              "nombre_corto_en": "Communicative Task, Review & Formative Check — Chapter 6",
+              "nombre_corto": "Exposición oral: Premios y récords de nuestra clase (Ch. 6)",
+              "nombre_corto_en": "Oral Presentation: Class Records & Superlatives (Ch. 6)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Superlative adjectives (the -est / the most + adj); Irregular forms (good-better-best, bad-worse-worst).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Superlative adjectives (the -est / the most + adj); Irregular forms (good-better-best, bad-worse-worst).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 6.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 6.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Presentación oral breve destacando cualidades positivas en superlativo",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Pronuncia adecuadamente las formas superlativas en contexto",
+                "Comunica ideas completas con fluidez y tono audible",
+                "Participa colaborativamente con su equipo"
+              ],
+              "modalidad": "Grupal (3–4 estudiantes)"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -3390,17 +3462,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~59-67)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 7",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 7",
+              "nombre_corto": "Ficha práctica: Imperativos y direcciones urbanas (Ch. 7)",
+              "nombre_corto_en": "Practice Worksheet: Imperatives & Giving Directions (Ch. 7)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Imperatives for directions; Prepositions of direction (across from, next to, between, on the corner of).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Imperatives for directions; Prepositions of direction (across from, next to, between, on the corner of).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 7.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 7.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ejercicios de direcciones y transporte público en Workbook",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Aplica imperativos de orientación (Turn left, Go straight, Walk two blocks)",
+                "Identifica medios de transporte y puntos de referencia urbanos",
+                "Completa todos los ejercicios con exactitud"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -3477,17 +3552,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~59-67)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 7",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 7",
+              "nombre_corto": "Guía de lectura: Recorriendo la ciudad en transporte público (Ch. 7)",
+              "nombre_corto_en": "Reading Guide: Getting Around Town (Ch. 7)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Imperatives for directions; Prepositions of direction (across from, next to, between, on the corner of).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Imperatives for directions; Prepositions of direction (across from, next to, between, on the corner of).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 7.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 7.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up con trazado de ruta en mapa",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Traza correctamente la ruta descrita en la lectura sobre un mapa",
+                "Identifica paradas, calles y medios de transporte mencionados",
+                "Responde con claridad las preguntas de comprensión"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -3564,17 +3642,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~59-67)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 7",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 7",
+              "nombre_corto": "Mapa y ruta escrita: Cómo llegar a mi centro educativo (Ch. 7)",
+              "nombre_corto_en": "Map & Written Route: How to Get to My School (Ch. 7)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Imperatives for directions; Prepositions of direction (across from, next to, between, on the corner of).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Imperatives for directions; Prepositions of direction (across from, next to, between, on the corner of).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 7.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 7.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Croquis etiquetado + instrucciones paso a paso en inglés",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Elabora un croquis legible con al menos 5 puntos de referencia en inglés",
+                "Redacta indicaciones precisas usando imperativos y preposiciones de lugar",
+                "Verifica que la ruta escrita coincida exactamente con el mapa"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -3790,17 +3871,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~68-80)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 8",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 8",
+              "nombre_corto": "Ficha gramatical: Adverbios de modo y cláusulas con If (Ch. 8)",
+              "nombre_corto_en": "Grammar Worksheet: Adverbs, Comparative Adverbs & If-Clauses (Ch. 8)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Adverbs of manner (-ly / well, fast, hard); Comparative adverbs; First Conditional (If + present, will + verb).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Adverbs of manner (-ly / well, fast, hard); Comparative adverbs; First Conditional (If + present, will + verb).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 8.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 8.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ejercicios de adverbios (-ly / irregulares) y condicional tipo 1",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Transforma adjetivos en adverbios de modo y formas comparativas",
+                "Construye cláusulas condicionales (If + presente, will + verbo) correctamente",
+                "Completa la ficha con precisión ortográfica"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -3877,17 +3961,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~68-80)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 8",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 8",
+              "nombre_corto": "Guía de lectura: Profesiones, habilidades y decisiones (Ch. 8)",
+              "nombre_corto_en": "Reading Guide: Occupations, Skills & Decisions (Ch. 8)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Adverbs of manner (-ly / well, fast, hard); Comparative adverbs; First Conditional (If + present, will + verb).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Adverbs of manner (-ly / well, fast, hard); Comparative adverbs; First Conditional (If + present, will + verb).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 8.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 8.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up y lista de sustantivos de oficio (-er/-or)",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica sustantivos de agente (teacher, driver, actor) y adverbios de modo",
+                "Relaciona condiciones y resultados presentes en la lectura",
+                "Contesta las preguntas con oraciones completas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -3964,17 +4051,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~68-80)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 8",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 8",
+              "nombre_corto": "Texto guiado: Causa y consecuencia en mis hábitos (Ch. 8)",
+              "nombre_corto_en": "Guided Writing: Cause & Effect in My Habits (Ch. 8)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Adverbs of manner (-ly / well, fast, hard); Comparative adverbs; First Conditional (If + present, will + verb).",
               "texto_docente_plan_en": "Participate in oral/written activities applying Adverbs of manner (-ly / well, fast, hard); Comparative adverbs; First Conditional (If + present, will + verb).",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 8.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 8.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "6 oraciones condicionales (If...) integrando adverbios de modo",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Redacta 6 oraciones condicionales con estructura gramatical correcta",
+                "Incorpora adverbios de modo para describir cómo realiza cada acción",
+                "Revisa puntuación, coma condicional y ortografía"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -4190,17 +4280,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~81-92)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 9",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 9",
+              "nombre_corto": "Ficha gramatical: Past Continuous y pronombres reflexivos (Ch. 9)",
+              "nombre_corto_en": "Grammar Worksheet: Past Continuous, While & Reflexive Pronouns (Ch. 9)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Past Continuous (was/were + -ing); Reflexive pronouns; While + Past Continuous.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Past Continuous (was/were + -ing); Reflexive pronouns; While + Past Continuous.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 9.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 9.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ejercicios de was/were + -ing, while y pronombres reflexivos",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Conjuga correctamente Past Continuous (was/were + verbo-ing)",
+                "Contrasta acciones en progreso con While y Simple Past",
+                "Selecciona el pronombre reflexivo correcto (myself, himself, themselves...)"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -4277,17 +4370,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~81-92)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 9",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 9",
+              "nombre_corto": "Guía de lectura: Anécdotas e incidentes cotidianos (Ch. 9)",
+              "nombre_corto_en": "Reading Guide: Everyday Accidents & Anecdotes (Ch. 9)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Past Continuous (was/were + -ing); Reflexive pronouns; While + Past Continuous.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Past Continuous (was/were + -ing); Reflexive pronouns; While + Past Continuous.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 9.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 9.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up y línea de eventos simultáneos",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Distingue la acción en progreso de la acción que la interrumpe en el texto",
+                "Identifica pronombres reflexivos y su referente",
+                "Responde preguntas de comprensión con precisión"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -4364,17 +4460,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~81-92)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 9",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 9",
+              "nombre_corto": "Historieta breve: Un día inesperado (Ch. 9)",
+              "nombre_corto_en": "Mini Comic Strip: An Unexpected Day (Ch. 9)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Past Continuous (was/were + -ing); Reflexive pronouns; While + Past Continuous.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Past Continuous (was/were + -ing); Reflexive pronouns; While + Past Continuous.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 9.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 9.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Secuencia de 4 viñetas narradas con Past Continuous y While",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Narra una anécdota coherente combinando Past Continuous y Simple Past",
+                "Incluye al menos dos pronombres reflexivos aplicados correctamente",
+                "Presenta viñetas ordenadas, creativas y con ortografía cuidada"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -4588,17 +4687,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~93-102)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 10",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 10",
+              "nombre_corto": "Ficha gramatical: Could, Be Able To y Have Got To (Ch. 10)",
+              "nombre_corto_en": "Grammar Worksheet: Could, Be Able To, Have Got To & Too + Adj. (Ch. 10)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Could (past ability); Will be able to (future ability); Have got to (obligation); Too + adjective + to + verb.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Could (past ability); Will be able to (future ability); Have got to (obligation); Too + adjective + to + verb.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 10.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 10.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ejercicios de habilidad, obligación y excusas con too + adjetivo",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Aplica could y be able to para expresar habilidades presentes, pasadas y futuras",
+                "Formula obligaciones con have got to y excusas con too + adjetivo",
+                "Resuelve los ejercicios completos con orden"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -4674,17 +4776,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~93-102)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 10",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 10",
+              "nombre_corto": "Guía de lectura: Resolviendo obstáculos diarios (Ch. 10)",
+              "nombre_corto_en": "Reading Guide: Solving Daily Obstacles (Ch. 10)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Could (past ability); Will be able to (future ability); Have got to (obligation); Too + adjective + to + verb.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Could (past ability); Will be able to (future ability); Have got to (obligation); Too + adjective + to + verb.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 10.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 10.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up y cuadro problema–solución",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica limitaciones y soluciones descritas en la lectura",
+                "Extrae ejemplos de could / couldn't y too + adjetivo del texto",
+                "Explica respuestas con oraciones gramaticalmente correctas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -4760,17 +4865,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~93-102)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 10",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 10",
+              "nombre_corto": "Carta de excusa cortés y propuesta (Ch. 10)",
+              "nombre_corto_en": "Polite Excuse Note & Proposal (Ch. 10)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Could (past ability); Will be able to (future ability); Have got to (obligation); Too + adjective + to + verb.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Could (past ability); Will be able to (future ability); Have got to (obligation); Too + adjective + to + verb.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 10.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 10.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Nota escrita (6–8 líneas) declinando una invitación y proponiendo otra fecha",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Justifica la ausencia usando have got to y too + adjetivo",
+                "Propone una alternativa cortés empleando will be able to / could",
+                "Cuida el formato de nota, saludo, despedida y ortografía"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -4985,17 +5093,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~103-110)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 11",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 11",
+              "nombre_corto": "Ficha práctica: Salud, síntomas y Must / Should (Ch. 11)",
+              "nombre_corto_en": "Practice Worksheet: Health, Must/Mustn't & Should (Ch. 11)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Must / Mustn't (prohibition); Don't have to (no necessity); Must vs. Should; Past & Count/Non-Count Review.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Must / Mustn't (prohibition); Don't have to (no necessity); Must vs. Should; Past & Count/Non-Count Review.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 11.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 11.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ejercicios de consejos médicos y obligaciones en Workbook",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Diferencia must, mustn't, don't have to y should en contextos de salud",
+                "Aplica vocabulario de síntomas y exámenes médicos con exactitud",
+                "Completa todos los ejercicios asignados"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -5072,17 +5183,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~103-110)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 11",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 11",
+              "nombre_corto": "Guía de lectura: Consejos para una vida saludable (Ch. 11)",
+              "nombre_corto_en": "Reading Guide: Tips for a Healthy Life (Ch. 11)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Must / Mustn't (prohibition); Don't have to (no necessity); Must vs. Should; Past & Count/Non-Count Review.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Must / Mustn't (prohibition); Don't have to (no necessity); Must vs. Should; Past & Count/Non-Count Review.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 11.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 11.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up y lista de hábitos recomendados",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica recomendaciones médicas y prohibiciones en el texto",
+                "Clasifica hábitos saludables y de riesgo según la lectura",
+                "Redacta respuestas completas sin errores de sentido"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -5159,17 +5273,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~103-110)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 11",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 11",
+              "nombre_corto": "Tríptico preventivo: Cuidando nuestra salud (Ch. 11)",
+              "nombre_corto_en": "Health Brochure: Taking Care of Our Health (Ch. 11)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Must / Mustn't (prohibition); Don't have to (no necessity); Must vs. Should; Past & Count/Non-Count Review.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Must / Mustn't (prohibition); Don't have to (no necessity); Must vs. Should; Past & Count/Non-Count Review.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 11.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 11.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Folleto breve con 6 reglas usando must, mustn't y should",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Redacta recomendaciones claras usando must, mustn't y should",
+                "Incluye vocabulario de prevención y bienestar físico",
+                "Presenta el folleto limpio, organizado y sin faltas ortográficas"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -5246,17 +5363,20 @@
               "seccion_libro": "Communicative Task, Review & Formative Check (SB ~103-110)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Integración comunicativa y evaluación — Chapter 11",
-              "nombre_corto_en": "Communicative Task, Review & Formative Check — Chapter 11",
+              "nombre_corto": "Simulación oral: Consulta en la clínica (Ch. 11)",
+              "nombre_corto_en": "Role-Play: At the Medical Clinic (Ch. 11)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Must / Mustn't (prohibition); Don't have to (no necessity); Must vs. Should; Past & Count/Non-Count Review.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Must / Mustn't (prohibition); Don't have to (no necessity); Must vs. Should; Past & Count/Non-Count Review.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 11.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 11.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Diálogo oral médico–paciente (síntomas y prescripciones)",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Describe síntomas y emite consejos médicos con must / should",
+                "Pronuncia con claridad los términos médicos clave",
+                "Mantiene fluidez y contacto visual durante la simulación"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -5470,17 +5590,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~111-119)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 12",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 12",
+              "nombre_corto": "Ficha gramatical: Future Continuous y pronombres indefinidos (Ch. 12)",
+              "nombre_corto_en": "Grammar Worksheet: Future Continuous & Some/Any Pronouns (Ch. 12)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Future Continuous (will be + -ing); Indefinite pronouns (some/any review); Integrated tense review.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Future Continuous (will be + -ing); Indefinite pronouns (some/any review); Integrated tense review.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 12.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 12.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ejercicios de will be + -ing y someone/anyone/something/anything",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Conjuga correctamente Future Continuous (will be + verbo-ing)",
+                "Selecciona pronombres indefinidos con some/any según el tipo de oración",
+                "Completa la ficha con precisión y limpieza"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -5556,17 +5679,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~111-119)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 12",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 12",
+              "nombre_corto": "Guía de lectura: Planes de viaje y actividades futuras (Ch. 12)",
+              "nombre_corto_en": "Reading Guide: Travel Plans & Future Schedules (Ch. 12)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Future Continuous (will be + -ing); Indefinite pronouns (some/any review); Integrated tense review.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Future Continuous (will be + -ing); Indefinite pronouns (some/any review); Integrated tense review.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 12.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 12.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Reading Check-Up y agenda de actividades de la lectura",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica acciones futuras en progreso y horarios en el texto",
+                "Responde preguntas de comprensión integrando tiempos verbales",
+                "Utiliza vocabulario de viaje y agenda con propiedad"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -5642,17 +5768,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~111-119)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 12",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 12",
+              "nombre_corto": "Itinerario escrito: Mis próximas vacaciones (Ch. 12)",
+              "nombre_corto_en": "Written Itinerary: My Next Vacation (Ch. 12)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Future Continuous (will be + -ing); Indefinite pronouns (some/any review); Integrated tense review.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Future Continuous (will be + -ing); Indefinite pronouns (some/any review); Integrated tense review.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 12.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 12.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Agenda de 3 días redactada en Future Continuous",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Describe actividades por día/hora usando will be + -ing",
+                "Integra al menos tres pronombres indefinidos correctamente",
+                "Mantiene coherencia temporal y buena ortografía"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -5728,17 +5857,20 @@
               "seccion_libro": "Communicative Task, Review & Formative Check (SB ~111-119)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Integración comunicativa y evaluación — Chapter 12",
-              "nombre_corto_en": "Communicative Task, Review & Formative Check — Chapter 12",
+              "nombre_corto": "Entrevista oral: ¿Qué estarás haciendo el fin de semana? (Ch. 12)",
+              "nombre_corto_en": "Oral Interview: What Will You Be Doing? (Ch. 12)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Future Continuous (will be + -ing); Indefinite pronouns (some/any review); Integrated tense review.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Future Continuous (will be + -ing); Indefinite pronouns (some/any review); Integrated tense review.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 12.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 12.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Entrevista oral y reporte breve de los planes del compañero",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Formula preguntas y respuestas fluidas en Future Continuous",
+                "Reporta oralmente al menos tres planes de su compañero",
+                "Pronuncia claramente con ritmo y entonación adecuados"
+              ],
+              "modalidad": "Parejas"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -5951,17 +6083,20 @@
               "seccion_libro": "Core Grammar Structures & Controlled Practice (SB ~120-130+)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Reflexión gramatical y práctica guiada — Chapter 13",
-              "nombre_corto_en": "Core Grammar Structures & Controlled Practice — Chapter 13",
+              "nombre_corto": "Guía de repaso integral: Tiempos verbales y estructuras clave (Ch. 13)",
+              "nombre_corto_en": "Comprehensive Review Guide: Verb Tenses & Core Grammar (Ch. 13)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Integrated review of all Side by Side 2 tenses, modals, comparatives, superlatives, adverbs, and conditionals.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Integrated review of all Side by Side 2 tenses, modals, comparatives, superlatives, adverbs, and conditionals.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 13.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 13.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Guía integradora resuelta de los tiempos del año escolar",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Selecciona el tiempo verbal adecuado según el contexto comunicativo",
+                "Aplica correctamente comparativos, modales, adverbios y pronombres",
+                "Resuelve de manera completa y autónoma la guía de repaso"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -6037,17 +6172,20 @@
               "seccion_libro": "Reading Check-Up & Comprehension Workshop (SB ~120-130+)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Lectura comprensiva — Chapter 13",
-              "nombre_corto_en": "Reading Check-Up & Comprehension Workshop — Chapter 13",
+              "nombre_corto": "Taller de lectura integradora: Comprensión global (Ch. 13)",
+              "nombre_corto_en": "Integrated Reading Workshop: Global Comprehension (Ch. 13)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Integrated review of all Side by Side 2 tenses, modals, comparatives, superlatives, adverbs, and conditionals.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Integrated review of all Side by Side 2 tenses, modals, comparatives, superlatives, adverbs, and conditionals.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 13.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 13.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Análisis de lectura con preguntas literales e inferenciales",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Identifica información explícita e implícita en textos de cierre",
+                "Resume en inglés la idea central en 3–4 oraciones propias",
+                "Demuestra dominio del vocabulario acumulado del grado"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -6123,17 +6261,20 @@
               "seccion_libro": "Guided Writing & Workbook Consolidation (SB ~120-130+)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Producción escrita — Chapter 13",
-              "nombre_corto_en": "Guided Writing & Workbook Consolidation — Chapter 13",
+              "nombre_corto": "Portafolio de cierre: Mi progreso en Inglés 8.° (Ch. 13)",
+              "nombre_corto_en": "Closing Portfolio: My Progress in 8th Grade English (Ch. 13)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Integrated review of all Side by Side 2 tenses, modals, comparatives, superlatives, adverbs, and conditionals.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Integrated review of all Side by Side 2 tenses, modals, comparatives, superlatives, adverbs, and conditionals.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 13.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 13.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Ensayo reflexivo breve (8–10 líneas) combinando pasado, presente y futuro",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Integra pasado, presente y futuro con coherencia en un solo texto",
+                "Utiliza conectores lógicos y vocabulario variado del curso",
+                "Presenta un escrito limpio, estructurado y sin errores básicos"
+              ],
+              "modalidad": "Individual"
             }
           ],
           "guia_docente_autosuficiente": {
@@ -6209,17 +6350,20 @@
               "seccion_libro": "Communicative Task, Review & Formative Check (SB ~120-130+)",
               "rubro_iii_ciclo": "Actividades de Aula",
               "valor": 1.5,
-              "nombre_corto": "Integración comunicativa y evaluación — Chapter 13",
-              "nombre_corto_en": "Communicative Task, Review & Formative Check — Chapter 13",
+              "nombre_corto": "Exposición final: Proyecto integrador del curso (Ch. 13)",
+              "nombre_corto_en": "Final Showcase: Course Integrative Presentation (Ch. 13)",
               "texto_docente_plan": "Participan en actividades orales/escritas aplicando Integrated review of all Side by Side 2 tenses, modals, comparatives, superlatives, adverbs, and conditionals.",
               "texto_docente_plan_en": "Participate in oral/written activities applying Integrated review of all Side by Side 2 tenses, modals, comparatives, superlatives, adverbs, and conditionals.",
               "consigna_literal_alumno": "Practice the target structure with a partner and complete the assigned Workbook exercises for Chapter 13.",
               "consigna_literal_alumno_es": "Practica la estructura meta con un compañero y completa los ejercicios asignados del Workbook para el Capítulo 13.",
-              "producto_evidencia": "Ejercicios del Workbook / cuaderno y participación oral.",
+              "producto_evidencia": "Exposición oral en inglés con apoyo visual sobre tema integrador",
               "instrumento": "Lista de cotejo y clave de corrección.",
               "criterios_calificacion": [
-                "Precisión gramatical y comprensión del vocabulario clave."
-              ]
+                "Comunica ideas completas integrando las estructuras de 8.° grado",
+                "Demuestra pronunciación clara, seguridad y dominio del tema",
+                "Colabora equitativamente en la presentación con su equipo"
+              ],
+              "modalidad": "Grupal (3–4 estudiantes)"
             }
           ],
           "guia_docente_autosuficiente": {
