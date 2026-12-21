@@ -23747,19 +23747,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
     </div>`;
             }
 
-            // En Teléfono (Vertical y Horizontal): Calificación por Dimensión en Vista Tabla (Tablet y Laptop ven todo)
+            // En Teléfono (Vertical y Horizontal): Vista Tabla muestra el Cuadro Completo por defecto (con filtro opcional por dimensión)
             const phoneDimOptions = [
+                { key: '__all__', label: 'Cuadro completo (todas las dimensiones)' },
                 ...columns.map((col, idx) => ({
                     key: col.dimension.key,
                     label: `${idx + 1}. ${col.dimension.nombre} (${col.dimension.porcentaje}%)`
                 })),
-                { key: '__resumen__', label: 'Resumen Final (Notas)' },
-                { key: '__all__', label: 'Ver Todas las Dimensiones' }
+                { key: '__resumen__', label: 'Resumen Final (Notas)' }
             ];
             if (isPhoneTableView) {
                 const validKeys = phoneDimOptions.map(o => o.key);
                 if (!Views.Cuadro._mobileDimKey || !validKeys.includes(Views.Cuadro._mobileDimKey)) {
-                    Views.Cuadro._mobileDimKey = columns.length > 0 ? columns[0].dimension.key : '__all__';
+                    Views.Cuadro._mobileDimKey = '__all__';
                 }
             }
             const activePhoneDimKey = isPhoneTableView ? Views.Cuadro._mobileDimKey : '__all__';
