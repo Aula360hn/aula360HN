@@ -1373,7 +1373,10 @@
                             <div style="font-size:14px;font-weight:900;color:#0b4fa3;">${isIng ? 'Classroom Evaluation Activities / Sumativas' : 'Actividades Sumativas'} · ${this._esc(unidadLbl)}</div>
                             <span id="jn-cotejo-total" class="${sumTotal <= maxCap + 0.001 ? 'jn-badge-ok' : 'jn-badge-err'}">${sumTotal}% / ${maxCap}% máx.</span>
                         </div>
-                        <button type="button" class="jn-btn-s" onclick="Views.Jornalizacion.syncCotejoFromWeeks()">🔄 Sincronizar Sumativas</button>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <button type="button" class="jn-btn-s" onclick="Views.Jornalizacion.syncCotejoFromWeeks()">🔄 Sincronizar Sumativas</button>
+                            <button type="button" class="jn-btn-s" style="background:#0b4fa3 !important;color:#ffffff !important;border-color:#0b4fa3 !important;" onclick="Views.Jornalizacion.sendActividadesLibroToCuadro()">📋 Enviar a Cuadro Controlador</button>
+                        </div>
                     </div>
                     <div class="jn-tbl-wrap">
                         <table class="jn-tbl" style="min-width:820px;">
@@ -1413,6 +1416,105 @@
                     </div>
                 </div>
             `;
+        },
+
+        sendActividadesLibroToCuadro: function () {
+            const d = this.draft;
+            if (!d || !Array.isArray(d.cotejo) || !d.cotejo.length) {
+                if (window.UI && UI.toast) UI.toast('Primero genera la Jornalización para tener las actividades sumativas.', 'warning');
+                return;
+            }
+            const st = this._getStoreRef();
+            if (!st || !st.data) {
+                if (window.UI && UI.toast) UI.toast('No se encontró la base de datos de cursos.', 'error');
+                return;
+            }
+            const norm = (s) => this._normText(s);
+            const courses = Array.isArray(st.data.cursos) ? st.data.cursos : [];
+            let course = courses.find(c => c && String(c.id) === String(d.cursoId)) || null;
+            if (!course) {
+                course = courses.find(c => c && norm(c.asignatura) === norm(d.asignatura) && norm(c.grado).includes(norm(d.grado)))
+                    || courses.find(c => c && String(c.id) === String(st.data.activeCourseId))
+                    || null;
+            }
+            if (!course) {
+                if (window.UI && UI.toast) UI.toast('Selecciona un curso válido antes de enviar al Cuadro Controlador.', 'warning');
+                return;
+            }
+
+            const normP = this._normParcial(d.parcial || 'I Parcial');
+            const pNum = normP === 'Parcial 2' ? 2 : (normP === 'Parcial 3' ? 3 : (normP === 'Parcial 4' ? 4 : 1));
+            const parciales = (typeof st.getParcialByCourse === 'function' ? st.getParcialByCourse(course.id) : (st.data.parciales || []).filter(p => String(p.cursoId) === String(course.id)));
+            const pObj = parciales.find(p => Number(p.numero) === pNum) || parciales[pNum - 1] || parciales[0];
+            if (!pObj) {
+                if (window.UI && UI.toast) UI.toast('Configura los parciales del curso antes de enviar al Cuadro Controlador.', 'warning');
+                return;
+            }
+
+            // Asegurar que la jornalización actual quede persistida en historial para futura re-sincronización
+            const hist = this._loadHistory();
+            const hIdx = hist.findIndex(h => h && h.id === d.id);
+            const snap = JSON.parse(JSON.stringify(d));
+            if (hIdx >= 0) hist[hIdx] = snap; else hist.unshift(snap);
+            this._saveHistory(hist);
+
+            if (!Array.isArray(st.data.actividades)) st.data.actividades = [];
+            let act = st.data.actividades.find(a =>
+                a && String(a.cursoId) === String(course.id) &&
+                String(a.parcialId) === String(pObj.id) &&
+                a.dimensionKey === 'aula' &&
+                /actividades\s+de(?:l)?\s+libro/i.test(String(a.nombre || ''))
+            );
+
+            const maxCap = this._getAulaCap();
+            if (!act) {
+                act = {
+                    id: 'act_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                    cursoId: course.id,
+                    parcialId: pObj.id,
+                    dimensionKey: 'aula',
+                    nombre: 'Actividades del Libro',
+                    tipo: 'Proyecto',
+                    tipoEval: 'proyecto_acumulativo',
+                    puntajeMax: maxCap,
+                    fecha: d.fechaInicioParcial || new Date().toISOString().slice(0, 10),
+                    customFollowups: []
+                };
+                st.data.actividades.push(act);
+            } else {
+                act.tipoEval = 'proyecto_acumulativo';
+            }
+
+            if (window.Views && Views.Evaluacion && typeof Views.Evaluacion.syncFollowupsFromJornalizacion === 'function') {
+                Views.Evaluacion.syncFollowupsFromJornalizacion(act.id, true);
+                // Forzar actualización aunque ya tuviera nombres previos
+                const tasks = Views.Evaluacion._extractJornalizacionTasks(d);
+                if (tasks.length) {
+                    const maxPts = parseFloat(act.puntajeMax) || maxCap;
+                    const sumRaw = tasks.reduce((acc, t) => acc + (Number(t.porcentaje) || 1), 0) || 1;
+                    const oldList = Array.isArray(act.customFollowups) ? act.customFollowups : [];
+                    act.customFollowups = tasks.map((t, i) => ({
+                        id: (oldList[i] && oldList[i].id) ? oldList[i].id : ('f' + (i + 1)),
+                        nombre: t.nombreCorto,
+                        puntaje: Math.max(0.1, Math.round(((t.porcentaje / sumRaw) * maxPts) * 10) / 10),
+                        fecha: t.fecha || '',
+                        criterio: t.tituloCompleto,
+                        activo: oldList[i] ? (oldList[i].activo !== false) : true,
+                        tareaResumen: t
+                    }));
+                    const curSum = Math.round(act.customFollowups.reduce((s, f) => s + (parseFloat(f.puntaje) || 0), 0) * 10) / 10;
+                    const diff = Math.round((maxPts - curSum) * 10) / 10;
+                    if (Math.abs(diff) > 0.01 && act.customFollowups.length > 0) {
+                        const last = act.customFollowups[act.customFollowups.length - 1];
+                        last.puntaje = Math.max(0.1, Math.round((last.puntaje + diff) * 10) / 10);
+                    }
+                }
+            }
+
+            st.save();
+            if (window.UI && UI.toast) {
+                UI.toast(`✅ "Actividades del Libro" vinculada en Actividades de Aula (${act.customFollowups.length} tareas del ${d.parcial || 'Parcial'}).`, 'success');
+            }
         },
 
         updateSumativaPct: function (idx, inputEl) {
