@@ -4022,76 +4022,84 @@
                 return;
             }
             this._openModuleGenModal('eval', 'loading');
-            await new Promise(resolve => setTimeout(resolve, 140));
-            const autoCount = this._getAutoQuestionCount(f.grado, tab);
-            if (tab === 'examen' || tab === 'prueba') {
-                const targetCount = this.evalOpts.countMode === 'custom'
-                    ? Math.max(1, Math.round(Number(this.evalOpts.customCount) || autoCount))
-                    : autoCount;
-                this.evalOpts.examCount = targetCount;
-            }
+            try {
+                await new Promise(resolve => setTimeout(resolve, 140));
+                const autoCount = this._getAutoQuestionCount(f.grado, tab);
+                if (tab === 'examen' || tab === 'prueba') {
+                    const targetCount = this.evalOpts.countMode === 'custom'
+                        ? Math.max(1, Math.round(Number(this.evalOpts.customCount) || autoCount))
+                        : autoCount;
+                    this.evalOpts.examCount = targetCount;
+                }
 
-            const uNum = Number(f.unidadNum) || this._normalizeParcialNum(f.parcial);
-            const lNum = Number(f.leccionNum) || '';
-            const activeCat = this._getCatalogFor ? this._getCatalogFor(f.asignatura, f.grado) : null;
-            const catLec = (activeCat && Array.isArray(activeCat.lecciones) && lNum)
-                ? activeCat.lecciones.find(l => Number(l.unidad) === uNum && Number(l.leccion) === lNum)
-                : null;
+                const uNum = Number(f.unidadNum) || this._normalizeParcialNum(f.parcial);
+                const lNum = Number(f.leccionNum) || '';
+                const activeCat = this._getCatalogFor ? this._getCatalogFor(f.asignatura, f.grado) : null;
+                const catLec = (activeCat && Array.isArray(activeCat.lecciones) && lNum)
+                    ? activeCat.lecciones.find(l => Number(l.unidad) === uNum && Number(l.leccion) === lNum)
+                    : null;
 
-            // Si es sin plan guardado, armar plan completo conectado al catálogo oficial del grado/asignatura
-            if (!this.activePlan || f.planId === '__manual__') {
-                const centroDef = f.centro || (this._getConfiguredCenters && this._getConfiguredCenters()[0]?.nombre) || 'Centro Educativo';
-                const docenteDef = (this._getDocenteReal && this._getDocenteReal()) || 'Docente';
-                const stds = (catLec && Array.isArray(catLec.estandares)) ? catLec.estandares.slice() : [];
-                const exps = (catLec && Array.isArray(catLec.expectativas_logro)) ? catLec.expectativas_logro.slice() : [];
-                const conc = (catLec && Array.isArray(catLec.contenidos))
-                    ? catLec.contenidos.flatMap(c => c.items || [])
-                    : (f.tema ? [f.tema] : []);
-                this.activePlan = {
-                    id: 'manual_eval_' + Date.now(),
-                    meta: {
-                        centro: centroDef,
-                        docente: docenteDef,
-                        cursoId: f.cursoId || '',
-                        asignatura: f.asignatura || 'Español',
-                        grado: f.grado || '8vo',
-                        seccion: f.seccion || '',
-                        parcial: f.parcial || 'I Parcial',
-                        unidadNum: uNum,
-                        leccionNum: lNum,
-                        leccionTitulo: f.leccionTitulo || (catLec && catLec.titulo) || '',
-                        catalogKey: lNum ? `${uNum}-${lNum}` : '',
-                        tema: f.tema || (catLec && catLec.titulo) || f.asignatura || 'Tema de clase',
-                        estandar: stds.join('\n'),
-                        bloque: '',
-                        capsulasTeoricas: (catLec && catLec.capsulas_teoricas) || null,
-                        bancoItemesPro: (catLec && (catLec.banco_itemes_pro || catLec.banco_items)) || null,
-                        bancoExamenParcial: (activeCat && activeCat.banco_examen_parcial) || null
-                    },
-                    data: {
-                        dias: (catLec && Array.isArray(catLec.sesiones)) ? catLec.sesiones.map(s => ({
-                            objetivoOperativo: s.objetivo_operativo_clase || s.objetivo || '',
-                            contenidosConceptuales: s.contenidos_conceptuales || []
-                        })) : [],
-                        contenidos: { conceptuales: conc.join(' · ') },
-                        expectativasList: exps,
-                        estandaresList: stds
-                    }
-                };
-            } else {
-                this.activePlan = JSON.parse(JSON.stringify(this.activePlan));
-                this.activePlan.meta.centro = f.centro || this.activePlan.meta.centro;
-                this.activePlan.meta.grado = f.grado || this.activePlan.meta.grado;
-                this.activePlan.meta.seccion = f.seccion !== undefined ? f.seccion : this.activePlan.meta.seccion;
-                this.activePlan.meta.asignatura = f.asignatura || this.activePlan.meta.asignatura;
-                this.activePlan.meta.parcial = f.parcial || this.activePlan.meta.parcial;
-                if (f.tema) this.activePlan.meta.tema = f.tema;
+                // Si es sin plan guardado, armar plan completo conectado al catálogo oficial del grado/asignatura
+                if (!this.activePlan || f.planId === '__manual__') {
+                    const centroDef = f.centro || (this._getConfiguredCenters && this._getConfiguredCenters()[0]?.nombre) || 'Centro Educativo';
+                    const docenteDef = (this._getDocenteReal && this._getDocenteReal()) || 'Docente';
+                    const stds = (catLec && Array.isArray(catLec.estandares)) ? catLec.estandares.slice() : [];
+                    const exps = (catLec && Array.isArray(catLec.expectativas_logro)) ? catLec.expectativas_logro.slice() : [];
+                    const conc = (catLec && Array.isArray(catLec.contenidos))
+                        ? catLec.contenidos.flatMap(c => c.items || [])
+                        : (f.tema ? [f.tema] : []);
+                    this.activePlan = {
+                        id: 'manual_eval_' + Date.now(),
+                        meta: {
+                            centro: centroDef,
+                            docente: docenteDef,
+                            cursoId: f.cursoId || '',
+                            asignatura: f.asignatura || 'Español',
+                            grado: f.grado || '8vo',
+                            seccion: f.seccion || '',
+                            parcial: f.parcial || 'I Parcial',
+                            unidadNum: uNum,
+                            leccionNum: lNum,
+                            leccionTitulo: f.leccionTitulo || (catLec && catLec.titulo) || '',
+                            catalogKey: lNum ? `${uNum}-${lNum}` : '',
+                            tema: f.tema || (catLec && catLec.titulo) || f.asignatura || 'Tema de clase',
+                            estandar: stds.join('\n'),
+                            bloque: '',
+                            capsulasTeoricas: (catLec && catLec.capsulas_teoricas) || null,
+                            bancoItemesPro: (catLec && (catLec.banco_itemes_pro || catLec.banco_items)) || null,
+                            bancoExamenParcial: (activeCat && activeCat.banco_examen_parcial) || null
+                        },
+                        data: {
+                            dias: (catLec && Array.isArray(catLec.sesiones)) ? catLec.sesiones.map(s => ({
+                                objetivoOperativo: s.objetivo_operativo_clase || s.objetivo || '',
+                                contenidosConceptuales: s.contenidos_conceptuales || []
+                            })) : [],
+                            contenidos: { conceptuales: conc.join(' · ') },
+                            expectativasList: exps,
+                            estandaresList: stds
+                        }
+                    };
+                } else {
+                    this.activePlan = JSON.parse(JSON.stringify(this.activePlan));
+                    this.activePlan.meta.centro = f.centro || this.activePlan.meta.centro;
+                    this.activePlan.meta.grado = f.grado || this.activePlan.meta.grado;
+                    this.activePlan.meta.seccion = f.seccion !== undefined ? f.seccion : this.activePlan.meta.seccion;
+                    this.activePlan.meta.asignatura = f.asignatura || this.activePlan.meta.asignatura;
+                    this.activePlan.meta.parcial = f.parcial || this.activePlan.meta.parcial;
+                    if (f.tema) this.activePlan.meta.tema = f.tema;
+                }
+                this.generateEvalDoc(tab, this.evalSelectedActIdx, true);
+                this.saveCurrentEval(true);
+                setTimeout(() => {
+                    this._openModuleGenModal('eval', 'done');
+                }, 260);
+            } catch (err) {
+                console.error('[EvaluacionHN] Error al generar instrumento:', err);
+                if (window.UI && typeof UI.closeModal === 'function') UI.closeModal();
+                if (window.UI && typeof UI.toast === 'function') {
+                    UI.toast('No se pudo generar el instrumento: ' + (err && err.message ? err.message : 'error inesperado'), 'error');
+                }
             }
-            this.generateEvalDoc(tab, this.evalSelectedActIdx, true);
-            this.saveCurrentEval(true);
-            setTimeout(() => {
-                this._openModuleGenModal('eval', 'done');
-            }, 260);
         },
 
         openEvalPreviewModal: function () {
@@ -5392,15 +5400,23 @@
                     );
                 }
             });
-            while (enumItems.length < 5) {
-                const idx = enumItems.length;
-                const ref = conceptos[idx % Math.max(1, conceptos.length)] || expectativas[0] || temaLimpio;
-                addEnum(
-                    `Enumere 3 aspectos fundamentales aprendidos sobre "${ref}":`,
-                    3,
-                    `Criterios alineados al estándar: ${estandares[0] || temaLimpio}`,
-                    'Contenidos de la lección'
-                );
+            const enumFallbackTemplates = [
+                (ref) => `Enumere 3 aspectos fundamentales aprendidos sobre "${ref}":`,
+                (ref) => `Enumere 3 características principales relacionadas con "${ref}":`,
+                (ref) => `Enumere 3 ejemplos prácticos donde se aplica "${ref}":`,
+                (ref) => `Enumere 3 pasos o criterios clave al trabajar con "${ref}":`,
+                (ref) => `Enumere 3 beneficios o usos importantes de "${ref}" en la vida cotidiana:`
+            ];
+            for (let fbIdx = 0; fbIdx < enumFallbackTemplates.length && enumItems.length < 5; fbIdx++) {
+                const ref = conceptos[fbIdx % Math.max(1, conceptos.length)] || expectativas[0] || temaLimpio;
+                const consigna = enumFallbackTemplates[fbIdx](ref);
+                markUsed(consigna);
+                enumItems.push({
+                    consigna,
+                    lineas: 3,
+                    respuesta: `Criterios alineados al estándar: ${estandares[0] || temaLimpio}`,
+                    fuente: 'Contenidos de la lección'
+                });
             }
 
             // 5. TIPO TÉRMINOS PAREADOS (5 pares únicos desde banco oficial o cápsulas/glosario)
