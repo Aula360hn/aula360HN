@@ -328,7 +328,7 @@
     <script src="app_greeting.js?v=20261217132500"></script>
     <script src="demo_copilot.js?v=20261217132500"></script>
     <script src="diagnosticas_catalog.js"></script>
-    <script src="app.js?v=20261220174600"></script>
+    <script src="app.js?v=20261220192500"></script>
     <script src="reportes.js?v=20261130296"></script>
     <script src="router.js?v=20261215220000"></script>
     <script src="cuadro_sace.js?v=20261130296"></script>
@@ -343,7 +343,7 @@
     <script src="pizarra_studio.js?v=20261213210000"></script>
     <script src="pizarra360.js?v=20261202210300"></script>
     <script src="curriculo_hn.js?v=20261203120000"></script>
-    <script src="jornalizacion.js?v=202612190305"></script>
+    <script src="jornalizacion.js?v=20261220192500"></script>
     <script src="planificacion.js?v=20261220190000"></script>
     <script src="comunicados_padres.js?v=20261203213800"></script>
     <script src="equipos_trabajo.js?v=20261220174600"></script>
@@ -368,7 +368,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261221005941';
+            window.__A360_BUILD_VERSION = 'aula360-20261221011825';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -390,7 +390,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261221005941') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261221011825') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {

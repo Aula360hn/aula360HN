@@ -516,7 +516,7 @@
                 }
                 return this.draft;
             }
-            const today = new Date();
+            const defP1 = this._getConfiguredParcialDates('I Parcial', '');
             this.draft = {
                 id: 'jorn_' + Date.now(),
                 centro: '',
@@ -527,7 +527,8 @@
                 seccion: '',
                 asignatura: '',
                 parcial: '',
-                fechaInicioParcial: today.toISOString().slice(0, 10),
+                fechaInicioParcial: (defP1 && defP1.inicio) || `${new Date().getFullYear()}-02-01`,
+                fechaFinParcial: (defP1 && defP1.fin) || `${new Date().getFullYear()}-04-15`,
                 diasClase: [1, 2, 3, 4, 5],
                 horasPorDia: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 },
                 horasSemanales: 5,
@@ -1497,13 +1498,24 @@
             const normP = this._normParcial(parcialLabel);
             const pNum = normP === 'Parcial 2' ? 2 : (normP === 'Parcial 3' ? 3 : (normP === 'Parcial 4' ? 4 : (parcialLabel ? 1 : 0)));
             if (!pNum) return null;
+            if (window.Views && Views.Config && typeof Views.Config.getParcialesFechasMap === 'function') {
+                const map = Views.Config.getParcialesFechasMap(cursoId || null);
+                if (map && map[pNum] && map[pNum].inicio) {
+                    return { inicio: map[pNum].inicio, fin: map[pNum].fin || '' };
+                }
+            }
             const sd = this._getStoreSnapshot();
+            const isIso = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '').slice(0, 10));
+            const savedCfg = sd.configAcademica && sd.configAcademica.parcialesFechas;
+            if (savedCfg && savedCfg[pNum] && isIso(savedCfg[pNum].inicio)) {
+                return { inicio: String(savedCfg[pNum].inicio).slice(0, 10), fin: String(savedCfg[pNum].fin || '').slice(0, 10) };
+            }
             const list = Array.isArray(sd.parciales) ? sd.parciales : [];
             const pickIso = (p) => {
                 if (!p) return null;
                 const ini = String(p.inicio || p.fechaInicio || p.start || '').slice(0, 10);
                 const fin = String(p.fin || p.fechaFin || p.end || '').slice(0, 10);
-                return (ini || fin) ? { inicio: ini, fin: fin } : null;
+                return (isIso(ini) || isIso(fin)) ? { inicio: ini, fin: fin } : null;
             };
             let matched = null;
             if (cursoId) {
@@ -1514,7 +1526,7 @@
             }
             const fromStore = pickIso(matched);
             if (fromStore && fromStore.inicio) return fromStore;
-            const anio = Number((this.draft && this.draft.anio) || (sd.configAcademica && sd.configAcademica.anioLectivo) || 2026) || 2026;
+            const anio = Number((this.draft && this.draft.anio) || (sd.configAcademica && sd.configAcademica.anioLectivo) || new Date().getFullYear()) || new Date().getFullYear();
             const defaults = {
                 1: { inicio: `${anio}-02-01`, fin: `${anio}-04-15` },
                 2: { inicio: `${anio}-04-16`, fin: `${anio}-06-30` },
@@ -1669,65 +1681,66 @@
             }
         },
 
-        /* ---- MODAL 2: FECHAS DEL PARCIAL ---- */
+        /* ---- MODAL 2: FECHAS DEL PARCIAL (HOMOLOGADO CON ASISTENTE Y AJUSTES) ---- */
         openParcialDatesModal: function (editMode, chainNext) {
             const d = this.draft;
             if (!d) return;
+            this._syncParcialDatesFromStore(true);
+            const chain = Boolean(chainNext);
+            const normP = this._normParcial(d.parcial || 'I Parcial');
+            const pNum = normP === 'Parcial 2' ? 2 : (normP === 'Parcial 3' ? 3 : (normP === 'Parcial 4' ? 4 : 1));
+            const pLbl = d.parcial || 'I Parcial';
+
+            if (window.Views && Views.Config && typeof Views.Config.openParcialesModal === 'function') {
+                this.closeFlowModal();
+                Views.Config.openParcialesModal({
+                    cursoId: d.cursoId || null,
+                    highlightNum: pNum,
+                    subtitle: `Fechas sincronizadas con Ajustes Generales (${pLbl} seleccionado).`,
+                    confirmLabel: chain ? 'Guardar y continuar' : 'Guardar',
+                    onSave: (map) => {
+                        const sel = map && map[pNum];
+                        if (sel && sel.inicio) {
+                            d.fechaInicioParcial = sel.inicio;
+                            d.fechaFinParcial = sel.fin || '';
+                            d._customStartDate = false;
+                            d._customEndDate = false;
+                        }
+                        this._autoAssignExamDates(true);
+                        this.render();
+                        if (chain) {
+                            this.openExamsModal(false, true);
+                        }
+                    }
+                });
+                return;
+            }
+
             const autoRange = this._getParcialDateRange();
             const startIso = d.fechaInicioParcial || autoRange.start || '';
             const endIso = d.fechaFinParcial || autoRange.end || '';
-            const isEdit = Boolean(editMode);
-            const chain = Boolean(chainNext);
-            this._activeFlowModal = { type: 'fechas', edit: isEdit, chain };
-            const pLbl = d.parcial || 'Parcial';
-
-            if (!isEdit) {
-                this._mountFlowModal(`
-                    <div class="jn-gen-card jn-fm-card">
-                        <div class="jn-fm-title">¿Confirmas las fechas del ${this._esc(pLbl)}?</div>
-                        <div class="jn-fm-sub">El sistema tiene configurado este período para el parcial.</div>
-                        <div class="jn-fm-info">
-                            <div class="jn-fm-range">
-                                <div class="jn-fm-range-col">
-                                    <div class="jn-fm-range-lbl">Inicio</div>
-                                    <div class="jn-fm-range-val">${this._esc(this._formatFechaBonita(startIso))}</div>
-                                </div>
-                                <span class="jn-fm-range-sep">→</span>
-                                <div class="jn-fm-range-col">
-                                    <div class="jn-fm-range-lbl">Final</div>
-                                    <div class="jn-fm-range-val">${this._esc(this._formatFechaBonita(endIso))}</div>
-                                </div>
-                            </div>
+            this._activeFlowModal = { type: 'fechas', edit: true, chain };
+            this._mountFlowModal(`
+                <div class="jn-gen-card jn-fm-card" style="text-align:left;">
+                    <div class="jn-fm-title" style="text-align:center;font-size:18px;margin-bottom:4px;">Fechas del ${this._esc(pLbl)}</div>
+                    <div class="jn-fm-sub" style="text-align:center;margin-bottom:16px;">Ajusta el inicio y final del parcial.</div>
+                    <div style="display:grid;gap:12px;margin-bottom:14px;">
+                        <div>
+                            <label class="jn-lbl" for="jn-pm-start">Inicio del parcial</label>
+                            <input id="jn-pm-start" type="date" class="jn-inp" value="${this._esc(startIso)}">
                         </div>
-                        <div class="jn-fm-stack">
-                            <button type="button" class="jn-fm-pill-pri" onclick="Views.Jornalizacion.acceptParcialDatesModal(${chain})">Aceptar</button>
-                            <button type="button" class="jn-fm-pill-sec" onclick="Views.Jornalizacion.openParcialDatesModal(true, ${chain})">Modificar</button>
+                        <div>
+                            <label class="jn-lbl" for="jn-pm-end">Final del parcial</label>
+                            <input id="jn-pm-end" type="date" class="jn-inp" value="${this._esc(endIso)}">
                         </div>
                     </div>
-                `);
-            } else {
-                this._mountFlowModal(`
-                    <div class="jn-gen-card jn-fm-card" style="text-align:left;">
-                        <div class="jn-fm-title" style="text-align:center;font-size:18px;margin-bottom:4px;">Fechas del ${this._esc(pLbl)}</div>
-                        <div class="jn-fm-sub" style="text-align:center;margin-bottom:16px;">Ajusta el inicio y final del parcial.</div>
-                        <div style="display:grid;gap:12px;margin-bottom:14px;">
-                            <div>
-                                <label class="jn-lbl" for="jn-pm-start">Inicio del parcial</label>
-                                <input id="jn-pm-start" type="date" class="jn-inp" value="${this._esc(startIso)}" onchange="const e=document.getElementById('jn-pm-end'); if(e && this.value){ e.min=this.value; if(e.value && e.value<this.value) e.value=''; }">
-                            </div>
-                            <div>
-                                <label class="jn-lbl" for="jn-pm-end">Final del parcial</label>
-                                <input id="jn-pm-end" type="date" class="jn-inp" value="${this._esc(endIso)}" ${startIso ? `min="${this._esc(startIso)}"` : ''}>
-                            </div>
-                        </div>
-                        <div id="jn-pm-err" style="display:none;font-size:12px;font-weight:600;color:#b91c1c;background:#fef2f2;border-radius:10px;padding:8px 10px;margin-bottom:12px;text-align:center;"></div>
-                        <div class="jn-fm-stack">
-                            <button type="button" class="jn-fm-pill-pri" onclick="Views.Jornalizacion.saveParcialDatesModal(${chain})">Guardar</button>
-                            <button type="button" class="jn-fm-pill-sec" onclick="Views.Jornalizacion.openParcialDatesModal(false, ${chain})">Volver</button>
-                        </div>
+                    <div id="jn-pm-err" style="display:none;font-size:12px;font-weight:600;color:#b91c1c;background:#fef2f2;border-radius:10px;padding:8px 10px;margin-bottom:12px;text-align:center;"></div>
+                    <div class="jn-fm-stack">
+                        <button type="button" class="jn-fm-pill-pri" onclick="Views.Jornalizacion.saveParcialDatesModal(${chain})">Guardar</button>
+                        <button type="button" class="jn-fm-pill-sec" onclick="Views.Jornalizacion.closeFlowModal()">Cancelar</button>
                     </div>
-                `);
-            }
+                </div>
+            `);
         },
 
         acceptParcialDatesModal: function (chainNext) {
@@ -2309,6 +2322,7 @@
                 if (ct && ct.jornada) this.draft.jornada = ct.jornada;
             }
             this._syncScheduleFromCourse();
+            if (this.draft.parcial) this._syncParcialDatesFromStore(true);
             this._autoAssignExamDates(true);
             this.render();
         },
@@ -2351,6 +2365,7 @@
             await this._preloadCatalogFor(this.draft.asignatura, this.draft.grado);
             this.draft.ponderacion = this._defaultPonderacion(this.draft.asignatura, this.draft.grado);
             this._syncScheduleFromCourse();
+            if (this.draft.parcial) this._syncParcialDatesFromStore(true);
             this._autoAssignExamDates(true);
             this.render();
         },

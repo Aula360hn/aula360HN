@@ -9583,20 +9583,16 @@ ${st.observaciones}`;
             if (Store.data.configAcademica && Store.data.configAcademica.nivelEducativo) {
                 this.tempData.nivelEducativo = Store.data.configAcademica.nivelEducativo;
             }
-            if (Store.data.configAcademica && Store.data.configAcademica.parcialesFechas) {
-                const yr = new Date().getFullYear();
-                const defPF = {
-                    1: { inicio: `${yr}-02-01`, fin: `${yr}-04-30` },
-                    2: { inicio: `${yr}-05-01`, fin: `${yr}-07-15` },
-                    3: { inicio: `${yr}-08-01`, fin: `${yr}-09-30` },
-                    4: { inicio: `${yr}-10-01`, fin: `${yr}-11-30` }
+            const yr = (Store.data.configAcademica && Number(Store.data.configAcademica.anioLectivo)) || new Date().getFullYear();
+            const mapPF = (Views.Config && typeof Views.Config.getParcialesFechasMap === 'function')
+                ? Views.Config.getParcialesFechasMap()
+                : {
+                    1: { inicio: `${yr}-02-01`, fin: `${yr}-04-15` },
+                    2: { inicio: `${yr}-04-16`, fin: `${yr}-06-30` },
+                    3: { inicio: `${yr}-07-01`, fin: `${yr}-09-15` },
+                    4: { inicio: `${yr}-09-16`, fin: `${yr}-11-30` }
                 };
-                const savedPF = Store.data.configAcademica.parcialesFechas;
-                [1, 2, 3, 4].forEach(n => {
-                    const v = savedPF[n];
-                    this.tempData.parcialesFechas[n] = (v && typeof v === 'object' && v.inicio) ? { inicio: v.inicio, fin: v.fin || defPF[n].fin } : defPF[n];
-                });
-            }
+            this.tempData.parcialesFechas = JSON.parse(JSON.stringify(mapPF));
             this.render();
         },
 
@@ -9680,35 +9676,34 @@ ${st.observaciones}`;
 
         saveParcialesFechas() {
             this.captureCurrentStepData();
-            if (!Store.data.configAcademica) Store.data.configAcademica = {};
-            Store.data.configAcademica.parcialesFechas = JSON.parse(JSON.stringify(this.tempData.parcialesFechas || {}));
-            if (Array.isArray(Store.data.parciales)) {
-                Store.data.parciales.forEach(p => {
-                    const pf = this.tempData.parcialesFechas && this.tempData.parcialesFechas[p.numero];
-                    if (pf) {
-                        if (pf.inicio) p.fechaInicio = pf.inicio;
-                        if (pf.fin) p.fechaFin = pf.fin;
-                    }
-                });
+            if (Views.Config && typeof Views.Config.saveParcialesFechasMap === 'function') {
+                const ok = Views.Config.saveParcialesFechasMap(this.tempData.parcialesFechas || {}, { silentToast: true });
+                if (!ok) return;
+            } else {
+                if (!Store.data.configAcademica) Store.data.configAcademica = {};
+                Store.data.configAcademica.parcialesFechas = JSON.parse(JSON.stringify(this.tempData.parcialesFechas || {}));
+                if (Array.isArray(Store.data.parciales)) {
+                    Store.data.parciales.forEach(p => {
+                        const pf = this.tempData.parcialesFechas && this.tempData.parcialesFechas[p.numero];
+                        if (pf) {
+                            if (pf.inicio) p.fechaInicio = pf.inicio;
+                            if (pf.fin) p.fechaFin = pf.fin;
+                        }
+                    });
+                }
+                Store.save();
             }
-            Store.save();
             if (window.UI && UI.toast) UI.toast('✅ Fechas de parciales guardadas.', 'success');
             this.goToStep(5);
         },
 
         cancelParcialesFechas() {
-            const yr = new Date().getFullYear();
-            const defPF = {
-                1: { inicio: `${yr}-02-01`, fin: `${yr}-04-30` },
-                2: { inicio: `${yr}-05-01`, fin: `${yr}-07-15` },
-                3: { inicio: `${yr}-08-01`, fin: `${yr}-09-30` },
-                4: { inicio: `${yr}-10-01`, fin: `${yr}-11-30` }
-            };
-            const savedPF = (Store.data.configAcademica && Store.data.configAcademica.parcialesFechas) || {};
-            [1, 2, 3, 4].forEach(n => {
-                const v = savedPF[n];
-                this.tempData.parcialesFechas[n] = (v && typeof v === 'object' && v.inicio) ? { inicio: v.inicio, fin: v.fin || defPF[n].fin } : defPF[n];
-            });
+            const savedMap = (Views.Config && typeof Views.Config.getParcialesFechasMap === 'function')
+                ? Views.Config.getParcialesFechasMap()
+                : null;
+            if (savedMap) {
+                this.tempData.parcialesFechas = JSON.parse(JSON.stringify(savedMap));
+            }
             if (window.UI && UI.toast) UI.toast('Cambios descartados.', 'info');
             this.render();
         },
@@ -10282,52 +10277,17 @@ ${st.observaciones}`;
                     </div>
                 `;
             } else if (step === 4) {
-                const yr = new Date().getFullYear();
-                const defPF = {
-                    1: { inicio: `${yr}-02-01`, fin: `${yr}-04-30` },
-                    2: { inicio: `${yr}-05-01`, fin: `${yr}-07-15` },
-                    3: { inicio: `${yr}-08-01`, fin: `${yr}-09-30` },
-                    4: { inicio: `${yr}-10-01`, fin: `${yr}-11-30` }
-                };
-                const pFechas = this.tempData.parcialesFechas || defPF;
-                const parcialCards = [
-                    { n: 1, title: 'I PARCIAL', accent: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' },
-                    { n: 2, title: 'II PARCIAL', accent: '#059669', bg: '#ecfdf5', border: '#a7f3d0' },
-                    { n: 3, title: 'III PARCIAL', accent: '#d97706', bg: '#fffbeb', border: '#fde68a' },
-                    { n: 4, title: 'IV PARCIAL', accent: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe' }
-                ];
+                const pFechas = this.tempData.parcialesFechas || (Views.Config && Views.Config.getParcialesFechasMap ? Views.Config.getParcialesFechasMap() : {});
+                const cardsHtml = (Views.Config && typeof Views.Config.renderParcialesFechasCards === 'function')
+                    ? Views.Config.renderParcialesFechasCards(pFechas, {
+                        prefix: 'ob-parcial',
+                        onChangeInicio: (n) => `Views.Onboarding.tempData.parcialesFechas[${n}]=Object.assign({},Views.Onboarding.tempData.parcialesFechas[${n}],{inicio:this.value})`,
+                        onChangeFin: (n) => `Views.Onboarding.tempData.parcialesFechas[${n}]=Object.assign({},Views.Onboarding.tempData.parcialesFechas[${n}],{fin:this.value})`
+                    })
+                    : '';
                 stepBody = `
                     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:16px; box-shadow:0 4px 16px rgba(15,23,42,0.04); margin-bottom:14px;">
-                        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
-                            <div style="width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg, #e0f2fe, #bae6fd); color:#0284c7; display:grid; place-items:center; flex-shrink:0;">
-                                <i data-lucide="calendar-days" style="width:24px; height:24px;"></i>
-                            </div>
-                            <div>
-                                <h3 style="font-size:16px; font-weight:900; color:#0f172a; margin:0 0 2px 0;">Períodos y Parciales</h3>
-                                <p style="font-size:12px; color:#64748b; margin:0; line-height:1.35;">Define la fecha de inicio y final de cada parcial.</p>
-                            </div>
-                        </div>
-
-                        <div style="display:grid; grid-template-columns:1fr; gap:10px;">
-                            ${parcialCards.map(pc => {
-                                const cur = (pFechas[pc.n] && typeof pFechas[pc.n] === 'object') ? pFechas[pc.n] : defPF[pc.n];
-                                return `
-                                <div style="background:${pc.bg}; border:1.5px solid ${pc.border}; border-radius:14px; padding:12px;">
-                                    <div style="font-size:12px; font-weight:900; color:${pc.accent}; margin-bottom:8px; letter-spacing:0.03em;">${pc.title}</div>
-                                    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
-                                        <div>
-                                            <label style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:4px;">Inicio</label>
-                                            <input id="ob-parcial-ini-${pc.n}" type="date" class="form-control" value="${cur.inicio || ''}" onchange="Views.Onboarding.tempData.parcialesFechas[${pc.n}]=Object.assign({},Views.Onboarding.tempData.parcialesFechas[${pc.n}],{inicio:this.value})" style="width:100%; box-sizing:border-box; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700; color:#0f172a; padding:0 4px; text-align:center;">
-                                        </div>
-                                        <div>
-                                            <label style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:4px;">Final</label>
-                                            <input id="ob-parcial-fin-${pc.n}" type="date" class="form-control" value="${cur.fin || ''}" onchange="Views.Onboarding.tempData.parcialesFechas[${pc.n}]=Object.assign({},Views.Onboarding.tempData.parcialesFechas[${pc.n}],{fin:this.value})" style="width:100%; box-sizing:border-box; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700; color:#0f172a; padding:0 4px; text-align:center;">
-                                        </div>
-                                    </div>
-                                </div>
-                                `;
-                            }).join('')}
-                        </div>
+                        ${cardsHtml}
 
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px;">
                             <button type="button" class="btn btn-secondary" onclick="Views.Onboarding.goToStep(3)" style="padding:10px 16px; min-height:42px; font-weight:700; border-radius:12px; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
@@ -11889,8 +11849,7 @@ ${st.observaciones}`;
             }
 
             if (sectionKey === 'parciales') {
-                UI.modal('Periodos y Parciales', `<div>${Views.Config.renderParciales()}</div>`, '', { dialog: true, maxWidth: '620px' });
-                if (window.lucide) lucide.createIcons();
+                Views.Config.openParcialesModal();
                 return;
             }
 
@@ -13027,46 +12986,235 @@ ${st.observaciones}`;
             UI.toast('✅ Contraseña de seguridad actualizada', 'success');
         },
         
-        renderParciales() {
-            const course = Store.getActiveCourse();
-            if (!course) {
-                return `<div style="padding:24px 12px;text-align:center;color:#64748b;font-size:13.5px;">Seleccione un curso activo para gestionar sus parciales.</div>`;
+        getOfficialParcialDefaults(year) {
+            const yr = Number(year) || Number(Store.data && Store.data.configAcademica && Store.data.configAcademica.anioLectivo) || new Date().getFullYear();
+            return {
+                1: { inicio: `${yr}-02-01`, fin: `${yr}-04-15` },
+                2: { inicio: `${yr}-04-16`, fin: `${yr}-06-30` },
+                3: { inicio: `${yr}-07-01`, fin: `${yr}-09-15` },
+                4: { inicio: `${yr}-09-16`, fin: `${yr}-11-30` }
+            };
+        },
+
+        _parseParcialNumber(p) {
+            if (!p) return 0;
+            const n = Number(p.numero);
+            if (n >= 1 && n <= 4) return n;
+            const nom = String(p.nombre || '').toUpperCase();
+            if (/\bIV\b|CUARTO|4/.test(nom)) return 4;
+            if (/\bIII\b|TERCER|3/.test(nom)) return 3;
+            if (/\bII\b|SEGUND|2/.test(nom)) return 2;
+            if (/\bI\b|PRIMER|1/.test(nom)) return 1;
+            return 0;
+        },
+
+        getParcialesFechasMap(cursoId = null) {
+            const yr = Number(Store.data && Store.data.configAcademica && Store.data.configAcademica.anioLectivo) || new Date().getFullYear();
+            const map = this.getOfficialParcialDefaults(yr);
+            const isIso = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '').slice(0, 10));
+
+            const savedCfg = Store.data && Store.data.configAcademica && Store.data.configAcademica.parcialesFechas;
+            if (savedCfg && typeof savedCfg === 'object') {
+                [1, 2, 3, 4].forEach(n => {
+                    const v = savedCfg[n] || savedCfg[String(n)];
+                    if (v && typeof v === 'object') {
+                        const ini = String(v.inicio || v.fechaInicio || '').slice(0, 10);
+                        const fin = String(v.fin || v.fechaFin || '').slice(0, 10);
+                        if (isIso(ini)) map[n].inicio = ini;
+                        if (isIso(fin)) map[n].fin = fin;
+                    }
+                });
             }
 
-            const parciales = Store.getParcialByCourse(course.id);
+            const targetCourseId = cursoId || (Store.data && Store.data.activeCourseId) || null;
+            const allParciales = Array.isArray(Store.data && Store.data.parciales) ? Store.data.parciales : [];
+            const courseParciales = targetCourseId
+                ? allParciales.filter(p => p && String(p.cursoId) === String(targetCourseId))
+                : [];
+            const sourceList = courseParciales.length ? courseParciales : allParciales;
+
+            [1, 2, 3, 4].forEach(n => {
+                const found = sourceList.find(p => this._parseParcialNumber(p) === n && (isIso(p.fechaInicio || p.inicio) || isIso(p.fechaFin || p.fin)));
+                if (found) {
+                    const ini = String(found.fechaInicio || found.inicio || '').slice(0, 10);
+                    const fin = String(found.fechaFin || found.fin || '').slice(0, 10);
+                    if (isIso(ini)) map[n].inicio = ini;
+                    if (isIso(fin)) map[n].fin = fin;
+                }
+            });
+
+            return map;
+        },
+
+        saveParcialesFechasMap(fechasMap, options = {}) {
+            const yr = Number(Store.data && Store.data.configAcademica && Store.data.configAcademica.anioLectivo) || new Date().getFullYear();
+            const defaults = this.getOfficialParcialDefaults(yr);
+            const clean = {};
+            const labels = { 1: 'I Parcial', 2: 'II Parcial', 3: 'III Parcial', 4: 'IV Parcial' };
+
+            for (let n = 1; n <= 4; n++) {
+                const raw = (fechasMap && (fechasMap[n] || fechasMap[String(n)])) || defaults[n];
+                const inicio = String((raw && (raw.inicio || raw.fechaInicio)) || '').slice(0, 10);
+                const fin = String((raw && (raw.fin || raw.fechaFin)) || '').slice(0, 10);
+                if (!inicio || !fin) {
+                    if (window.UI && UI.toast) UI.toast(`Completa las fechas de inicio y final del ${labels[n]}.`, 'warning');
+                    return false;
+                }
+                if (fin < inicio) {
+                    if (window.UI && UI.toast) UI.toast(`En ${labels[n]}, la fecha final no puede ser anterior al inicio.`, 'warning');
+                    return false;
+                }
+                clean[n] = { inicio, fin };
+            }
+
+            if (!Store.data.configAcademica) Store.data.configAcademica = {};
+            Store.data.configAcademica.parcialesFechas = JSON.parse(JSON.stringify(clean));
+
+            const targetCourseId = options.cursoId || (Store.data && Store.data.activeCourseId) || null;
+            if (targetCourseId && typeof Store.getParcialByCourse === 'function' && Store.getParcialByCourse(targetCourseId).length === 0) {
+                if (typeof Store.createDefaultParciales === 'function') {
+                    Store.createDefaultParciales(targetCourseId, yr);
+                }
+            }
+
+            if (Array.isArray(Store.data.parciales)) {
+                Store.data.parciales.forEach(p => {
+                    const num = this._parseParcialNumber(p);
+                    if (num && clean[num]) {
+                        p.fechaInicio = clean[num].inicio;
+                        p.fechaFin = clean[num].fin;
+                    }
+                });
+            }
+
+            Store.save();
+            if (!options.silentToast && window.UI && UI.toast) {
+                UI.toast('Fechas de parciales guardadas y sincronizadas.', 'success');
+            }
+            return true;
+        },
+
+        renderParcialesFechasCards(fechasMap, opts = {}) {
+            const prefix = opts.prefix || 'a360-pm';
+            const highlightNum = Number(opts.highlightNum) || 0;
+            const subtitle = opts.subtitle || 'Define la fecha de inicio y final de cada parcial.';
+            const defPF = this.getOfficialParcialDefaults();
+            const pFechas = fechasMap || this.getParcialesFechasMap(opts.cursoId || null);
+            const parcialCards = [
+                { n: 1, title: 'I PARCIAL', accent: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' },
+                { n: 2, title: 'II PARCIAL', accent: '#059669', bg: '#ecfdf5', border: '#a7f3d0' },
+                { n: 3, title: 'III PARCIAL', accent: '#d97706', bg: '#fffbeb', border: '#fde68a' },
+                { n: 4, title: 'IV PARCIAL', accent: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe' }
+            ];
 
             return `
-            <div style="display:flex;flex-direction:column;gap:12px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                    <span style="font-size:12.5px;font-weight:600;color:#64748b;">${Views.Config._escCfg(course.asignatura)} · ${Views.Config._escCfg(course.grado)} ${Views.Config._escCfg(course.seccion || '')}</span>
-                    ${parciales.length === 0 ? `
-                        <button type="button" onclick="Views.Config.createParciales()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;">
-                            <i data-lucide="plus" style="width:14px;height:14px;"></i> Generar 4 Parciales
-                        </button>
-                    ` : `
-                        <button type="button" onclick="Views.Config.createParciales()" style="display:inline-flex;align-items:center;gap:5px;background:#f8fafc;color:#475569;border:1px solid #e2e8f0;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;">
-                            <i data-lucide="rotate-ccw" style="width:13px;height:13px;"></i> Reiniciar
-                        </button>
-                    `}
-                </div>
-                ${parciales.length === 0 ? `
-                    <div style="padding:24px 14px;text-align:center;border:1px dashed #e2e8f0;border-radius:14px;font-size:13px;color:#64748b;">
-                        Sin parciales configurados. Toca <strong>Generar 4 Parciales</strong> para crearlos automáticamente.
+                ${opts.hideHeader ? '' : `
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                    <div style="width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg, #e0f2fe, #bae6fd); color:#0284c7; display:grid; place-items:center; flex-shrink:0;">
+                        <i data-lucide="calendar-days" style="width:24px; height:24px;"></i>
                     </div>
-                ` : `
-                    <div style="display:flex;flex-direction:column;">
-                        ${parciales.map((p, idx) => `
-                            <button type="button" onclick="Views.Config.editParcial('${p.id}')" style="width:100%;background:#fff;border:none;border-bottom:${idx === parciales.length - 1 ? 'none' : '1px solid #f1f5f9'};padding:12px 2px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;text-align:left;font-family:inherit;">
-                                <span style="min-width:0;flex:1;">
-                                    <span style="display:block;font-size:14px;font-weight:700;color:#0f172a;">${Views.Config._escCfg(p.nombre)}</span>
-                                    <span style="display:block;font-size:12px;color:#64748b;margin-top:2px;">${Utils.formatDate(p.fechaInicio)} — ${Utils.formatDate(p.fechaFin)}</span>
-                                </span>
-                                <i data-lucide="chevron-right" style="width:17px;height:17px;color:#cbd5e1;flex-shrink:0;"></i>
+                    <div style="min-width:0; flex:1;">
+                        <h3 style="font-size:16px; font-weight:900; color:#0f172a; margin:0 0 2px 0;">Períodos y Parciales</h3>
+                        <p style="font-size:12px; color:#64748b; margin:0; line-height:1.35;">${Views.Config._escCfg(subtitle)}</p>
+                    </div>
+                </div>`}
+                <div style="display:grid; grid-template-columns:1fr; gap:10px;">
+                    ${parcialCards.map(pc => {
+                        const cur = (pFechas[pc.n] && typeof pFechas[pc.n] === 'object') ? pFechas[pc.n] : defPF[pc.n];
+                        const isHi = highlightNum === pc.n;
+                        const onIni = typeof opts.onChangeInicio === 'function' ? ` onchange="${opts.onChangeInicio(pc.n)}"` : '';
+                        const onFin = typeof opts.onChangeFin === 'function' ? ` onchange="${opts.onChangeFin(pc.n)}"` : '';
+                        return `
+                        <div style="background:${pc.bg}; border:1.5px solid ${isHi ? pc.accent : pc.border}; border-radius:14px; padding:12px; ${isHi ? `box-shadow:0 0 0 2px ${pc.accent}22;` : ''}">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                                <div style="font-size:12px; font-weight:900; color:${pc.accent}; letter-spacing:0.03em;">${pc.title}</div>
+                                ${isHi ? `<span style="font-size:10px; font-weight:800; color:#ffffff; background:${pc.accent}; padding:2px 8px; border-radius:999px;">Seleccionado</span>` : ''}
+                            </div>
+                            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
+                                <div>
+                                    <label for="${prefix}-ini-${pc.n}" style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:4px;">Inicio</label>
+                                    <input id="${prefix}-ini-${pc.n}" type="date" class="form-control" value="${cur.inicio || ''}"${onIni} style="width:100%; box-sizing:border-box; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700; color:#0f172a; padding:0 4px; text-align:center;">
+                                </div>
+                                <div>
+                                    <label for="${prefix}-fin-${pc.n}" style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:4px;">Final</label>
+                                    <input id="${prefix}-fin-${pc.n}" type="date" class="form-control" value="${cur.fin || ''}"${onFin} style="width:100%; box-sizing:border-box; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700; color:#0f172a; padding:0 4px; text-align:center;">
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>`;
+        },
+
+        openParcialesModal(opts = {}) {
+            this._parcialesModalOpts = opts || {};
+            const map = this.getParcialesFechasMap(opts.cursoId || null);
+            const confirmLabel = opts.confirmLabel || 'Guardar';
+            const html = `
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    ${this.renderParcialesFechasCards(map, {
+                        prefix: 'a360-pm',
+                        highlightNum: opts.highlightNum || 0,
+                        subtitle: opts.subtitle || 'Define la fecha de inicio y final de cada parcial.'
+                    })}
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; flex-wrap:wrap;">
+                        <button type="button" onclick="Views.Config._resetParcialesModalDefaults()" style="display:inline-flex; align-items:center; gap:5px; height:40px; padding:0 12px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; font-size:12px; font-weight:700; cursor:pointer;">
+                            <i data-lucide="rotate-ccw" style="width:13px; height:13px;"></i> Oficiales
+                        </button>
+                        <div style="display:flex; align-items:center; gap:8px; flex:1; justify-content:flex-end;">
+                            <button type="button" onclick="UI.closeModal()" style="height:40px; padding:0 14px; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
+                            <button type="button" onclick="Views.Config._submitParcialesModal()" style="height:40px; padding:0 18px; border-radius:12px; border:none; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color:#ffffff; font-size:12.5px; font-weight:800; box-shadow:0 6px 16px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                                <i data-lucide="save" style="width:15px; height:15px;"></i> ${Views.Config._escCfg(confirmLabel)}
                             </button>
-                        `).join('')}
+                        </div>
                     </div>
-                `}
-                <div style="font-size:11.5px;color:#94a3b8;line-height:1.45;">Toca cualquier parcial para editar sus fechas de inicio y cierre sin traslapes.</div>
+                </div>
+            `;
+            UI.modal('Períodos y Parciales', html, '', { dialog: true, maxWidth: '480px' });
+            if (window.lucide) lucide.createIcons();
+        },
+
+        _resetParcialesModalDefaults() {
+            const defs = this.getOfficialParcialDefaults();
+            [1, 2, 3, 4].forEach(n => {
+                const iniEl = document.getElementById('a360-pm-ini-' + n);
+                const finEl = document.getElementById('a360-pm-fin-' + n);
+                if (iniEl) iniEl.value = defs[n].inicio;
+                if (finEl) finEl.value = defs[n].fin;
+            });
+            if (window.UI && UI.toast) UI.toast('Fechas oficiales cargadas. Toca Guardar para aplicar.', 'info');
+        },
+
+        _submitParcialesModal() {
+            const opts = this._parcialesModalOpts || {};
+            const map = {};
+            [1, 2, 3, 4].forEach(n => {
+                const iniEl = document.getElementById('a360-pm-ini-' + n);
+                const finEl = document.getElementById('a360-pm-fin-' + n);
+                map[n] = {
+                    inicio: iniEl ? String(iniEl.value || '').trim() : '',
+                    fin: finEl ? String(finEl.value || '').trim() : ''
+                };
+            });
+            const ok = this.saveParcialesFechasMap(map, { cursoId: opts.cursoId || null });
+            if (!ok) return;
+            UI.closeModal();
+            if (typeof opts.onSave === 'function') {
+                opts.onSave(map);
+            } else if (typeof Router !== 'undefined' && Router.current === 'config') {
+                Router.navigate('config');
+            }
+        },
+
+        renderParciales() {
+            const map = this.getParcialesFechasMap();
+            return `
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                ${this.renderParcialesFechasCards(map, { prefix: 'cfg-inline-pm' })}
+                <div style="display:flex;justify-content:flex-end;">
+                    <button type="button" onclick="Views.Config.openParcialesModal()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;">
+                        <i data-lucide="edit-3" style="width:14px;height:14px;"></i> Editar fechas
+                    </button>
+                </div>
             </div>`;
         },
 
