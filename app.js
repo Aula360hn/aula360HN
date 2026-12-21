@@ -20081,12 +20081,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                     No hay parciales configurados. Ve a <strong>Conf. Académica</strong> para crear parciales.
                                 </div>
                             `}
-<div class="flex justify-center gap-3 mt-4">
-    <button type="button" class="btn btn-secondary" onclick="UI.closeModal()">Cancelar</button>
-    <button type="submit" class="btn btn-primary">Guardar</button>
+<div class="flex justify-end gap-2 mt-4">
+    <button type="submit" title="Guardar" aria-label="Guardar" style="width:40px; height:38px; padding:0; background:#0b4fa3; color:#ffffff; border:none; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
+        <i data-lucide="save" style="width:18px; height:18px;"></i>
+    </button>
 </div>
                         </form>
-    `);
+    `, '', { dialog: true, maxWidth: '460px' });
             setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 100);
         },
         saveActivity(dimKey, actId = null, returnToParcialId = null) {
@@ -20169,12 +20170,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                 </div>
                             ` : ''
 }
-<div class="flex justify-center gap-3 mt-4">
-    <button type="button" class="btn btn-secondary" onclick="UI.closeModal()">Cancelar</button>
-    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+<div class="flex justify-end gap-2 mt-4">
+    <button type="submit" title="Guardar cambios" aria-label="Guardar" style="width:40px; height:38px; padding:0; background:#0b4fa3; color:#ffffff; border:none; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
+        <i data-lucide="save" style="width:18px; height:18px;"></i>
+    </button>
 </div>
                         </form>
-    `);
+    `, '', { dialog: true, maxWidth: '460px' });
             setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 100);
         },
         duplicateActivity(actId, dimKey) {

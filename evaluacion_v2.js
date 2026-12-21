@@ -3965,49 +3965,45 @@ ${!esPFAcumulativo ? `
         UI.modal(title, `
             <form id="smart-act-form" onsubmit="event.preventDefault(); Views.Evaluacion.saveSmartActivity('${isEdit ? actToEdit.id : ''}', this)">
                 
-                <!-- BOTONES SUPERIORES -->
-                <div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1.5px dashed #cbd5e1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <!-- BOTONES SUPERIORES (ÍCONOS UNIVERSALES) -->
+                <div style="margin-bottom:10px; padding-bottom:9px; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
                         ${isEdit
-                            ? `<button type="button" class="btn btn-secondary" onclick="UI.closeModal(); Views.Evaluacion.deleteActivity('${actToEdit.id}', '${dKey}');" style="background:#fee2e2; border:1.5px solid #ef4444; color:#991b1b; font-size:12px; font-weight:700; border-radius:10px; height:36px; padding:0 13px; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Eliminar esta actividad y sus notas"><i data-lucide="trash-2" style="width:14px;"></i> Eliminar</button>`
-                            : `<button type="button" class="btn btn-secondary" onclick="Views.Evaluacion.resetForm()" style="background:#ffffff; border:1.5px solid #64748b; color:#0f172a; font-size:12px; font-weight:700; border-radius:10px; height:36px; padding:0 13px; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Limpiar todos los campos"><i data-lucide="rotate-ccw" style="width:14px;"></i> Limpiar</button>`}
+                            ? `<button type="button" onclick="UI.closeModal(); Views.Evaluacion.deleteActivity('${actToEdit.id}', '${dKey}');" style="width:38px; height:38px; padding:0; background:#fee2e2; border:1.5px solid #fca5a5; color:#dc2626; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;" title="Eliminar esta actividad y sus notas" aria-label="Eliminar"><i data-lucide="trash-2" style="width:17px; height:17px;"></i></button>`
+                            : `<button type="button" onclick="Views.Evaluacion.resetForm()" style="width:38px; height:38px; padding:0; background:#f8fafc; border:1.5px solid #cbd5e1; color:#475569; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;" title="Limpiar todos los campos" aria-label="Limpiar"><i data-lucide="rotate-ccw" style="width:16px; height:16px;"></i></button>`}
                     </div>
                     <div style="display:flex; gap:8px; align-items:center;">
-                        <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="background:#ffffff; border:1.5px solid #64748b; color:#0f172a; border-radius:10px; height:36px; padding:0 16px; font-weight:700; font-size:12.5px; cursor:pointer;">Cancelar</button>
-                        <button type="button" class="btn btn-primary" onclick="Views.Evaluacion.saveSmartActivity('${isEdit ? actToEdit.id : ''}')" style="background:#047857; border:1.5px solid #065f46; color:#ffffff; border-radius:10px; height:36px; padding:0 16px; font-weight:800; font-size:12.5px; display:flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(4,120,87,0.22); cursor:pointer;">
-                             <i data-lucide="save" style="width:16px;"></i> ${isEdit ? 'Actualizar' : 'Crear'} Actividad
+                        <button type="button" onclick="Views.Evaluacion.saveSmartActivity('${isEdit ? actToEdit.id : ''}')" style="width:40px; height:38px; padding:0; background:#0b4fa3; border:none; color:#ffffff; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(11,79,163,0.22); cursor:pointer;" title="${isEdit ? 'Guardar cambios' : 'Guardar actividad'}" aria-label="Guardar">
+                             <i data-lucide="save" style="width:18px; height:18px;"></i>
                         </button>
                     </div>
                 </div>
 
                 <!-- SECCIÓN 1: INTELIGENCIA SEGÚN ESPACIO CURRICULAR -->
-                <div style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm);">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <div style="background: #00C853; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,200,83,0.28);">
-                                <i data-lucide="brain-circuit" style="width: 16px; color: #fff;"></i>
+                            <div style="background: #00C853; border-radius: 8px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;">
+                                <i data-lucide="brain-circuit" style="width: 15px; color: #fff;"></i>
                             </div>
-                            <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
-                                <span style="font-size: 12.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em;">Inteligencia Aula 360</span>
-                                <span style="font-size: 11px; color: #64748b;">Currículo Nacional Básico Adaptativo</span>
-                            </div>
+                            <span style="font-size: 12.5px; font-weight: 800; color: #0f172a;">Inteligencia Aula 360</span>
                         </div>
-                        <span style="background: rgba(0, 200, 83, 0.12); color: #007E33; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 8px; border: 1px solid rgba(0, 200, 83, 0.25); display: inline-flex; align-items: center; gap: 5px;">
-                            <i data-lucide="${subjConfig.icon || 'compass'}" style="width: 13px; height: 13px;"></i> ${subjConfig.badge || subjConfig.label}
+                        <span style="background: rgba(0, 200, 83, 0.12); color: #007E33; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; border: 1px solid rgba(0, 200, 83, 0.25); display: inline-flex; align-items: center; gap: 5px;">
+                            <i data-lucide="${subjConfig.icon || 'compass'}" style="width: 12px; height: 12px;"></i> ${subjConfig.badge || subjConfig.label}
                         </span>
                     </div>
                     
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px;">
                         <div class="form-group" style="margin: 0;">
-                            <label class="form-label" style="font-size: 10.5px; color: #64748b; font-weight: 700; margin-bottom:4px;">TIPO DE ACTIVIDAD (${subjConfig.badge || 'ÁREA'})</label>
-                            <select id="sel-tipo-act" class="form-control" onchange="Views.Evaluacion.onTipoChanged(this.value)" style="height: 38px; border-radius: 9px; font-weight: 600; font-size:13px;">
+                            <label class="form-label" style="font-size: 11px; color: #64748b; font-weight: 700; margin-bottom:3px;">Tipo de actividad</label>
+                            <select id="sel-tipo-act" class="form-control" onchange="Views.Evaluacion.onTipoChanged(this.value)" style="height: 36px; border-radius: 9px; font-weight: 600; font-size:12.5px;">
                                 <option value="">Selecciona tipo...</option>
                                 ${tiposDisponibles.map(t => `<option value="${t}" ${tipoAct === t ? 'selected' : ''}>${t}</option>`).join('')}
                             </select>
                         </div>
                         <div class="form-group" style="margin: 0;">
-                            <label class="form-label" style="font-size: 10.5px; color: #64748b; font-weight: 700; margin-bottom:4px;">SUGERENCIA INTELIGENTE</label>
-                            <select id="sel-sug-act" class="form-control" ${!tipoAct ? 'disabled' : ''} onchange="Views.Evaluacion.onSugChanged(this.value)" style="height: 38px; border-radius: 9px; font-weight: 600; font-size:13px;">
+                            <label class="form-label" style="font-size: 11px; color: #64748b; font-weight: 700; margin-bottom:3px;">Sugerencia inteligente</label>
+                            <select id="sel-sug-act" class="form-control" ${!tipoAct ? 'disabled' : ''} onchange="Views.Evaluacion.onSugChanged(this.value)" style="height: 36px; border-radius: 9px; font-weight: 600; font-size:12.5px;">
                                 <option value="">${tipoAct ? 'Elige una actividad...' : 'Primero elige un tipo...'}</option>
                             </select>
                         </div>
@@ -4178,7 +4174,7 @@ ${!esPFAcumulativo ? `
                     </div>
                 </div>
             </form>
-        `);
+        `, '', { dialog: true, maxWidth: '540px' });
         setTimeout(() => { 
             if (window.lucide) window.lucide.createIcons();
             const inpMaxEl = document.getElementById('inp-max');
@@ -6603,17 +6599,16 @@ console.log('[EvalSmart] Módulo Inteligente Cargado ✅');
                         <input type="text" name="description" class="form-control" value="${actToEdit?.description || ''}" placeholder="Detalles pedagógicos u observaciones..." autocomplete="off" style="border-radius: 8px;">
                     </div>
 
-                    <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px;">
-                        <button type="button" class="btn btn-secondary" onclick="UI.closeModal()">Cancelar</button>
-                        <button type="submit" class="btn" style="background: #4f46e5; color: white; font-weight: 900; padding: 10px 22px; border-radius: 10px; box-shadow: 0 4px 14px rgba(79,70,229,0.3);">
-                            <i data-lucide="check-circle" style="width: 16px; margin-right: 6px;"></i> Guardar Cambios
+                    <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+                        <button type="submit" title="Guardar" aria-label="Guardar" style="width:40px; height:38px; padding:0; background:#0b4fa3; color:#ffffff; border:none; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 3px 10px rgba(11,79,163,0.22);">
+                            <i data-lucide="save" style="width: 18px; height: 18px;"></i>
                         </button>
                     </div>
                 </div>
             </form>
         `;
 
-        UI.modal(isEdit ? 'Editar Actividad / Opción' : 'Agregar Nueva Actividad / Seguimiento', html);
+        UI.modal(isEdit ? 'Editar Actividad / Opción' : 'Agregar Nueva Actividad / Seguimiento', html, '', { dialog: true, maxWidth: '460px' });
         if (window.lucide) window.lucide.createIcons();
     };
 
