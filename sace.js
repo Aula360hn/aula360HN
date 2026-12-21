@@ -927,22 +927,36 @@ Views.Sace = {
                     </div>
                 </div>
 
-                <!-- Botones Independientes para Subir Macros Oficiales de SACE (.xls) -->
+                <!-- Botones Independientes para Subir y Descargar Macros Oficiales de SACE (.xls) -->
                 <input type="file" id="sace-file-input" accept=".xls,.xlsx" style="display: none;" />
                 <div class="sace-quick-cards-grid" id="sace-dropzone" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%;">
                     <button type="button" id="sace-upload-notas-btn" onclick="Views.Sace.triggerMacroUpload('notas')" style="background: #ffffff; border: 1.5px solid #008ca8; border-radius: 10px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; text-align: center; box-shadow: 0 2px 6px rgba(0, 140, 168,0.08); transition: all 0.15s;">
                         <div style="width: 34px; height: 34px; border-radius: 9px; background: #eff6ff; color: #008ca8; display: grid; place-items: center;">
-                            <i data-lucide="file-spreadsheet" style="width: 18px; height: 18px;"></i>
+                            <i data-lucide="upload" style="width: 18px; height: 18px;"></i>
                         </div>
                         <span style="font-size: 11.5px; font-weight: 800; color: #0f172a; line-height: 1.15;">Subir Macro de Notas</span>
                         <span style="font-size: 9.5px; font-weight: 600; color: #64748b;">Inyecta notas y faltas (.xls)</span>
                     </button>
                     <button type="button" id="sace-upload-personalidad-btn" onclick="Views.Sace.triggerMacroUpload('personalidad')" style="background: #ffffff; border: 1.5px solid #7c3aed; border-radius: 10px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; text-align: center; box-shadow: 0 2px 6px rgba(124,58,237,0.08); transition: all 0.15s;">
                         <div style="width: 34px; height: 34px; border-radius: 9px; background: #f5f3ff; color: #7c3aed; display: grid; place-items: center;">
-                            <i data-lucide="heart-handshake" style="width: 18px; height: 18px;"></i>
+                            <i data-lucide="upload" style="width: 18px; height: 18px;"></i>
                         </div>
                         <span style="font-size: 11.5px; font-weight: 800; color: #0f172a; line-height: 1.15;">Subir Macro Personalidad</span>
                         <span style="font-size: 9.5px; font-weight: 600; color: #64748b;">Inyecta 5 rasgos SACE (.xls)</span>
+                    </button>
+                    <button type="button" id="sace-download-notas-btn" onclick="Views.Sace.generateDirectSaceFile(Views.Sace.selectedCourseId, 'all', 'notas_inasistencias')" style="background: #f0f9ff; border: 1.5px solid #0b4fa3; border-radius: 10px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; text-align: center; box-shadow: 0 2px 6px rgba(11,79,163,0.10); transition: all 0.15s;">
+                        <div style="width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg,#0b4fa3,#008ca8); color: #ffffff; display: grid; place-items: center;">
+                            <i data-lucide="file-down" style="width: 18px; height: 18px;"></i>
+                        </div>
+                        <span style="font-size: 11.5px; font-weight: 800; color: #0b4fa3; line-height: 1.15;">Descargar Macro de Notas</span>
+                        <span style="font-size: 9.5px; font-weight: 600; color: #475569;">Formato oficial SACE (.xls)</span>
+                    </button>
+                    <button type="button" id="sace-download-personalidad-btn" onclick="Views.Sace.generateDirectSaceFile(Views.Sace.selectedCourseId, Views.Sace.selectedParcialId === 'all' ? 'p1' : (Views.Sace.selectedParcialId || 'p1'), 'personalidad')" style="background: #faf5ff; border: 1.5px solid #7c3aed; border-radius: 10px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; text-align: center; box-shadow: 0 2px 6px rgba(124,58,237,0.10); transition: all 0.15s;">
+                        <div style="width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg,#7c3aed,#9333ea); color: #ffffff; display: grid; place-items: center;">
+                            <i data-lucide="file-down" style="width: 18px; height: 18px;"></i>
+                        </div>
+                        <span style="font-size: 11.5px; font-weight: 800; color: #6d28d9; line-height: 1.15;">Descargar Macro Personalidad</span>
+                        <span style="font-size: 9.5px; font-weight: 600; color: #475569;">5 rasgos oficiales SACE (.xls)</span>
                     </button>
                 </div>
 
