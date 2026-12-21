@@ -555,10 +555,33 @@
         },
 
         _loadHistory: function () {
-            try { return JSON.parse(localStorage.getItem(STORAGE_JORNS) || '[]') || []; } catch (_) { return []; }
+            let localList = [];
+            try { localList = JSON.parse(localStorage.getItem(STORAGE_JORNS) || '[]') || []; } catch (_) { localList = []; }
+            const st = this._getStoreRef();
+            const storeList = (st && st.data && Array.isArray(st.data.jornalizaciones)) ? st.data.jornalizaciones : [];
+            if (!storeList.length) return localList;
+            if (!localList.length) return storeList;
+            const byId = new Map();
+            [...localList, ...storeList].forEach(item => {
+                if (!item) return;
+                const key = item.id || `${item.asignatura || ''}_${item.grado || ''}_${item.parcial || ''}`;
+                const prev = byId.get(key);
+                const prevTs = prev ? (Date.parse(prev.updatedAt || prev.savedAt || '') || 0) : -1;
+                const curTs = Date.parse(item.updatedAt || item.savedAt || '') || 0;
+                if (!prev || curTs >= prevTs) byId.set(key, item);
+            });
+            return Array.from(byId.values()).slice(0, 40);
         },
         _saveHistory: function (list) {
-            try { localStorage.setItem(STORAGE_JORNS, JSON.stringify(list.slice(0, 30))); } catch (_) {}
+            const trimmed = (Array.isArray(list) ? list : []).slice(0, 40).map(it => it ? Object.assign({}, it, { updatedAt: it.updatedAt || new Date().toISOString() }) : it).filter(Boolean);
+            try { localStorage.setItem(STORAGE_JORNS, JSON.stringify(trimmed)); } catch (_) {}
+            try {
+                const st = this._getStoreRef();
+                if (st && st.data) {
+                    st.data.jornalizaciones = trimmed;
+                    if (typeof st.save === 'function') st.save();
+                }
+            } catch (_) {}
         },
 
         _injectStyles: function () {

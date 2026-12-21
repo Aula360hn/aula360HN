@@ -1741,6 +1741,55 @@ ${!esPFAcumulativo ? `
         return prefix + s;
     };
 
+    Views.Evaluacion._getAllSavedJornalizaciones = function() {
+        const list = [];
+        const seen = new Set();
+        const pushUniq = (j) => {
+            if (!j || typeof j !== 'object') return;
+            const hasCotejo = Array.isArray(j.cotejo) && j.cotejo.length > 0;
+            const hasWeeks = Array.isArray(j.weeks) && j.weeks.length > 0;
+            if (!hasCotejo && !hasWeeks) return;
+            const key = j.id || `${j.asignatura || ''}|${j.grado || ''}|${j.parcial || ''}|${j.centro || ''}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            list.push(j);
+        };
+        try {
+            if (window.Views && Views.Jornalizacion && typeof Views.Jornalizacion._loadHistory === 'function') {
+                Views.Jornalizacion._loadHistory().forEach(pushUniq);
+            }
+        } catch (_) {}
+        try {
+            if (window.Views && Views.Jornalizacion && Views.Jornalizacion.draft) {
+                pushUniq(Views.Jornalizacion.draft);
+            }
+        } catch (_) {}
+        try {
+            if (typeof Store !== 'undefined' && Store.data && Array.isArray(Store.data.jornalizaciones)) {
+                Store.data.jornalizaciones.forEach(pushUniq);
+            }
+        } catch (_) {}
+        try {
+            const raw = JSON.parse(localStorage.getItem('a360_jornalizaciones_v1') || '[]') || [];
+            if (Array.isArray(raw)) raw.forEach(pushUniq);
+        } catch (_) {}
+        return list;
+    };
+
+    Views.Evaluacion._canonicalSubjKey = function(str) {
+        const s = String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+        if (!s) return '';
+        if (/espa|lengua|comunicaci/.test(s)) return 'espanol';
+        if (/ingl|english/.test(s)) return 'ingles';
+        if (/social|ccss|eess|histor|geograf/.test(s)) return 'sociales';
+        if (/matem|algebr|geometr/.test(s)) return 'matematicas';
+        if (/natural|biolog|quimic|fisic/.test(s)) return 'naturales';
+        if (/civic|etica/.test(s)) return 'civica';
+        if (/tecnolog|inform|comput/.test(s)) return 'tecnologia';
+        if (/artist|music|plast/.test(s)) return 'artistica';
+        return s;
+    };
+
     Views.Evaluacion.findMatchingJornalizacion = function(course, parcialObj) {
         if (!course) return null;
         const norm = (str) => String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
@@ -1766,19 +1815,11 @@ ${!esPFAcumulativo ? `
         };
 
         const targetAsig = norm(course.asignatura || course.materia || course.nombre);
+        const targetSubjKey = Views.Evaluacion._canonicalSubjKey(targetAsig);
         const targetGrado = gradeNum(course.grado);
         const targetP = parcialObj ? parcialNum(parcialObj.numero || parcialObj.nombre || parcialObj.id) : 0;
 
-        const candidates = [];
-        try {
-            if (window.Views && Views.Jornalizacion && Views.Jornalizacion.draft && Array.isArray(Views.Jornalizacion.draft.cotejo) && Views.Jornalizacion.draft.cotejo.length) {
-                candidates.push(Views.Jornalizacion.draft);
-            }
-        } catch (_) {}
-        try {
-            const saved = JSON.parse(localStorage.getItem('a360_jornalizaciones_v1') || '[]') || [];
-            if (Array.isArray(saved)) saved.forEach(j => { if (j && Array.isArray(j.cotejo) && j.cotejo.length) candidates.push(j); });
-        } catch (_) {}
+        const candidates = Views.Evaluacion._getAllSavedJornalizaciones();
 
         let best = null;
         let bestScore = -1;
@@ -1786,21 +1827,24 @@ ${!esPFAcumulativo ? `
             let score = 0;
             if (j.cursoId && String(j.cursoId) === String(course.id)) score += 6;
             const jAsig = norm(j.asignatura);
-            if (targetAsig && jAsig && (jAsig === targetAsig || jAsig.includes(targetAsig) || targetAsig.includes(jAsig))) score += 4;
+            const jSubjKey = Views.Evaluacion._canonicalSubjKey(jAsig);
+            const asigMatch = (targetSubjKey && jSubjKey && targetSubjKey === jSubjKey) || (targetAsig && jAsig && (jAsig === targetAsig || jAsig.includes(targetAsig) || targetAsig.includes(jAsig)));
+            if (asigMatch) score += 5;
             else if (targetAsig && jAsig) return; // otra asignatura
             const jGrado = gradeNum(j.grado);
-            if (targetGrado && jGrado && jGrado === targetGrado) score += 3;
+            if (targetGrado && jGrado && jGrado === targetGrado) score += 4;
             else if (targetGrado && jGrado) return; // otro grado
             const jP = parcialNum(j.parcial);
-            if (targetP && jP && jP === targetP) score += 5;
+            if (targetP && jP && jP === targetP) score += 6;
             else if (targetP && jP) return; // otro parcial
+            if (Array.isArray(j.cotejo) && j.cotejo.length) score += 2;
             if (score > bestScore) { bestScore = score; best = j; }
         });
         return best;
     };
 
     Views.Evaluacion._extractJornalizacionTasks = function(jorn) {
-        if (!jorn || !Array.isArray(jorn.cotejo) || !jorn.cotejo.length) return [];
+        if (!jorn) return [];
         const CRITERIOS = [
             'Completa la actividad',
             'Comprende el contenido',
@@ -1811,6 +1855,7 @@ ${!esPFAcumulativo ? `
         ];
         // Indexar filas de semanas por número de lección para enriquecer estándar, expectativa, páginas, fecha y consigna
         const lessonMeta = {};
+        const weeksFallbackRows = [];
         (jorn.weeks || []).forEach(w => {
             (w.rows || []).forEach(r => {
                 if (!r || r.isExamen || r.isActividadEscolar) return;
@@ -1828,9 +1873,15 @@ ${!esPFAcumulativo ? `
                         estrategia: r.estrategia || r.actividades || '',
                         paginas: r.paginas || r.pag || ''
                     };
+                    weeksFallbackRows.push({
+                        leccionNum: lNum,
+                        actividad: r.evaluacion || r.leccionTitulo || r.tema || r.contenido || `Actividad Lección ${lNum}`,
+                        porcentaje: 3,
+                        criterios: [true, true, true, true, true, true]
+                    });
                 } else {
                     const m = lessonMeta[lNum];
-                    if (r.fecha) m.fecha = r.fecha; // última fecha de la lección = fecha de cierre/entrega
+                    if (r.fecha) m.fecha = r.fecha;
                     if (!m.estandar && r.estandar) m.estandar = r.estandar;
                     if (!m.expectativa && r.expectativa) m.expectativa = r.expectativa;
                     if (!m.bloque && r.bloque) m.bloque = r.bloque;
@@ -1840,7 +1891,10 @@ ${!esPFAcumulativo ? `
             });
         });
 
-        return jorn.cotejo.map((row, idx) => {
+        const sourceRows = (Array.isArray(jorn.cotejo) && jorn.cotejo.length) ? jorn.cotejo : weeksFallbackRows;
+        if (!sourceRows.length) return [];
+
+        return sourceRows.map((row, idx) => {
             const lNum = Number(row.leccionNum || row.chapterNum || (idx + 1));
             const meta = lessonMeta[lNum] || {};
             const tituloCompleto = String(row.actividad || `Tarea Lección ${lNum}`).trim();
@@ -1867,27 +1921,9 @@ ${!esPFAcumulativo ? `
         });
     };
 
-    Views.Evaluacion.syncFollowupsFromJornalizacion = function(actId, silent) {
-        const act = (Store.get('actividades') || []).find(a => a.id === actId);
-        if (!act || act.tipoEval !== 'proyecto_acumulativo') return false;
-        const course = (Store.get('cursos') || []).find(c => c.id === act.cursoId) || Store.getActiveCourse();
-        if (!course) return false;
-        const parcialObj = (Store.get('parciales') || []).find(p => String(p.id) === String(act.parcialId)) || { id: act.parcialId, numero: 1 };
-
-        // En modo silencioso, solo auto-sincronizar si aún tiene nombres genéricos o no tiene ficha de tarea
-        if (silent && Array.isArray(act.customFollowups) && act.customFollowups.length > 0) {
-            const allGeneric = act.customFollowups.every(f => /^(seguimiento|avance|etapa|tarea|entrega)\s*\d*$/i.test(String(f.nombre || '').trim()) || !f.tareaResumen);
-            if (!allGeneric) return false;
-        }
-
-        const jorn = Views.Evaluacion.findMatchingJornalizacion(course, parcialObj);
+    Views.Evaluacion._applyJornalizacionToFollowups = function(act, jorn, course) {
         const tasks = Views.Evaluacion._extractJornalizacionTasks(jorn);
-        if (!tasks.length) {
-            if (!silent && window.UI && UI.toast) {
-                UI.toast('No se encontró una Jornalización guardada para este curso y parcial. Genera primero la Jornalización.', 'warning');
-            }
-            return false;
-        }
+        if (!tasks.length) return 0;
 
         const maxPts = parseFloat(act.puntajeMax) || 10;
         const sumRaw = tasks.reduce((acc, t) => acc + (Number(t.porcentaje) || 1), 0) || 1;
@@ -1907,7 +1943,6 @@ ${!esPFAcumulativo ? `
             };
         });
 
-        // Ajustar residuo decimal al último seguimiento para que sume exactamente act.puntajeMax
         const curSum = Math.round(act.customFollowups.reduce((s, f) => s + (parseFloat(f.puntaje) || 0), 0) * 10) / 10;
         const diff = Math.round((maxPts - curSum) * 10) / 10;
         if (Math.abs(diff) > 0.01 && act.customFollowups.length > 0) {
@@ -1916,11 +1951,97 @@ ${!esPFAcumulativo ? `
         }
 
         act.jornalizacionSyncedAt = new Date().toISOString();
+        act.jornalizacionSourceId = jorn.id || '';
         Store.save();
+        return tasks.length;
+    };
+
+    Views.Evaluacion.openJornalizacionPickerModal = function(actId) {
+        const act = (Store.get('actividades') || []).find(a => a.id === actId);
+        if (!act) return;
+        const course = (Store.get('cursos') || []).find(c => c.id === act.cursoId) || Store.getActiveCourse() || {};
+        const allJorns = Views.Evaluacion._getAllSavedJornalizaciones();
+        const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const targetSubjKey = Views.Evaluacion._canonicalSubjKey(course.asignatura || '');
+
+        const sorted = allJorns.slice().sort((a, b) => {
+            const aMatch = Views.Evaluacion._canonicalSubjKey(a.asignatura) === targetSubjKey ? 1 : 0;
+            const bMatch = Views.Evaluacion._canonicalSubjKey(b.asignatura) === targetSubjKey ? 1 : 0;
+            return bMatch - aMatch;
+        });
+
+        Views.Evaluacion._jornPickerCache = sorted;
+
+        const body = sorted.length === 0 ? `
+            <div style="text-align:center; padding:18px 8px; color:#64748b; font-size:13px; line-height:1.5;">
+                No hay Jornalizaciones guardadas en este dispositivo.<br>
+                Abre el módulo <strong>Jornalización</strong>, genera y guarda la de <strong>${esc(course.asignatura || 'este curso')}</strong> para vincular sus tareas automáticamente.
+            </div>
+        ` : `
+            <div style="display:flex; flex-direction:column; gap:8px; max-height:60vh; overflow-y:auto;">
+                <div style="font-size:12px; color:#64748b; margin-bottom:2px;">
+                    Selecciona la Jornalización del historial para vincular sus tareas a <strong>${esc(act.nombre || 'Actividades del Libro')}</strong>:
+                </div>
+                ${sorted.map((j, idx) => {
+                    const count = Views.Evaluacion._extractJornalizacionTasks(j).length;
+                    const isSameSubj = Views.Evaluacion._canonicalSubjKey(j.asignatura) === targetSubjKey;
+                    return `
+                    <button type="button" onclick="Views.Evaluacion.applyPickedJornalizacion('${actId}', ${idx})" style="width:100%; text-align:left; padding:11px 12px; border-radius:12px; border:1.5px solid ${isSameSubj ? '#93c5fd' : '#e2e8f0'}; background:${isSameSubj ? '#f0f9ff' : '#ffffff'}; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; font-family:inherit;">
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-size:13.5px; font-weight:800; color:#0f172a;">${esc(j.asignatura || 'Asignatura')} · ${esc(j.grado || '')} ${j.seccion ? 'Sec. ' + esc(j.seccion) : ''}</div>
+                            <div style="font-size:11.5px; color:#64748b; margin-top:2px;">${esc(j.parcial || 'Parcial')}${j.centro ? ' · ' + esc(j.centro) : ''} · <strong>${count} tareas</strong></div>
+                        </div>
+                        <span style="font-size:11.5px; font-weight:800; color:#0b4fa3; white-space:nowrap;">Vincular →</span>
+                    </button>`;
+                }).join('')}
+            </div>
+        `;
+
+        UI.modal('Vincular desde Historial de Jornalizaciones', body, '', { dialog: true, maxWidth: '500px' });
+        if (window.lucide) lucide.createIcons();
+    };
+
+    Views.Evaluacion.applyPickedJornalizacion = function(actId, idx) {
+        const act = (Store.get('actividades') || []).find(a => a.id === actId);
+        const list = Views.Evaluacion._jornPickerCache || [];
+        const jorn = list[idx];
+        if (!act || !jorn) return;
+        const course = (Store.get('cursos') || []).find(c => c.id === act.cursoId) || Store.getActiveCourse();
+        const count = Views.Evaluacion._applyJornalizacionToFollowups(act, jorn, course);
+        UI.closeModal();
+        if (count > 0) {
+            if (window.UI && UI.toast) UI.toast(`✅ ${count} tareas vinculadas desde ${jorn.asignatura || ''} (${jorn.parcial || ''}).`, 'success');
+            Views.Evaluacion.gradeFollowupActivity(actId, false);
+        } else if (window.UI && UI.toast) {
+            UI.toast('La Jornalización seleccionada no tiene tareas sumativas.', 'warning');
+        }
+    };
+
+    Views.Evaluacion.syncFollowupsFromJornalizacion = function(actId, silent) {
+        const act = (Store.get('actividades') || []).find(a => a.id === actId);
+        if (!act || act.tipoEval !== 'proyecto_acumulativo') return false;
+        const course = (Store.get('cursos') || []).find(c => c.id === act.cursoId) || Store.getActiveCourse();
+        if (!course) return false;
+        const parcialObj = (Store.get('parciales') || []).find(p => String(p.id) === String(act.parcialId)) || { id: act.parcialId, numero: 1 };
+
+        // En modo silencioso, solo auto-sincronizar si aún tiene nombres genéricos o no tiene ficha de tarea
+        if (silent && Array.isArray(act.customFollowups) && act.customFollowups.length > 0) {
+            const allGeneric = act.customFollowups.every(f => /^(seguimiento|avance|etapa|tarea|entrega)\s*\d*$/i.test(String(f.nombre || '').trim()) || !f.tareaResumen);
+            if (!allGeneric) return false;
+        }
+
+        const jorn = Views.Evaluacion.findMatchingJornalizacion(course, parcialObj);
+        const count = jorn ? Views.Evaluacion._applyJornalizacionToFollowups(act, jorn, course) : 0;
+        if (!count) {
+            if (!silent) {
+                Views.Evaluacion.openJornalizacionPickerModal(actId);
+            }
+            return false;
+        }
 
         if (!silent) {
             if (window.UI && UI.toast) {
-                UI.toast(`✅ ${tasks.length} tareas sincronizadas desde Jornalización (${jorn.asignatura || course.asignatura} · ${jorn.parcial || ''}).`, 'success');
+                UI.toast(`✅ ${count} tareas sincronizadas desde Jornalización (${jorn.asignatura || course.asignatura} · ${jorn.parcial || ''}).`, 'success');
             }
             Views.Evaluacion.gradeFollowupActivity(actId, false);
         }
