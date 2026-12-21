@@ -3993,13 +3993,22 @@
                             seen.add(key);
                             const nom = String(ev.nombre_corto || ev.producto_evidencia || ev.texto_docente_plan || '').trim();
                             if (nom) {
+                                const guia = s && s.guia_docente_autosuficiente;
+                                const claveArr = [];
+                                if (guia) {
+                                    if (guia.modelo_referencia) claveArr.push(guia.modelo_referencia);
+                                    if (Array.isArray(guia.respuestas_clave) && guia.respuestas_clave.length) claveArr.push(...guia.respuestas_clave.slice(0, 4));
+                                    else if (typeof guia.answer_key === 'string' && guia.answer_key) claveArr.push(guia.answer_key);
+                                    else if (Array.isArray(guia.answer_key) && guia.answer_key.length) claveArr.push(...guia.answer_key.slice(0, 4));
+                                }
                                 cotejo.push({
                                     leccionNum: chapNum,
                                     chapterNum: chapNum,
                                     actividad: nom,
                                     modalidad: ev.modalidad || '',
                                     criteriosDetalle: Array.isArray(ev.criterios_calificacion) ? ev.criterios_calificacion.slice() : [],
-                                    consigna: ev.consigna_literal_alumno_es || ev.consigna_literal_alumno || '',
+                                    consigna: isIng ? (ev.consigna_literal_alumno || ev.consigna_literal_alumno_es || '') : (ev.consigna_literal_alumno_es || ev.consigna_literal_alumno || ''),
+                                    claveRespuestas: claveArr.join(' · '),
                                     paginas: ev.seccion_libro || s.paginas || '',
                                     criterios: [false, false, false, false, false, false],
                                     porcentaje: valNum
@@ -4045,7 +4054,7 @@
                                         actividad: nom,
                                         modalidad: ev.modalidad || '',
                                         criteriosDetalle: Array.isArray(ev.criterios_calificacion) ? ev.criterios_calificacion.slice() : [],
-                                        consigna: ev.consigna_literal_alumno_es || ev.consigna_literal_alumno || '',
+                                        consigna: isIng ? (ev.consigna_literal_alumno || ev.consigna_literal_alumno_es || '') : (ev.consigna_literal_alumno_es || ev.consigna_literal_alumno || ''),
                                         paginas: ev.seccion_libro || s.paginas || '',
                                         porcentaje: valInt,
                                         exact: true

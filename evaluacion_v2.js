@@ -2006,6 +2006,7 @@ ${!esPFAcumulativo ? `
                 leccionTitulo: meta.leccionTitulo || '',
                 contenido: meta.contenido || '',
                 estrategia: row.consigna || meta.estrategia || '',
+                claveRespuestas: row.claveRespuestas || '',
                 paginas: row.paginas || meta.paginas || '',
                 criteriosCotejo: criteriosActivos,
                 asignatura: jorn.asignatura || '',
@@ -2312,123 +2313,95 @@ ${!esPFAcumulativo ? `
         ].filter(Boolean).join('\n');
 
         const html = `
-            <div style="display:flex; flex-direction:column; gap:12px; font-family:inherit;">
-                <div style="border-bottom:1px solid #f1f5f9; padding-bottom:11px;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:7px;">
-                        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                            <span style="font-size:11px; font-weight:800; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px;">Seguimiento ${idx + 1}</span>
-                            ${t.leccionNum ? `<span style="font-size:11px; font-weight:700; color:#047857; background:#ecfdf5; padding:3px 9px; border-radius:999px;">${subjKey === 'ingles' ? 'Chapter' : 'Lección'} ${esc(t.leccionNum)}</span>` : ''}
-                            ${t.modalidad ? `<span style="font-size:11px; font-weight:700; color:#0369a1; background:#e0f2fe; padding:3px 9px; border-radius:999px;">${esc(t.modalidad)}</span>` : ''}
-                        </div>
-                        <span style="font-size:11px; font-weight:800; color:${stats.estado.color}; background:${stats.estado.bg}; border:1px solid ${stats.estado.border}; padding:3px 10px; border-radius:999px;">${esc(stats.estado.label)}</span>
+            <div style="display:flex; flex-direction:column; gap:8px; font-family:inherit;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; border-bottom:1px solid #f1f5f9; padding-bottom:7px;">
+                    <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                        <span style="font-size:10.5px; font-weight:800; color:#0b4fa3; background:#eff6ff; padding:2px 8px; border-radius:999px;">Seg. ${idx + 1}</span>
+                        ${t.leccionNum ? `<span style="font-size:10.5px; font-weight:700; color:#047857; background:#ecfdf5; padding:2px 8px; border-radius:999px;">${subjKey === 'ingles' ? 'Ch.' : 'L.'} ${esc(t.leccionNum)}</span>` : ''}
+                        ${t.modalidad ? `<span style="font-size:10.5px; font-weight:700; color:#0369a1; background:#e0f2fe; padding:2px 8px; border-radius:999px;">${esc(t.modalidad)}</span>` : ''}
+                        ${t.paginas ? `<span style="font-size:10.5px; font-weight:600; color:#475569; background:#f1f5f9; padding:2px 8px; border-radius:999px; max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(t.paginas)}</span>` : ''}
                     </div>
-                    <div style="font-size:16px; font-weight:900; color:#0f172a; line-height:1.3;">${esc(titulo)}</div>
-                    <div style="font-size:12px; color:#64748b; margin-top:4px;">
-                        ${esc(course.asignatura || t.asignatura || '')} · ${esc(dimObj.nombre)}${t.paginas ? ` · 📖 ${esc(t.paginas)}` : ''}
-                    </div>
+                    <span style="font-size:10.5px; font-weight:800; color:${stats.estado.color}; background:${stats.estado.bg}; border:1px solid ${stats.estado.border}; padding:2px 8px; border-radius:999px;">${esc(stats.estado.label)}</span>
                 </div>
 
-                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; border-bottom:1px solid #f1f5f9; padding-bottom:11px;">
+                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; border-bottom:1px solid #f1f5f9; padding-bottom:7px;">
                     <div>
-                        <div style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Valor</div>
-                        <div style="font-size:13.5px; font-weight:900; color:#0f172a; margin-top:2px;">${esc(f.puntaje)} pts <span style="font-size:11px; font-weight:700; color:#64748b;">(${pctPeso}%)</span></div>
+                        <div style="font-size:9.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Valor</div>
+                        <div style="font-size:12.5px; font-weight:900; color:#0f172a; margin-top:1px;">${esc(f.puntaje)} pts <span style="font-size:10.5px; font-weight:700; color:#64748b;">(${pctPeso}%)</span></div>
                     </div>
                     <div>
-                        <div style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Fecha entrega</div>
-                        <div style="font-size:13px; font-weight:800; color:#0f172a; margin-top:2px;">${esc(fechaHumana)}</div>
+                        <div style="font-size:9.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Entrega</div>
+                        <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-top:1px;">${esc(fechaHumana)}</div>
                     </div>
                     <div>
-                        <div style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Desempeño</div>
-                        <div id="evf-task-nivel-box" style="font-size:12px; font-weight:800; color:#0f172a; margin-top:2px; display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                        <div style="font-size:9.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Desempeño</div>
+                        <div id="evf-task-nivel-box" style="font-size:11.5px; font-weight:800; color:#0f172a; margin-top:1px; display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
                             ${stats.avgNivel
-                                ? `<span>${stats.avgNota}/${stats.maxF}</span> <span style="font-size:10px; font-weight:800; color:${stats.avgNivel.color}; background:${stats.avgNivel.bg}; border:1px solid ${stats.avgNivel.border}; padding:1px 6px; border-radius:999px;">${stats.avgNivel.label}</span>`
+                                ? `<span>${stats.avgNota}/${stats.maxF}</span> <span style="font-size:9.5px; font-weight:800; color:${stats.avgNivel.color}; background:${stats.avgNivel.bg}; border:1px solid ${stats.avgNivel.border}; padding:1px 5px; border-radius:999px;">${stats.avgNivel.label}</span>`
                                 : `<span style="color:#94a3b8; font-weight:700;">Sin nota</span>`
                             }
                         </div>
                     </div>
                 </div>
 
-                <div style="border-bottom:1px solid #f1f5f9; padding-bottom:11px;">
-                    <div style="font-size:10.5px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;">Criterios de Evaluación (Qué revisar)</div>
-                    <div style="display:flex; flex-direction:column; gap:5px;">
+                <div style="border-bottom:1px solid #f1f5f9; padding-bottom:7px;">
+                    <div style="font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Criterios de Evaluación</div>
+                    <div style="display:flex; flex-direction:column; gap:3px;">
                         ${criterios.map(c => `
-                        <div style="display:flex; align-items:flex-start; gap:7px; font-size:12.5px; color:#1e293b; line-height:1.38;">
-                            <span style="color:#10b981; font-weight:900; flex-shrink:0; margin-top:1px;">✓</span>
+                        <div style="display:flex; align-items:flex-start; gap:6px; font-size:11.5px; color:#1e293b; line-height:1.3;">
+                            <span style="color:#10b981; font-weight:900; flex-shrink:0;">✓</span>
                             <span>${esc(c)}</span>
                         </div>`).join('')}
                     </div>
                     ${t.estrategia ? `
-                    <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #e2e8f0; font-size:12px; color:#475569; line-height:1.45; white-space:pre-line;">
-                        <strong style="color:#0f172a;">Consigna:</strong> ${esc(t.estrategia)}
+                    <div style="margin-top:6px; padding-top:6px; border-top:1px dashed #e2e8f0; font-size:11.5px; color:#334155; line-height:1.35;">
+                        <strong style="color:#0f172a;">${subjKey === 'ingles' ? 'Instructions:' : 'Consigna:'}</strong> ${esc(t.estrategia)}
                     </div>` : ''}
+                    ${t.claveRespuestas ? `
+                    <details style="margin-top:5px;">
+                        <summary style="cursor:pointer; font-size:11px; font-weight:800; color:#047857; list-style:none;">🔑 ${subjKey === 'ingles' ? 'Model / Answer Key ▾' : 'Clave / Respuesta modelo ▾'}</summary>
+                        <div style="margin-top:4px; font-size:11.5px; color:#065f46; background:#ecfdf5; border-radius:8px; padding:6px 9px; line-height:1.35;">${esc(t.claveRespuestas)}</div>
+                    </details>` : ''}
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:8px; border-bottom:1px solid #f1f5f9; padding-bottom:11px;">
+                <div style="display:flex; flex-direction:column; gap:6px; border-bottom:1px solid #f1f5f9; padding-bottom:8px;">
                     ${stats.perStudent.length > 0 ? `
-                    <div>
-                        <select id="evf-task-student-sel" onchange="Views.Evaluacion.onFollowupModalStudentChange('${actId}', ${idx})" style="width:100%; box-sizing:border-box; height:36px; padding:0 10px; border-radius:10px; border:1.5px solid #e2e8f0; background:#f8fafc; font-size:12.5px; font-weight:700; color:#1e293b; font-family:inherit;">
-                            <option value="__general__">👥 Observación general del grupo (${stats.gradedCount}/${stats.total} evaluados)</option>
-                            ${stats.perStudent.map(st => `<option value="${esc(st.id)}">${esc(st.nombre)} — ${st.nota !== null ? `${st.nota}/${stats.maxF} pts (${st.nivel.label})` : 'Pendiente'}${st.observacion ? ' 📝' : ''}</option>`).join('')}
-                        </select>
-                    </div>` : ''}
-                    <div>
-                        <label id="evf-task-obs-lbl" for="evf-task-obs" style="display:block; font-size:10.5px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Observaciones</label>
-                        <textarea id="evf-task-obs" rows="2" placeholder="Ej. Muy buena síntesis. Faltó incluir un ejemplo local." style="width:100%; box-sizing:border-box; padding:8px 11px; border-radius:10px; border:1.5px solid #e2e8f0; font-size:12.5px; color:#0f172a; font-family:inherit; resize:vertical; outline:none;" onfocus="this.style.borderColor='#0b4fa3'" onblur="this.style.borderColor='#e2e8f0'">${esc(f.observacion || '')}</textarea>
+                    <select id="evf-task-student-sel" onchange="Views.Evaluacion.onFollowupModalStudentChange('${actId}', ${idx})" style="width:100%; box-sizing:border-box; height:32px; padding:0 9px; border-radius:9px; border:1.5px solid #e2e8f0; background:#f8fafc; font-size:11.5px; font-weight:700; color:#1e293b; font-family:inherit;">
+                        <option value="__general__">👥 Observación general (${stats.gradedCount}/${stats.total} evaluados)</option>
+                        ${stats.perStudent.map(st => `<option value="${esc(st.id)}">${esc(st.nombre)} — ${st.nota !== null ? `${st.nota}/${stats.maxF} pts` : 'Pendiente'}${st.observacion ? ' 📝' : ''}</option>`).join('')}
+                    </select>` : ''}
+                    <div style="display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding:1px 0;">
+                        ${['Excelente trabajo', 'Buen avance, reforzar ortografía', 'Entregó incompleto', 'Pendiente de revisión', 'No presentó'].map(preset => `<button type="button" onclick="(function(){const ta=document.getElementById('evf-task-obs'); if(!ta)return; const v=ta.value.trim(); ta.value=v?(v.includes('${preset}')?v:(v+'. ${preset}')):'${preset}';})()" style="flex-shrink:0; font-size:10.5px; font-weight:700; color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:999px; padding:3px 8px; cursor:pointer; font-family:inherit; white-space:nowrap;">${preset}</button>`).join('')}
                     </div>
+                    <textarea id="evf-task-obs" rows="1" placeholder="Observaciones..." style="width:100%; box-sizing:border-box; padding:6px 10px; border-radius:9px; border:1.5px solid #e2e8f0; font-size:12px; color:#0f172a; font-family:inherit; resize:vertical; outline:none; min-height:34px;" onfocus="this.style.borderColor='#0b4fa3'" onblur="this.style.borderColor='#e2e8f0'">${esc(f.observacion || '')}</textarea>
                 </div>
 
-                <details style="border-bottom:1px solid #f1f5f9; padding-bottom:9px;">
-                    <summary style="cursor:pointer; font-size:11.5px; font-weight:800; color:#475569; list-style:none; display:flex; align-items:center; justify-content:space-between;">
-                        <span style="display:inline-flex; align-items:center; gap:5px;"><i data-lucide="pencil" style="width:13px; height:13px; color:#0b4fa3;"></i> Editar nombre, criterio o fecha</span>
-                        <span style="font-size:11px; color:#94a3b8;">▾</span>
-                    </summary>
-                    <div style="display:flex; flex-direction:column; gap:8px; margin-top:9px;">
-                        <div>
-                            <label for="evf-task-title" style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:3px;">Tarea / Evidencia</label>
-                            <input type="text" id="evf-task-title" value="${esc(titulo)}" style="width:100%; box-sizing:border-box; height:36px; padding:0 10px; border-radius:9px; border:1.5px solid #cbd5e1; font-size:12.5px; font-weight:700; color:#0f172a; font-family:inherit; outline:none;">
-                        </div>
-                        <div>
-                            <label for="evf-task-criterio" style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:3px;">Criterio principal</label>
-                            <input type="text" id="evf-task-criterio" value="${esc(criterioPrincipal)}" style="width:100%; box-sizing:border-box; height:36px; padding:0 10px; border-radius:9px; border:1.5px solid #cbd5e1; font-size:12.5px; font-weight:600; color:#1e293b; font-family:inherit; outline:none;">
-                        </div>
-                        <div>
-                            <label for="evf-task-fecha" style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:3px;">Fecha de entrega</label>
-                            <input type="date" id="evf-task-fecha" value="${esc(fechaIso)}" style="width:100%; box-sizing:border-box; height:36px; padding:0 10px; border-radius:9px; border:1.5px solid #cbd5e1; font-size:12.5px; font-weight:600; color:#0f172a; font-family:inherit; background:#ffffff;">
-                        </div>
-                    </div>
-                </details>
-
-                ${(t.bloque || t.estandar || t.expectativa) ? `
-                <details style="border-bottom:1px solid #f1f5f9; padding-bottom:9px;">
-                    <summary style="cursor:pointer; font-size:11.5px; font-weight:800; color:#0b4fa3; list-style:none; display:flex; align-items:center; justify-content:space-between;">
-                        <span>Alineación Curricular (CNB / Jornalización)</span>
-                        <span style="font-size:11px; color:#94a3b8;">▾</span>
-                    </summary>
-                    <div style="display:flex; flex-direction:column; gap:5px; margin-top:7px; font-size:12px; color:#334155; line-height:1.45;">
-                        ${t.bloque ? `<div><strong style="color:#0f172a;">Bloque / Tema:</strong> ${esc(t.bloque)}${t.leccionTitulo ? ' — ' + esc(t.leccionTitulo) : ''}</div>` : ''}
-                        ${t.estandar ? `<div><strong style="color:#0f172a;">Estándar:</strong> ${esc(t.estandar)}</div>` : ''}
-                        ${t.expectativa ? `<div><strong style="color:#0f172a;">Expectativa de logro:</strong> ${esc(t.expectativa)}</div>` : ''}
-                    </div>
-                </details>` : ''}
+                <div id="evf-task-edit-panel" style="display:none; flex-direction:column; gap:6px; padding:8px 10px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+                    <input type="text" id="evf-task-title" value="${esc(titulo)}" placeholder="Tarea / Evidencia" style="width:100%; box-sizing:border-box; height:34px; padding:0 9px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:12px; font-weight:700; color:#0f172a; font-family:inherit;">
+                    <input type="text" id="evf-task-criterio" value="${esc(criterioPrincipal)}" placeholder="Criterio principal" style="width:100%; box-sizing:border-box; height:34px; padding:0 9px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:12px; font-weight:600; color:#1e293b; font-family:inherit;">
+                    <input type="date" id="evf-task-fecha" value="${esc(fechaIso)}" style="width:100%; box-sizing:border-box; height:34px; padding:0 9px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:12px; font-weight:600; color:#0f172a; font-family:inherit; background:#ffffff;">
+                </div>
 
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:2px;">
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <button type="button" onclick="Views.Evaluacion.saveFollowupTaskDetails('${actId}', ${idx})" title="Guardar cambios" aria-label="Guardar" style="width:40px; height:40px; padding:0; border-radius:11px; border:none; background:#0b4fa3; color:#ffffff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(11,79,163,0.22);">
-                            <i data-lucide="save" style="width:18px; height:18px;"></i>
+                        <button type="button" onclick="Views.Evaluacion.saveFollowupTaskDetails('${actId}', ${idx})" title="Guardar" aria-label="Guardar" style="width:38px; height:38px; padding:0; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                            <i data-lucide="save" style="width:17px; height:17px;"></i>
                         </button>
-                        <button type="button" onclick="window.open('https://wa.me/?text=${encodeURIComponent(waMsg)}','_blank')" title="Compartir por WhatsApp" aria-label="Compartir por WhatsApp" style="width:40px; height:40px; padding:0; border-radius:11px; border:none; background:#16a34a; color:#ffffff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(22,163,74,0.22);">
-                            <i data-lucide="share-2" style="width:18px; height:18px;"></i>
+                        <button type="button" onclick="window.open('https://wa.me/?text=${encodeURIComponent(waMsg)}','_blank')" title="Compartir por WhatsApp" aria-label="Compartir" style="width:38px; height:38px; padding:0; border-radius:10px; border:none; background:#16a34a; color:#ffffff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                            <i data-lucide="share-2" style="width:17px; height:17px;"></i>
                         </button>
-                        <button type="button" onclick="UI.closeModal(); Views.Evaluacion.syncFollowupsFromJornalizacion('${actId}', false);" title="Sincronizar desde Jornalización" aria-label="Sincronizar" style="width:40px; height:40px; padding:0; border-radius:11px; border:1.5px solid #bae6fd; background:#f0f9ff; color:#0b4fa3; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
-                            <i data-lucide="refresh-cw" style="width:18px; height:18px;"></i>
+                        <button type="button" onclick="UI.closeModal(); Views.Evaluacion.syncFollowupsFromJornalizacion('${actId}', false);" title="Sincronizar desde Jornalización" aria-label="Sincronizar" style="width:38px; height:38px; padding:0; border-radius:10px; border:1.5px solid #bae6fd; background:#f0f9ff; color:#0b4fa3; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                            <i data-lucide="refresh-cw" style="width:17px; height:17px;"></i>
                         </button>
                     </div>
-                    <button type="button" onclick="UI.closeModal()" style="height:40px; padding:0 16px; border-radius:11px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12.5px; font-weight:700; cursor:pointer;">Cerrar</button>
+                    <button type="button" onclick="const p=document.getElementById('evf-task-edit-panel'); if(p) p.style.display=p.style.display==='none'?'flex':'none';" title="Editar nombre, criterio o fecha" aria-label="Editar" style="width:38px; height:38px; padding:0; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                        <i data-lucide="pencil" style="width:16px; height:16px;"></i>
+                    </button>
                 </div>
             </div>
         `;
 
-        UI.modal(`Ficha de Tarea · Seguimiento ${idx + 1}`, html, '', { dialog: true, maxWidth: '540px' });
+        UI.modal(titulo, html, '', { dialog: true, maxWidth: '500px' });
         if (window.lucide) lucide.createIcons();
     };
 
