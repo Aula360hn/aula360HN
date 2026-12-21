@@ -20,6 +20,8 @@
         result: null,
         form: null,
         histQuery: '',
+        _recognition: null,
+        _isDictating: false,
 
         CATEGORIES: [
             {
@@ -504,6 +506,10 @@
                 .cm-ibtn.cp { background: #eff6ff; border-color: #bfdbfe; color: #0b4fa3; }
                 .cm-ibtn.pr { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
                 .cm-ibtn.del { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+                .cm-mic-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #bfdbfe; background: #eff6ff; color: #0b4fa3; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+                .cm-mic-btn:hover { background: #dbeafe; }
+                .cm-mic-btn.recording { background: #dc2626; border-color: #dc2626; color: #ffffff; animation: cmMicPulse 1.2s infinite; }
+                @keyframes cmMicPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.45); } 50% { box-shadow: 0 0 0 6px rgba(220,38,38,0); } }
                 .cm-hist-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
                 .cm-hist-search-wrap { flex: 1; position: relative; display: flex; align-items: center; }
                 .cm-hist-search-inp { width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 10px 44px 10px 16px; font-size: 13.5px; color: #0f172a; font-family: inherit; outline: none; }
@@ -750,8 +756,14 @@
                     ` : ''}
 
                     <div style="margin-bottom:12px;">
-                        <label class="cm-sec-lbl">${this._getDetailLabel(f.tipo)}</label>
-                        <textarea class="cm-ta" rows="2" placeholder="${this._esc(this._getDetailPlaceholder(f.tipo))}" oninput="Views.ComunicadosPadres.form.detalle=this.value;Views.ComunicadosPadres._liveSyncResult()">${this._esc(f.detalle)}</textarea>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                            <label class="cm-sec-lbl" style="margin-bottom:0;">${this._getDetailLabel(f.tipo)}</label>
+                            <button type="button" id="cm-mic-btn" class="cm-mic-btn ${this._isDictating ? 'recording' : ''}" title="${this._isDictating ? 'Detener dictado' : 'Dictar por voz'}" aria-label="Dictar por voz" onclick="Views.ComunicadosPadres.toggleDictation()">
+                                <i data-lucide="${this._isDictating ? 'mic-off' : 'mic'}" style="width:14px;height:14px;"></i>
+                                <span>${this._isDictating ? 'Escuchando...' : 'Dictar'}</span>
+                            </button>
+                        </div>
+                        <textarea id="cm-detalle-ta" class="cm-ta" rows="2" placeholder="${this._esc(this._getDetailPlaceholder(f.tipo))}" oninput="Views.ComunicadosPadres.form.detalle=this.value;Views.ComunicadosPadres._liveSyncResult()">${this._esc(f.detalle)}</textarea>
                     </div>
 
                     ${doc.allowCita ? `
@@ -974,6 +986,76 @@
                     `;
                 }).join('')}
             `;
+        },
+
+        toggleDictation: function () {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                if (window.UI && UI.toast) UI.toast('Tu navegador no admite dictado por voz. Usa Chrome o Edge.', 'warning');
+                return;
+            }
+            if (this._isDictating && this._recognition) {
+                try { this._recognition.stop(); } catch (_) {}
+                this._isDictating = false;
+                this._updateMicBtnUI();
+                return;
+            }
+            const f = this._ensureForm();
+            const rec = new SR();
+            rec.lang = f.idioma === 'Inglés' ? 'en-US' : 'es-HN';
+            rec.continuous = true;
+            rec.interimResults = true;
+
+            const baseText = String(f.detalle || '').trim();
+            let finalSegment = '';
+
+            rec.onstart = () => {
+                this._isDictating = true;
+                this._updateMicBtnUI();
+                if (window.UI && UI.toast) UI.toast('Dictado activo: habla claramente', 'info');
+            };
+            rec.onresult = (event) => {
+                let interim = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const tr = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalSegment += (finalSegment ? ' ' : '') + tr.trim();
+                    } else {
+                        interim += tr;
+                    }
+                }
+                const combined = [baseText, finalSegment, interim.trim()].filter(Boolean).join(' ').replace(/\s{2,}/g, ' ').trim();
+                this.form.detalle = combined;
+                const ta = document.getElementById('cm-detalle-ta');
+                if (ta) ta.value = combined;
+                this._liveSyncResult();
+            };
+            rec.onerror = (ev) => {
+                this._isDictating = false;
+                this._updateMicBtnUI();
+                if (ev && ev.error === 'not-allowed') {
+                    if (window.UI && UI.toast) UI.toast('Permiso de micrófono denegado en el navegador', 'warning');
+                }
+            };
+            rec.onend = () => {
+                this._isDictating = false;
+                this._updateMicBtnUI();
+            };
+
+            this._recognition = rec;
+            try { rec.start(); } catch (_) {
+                this._isDictating = false;
+                this._updateMicBtnUI();
+            }
+        },
+
+        _updateMicBtnUI: function () {
+            const btn = document.getElementById('cm-mic-btn');
+            if (!btn) return;
+            btn.classList.toggle('recording', Boolean(this._isDictating));
+            btn.title = this._isDictating ? 'Detener dictado' : 'Dictar por voz';
+            btn.innerHTML = `<i data-lucide="${this._isDictating ? 'mic-off' : 'mic'}" style="width:14px;height:14px;"></i><span>${this._isDictating ? 'Escuchando...' : 'Dictar'}</span>`;
+            if (window.lucide) lucide.createIcons();
         },
 
         _liveSyncResult: function () {
@@ -1505,9 +1587,10 @@
                     #a360-com-print-overlay .official-head-txt { flex: 1; min-width: 0; }
                     #a360-com-print-overlay .official-centro { font-size: clamp(12.5px, 2.5vw, 15.5px); font-weight: 800; color: #0f172a; margin: 0 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
                     #a360-com-print-overlay .official-dir { font-size: 12.5px; color: #475569; margin: 0 0 6px; }
-                    #a360-com-print-overlay .official-doc { font-size: 14.5px; font-weight: 700; color: #0b4fa3; margin: 3px 0 0; }
+                    #a360-com-print-overlay .official-doc { font-size: 14.5px; font-weight: 700; color: #0b4fa3; margin: 3px 0 0; outline: none; border-radius: 6px; padding: 2px 6px; }
                     #a360-com-print-overlay .official-date { text-align: right; font-size: 13px; color: #475569; margin-bottom: 18px; }
-                    #a360-com-print-overlay .official-body { white-space: pre-line; font-size: 14.5px; color: #1e293b; }
+                    #a360-com-print-overlay .official-body { white-space: pre-line; font-size: 14.5px; color: #1e293b; outline: none; border-radius: 8px; padding: 4px 6px; }
+                    #a360-com-print-overlay .official-doc:focus, #a360-com-print-overlay .official-body:focus { background: #f8fafc; box-shadow: 0 0 0 2px #bfdbfe; }
                     #a360-com-print-overlay .official-slip { margin-top: 28px; padding-top: 18px; border-top: 1.5px dashed #94a3b8; font-size: 13px; color: #334155; }
                     #a360-com-print-overlay .slip-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 26px; }
                     #a360-com-print-overlay .slip-line { border-top: 1px solid #475569; padding-top: 5px; text-align: center; font-size: 12px; color: #475569; }
@@ -1557,17 +1640,25 @@
                         <div class="official-head-txt">
                             <div class="official-centro">${this._esc(centroNombre)}</div>
                             ${centroDir ? `<div class="official-dir">${this._esc(centroDir)}</div>` : ''}
-                            <div class="official-doc">${this._esc(doc.asunto)}</div>
+                            <div class="official-doc" contenteditable="true" title="Toca para editar el título" oninput="Views.ComunicadosPadres._onPrintInlineEdit('asunto', this.innerText)">${this._esc(doc.asunto)}</div>
                         </div>
                     </div>
                     <div class="official-date">${this._esc(fechaHoy)}</div>
-                    <div class="official-body">${this._esc(doc.cuerpo)}</div>
+                    <div class="official-body" contenteditable="true" title="Toca para editar el texto antes de imprimir" oninput="Views.ComunicadosPadres._onPrintInlineEdit('cuerpo', this.innerText)">${this._esc(doc.cuerpo)}</div>
                     ${slipHtml}
                 </div>
             `;
             document.body.classList.add('cm-printing-active');
             document.body.appendChild(ov);
             if (window.lucide) lucide.createIcons();
+        },
+
+        _onPrintInlineEdit: function (field, value) {
+            if (!this.result) return;
+            this.result[field] = String(value || '');
+            const el = document.getElementById(field === 'asunto' ? 'cm-preview-asunto' : 'cm-preview-cuerpo');
+            if (el) el.value = this.result[field];
+            this._persistLatest();
         },
 
         _esc: function (s) {
