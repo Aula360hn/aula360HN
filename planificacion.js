@@ -917,6 +917,90 @@
             return null;
         },
 
+        _ensureCatalogFor: async function (asignaturaRaw, gradoRaw) {
+            const existing = this._getCatalogFor(asignaturaRaw, gradoRaw);
+            if (existing) return existing;
+            const asig = this._normText(asignaturaRaw);
+            const gNorm = this._normalizeGradoNum(gradoRaw);
+            try {
+                if (asig.includes('social') || asig.includes('ccss') || asig.includes('eess')) {
+                    if (!gNorm || gNorm === '9') return await this._preloadCatalogSoc9();
+                } else if (asig.includes('ingl') || asig.includes('english')) {
+                    if (gNorm === '8') return await this._preloadCatalogIng8();
+                    if (!gNorm || gNorm === '7') return await this._preloadCatalogIng7();
+                } else if (!asig || asig.includes('espa')) {
+                    if (gNorm === '7') return await this._preloadCatalogEsp7();
+                    if (gNorm === '9') return await this._preloadCatalogEsp9();
+                    if (!gNorm || gNorm === '8') return await this._preloadCatalogEsp8();
+                }
+            } catch (_) {}
+            return this._getCatalogFor(asignaturaRaw, gradoRaw);
+        },
+
+        _aggregateUnitCatalogData: function (activeCat, uNum, lNum) {
+            if (!activeCat || !Array.isArray(activeCat.lecciones) || !activeCat.lecciones.length) return null;
+            const unitNum = Number(uNum) || 1;
+            const lecNum = Number(lNum) || 0;
+            let unitLecs = activeCat.lecciones.filter(l => Number(l.unidad) === unitNum);
+            if (!unitLecs.length) unitLecs = activeCat.lecciones.slice();
+            let orderedLecs = unitLecs.slice();
+            if (lecNum) {
+                const exact = unitLecs.find(l => Number(l.leccion) === lecNum);
+                if (exact) {
+                    orderedLecs = [exact, ...unitLecs.filter(l => l !== exact)];
+                }
+            }
+            const interleave = (arrays) => {
+                const out = [];
+                const maxLen = arrays.reduce((mx, a) => Math.max(mx, a.length), 0);
+                for (let i = 0; i < maxLen; i++) {
+                    for (let j = 0; j < arrays.length; j++) {
+                        if (i < arrays[j].length) out.push(arrays[j][i]);
+                    }
+                }
+                return out;
+            };
+            const getBank = (l) => (l && (l.banco_itemes_pro || l.banco_items || l.banco_itemes)) || {};
+            const getCaps = (l) => (l && l.capsulas_teoricas) || {};
+            const bankKeys = ['opcion_multiple', 'seleccion_unica', 'verdadero_falso', 'completacion', 'enumeracion', 'pareamiento', 'aplicacion_practica', 'respuesta_breve'];
+            const mergedBank = {};
+            bankKeys.forEach(k => {
+                const lists = orderedLecs.map(l => Array.isArray(getBank(l)[k]) ? getBank(l)[k] : []);
+                mergedBank[k] = lecNum ? lists.flat() : interleave(lists);
+            });
+            const capKeys = ['aprendo', 'recuerdo_que', 'sabia_que', 'aprendo_mas', 'glosario', 'notas_complementarias_guia_docente'];
+            const mergedCaps = {};
+            capKeys.forEach(k => {
+                const lists = orderedLecs.map(l => Array.isArray(getCaps(l)[k]) ? getCaps(l)[k] : []);
+                mergedCaps[k] = lecNum ? lists.flat() : interleave(lists);
+            });
+            const estandares = [];
+            const expectativas = [];
+            const contenidos = [];
+            const sesiones = [];
+            orderedLecs.forEach(l => {
+                (Array.isArray(l.estandares) ? l.estandares : []).forEach(e => { if (e && !estandares.includes(e)) estandares.push(e); });
+                (Array.isArray(l.expectativas_logro) ? l.expectativas_logro : []).forEach(e => { if (e && !expectativas.includes(e)) expectativas.push(e); });
+                (Array.isArray(l.contenidos) ? l.contenidos : []).forEach(c => {
+                    (Array.isArray(c.items) ? c.items : []).forEach(it => { if (it && !contenidos.includes(it)) contenidos.push(it); });
+                });
+                if (Array.isArray(l.sesiones)) {
+                    l.sesiones.forEach(s => sesiones.push(s));
+                }
+            });
+            const primaryLec = lecNum ? orderedLecs[0] : null;
+            return {
+                primaryLec,
+                leccionesCount: orderedLecs.length,
+                banco_itemes_pro: mergedBank,
+                capsulas_teoricas: mergedCaps,
+                estandares,
+                expectativas_logro: expectativas,
+                contenidos,
+                sesiones
+            };
+        },
+
         _getCatalogEspForGrade: function (gradoRaw, asignaturaRaw) {
             return this._getCatalogFor(asignaturaRaw || 'Español', gradoRaw);
         },
@@ -4034,20 +4118,20 @@
 
                 const uNum = Number(f.unidadNum) || this._normalizeParcialNum(f.parcial);
                 const lNum = Number(f.leccionNum) || '';
-                const activeCat = this._getCatalogFor ? this._getCatalogFor(f.asignatura, f.grado) : null;
-                const catLec = (activeCat && Array.isArray(activeCat.lecciones) && lNum)
-                    ? activeCat.lecciones.find(l => Number(l.unidad) === uNum && Number(l.leccion) === lNum)
-                    : null;
+                const activeCat = await this._ensureCatalogFor(f.asignatura, f.grado);
+                const aggUnit = this._aggregateUnitCatalogData(activeCat, uNum, lNum);
+                const catLec = aggUnit && aggUnit.primaryLec ? aggUnit.primaryLec : null;
 
                 // Si es sin plan guardado, armar plan completo conectado al catálogo oficial del grado/asignatura
                 if (!this.activePlan || f.planId === '__manual__') {
                     const centroDef = f.centro || (this._getConfiguredCenters && this._getConfiguredCenters()[0]?.nombre) || 'Centro Educativo';
                     const docenteDef = (this._getDocenteReal && this._getDocenteReal()) || 'Docente';
-                    const stds = (catLec && Array.isArray(catLec.estandares)) ? catLec.estandares.slice() : [];
-                    const exps = (catLec && Array.isArray(catLec.expectativas_logro)) ? catLec.expectativas_logro.slice() : [];
-                    const conc = (catLec && Array.isArray(catLec.contenidos))
-                        ? catLec.contenidos.flatMap(c => c.items || [])
+                    const stds = (aggUnit && aggUnit.estandares.length) ? aggUnit.estandares.slice() : [];
+                    const exps = (aggUnit && aggUnit.expectativas_logro.length) ? aggUnit.expectativas_logro.slice() : [];
+                    const conc = (aggUnit && aggUnit.contenidos.length)
+                        ? aggUnit.contenidos.slice()
                         : (f.tema ? [f.tema] : []);
+                    const sesList = (aggUnit && aggUnit.sesiones.length) ? aggUnit.sesiones : [];
                     this.activePlan = {
                         id: 'manual_eval_' + Date.now(),
                         meta: {
@@ -4062,18 +4146,18 @@
                             leccionNum: lNum,
                             leccionTitulo: f.leccionTitulo || (catLec && catLec.titulo) || '',
                             catalogKey: lNum ? `${uNum}-${lNum}` : '',
-                            tema: f.tema || (catLec && catLec.titulo) || f.asignatura || 'Tema de clase',
+                            tema: f.tema || (catLec && catLec.titulo) || `Unidad ${uNum} · ${f.asignatura || 'Español'}`,
                             estandar: stds.join('\n'),
                             bloque: '',
-                            capsulasTeoricas: (catLec && catLec.capsulas_teoricas) || null,
-                            bancoItemesPro: (catLec && (catLec.banco_itemes_pro || catLec.banco_items)) || null,
+                            capsulasTeoricas: (aggUnit && aggUnit.capsulas_teoricas) || null,
+                            bancoItemesPro: (aggUnit && aggUnit.banco_itemes_pro) || null,
                             bancoExamenParcial: (activeCat && activeCat.banco_examen_parcial) || null
                         },
                         data: {
-                            dias: (catLec && Array.isArray(catLec.sesiones)) ? catLec.sesiones.map(s => ({
+                            dias: sesList.map(s => ({
                                 objetivoOperativo: s.objetivo_operativo_clase || s.objetivo || '',
                                 contenidosConceptuales: s.contenidos_conceptuales || []
-                            })) : [],
+                            })),
                             contenidos: { conceptuales: conc.join(' · ') },
                             expectativasList: exps,
                             estandaresList: stds
@@ -4087,6 +4171,13 @@
                     this.activePlan.meta.asignatura = f.asignatura || this.activePlan.meta.asignatura;
                     this.activePlan.meta.parcial = f.parcial || this.activePlan.meta.parcial;
                     if (f.tema) this.activePlan.meta.tema = f.tema;
+                    if (aggUnit) {
+                        if (!this.activePlan.meta.capsulasTeoricas) this.activePlan.meta.capsulasTeoricas = aggUnit.capsulas_teoricas;
+                        if (!this.activePlan.meta.bancoItemesPro) this.activePlan.meta.bancoItemesPro = aggUnit.banco_itemes_pro;
+                        if (!this.activePlan.meta.bancoExamenParcial && activeCat && activeCat.banco_examen_parcial) {
+                            this.activePlan.meta.bancoExamenParcial = activeCat.banco_examen_parcial;
+                        }
+                    }
                 }
                 this.generateEvalDoc(tab, this.evalSelectedActIdx, true);
                 this.saveCurrentEval(true);
@@ -4926,21 +5017,24 @@
             const m = (plan && plan.meta) || {};
             const dt = (plan && plan.data) || {};
             const dias = Array.isArray(dt.dias) ? dt.dias : [];
-            const capsObj = m.capsulasTeoricas || (catLec && catLec.capsulas_teoricas) || {};
             const activeCat = this._getCatalogFor ? this._getCatalogFor(m.asignatura, m.grado) : null;
+            const uNumPool = Number(m.unidadNum) || this._normalizeParcialNum(m.parcial || '');
+            const lNumPool = Number(m.leccionNum) || 0;
+            const aggUnit = (!catLec && activeCat) ? this._aggregateUnitCatalogData(activeCat, uNumPool, lNumPool) : null;
+            const capsObj = m.capsulasTeoricas || (catLec && catLec.capsulas_teoricas) || (aggUnit && aggUnit.capsulas_teoricas) || {};
             const isEngLang = (this.evalOpts && this.evalOpts.lang === 'en') || /ingl[eé]s|english/.test(String(m.asignatura || '').toLowerCase());
             const preferEn = Boolean(this.evalOpts && this.evalOpts.lang === 'en');
-            const rawBanco = m.bancoItemesPro || (catLec && (catLec.banco_itemes_pro || catLec.banco_items || catLec.banco_itemes)) || {};
+            const rawBanco = m.bancoItemesPro || (catLec && (catLec.banco_itemes_pro || catLec.banco_items || catLec.banco_itemes)) || (aggUnit && aggUnit.banco_itemes_pro) || {};
             const ingSec = (m.bancoExamenParcial && m.bancoExamenParcial.secciones_evaluacion)
                 || (activeCat && activeCat.banco_examen_parcial && activeCat.banco_examen_parcial.secciones_evaluacion)
                 || null;
             const banco = Object.assign({}, rawBanco);
-            if (!Object.keys(banco).length && ingSec && isEngLang) {
-                banco.verdadero_falso = ingSec['1_verdadero_falso_true_or_false'] || [];
-                banco.seleccion_unica = ingSec['2_seleccion_unica_multiple_choice'] || [];
-                banco.completacion = ingSec['3_completacion_fill_in_the_blanks'] || [];
-                banco.pareamiento = ingSec['4_pareo_matching'] || [];
-                banco.enumeracion = ingSec['5_enumeracion_enumeration'] || [];
+            if (ingSec && (!Array.isArray(banco.verdadero_falso) || !banco.verdadero_falso.length)) {
+                banco.verdadero_falso = ingSec['1_verdadero_falso_true_or_false'] || banco.verdadero_falso || [];
+                banco.seleccion_unica = ingSec['2_seleccion_unica_multiple_choice'] || banco.seleccion_unica || [];
+                banco.completacion = ingSec['3_completacion_fill_in_the_blanks'] || banco.completacion || [];
+                banco.pareamiento = ingSec['4_pareo_matching'] || banco.pareamiento || [];
+                banco.enumeracion = ingSec['5_enumeracion_enumeration'] || banco.enumeracion || [];
             }
 
             const aprendo = Array.isArray(capsObj.aprendo) ? capsObj.aprendo : [];
@@ -5821,55 +5915,56 @@
                 const hasAp = pool.ap && pool.ap.length > 0;
                 const secPts = this._distributeIntPoints(totalPct, hasAp ? 6 : 5);
                 const instruccionesHtml = `<div style="margin:6px 0 8px;padding:6px 9px;background:#f8fafc;border-left:3px solid #0b4fa3;font-size:10.5px;"><strong>INSTRUCCIONES GENERALES:</strong> Lea cuidadosamente cada sección antes de responder. Trabaje de forma clara, ordenada y con letra legible. Valor total: <strong>${totalPct} puntos</strong>.</div>`;
-                const countsCheck = [
-                    { label: 'Verdadero o Falso', n: Math.min(5, (pool.vf || []).length) },
-                    { label: 'Selección Única', n: Math.min(5, (pool.om || []).length) },
-                    { label: 'Completación', n: Math.min(5, (pool.comp || []).length) },
-                    { label: 'Enumeración', n: Math.min(5, (pool.enumItems || []).length) },
-                    { label: 'Términos Pareados', n: (pool.parColA || []).length }
-                ].filter(s => s.n < 5);
-                const faltantesHtml = countsCheck.length
-                    ? `<div style="margin:0 0 8px;padding:5px 8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:10px;"><strong>Aviso docente:</strong> secciones con menos de 5 reactivos en este banco: ${countsCheck.map(s => `${s.label} (${s.n}/5)`).join(', ')}.</div>`
-                    : '';
-                const blocks = [alignHtml, instruccionesHtml, faltantesHtml];
+                const blocks = [alignHtml, instruccionesHtml];
                 const txtBlocks = [`INSTRUCCIONES GENERALES: Lea cuidadosamente cada sección antes de responder. Valor total: ${totalPct} puntos.`];
+                const claveSections = [];
 
                 // I. Verdadero o Falso (5 ítems)
+                const vfSlice = pool.vf.slice(0, 5);
                 blocks.push(`<div style="font-weight:800;color:#0b4fa3;margin:8px 0 4px;">I. TIPO VERDADERO O FALSO (Valor: ${secPts[0]}%) — Escriba V si es verdadero o F si es falso dentro del paréntesis.</div>` +
-                    pool.vf.slice(0, 5).map((q, i) => {
-                        const compTag = pool.classifyCompetency(q.enunciado);
-                        claveLines.push(`I.${i + 1} [${compTag}]: ${q.respuesta_correcta ? 'Verdadero' : 'Falso'}${q.justificacion ? ` — ${q.justificacion}` : ''}`);
-                        return `<div style="margin-bottom:5px;">${i + 1}. ( &nbsp;&nbsp; ) ${this._esc(q.enunciado)}</div>`;
-                    }).join(''));
-                txtBlocks.push(`I. VERDADERO O FALSO (${secPts[0]}%)\n` + pool.vf.slice(0, 5).map((q, i) => `${i + 1}. (  ) ${q.enunciado}`).join('\n'));
+                    vfSlice.map((q, i) => `<div style="margin-bottom:5px;">${i + 1}. ( &nbsp;&nbsp; ) ${this._esc(q.enunciado)}</div>`).join(''));
+                claveSections.push({
+                    title: 'I. Verdadero o Falso',
+                    inline: vfSlice.map((q, i) => `${i + 1}. ${q.respuesta_correcta ? 'V' : 'F'}`).join(' &nbsp;·&nbsp; '),
+                    txt: 'I. Verdadero o Falso: ' + vfSlice.map((q, i) => `${i + 1}. ${q.respuesta_correcta ? 'V' : 'F'}`).join(' · ')
+                });
+                txtBlocks.push(`I. VERDADERO O FALSO (${secPts[0]}%)\n` + vfSlice.map((q, i) => `${i + 1}. (  ) ${q.enunciado}`).join('\n'));
 
                 // II. Selección Única (5 ítems, letras a/b/c/d equilibradas)
+                const omSlice = pool.om.slice(0, 5);
                 blocks.push(`<div style="font-weight:800;color:#0b4fa3;margin:8px 0 4px;">II. TIPO SELECCIÓN ÚNICA (Valor: ${secPts[1]}%) — Encierre en un círculo la letra de la respuesta correcta.</div>` +
-                    pool.om.slice(0, 5).map((q, i) => {
-                        const compTag = pool.classifyCompetency(`${q.pregunta} ${q.respuesta_correcta}`);
-                        claveLines.push(`II.${i + 1} [${compTag}]: ${q.respuesta_correcta}${q.justificacion ? ` — ${q.justificacion}` : ''}`);
-                        return `<div style="margin-bottom:7px;"><strong>${i + 1}. ${this._esc(q.pregunta)}</strong><div style="padding-left:14px;">${(q.opciones || []).map(op => `<div>${this._esc(op)}</div>`).join('')}</div></div>`;
-                    }).join(''));
-                txtBlocks.push(`II. SELECCIÓN ÚNICA (${secPts[1]}%)\n` + pool.om.slice(0, 5).map((q, i) => `${i + 1}. ${q.pregunta}\n   ${(q.opciones || []).join('\n   ')}`).join('\n'));
+                    omSlice.map((q, i) => `<div style="margin-bottom:7px;"><strong>${i + 1}. ${this._esc(q.pregunta)}</strong><div style="padding-left:14px;">${(q.opciones || []).map(op => `<div>${this._esc(op)}</div>`).join('')}</div></div>`).join(''));
+                claveSections.push({
+                    title: 'II. Selección Única',
+                    items: omSlice.map((q, i) => `${i + 1}. ${q.respuesta_correcta}`),
+                    txt: 'II. Selección Única:\n' + omSlice.map((q, i) => `  ${i + 1}. ${q.respuesta_correcta}`).join('\n')
+                });
+                txtBlocks.push(`II. SELECCIÓN ÚNICA (${secPts[1]}%)\n` + omSlice.map((q, i) => `${i + 1}. ${q.pregunta}\n   ${(q.opciones || []).join('\n   ')}`).join('\n'));
 
                 // III. Completación (5 ítems)
+                const compSlice = pool.comp.slice(0, 5);
                 blocks.push(`<div style="font-weight:800;color:#0b4fa3;margin:8px 0 4px;">III. TIPO COMPLETACIÓN (Valor: ${secPts[2]}%) — Complete cada enunciado escribiendo la palabra o dato correcto sobre la línea.</div>` +
-                    pool.comp.slice(0, 5).map((q, i) => {
-                        const compTag = pool.classifyCompetency(`${q.enunciado} ${q.respuesta}`);
-                        claveLines.push(`III.${i + 1} [${compTag}]: ${q.respuesta} (${q.fuente})`);
-                        return `<div style="margin-bottom:5px;">${i + 1}. ${this._esc(q.enunciado)}</div>`;
-                    }).join(''));
-                txtBlocks.push(`III. COMPLETACIÓN (${secPts[2]}%)\n` + pool.comp.slice(0, 5).map((q, i) => `${i + 1}. ${q.enunciado}`).join('\n'));
+                    compSlice.map((q, i) => `<div style="margin-bottom:5px;">${i + 1}. ${this._esc(q.enunciado)}</div>`).join(''));
+                claveSections.push({
+                    title: 'III. Completación',
+                    items: compSlice.map((q, i) => `${i + 1}. ${q.respuesta}`),
+                    txt: 'III. Completación:\n' + compSlice.map((q, i) => `  ${i + 1}. ${q.respuesta}`).join('\n')
+                });
+                txtBlocks.push(`III. COMPLETACIÓN (${secPts[2]}%)\n` + compSlice.map((q, i) => `${i + 1}. ${q.enunciado}`).join('\n'));
 
                 // IV. Enumeración (5 ítems)
+                const enumSlice = pool.enumItems.slice(0, 5);
                 blocks.push(`<div style="font-weight:800;color:#0b4fa3;margin:8px 0 4px;">IV. TIPO ENUMERACIÓN (Valor: ${secPts[3]}%) — Escriba de forma clara y ordenada lo que se le solicita.</div>` +
-                    pool.enumItems.slice(0, 5).map((q, i) => {
-                        const compTag = pool.classifyCompetency(`${q.consigna} ${q.respuesta}`);
-                        claveLines.push(`IV.${i + 1} [${compTag}]: ${q.respuesta}`);
+                    enumSlice.map((q, i) => {
                         const linesHtml = Array.from({ length: q.lineas }, (_, li) => `<div style="margin-left:14px;margin-top:4px;font-size:10.5px;">${li + 1}. ________________________________________________________________</div>`).join('');
                         return `<div style="margin-bottom:7px;"><strong>${i + 1}. ${this._esc(q.consigna)}</strong>${linesHtml}</div>`;
                     }).join(''));
-                txtBlocks.push(`IV. ENUMERACIÓN (${secPts[3]}%)\n` + pool.enumItems.slice(0, 5).map((q, i) => `${i + 1}. ${q.consigna}`).join('\n'));
+                claveSections.push({
+                    title: 'IV. Enumeración',
+                    items: enumSlice.map((q, i) => `${i + 1}. ${q.respuesta}`),
+                    txt: 'IV. Enumeración:\n' + enumSlice.map((q, i) => `  ${i + 1}. ${q.respuesta}`).join('\n')
+                });
+                txtBlocks.push(`IV. ENUMERACIÓN (${secPts[3]}%)\n` + enumSlice.map((q, i) => `${i + 1}. ${q.consigna}`).join('\n'));
 
                 // V. Términos Pareados (5 pares)
                 blocks.push(`
@@ -5885,22 +5980,33 @@
                         </tbody>
                     </table>
                 `);
-                claveLines.push(`V. Términos Pareados [Enciclopédica / Léxica]: ${pool.parClave.join(' · ')}`);
+                claveSections.push({
+                    title: 'V. Términos Pareados',
+                    inline: pool.parClave.map(x => this._esc(x)).join(' &nbsp;·&nbsp; '),
+                    txt: 'V. Términos Pareados: ' + pool.parClave.join(' · ')
+                });
                 txtBlocks.push(`V. TÉRMINOS PAREADOS (${secPts[4]}%)\n` + pool.parColA.map((a, i) => `${a.num}. ${a.term} ( )   |   ${pool.parColB[i].letter}) ${pool.parColB[i].def}`).join('\n'));
 
                 if (hasAp) {
                     blocks.push(`<div style="font-weight:800;color:#0b4fa3;margin:8px 0 4px;">VI. TIPO APLICACIÓN PRÁCTICA (Valor: ${secPts[5]}%) — Resuelva aplicando lo aprendido en clase.</div>` +
-                        pool.ap.map((q, i) => {
-                            const compTag = pool.classifyCompetency(q.consigna);
-                            claveLines.push(`VI.${i + 1} [${compTag}]: ${q.solucion_esperada || ''}`);
-                            return `<div style="margin-bottom:9px;"><strong>${i + 1}. ${this._esc(q.consigna).replace(/\n/g, '<br>')}</strong><div style="border-bottom:1px solid #94a3b8;height:20px;"></div><div style="border-bottom:1px solid #94a3b8;height:20px;"></div></div>`;
-                        }).join(''));
+                        pool.ap.map((q, i) => `<div style="margin-bottom:9px;"><strong>${i + 1}. ${this._esc(q.consigna).replace(/\n/g, '<br>')}</strong><div style="border-bottom:1px solid #94a3b8;height:20px;"></div><div style="border-bottom:1px solid #94a3b8;height:20px;"></div></div>`).join(''));
+                    claveSections.push({
+                        title: 'VI. Aplicación Práctica',
+                        items: pool.ap.map((q, i) => `${i + 1}. ${q.solucion_esperada || 'Respuesta libre guiada'}`),
+                        txt: 'VI. Aplicación Práctica:\n' + pool.ap.map((q, i) => `  ${i + 1}. ${q.solucion_esperada || 'Respuesta libre guiada'}`).join('\n')
+                    });
                     txtBlocks.push(`VI. APLICACIÓN PRÁCTICA (${secPts[5]}%)\n` + pool.ap.map((q, i) => `${i + 1}. ${q.consigna}`).join('\n'));
                 }
 
-                if (o.includeClave && claveLines.length) {
-                    blocks.push(`<div style="margin-top:12px;padding:7px 9px;background:#fefce8;border:1px solid #fde047;font-size:10.5px;page-break-inside:avoid;"><strong style="color:#854d0e;">CLAVE DOCENTE (Uso exclusivo del maestro):</strong><br>${claveLines.map(l => `• ${this._esc(l)}`).join('<br>')}</div>`);
-                    txtBlocks.push('CLAVE DOCENTE:\n' + claveLines.join('\n'));
+                if (o.includeClave && claveSections.length) {
+                    const claveHtmlBody = claveSections.map(sec => {
+                        if (sec.inline) {
+                            return `<div style="margin-top:5px;"><strong>${sec.title}:</strong> ${sec.inline}</div>`;
+                        }
+                        return `<div style="margin-top:6px;"><strong>${sec.title}:</strong><div style="padding-left:10px;margin-top:2px;">${sec.items.map(it => `<div style="margin-bottom:2px;">${this._esc(it)}</div>`).join('')}</div></div>`;
+                    }).join('');
+                    blocks.push(`<div style="margin-top:12px;padding:9px 11px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:10.5px;line-height:1.45;page-break-inside:avoid;"><div style="font-weight:800;color:#0b4fa3;border-bottom:1px solid #e2e8f0;padding-bottom:4px;margin-bottom:4px;">CLAVE DOCENTE</div>${claveHtmlBody}</div>`);
+                    txtBlocks.push('CLAVE DOCENTE:\n' + claveSections.map(s => s.txt).join('\n'));
                 }
                 bodyHtml = blocks.join('');
                 plainTxt = `${titulo} — ${subtitulo} (Valor: ${totalPct}%)\n\n` + txtBlocks.join('\n\n');
