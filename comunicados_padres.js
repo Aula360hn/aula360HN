@@ -30,12 +30,16 @@
         _expandCentroNombre: function (raw) {
             let s = String(raw || '').trim();
             if (!s) return 'Centro Educativo';
-            s = s.replace(/\bC\.?\s*E\.?\s*N\.?\s*G\.?\b/gi, 'Centro de Educación No Gubernamental');
-            s = s.replace(/\bC\.?\s*E\.?\s*B\.?\b/gi, 'Centro de Educación Básica');
-            s = s.replace(/\bC\.?\s*E\.?\s*M\.?\b/gi, 'Centro de Educación Media');
-            s = s.replace(/\bI\.?\s*T\.?\s*C\.?\b/gi, 'Instituto Técnico Comunitario');
-            s = s.replace(/\bINST\.?(?=\s)/gi, 'Instituto');
-            s = s.replace(/\bESC\.?(?=\s)/gi, 'Escuela');
+            s = s.replace(/(^|\s)C\.?\s*E\.?\s*M\.?\s*N\.?\s*G\.?(?=\s|$|,)/gi, '$1Centro de Educación Media No Gubernamental');
+            s = s.replace(/(^|\s)C\.?\s*E\.?\s*N\.?\s*G\.?(?=\s|$|,)/gi, '$1Centro de Educación No Gubernamental');
+            s = s.replace(/(^|\s)C\.?\s*E\.?\s*B\.?\s*G\.?(?=\s|$|,)/gi, '$1Centro de Educación Básica Gubernamental');
+            s = s.replace(/(^|\s)C\.?\s*E\.?\s*M\.?\s*G\.?(?=\s|$|,)/gi, '$1Centro de Educación Media Gubernamental');
+            s = s.replace(/(^|\s)C\.?\s*E\.?\s*B\.?(?=\s|$|,)/gi, '$1Centro de Educación Básica');
+            s = s.replace(/(^|\s)C\.?\s*E\.?\s*M\.?(?=\s|$|,)/gi, '$1Centro de Educación Media');
+            s = s.replace(/(^|\s)C\.?\s*E\.?\s*P\.?(?=\s|$|,)/gi, '$1Centro de Educación Prebásica');
+            s = s.replace(/(^|\s)I\.?\s*T\.?\s*C\.?(?=\s|$|,)/gi, '$1Instituto Técnico Comunitario');
+            s = s.replace(/(^|\s)INST\.?(?=\s|$|,)/gi, '$1Instituto');
+            s = s.replace(/(^|\s)ESC\.?(?=\s|$|,)/gi, '$1Escuela');
             return s.replace(/\s{2,}/g, ' ').trim();
         },
 

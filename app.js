@@ -16401,6 +16401,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
 
   <div class="inspector-table-section">
+    ${window.innerWidth <= 768 ? `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+      <div style="display:inline-flex; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:12px; padding:3px; gap:3px; flex:1;">
+        <button type="button" onclick="Views.Asistencia.setMobileViewMode('list')" style="flex:1; height:34px; border:none; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:${this._mobileViewMode !== 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode !== 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode !== 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+          <i data-lucide="layout-grid" style="width:14px; height:14px;"></i>
+          <span>Tarjetas</span>
+        </button>
+        <button type="button" onclick="Views.Asistencia.setMobileViewMode('table')" style="flex:1; height:34px; border:none; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:${this._mobileViewMode === 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode === 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode === 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+          <i data-lucide="table" style="width:14px; height:14px;"></i>
+          <span>Tabla</span>
+        </button>
+      </div>
+    </div>` : ''}
     ${(window.innerWidth <= 768 && this._mobileViewMode !== 'table') ? this._renderMobileList(c, activeStudents, todayStr) : `
     <!-- Selector de Semanas con Lógica Inteligente (Rojo / Amarillo / Verde) -->
     <div class="att-week-tabs-bar" style="gap:8px;">
@@ -16533,6 +16546,14 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             }
         },
 
+        setMobileViewMode(mode) {
+            this._mobileViewMode = (mode === 'table') ? 'table' : 'list';
+            if (this._mobileViewMode === 'table') {
+                this.selectedWeek = 'all';
+            }
+            Router.navigate('asistencia');
+        },
+
         _handleMobileHeaderAction(valOrSel) {
             const val = (typeof valOrSel === 'string') ? valOrSel : valOrSel.value;
             if (typeof valOrSel !== 'string' && valOrSel) valOrSel.value = '';
@@ -16546,8 +16567,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 const d = document.querySelector('.att-metrics-details');
                 if (d) { d.open = !d.open; this._metricsOpen = d.open; }
             } else if (val === 'toggle_view') {
-                this._mobileViewMode = (this._mobileViewMode === 'table') ? 'list' : 'table';
-                Router.navigate('asistencia');
+                this.setMobileViewMode(this._mobileViewMode === 'table' ? 'list' : 'table');
             }
         },
 
@@ -16576,8 +16596,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     ${cardsHtml}
                     <button type="button" onclick="UI.closeModal(); setTimeout(() => Views.Asistencia._handleMobileHeaderAction('toggle_view'), 60);"
                         style="grid-column:1 / -1; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 12px; border-radius:12px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:12.5px; font-weight:800; cursor:pointer;">
-                        <i data-lucide="${isTable ? 'smartphone' : 'table'}" style="width:16px; height:16px; color:#10b981;"></i>
-                        <span>${isTable ? 'Vista Móvil' : 'Tabla Mensual'}</span>
+                        <i data-lucide="${isTable ? 'layout-grid' : 'table'}" style="width:16px; height:16px; color:#10b981;"></i>
+                        <span>${isTable ? 'Vista Tarjetas' : 'Tabla General'}</span>
                     </button>
                 </div>
             `;
