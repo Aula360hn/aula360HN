@@ -13097,15 +13097,19 @@ ${st.observaciones}`;
         renderParcialesFechasCards(fechasMap, opts = {}) {
             const prefix = opts.prefix || 'a360-pm';
             const highlightNum = Number(opts.highlightNum) || 0;
+            const onlyNum = Number(opts.onlyNum) || 0;
             const subtitle = opts.subtitle || 'Define la fecha de inicio y final de cada parcial.';
             const defPF = this.getOfficialParcialDefaults();
             const pFechas = fechasMap || this.getParcialesFechasMap(opts.cursoId || null);
-            const parcialCards = [
+            const allCards = [
                 { n: 1, title: 'I PARCIAL', accent: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' },
                 { n: 2, title: 'II PARCIAL', accent: '#059669', bg: '#ecfdf5', border: '#a7f3d0' },
                 { n: 3, title: 'III PARCIAL', accent: '#d97706', bg: '#fffbeb', border: '#fde68a' },
                 { n: 4, title: 'IV PARCIAL', accent: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe' }
             ];
+            const parcialCards = (onlyNum >= 1 && onlyNum <= 4)
+                ? allCards.filter(pc => pc.n === onlyNum)
+                : allCards;
 
             return `
                 ${opts.hideHeader ? '' : `
@@ -13153,7 +13157,8 @@ ${st.observaciones}`;
                 <div style="display:flex; flex-direction:column; gap:12px;">
                     ${this.renderParcialesFechasCards(map, {
                         prefix: 'a360-pm',
-                        highlightNum: opts.highlightNum || 0,
+                        highlightNum: opts.onlyNum ? 0 : (opts.highlightNum || 0),
+                        onlyNum: opts.onlyNum || 0,
                         subtitle: opts.subtitle || 'Define la fecha de inicio y final de cada parcial.'
                     })}
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; flex-wrap:wrap;">
@@ -13174,8 +13179,11 @@ ${st.observaciones}`;
         },
 
         _resetParcialesModalDefaults() {
+            const opts = this._parcialesModalOpts || {};
+            const onlyNum = Number(opts.onlyNum) || 0;
             const defs = this.getOfficialParcialDefaults();
-            [1, 2, 3, 4].forEach(n => {
+            const nums = (onlyNum >= 1 && onlyNum <= 4) ? [onlyNum] : [1, 2, 3, 4];
+            nums.forEach(n => {
                 const iniEl = document.getElementById('a360-pm-ini-' + n);
                 const finEl = document.getElementById('a360-pm-fin-' + n);
                 if (iniEl) iniEl.value = defs[n].inicio;
@@ -13186,8 +13194,10 @@ ${st.observaciones}`;
 
         _submitParcialesModal() {
             const opts = this._parcialesModalOpts || {};
-            const map = {};
-            [1, 2, 3, 4].forEach(n => {
+            const onlyNum = Number(opts.onlyNum) || 0;
+            const map = this.getParcialesFechasMap(opts.cursoId || null);
+            const nums = (onlyNum >= 1 && onlyNum <= 4) ? [onlyNum] : [1, 2, 3, 4];
+            nums.forEach(n => {
                 const iniEl = document.getElementById('a360-pm-ini-' + n);
                 const finEl = document.getElementById('a360-pm-fin-' + n);
                 map[n] = {

@@ -1695,8 +1695,8 @@
                 this.closeFlowModal();
                 Views.Config.openParcialesModal({
                     cursoId: d.cursoId || null,
-                    highlightNum: pNum,
-                    subtitle: `Fechas sincronizadas con Ajustes Generales (${pLbl} seleccionado).`,
+                    onlyNum: pNum,
+                    subtitle: `Confirma o ajusta las fechas del ${pLbl} (sincronizado con Ajustes Generales).`,
                     confirmLabel: chain ? 'Guardar y continuar' : 'Guardar',
                     onSave: (map) => {
                         const sel = map && map[pNum];
