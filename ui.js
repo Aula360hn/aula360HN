@@ -1731,7 +1731,7 @@ const UI = {
                             { id: 'jornalizacion-hn', label: 'Jornalización HN', icon: 'calendar-range', color: '#0284c7' },
                             { id: 'planificacion-hn', label: 'Planificación HN', icon: 'sparkles', color: '#0b4fa3' },
                             { id: 'evaluacion-hn', label: 'Evaluación HN', icon: 'clipboard-check', color: '#0f766e' },
-                            { id: 'enlace-familiar', label: 'Enlace Familiar', icon: 'message-square-heart', color: '#10b981' }
+                            { id: 'enlace-familiar', label: 'Comunicados', icon: 'message-square-heart', color: '#10b981' }
                         ]
                     }
                 ]

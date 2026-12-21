@@ -1743,7 +1743,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     { id: 'horario-aseo', cat: 'gestion', label: 'Rol de Aseo', sub: 'Turnos de limpieza', accent: '#0284c7', circleBg: '#e0f2fe', saceIcon: 'voucher', badge: 'Semanal', badgeColor: '#0369a1', badgeBg: '#f0f9ff' },
                     { id: 'organizacion-grado', cat: 'gestion', label: 'Organización de Grado', sub: 'Directiva y comités', accent: '#d97706', circleBg: '#fef3c7', saceIcon: 'centros', badge: 'Grado', badgeColor: '#b45309', badgeBg: '#fffbeb' },
                     { id: 'libreria-todas', cat: 'gestion', label: 'Librería', sub: 'Documentos y recursos', accent: '#4f46e5', circleBg: '#e0e7ff', saceIcon: 'descargas', badge: 'Recursos', badgeColor: '#3730a3', badgeBg: '#eef2ff' },
-                    { id: 'enlace-familiar', cat: 'gestion', label: 'Enlace Familiar', sub: 'Comunicados a padres con IA', accent: '#059669', circleBg: '#d1fae5', saceIcon: 'enlace-familiar', badge: 'Padres', badgeColor: '#047857', badgeBg: '#ecfdf5' }
+                    { id: 'enlace-familiar', cat: 'gestion', label: 'Comunicados', sub: 'Avisos y convocatorias a padres', accent: '#059669', circleBg: '#d1fae5', saceIcon: 'enlace-familiar', badge: 'Padres', badgeColor: '#047857', badgeBg: '#ecfdf5' }
                 ],
                 cursos: [
                     ecoTools.find(t => t.id === 'cursos'),

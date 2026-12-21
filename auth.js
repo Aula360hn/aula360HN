@@ -1495,7 +1495,7 @@
                         'Roles de Aseo',
                         'Organización y Directivas de Grado',
                         'Librería Digital (libros y PDFs)',
-                        'Enlace Familiar y Comunicados a Padres'
+                        'Comunicados a Padres de Familia'
                     ]
                 },
                 {

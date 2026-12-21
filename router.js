@@ -335,7 +335,7 @@ const Router = {
                     'jornalizacion-hn': 'Jornalización HN',
                     'planificacion-hn': 'Planificación HN',
                     'evaluacion-hn': 'Evaluación HN',
-                    'enlace-familiar': 'Enlace Familiar',
+                    'enlace-familiar': 'Comunicados',
                     'notas-rapidas': 'Bloc de Notas',
                     planificador: 'Teacher Lab HN',
                     'pruebas-diagnosticas': 'Pruebas Diagnósticas',
@@ -1069,7 +1069,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         },
         'enlace-familiar': () => {
             setTimeout(() => { if (window.Views && Views.ComunicadosPadres) Views.ComunicadosPadres.render(); }, 0);
-            return '<div style="padding:18px;text-align:center;color:#64748b;">Cargando Enlace Familiar...</div>';
+            return '<div style="padding:18px;text-align:center;color:#64748b;">Cargando Comunicados...</div>';
         },
         'banco-curricular': () => Views.BancoCurricular.render(),
         'formalizacion': () => { Views.Formalizacion.onMount(); return Views.Formalizacion.render(); },
