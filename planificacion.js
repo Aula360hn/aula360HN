@@ -4244,6 +4244,17 @@
             }
         },
 
+        regenerateEvalVariant: function () {
+            if (!this.activePlan) return;
+            this._evalVariantSeed = (Number(this._evalVariantSeed) || 0) + 1;
+            this.generateEvalDoc(this.activeEvalTab, this.evalSelectedActIdx, true);
+            this.saveCurrentEval(true);
+            this.openEvalPreviewModal();
+            if (window.UI && typeof UI.toast === 'function') {
+                UI.toast(`Nueva versión (#${this._evalVariantSeed + 1}) generada`, 'success');
+            }
+        },
+
         openEvalPreviewModal: function () {
             if (!this.activePlan) return;
             if (!this.activeEvalDoc) {
@@ -4262,13 +4273,16 @@
                 </div>`;
             const footer = `
                 <div style="display:grid;gap:8px;width:100%;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                         <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#334155;cursor:pointer;">
                             <input type="checkbox" ${this.evalOpts.includeClave ? 'checked' : ''} onchange="Views.Planificacion.evalOpts.includeClave=this.checked; Views.Planificacion.generateEvalDoc(Views.Planificacion.activeEvalTab, Views.Planificacion.evalSelectedActIdx, true); Views.Planificacion.openEvalPreviewModal();"> Clave docente
                         </label>
-                        <div style="display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#f8fafc;">
-                            <button type="button" id="pl-ev-sz-carta" onclick="Views.Planificacion.setEvalPaperSize('carta')" style="padding:4px 9px;border:none;font-size:11px;font-weight:800;cursor:pointer;background:${this.evalPaperSize !== 'oficio' ? '#0b4fa3' : 'transparent'};color:${this.evalPaperSize !== 'oficio' ? '#ffffff' : '#475569'};">Carta</button>
-                            <button type="button" id="pl-ev-sz-oficio" onclick="Views.Planificacion.setEvalPaperSize('oficio')" style="padding:4px 9px;border:none;font-size:11px;font-weight:800;cursor:pointer;background:${this.evalPaperSize === 'oficio' ? '#0b4fa3' : 'transparent'};color:${this.evalPaperSize === 'oficio' ? '#ffffff' : '#475569'};">Oficio</button>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <button type="button" onclick="Views.Planificacion.regenerateEvalVariant()" style="padding:4px 10px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#0b4fa3;font-size:11px;font-weight:800;cursor:pointer;">↻ Volver a generar</button>
+                            <div style="display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#f8fafc;">
+                                <button type="button" id="pl-ev-sz-carta" onclick="Views.Planificacion.setEvalPaperSize('carta')" style="padding:4px 9px;border:none;font-size:11px;font-weight:800;cursor:pointer;background:${this.evalPaperSize !== 'oficio' ? '#0b4fa3' : 'transparent'};color:${this.evalPaperSize !== 'oficio' ? '#ffffff' : '#475569'};">Carta</button>
+                                <button type="button" id="pl-ev-sz-oficio" onclick="Views.Planificacion.setEvalPaperSize('oficio')" style="padding:4px 9px;border:none;font-size:11px;font-weight:800;cursor:pointer;background:${this.evalPaperSize === 'oficio' ? '#0b4fa3' : 'transparent'};color:${this.evalPaperSize === 'oficio' ? '#ffffff' : '#475569'};">Oficio</button>
+                            </div>
                         </div>
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:7px;width:100%;">
@@ -5121,12 +5135,23 @@
                 banco.enumeracion = ingSec['5_enumeracion_enumeration'] || banco.enumeracion || [];
             }
 
-            const aprendo = Array.isArray(capsObj.aprendo) ? capsObj.aprendo : [];
-            const recuerdo = Array.isArray(capsObj.recuerdo_que) ? capsObj.recuerdo_que : [];
-            const sabia = Array.isArray(capsObj.sabia_que) ? capsObj.sabia_que : [];
-            const aprendoMas = Array.isArray(capsObj.aprendo_mas) ? capsObj.aprendo_mas : [];
-            const glosario = Array.isArray(capsObj.glosario) ? capsObj.glosario : [];
-            const notas = Array.isArray(capsObj.notas_complementarias_guia_docente) ? capsObj.notas_complementarias_guia_docente : [];
+            const variantSeed = Math.max(0, Number(this._evalVariantSeed) || 0);
+            const rotateArr = (arr, step) => {
+                if (!Array.isArray(arr) || arr.length <= 1 || !variantSeed) return Array.isArray(arr) ? arr.slice() : [];
+                const off = (variantSeed * (step || 5)) % arr.length;
+                return arr.slice(off).concat(arr.slice(0, off));
+            };
+            const aprendo = rotateArr(Array.isArray(capsObj.aprendo) ? capsObj.aprendo : [], 2);
+            const recuerdo = rotateArr(Array.isArray(capsObj.recuerdo_que) ? capsObj.recuerdo_que : [], 2);
+            const sabia = rotateArr(Array.isArray(capsObj.sabia_que) ? capsObj.sabia_que : [], 2);
+            const aprendoMas = rotateArr(Array.isArray(capsObj.aprendo_mas) ? capsObj.aprendo_mas : [], 2);
+            const glosario = rotateArr(Array.isArray(capsObj.glosario) ? capsObj.glosario : [], 5);
+            const notas = rotateArr(Array.isArray(capsObj.notas_complementarias_guia_docente) ? capsObj.notas_complementarias_guia_docente : [], 2);
+            ['opcion_multiple', 'seleccion_unica', 'verdadero_falso', 'completacion', 'enumeracion', 'pareamiento', 'aplicacion_practica', 'respuesta_breve'].forEach(k => {
+                if (Array.isArray(banco[k]) && banco[k].length > 1 && variantSeed) {
+                    banco[k] = rotateArr(banco[k], k === 'pareamiento' ? 1 : 5);
+                }
+            });
 
             const estandares = (Array.isArray(dt.estandaresList) && dt.estandaresList.length)
                 ? dt.estandaresList
@@ -5363,7 +5388,7 @@
                     omRaw.push(fallbackOm[i]);
                 }
             }
-            const om = this._balanceOmOptionLetters(omRaw, (Number(m.leccionNum) || 1) + omRaw.length);
+            const om = this._balanceOmOptionLetters(omRaw, (Number(m.leccionNum) || 1) + omRaw.length + variantSeed);
 
             // 2. VERDADERO O FALSO (mínimo 5, sin repetir información ya usada en OM)
             const vf = [];
@@ -5630,7 +5655,8 @@
             }
             // Desordenar Columna B con desplazamiento garantizado (ningún índice queda en su posición original)
             const parLetters = ['a', 'b', 'c', 'd', 'e'];
-            const shiftMap = [2, 4, 0, 1, 3]; // B[0]=orig[2], B[1]=orig[4], etc.
+            const shiftOptions = [[2, 4, 0, 1, 3], [3, 0, 4, 2, 1], [1, 3, 4, 0, 2], [4, 2, 3, 0, 1]];
+            const shiftMap = shiftOptions[variantSeed % shiftOptions.length];
             const parColA = pairsRaw.slice(0, 5).map((p, i) => ({ num: i + 1, term: p.term }));
             const parColB = shiftMap.map((origIdx, bPos) => ({
                 letter: parLetters[bPos],
@@ -5903,7 +5929,7 @@
                                 <tbody>
                                     ${pool.parColA.map((a, i) => `
                                         <tr>
-                                            <td style="${tdS}"><strong>${a.num}.</strong> ( &nbsp;&nbsp; ) ${this._esc(a.term)}</td>
+                                            <td style="${tdS}"><strong>${a.num}.</strong> ( &nbsp;&nbsp;&nbsp;&nbsp; ) ${this._esc(a.term)}</td>
                                             <td style="${tdS}"><strong>${pool.parColB[i].letter})</strong> ${this._esc(pool.parColB[i].def)}</td>
                                         </tr>`).join('')}
                                 </tbody>
@@ -6059,7 +6085,7 @@
                         <tbody>
                             ${pool.parColA.map((a, i) => `
                                 <tr>
-                                    <td style="${tdS}"><strong>${a.num}.</strong> ( &nbsp;&nbsp; ) ${this._esc(a.term)}</td>
+                                    <td style="${tdS}"><strong>${a.num}.</strong> ( &nbsp;&nbsp;&nbsp;&nbsp; ) ${this._esc(a.term)}</td>
                                     <td style="${tdS}"><strong>${pool.parColB[i].letter})</strong> ${this._esc(pool.parColB[i].def)}</td>
                                 </tr>`).join('')}
                         </tbody>
