@@ -3047,37 +3047,40 @@ ${!esPFAcumulativo ? `
             return;
         }
 
+        const srcCourseName = candidate.sourceCourse.asignatura || candidate.sourceCourse.materia || candidate.sourceCourse.nombre || 'Curso';
+        const srcCourseMeta = [candidate.sourceCourse.grado || '', candidate.sourceCourse.seccion ? `Sec. ${candidate.sourceCourse.seccion}` : ''].filter(Boolean).join(' · ');
+
         // Mostrar modal amigable de confirmación al usuario
         const html = `
-            <div style="padding: 18px 20px;">
-                <div style="display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px;">
-                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(37,99,235,0.15);">
-                        <i data-lucide="layers" style="width: 24px; height: 24px;"></i>
+            <div style="padding: 14px 16px;">
+                <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+                    <div style="width: 40px; height: 40px; border-radius: 11px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i data-lucide="layers" style="width: 21px; height: 21px;"></i>
                     </div>
-                    <div>
-                        <h3 style="font-size: 15px; font-weight: 900; color: #0f172a; margin: 0 0 4px 0;">Calificaciones detectadas en otro curso</h3>
-                        <p style="font-size: 13px; color: #475569; margin: 0; line-height: 1.5;">
+                    <div style="min-width: 0; flex: 1;">
+                        <h3 style="font-size: 14.5px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Calificaciones detectadas en otro curso</h3>
+                        <p style="font-size: 12.5px; color: #475569; margin: 0; line-height: 1.45;">
                             El sistema detectó <strong>${candidate.gradesCount} calificaciones</strong> registradas para esta misma actividad en:
                         </p>
-                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 12px; color: #334155;">
-                            <div>📚 <strong>Curso origen:</strong> ${candidate.sourceCourse.materia || candidate.sourceCourse.nombre} (${candidate.sourceCourse.grado || ''} "${candidate.sourceCourse.seccion || ''}")</div>
-                            <div style="margin-top: 4px;">🎯 <strong>Actividad:</strong> ${candidate.sourceAct.nombre} (${candidate.sourceAct.puntajeMax} pts)</div>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 11px; margin-top: 8px; font-size: 12px; color: #334155;">
+                            <div><strong>Curso origen:</strong> ${srcCourseName}${srcCourseMeta ? ` (${srcCourseMeta})` : ''}</div>
+                            <div style="margin-top: 3px;"><strong>Actividad:</strong> ${candidate.sourceAct.nombre} (${candidate.sourceAct.puntajeMax} pts)</div>
                         </div>
                     </div>
                 </div>
 
-                <div style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: 10px; padding: 10px 14px; margin-bottom: 20px;">
+                <div style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: 10px; padding: 9px 12px; margin-bottom: 16px;">
                     <p style="margin: 0; font-size: 12px; color: #b45309; line-height: 1.4;">
-                        ¿Deseas autocompletar las notas de esta actividad con las calificaciones de <strong>${candidate.sourceCourse.materia || candidate.sourceCourse.nombre}</strong>?
+                        ¿Deseas autocompletar las notas de esta actividad con las calificaciones de <strong>${srcCourseName}</strong>?
                     </p>
                 </div>
 
-                <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                    <button class="btn btn-secondary" onclick="UI.closeModal()" style="border-radius: 10px; font-weight: 700; font-size: 13px; height: 38px; padding: 0 16px;">
-                        No, calificaré por separado
+                <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                    <button class="btn btn-secondary" onclick="UI.closeModal()" style="border-radius: 10px; font-weight: 700; font-size: 12.5px; height: 38px; padding: 0 14px;">
+                        Calificar por separado
                     </button>
-                    <button class="btn btn-primary" onclick="Views.Evaluacion.importSharedActivityGrades('${candidate.sourceAct.id}', '${act.id}'); UI.closeModal();" style="border-radius: 10px; font-weight: 800; font-size: 13px; height: 38px; padding: 0 18px; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border: none; box-shadow: 0 4px 12px rgba(37,99,235,0.25);">
-                        ⚡ Sí, autocompletar
+                    <button class="btn btn-primary" onclick="Views.Evaluacion.importSharedActivityGrades('${candidate.sourceAct.id}', '${act.id}'); UI.closeModal();" style="border-radius: 10px; font-weight: 800; font-size: 12.5px; height: 38px; padding: 0 16px; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border: none;">
+                        Sí, autocompletar
                     </button>
                 </div>
             </div>
