@@ -682,7 +682,7 @@
                         ` : ''}
                         <div>
                             <label class="cm-sec-lbl">Firma del docente</label>
-                            <input class="cm-inp" value="${this._esc(f.docente)}" oninput="Views.ComunicadosPadres.form.docente=this.value">
+                            <input class="cm-inp" value="${this._esc(f.docente)}" oninput="Views.ComunicadosPadres.form.docente=this.value;Views.ComunicadosPadres._liveSyncResult()">
                         </div>
                     </div>
 
@@ -751,7 +751,7 @@
 
                     <div style="margin-bottom:12px;">
                         <label class="cm-sec-lbl">${this._getDetailLabel(f.tipo)}</label>
-                        <textarea class="cm-ta" rows="2" placeholder="${this._esc(this._getDetailPlaceholder(f.tipo))}" oninput="Views.ComunicadosPadres.form.detalle=this.value">${this._esc(f.detalle)}</textarea>
+                        <textarea class="cm-ta" rows="2" placeholder="${this._esc(this._getDetailPlaceholder(f.tipo))}" oninput="Views.ComunicadosPadres.form.detalle=this.value;Views.ComunicadosPadres._liveSyncResult()">${this._esc(f.detalle)}</textarea>
                     </div>
 
                     ${doc.allowCita ? `
@@ -772,18 +772,18 @@
                             <div class="cm-grid2" style="grid-template-columns:1fr 1fr;gap:8px;">
                                 <div>
                                     <label class="cm-sec-lbl">Fecha</label>
-                                    <input type="date" class="cm-inp" value="${this._esc(f.fecha)}" oninput="Views.ComunicadosPadres.form.fecha=this.value">
+                                    <input type="date" class="cm-inp" value="${this._esc(f.fecha)}" oninput="Views.ComunicadosPadres.form.fecha=this.value;Views.ComunicadosPadres._liveSyncResult()">
                                 </div>
                                 <div>
                                     <label class="cm-sec-lbl">Hora</label>
-                                    <input type="time" class="cm-inp" value="${this._esc(f.hora)}" oninput="Views.ComunicadosPadres.form.hora=this.value">
+                                    <input type="time" class="cm-inp" value="${this._esc(f.hora)}" oninput="Views.ComunicadosPadres.form.hora=this.value;Views.ComunicadosPadres._liveSyncResult()">
                                 </div>
                             </div>
                         </div>
                         ${f.lugarTipo === 'otro' ? `
                             <div style="margin-bottom:12px;">
                                 <label class="cm-sec-lbl">Especificar lugar</label>
-                                <input class="cm-inp" placeholder="Ej. Cancha techada, Biblioteca..." value="${this._esc(f.lugarCustom)}" oninput="Views.ComunicadosPadres.form.lugarCustom=this.value;Views.ComunicadosPadres.form.lugar=this.value">
+                                <input class="cm-inp" placeholder="Ej. Cancha techada, Biblioteca..." value="${this._esc(f.lugarCustom)}" oninput="Views.ComunicadosPadres.form.lugarCustom=this.value;Views.ComunicadosPadres.form.lugar=this.value;Views.ComunicadosPadres._liveSyncResult()">
                             </div>
                         ` : ''}
                     ` : ''}
@@ -792,17 +792,17 @@
                         <div class="cm-grid2" style="margin-bottom:12px;">
                             <div>
                                 <label class="cm-sec-lbl">${f.tipo === 'suspension' ? 'Fecha de suspensión' : 'Fecha'}</label>
-                                <input type="date" class="cm-inp" value="${this._esc(f.fecha)}" oninput="Views.ComunicadosPadres.form.fecha=this.value">
+                                <input type="date" class="cm-inp" value="${this._esc(f.fecha)}" oninput="Views.ComunicadosPadres.form.fecha=this.value;Views.ComunicadosPadres._liveSyncResult()">
                             </div>
                             ${doc.needsReturnDate ? `
                                 <div>
                                     <label class="cm-sec-lbl">Fecha de reanudación (opcional)</label>
-                                    <input type="date" class="cm-inp" value="${this._esc(f.fechaReanudacion)}" oninput="Views.ComunicadosPadres.form.fechaReanudacion=this.value">
+                                    <input type="date" class="cm-inp" value="${this._esc(f.fechaReanudacion)}" oninput="Views.ComunicadosPadres.form.fechaReanudacion=this.value;Views.ComunicadosPadres._liveSyncResult()">
                                 </div>
                             ` : (doc.needsTime ? `
                                 <div>
                                     <label class="cm-sec-lbl">${f.tipo === 'salida_temprana' ? 'Hora de salida' : 'Hora del incidente'}</label>
-                                    <input type="time" class="cm-inp" value="${this._esc(f.hora)}" oninput="Views.ComunicadosPadres.form.hora=this.value">
+                                    <input type="time" class="cm-inp" value="${this._esc(f.hora)}" oninput="Views.ComunicadosPadres.form.hora=this.value;Views.ComunicadosPadres._liveSyncResult()">
                                 </div>
                             ` : '')}
                         </div>
@@ -855,11 +855,11 @@
                         </div>
                         <div style="margin-bottom:10px;">
                             <label class="cm-sec-lbl">Título del documento</label>
-                            <input class="cm-inp" style="font-weight:700;background:#ffffff;" value="${this._esc(this.result.asunto)}" oninput="Views.ComunicadosPadres.result.asunto=this.value;Views.ComunicadosPadres._persistLatest()">
+                            <input id="cm-preview-asunto" class="cm-inp" style="font-weight:700;background:#ffffff;" value="${this._esc(this.result.asunto)}" oninput="Views.ComunicadosPadres.result.asunto=this.value;Views.ComunicadosPadres._persistLatest()">
                         </div>
                         <div>
                             <label class="cm-sec-lbl">Cuerpo del comunicado</label>
-                            <textarea class="cm-ta" rows="11" style="background:#ffffff;line-height:1.55;" oninput="Views.ComunicadosPadres.result.cuerpo=this.value;Views.ComunicadosPadres._persistLatest()">${this._esc(this.result.cuerpo)}</textarea>
+                            <textarea id="cm-preview-cuerpo" class="cm-ta" rows="11" style="background:#ffffff;line-height:1.55;" oninput="Views.ComunicadosPadres.result.cuerpo=this.value;Views.ComunicadosPadres._persistLatest()">${this._esc(this.result.cuerpo)}</textarea>
                         </div>
                     </div>
                 ` : ''}
@@ -972,9 +972,36 @@
             `;
         },
 
+        _liveSyncResult: function () {
+            if (!this.result || !this.form) return;
+            const f = this.form;
+            f.lugar = this._resolveLugarText(f);
+            const meta = this._getCentroMeta(f.centro);
+            const { doc } = this._findDocMeta(f.tipo);
+            const conductLines = this._collectConductBulletLines(f);
+            const gen = this._buildLocalComunicado(f, meta, conductLines);
+            this.result.tipo = f.tipo;
+            this.result.tono = f.tono;
+            this.result.idioma = f.idioma;
+            this.result.grado = f.grado;
+            this.result.lugar = f.lugar;
+            this.result.centroRaw = meta.rawNombre;
+            this.result.centro = meta.nombre;
+            this.result.direccion = meta.direccion;
+            this.result.hasSignatureSlip = Boolean(doc.hasSignatureSlip);
+            this.result.asunto = gen.asunto;
+            this.result.cuerpo = gen.cuerpo;
+            const aEl = document.getElementById('cm-preview-asunto');
+            const cEl = document.getElementById('cm-preview-cuerpo');
+            if (aEl && document.activeElement !== aEl) aEl.value = gen.asunto;
+            if (cEl && document.activeElement !== cEl) cEl.value = gen.cuerpo;
+            this._persistLatest();
+        },
+
         setField: function (k, v) {
             this._ensureForm();
             this.form[k] = v;
+            this._liveSyncResult();
             this.render();
         },
 
@@ -984,6 +1011,7 @@
             this.form.incluirCita = false;
             this.form.extraConductLabels = [];
             this._syncSelectedConductForStudent();
+            this._liveSyncResult();
             this.render();
         },
 
@@ -994,6 +1022,7 @@
             this.form.estudiante = '';
             this.form.selectedConductIds = [];
             this.form.lugar = this._resolveLugarText(this.form);
+            this._liveSyncResult();
             this.render();
         },
 
@@ -1003,6 +1032,7 @@
             this.form.estudiante = '';
             this.form.selectedConductIds = [];
             this.form.lugar = this._resolveLugarText(this.form);
+            this._liveSyncResult();
             this.render();
         },
 
@@ -1010,6 +1040,7 @@
             this._ensureForm();
             this.form.estudiante = val;
             this._syncSelectedConductForStudent();
+            this._liveSyncResult();
             this.render();
         },
 
@@ -1031,12 +1062,14 @@
             const idx = f.selectedConductIds.indexOf(id);
             if (idx >= 0) f.selectedConductIds.splice(idx, 1);
             else f.selectedConductIds.push(id);
+            this._liveSyncResult();
         },
 
         addCatalogConduct: function (label) {
             const f = this._ensureForm();
             if (label && !f.extraConductLabels.includes(label)) {
                 f.extraConductLabels.push(label);
+                this._liveSyncResult();
                 this.render();
             }
         },
@@ -1044,6 +1077,7 @@
         removeCatalogConduct: function (idx) {
             const f = this._ensureForm();
             f.extraConductLabels.splice(idx, 1);
+            this._liveSyncResult();
             this.render();
         },
 
@@ -1051,6 +1085,7 @@
             this._ensureForm();
             this.form.lugarTipo = val;
             this.form.lugar = this._resolveLugarText(this.form);
+            this._liveSyncResult();
             this.render();
         },
 
@@ -1255,7 +1290,7 @@
                 if (conductLines && conductLines.length) parts.push(conductLines.join('\n'));
                 if (f.detalle) parts.push(f.detalle);
                 parts.push('Thank you in advance for your support and partnership.');
-                parts.push(`Sincerely,\n${f.docente}\n${cargoEn}\n${centroFull}`);
+                parts.push(`Sincerely,\n${f.docente}\n${cargoEn}`);
                 return { asunto: titlesEn[f.tipo] || titlesEn.otro, cuerpo: parts.join('\n\n') };
             }
 
@@ -1346,7 +1381,7 @@
             const citaEs = buildCitaParagraphEs();
             if (citaEs) parts.push(citaEs);
             parts.push(cierre);
-            parts.push(`Atentamente,\n${f.docente}\n${cargoEs}\n${centroFull}`);
+            parts.push(`Atentamente,\n${f.docente}\n${cargoEs}`);
             return { asunto: titlesEs[f.tipo] || titlesEs.otro, cuerpo: parts.join('\n\n') };
         },
 
@@ -1434,12 +1469,12 @@
                     #a360-com-print-overlay .cm-pv-btn { display: inline-flex; align-items: center; gap: 7px; border-radius: 11px; padding: 9px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; }
                     #a360-com-print-overlay .cm-pv-btn.primary { background: #0b4fa3; border-color: #0b4fa3; color: #ffffff; }
                     #a360-com-print-overlay .cm-pv-sheet { max-width: 780px; margin: 20px auto 48px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 38px 42px; box-shadow: 0 6px 24px rgba(15,23,42,0.06); }
-                    #a360-com-print-overlay .official-head { display: flex; align-items: center; justify-content: center; gap: 16px; border-bottom: 2px solid #0b4fa3; padding-bottom: 14px; margin-bottom: 22px; text-align: center; }
-                    #a360-com-print-overlay .official-logo { width: 68px; height: 68px; object-fit: contain; flex-shrink: 0; }
-                    #a360-com-print-overlay .official-head-txt { flex: 1; }
-                    #a360-com-print-overlay .official-centro { font-size: 19px; font-weight: 800; color: #0f172a; margin: 0 0 4px; }
-                    #a360-com-print-overlay .official-dir { font-size: 13px; color: #475569; margin: 0 0 8px; }
-                    #a360-com-print-overlay .official-doc { font-size: 15.5px; font-weight: 700; color: #0b4fa3; margin: 4px 0 0; }
+                    #a360-com-print-overlay .official-head { display: flex; align-items: center; justify-content: center; gap: 12px; border-bottom: 2px solid #0b4fa3; padding-bottom: 12px; margin-bottom: 20px; text-align: center; }
+                    #a360-com-print-overlay .official-logo { width: 54px; height: 54px; object-fit: contain; flex-shrink: 0; }
+                    #a360-com-print-overlay .official-head-txt { flex: 1; min-width: 0; }
+                    #a360-com-print-overlay .official-centro { font-size: clamp(12.5px, 2.5vw, 15.5px); font-weight: 800; color: #0f172a; margin: 0 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+                    #a360-com-print-overlay .official-dir { font-size: 12.5px; color: #475569; margin: 0 0 6px; }
+                    #a360-com-print-overlay .official-doc { font-size: 14.5px; font-weight: 700; color: #0b4fa3; margin: 3px 0 0; }
                     #a360-com-print-overlay .official-date { text-align: right; font-size: 13px; color: #475569; margin-bottom: 18px; }
                     #a360-com-print-overlay .official-body { white-space: pre-line; font-size: 14.5px; color: #1e293b; }
                     #a360-com-print-overlay .official-slip { margin-top: 28px; padding-top: 18px; border-top: 1.5px dashed #94a3b8; font-size: 13px; color: #334155; }
