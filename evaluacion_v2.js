@@ -1526,9 +1526,9 @@ ${Views.Evaluacion._renderUnifiedTopbar(act)}
 </div>
 ${!esPFAcumulativo ? `
 <div id="evf-active-task-bar-${actId}" onclick="Views.Evaluacion.openFollowupTaskModal('${actId}', window._activeFollowupCol && window._activeFollowupCol['${actId}'] ? parseInt(window._activeFollowupCol['${actId}'], 10) : 0)" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; margin-bottom:10px; border-radius:12px; border:1px solid #e2e8f0; background:#f8fafc; cursor:pointer;">
-    <div style="min-width:0; flex:1; display:flex; align-items:center; gap:8px;">
-        <span id="evf-active-task-num-${actId}" style="font-size:11px; font-weight:800; color:#0b4fa3; background:#dbeafe; padding:2px 8px; border-radius:999px; white-space:nowrap; flex-shrink:0;">S1</span>
-        <span id="evf-active-task-title-${actId}" style="font-size:12.5px; font-weight:700; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${(act.customFollowups[0] && ((act.customFollowups[0].tareaResumen && act.customFollowups[0].tareaResumen.tituloCompleto) || act.customFollowups[0].nombre)) || 'Seguimiento 1'}</span>
+    <div style="min-width:0; flex:1; display:flex; align-items:flex-start; gap:8px;">
+        <span id="evf-active-task-num-${actId}" style="font-size:11px; font-weight:800; color:#0b4fa3; background:#dbeafe; padding:2px 8px; border-radius:999px; white-space:nowrap; flex-shrink:0; margin-top:1px;">S1</span>
+        <span id="evf-active-task-title-${actId}" style="font-size:12.5px; font-weight:700; color:#0f172a; line-height:1.32; white-space:normal; word-break:break-word;">${(act.customFollowups[0] && ((act.customFollowups[0].tareaResumen && act.customFollowups[0].tareaResumen.tituloCompleto) || act.customFollowups[0].nombre)) || 'Seguimiento 1'}</span>
     </div>
     <span style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700; color:#0b4fa3; white-space:nowrap; flex-shrink:0;">
         <i data-lucide="file-text" style="width:14px; height:14px;"></i> Ver tarea
@@ -1724,7 +1724,7 @@ ${!esPFAcumulativo ? `
     };
 
     Views.Evaluacion.formatPedagogicalTaskName = function(rawTitle, meta, subjKey, idx) {
-        let raw = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+        let raw = String(rawTitle || '').replace(/\s+/g, ' ').replace(/\s+en\s+(?:el|su)\s+cuaderno\b\.?$/i, '').trim();
         const m = meta || {};
         const cleanTopic = (str) => String(str || '')
             .replace(/^(lecci[oó]n|chapter|unidad|tema|bloque)\s*\d*\s*[:.\-–·]\s*/i, '')
@@ -1781,8 +1781,7 @@ ${!esPFAcumulativo ? `
 
         if (!temaBase) return `${producto} · Lección ${(m.leccionNum || (idx || 0) + 1)}`;
         const temaCap = temaBase.charAt(0).toUpperCase() + temaBase.slice(1);
-        const temaShort = temaCap.length > 56 ? temaCap.slice(0, 54).replace(/\s+\S*$/, '') + '…' : temaCap;
-        return `${producto}: ${temaShort}`;
+        return `${producto}: ${temaCap}`;
     };
 
     Views.Evaluacion._formatShortHumanDate = function(isoOrStr) {
@@ -1944,19 +1943,21 @@ ${!esPFAcumulativo ? `
         (jorn.weeks || []).forEach(w => {
             (w.rows || []).forEach(r => {
                 if (!r || r.isExamen || r.isActividadEscolar) return;
-                const lNum = Number(r.leccionNum || r.chapterNum || 0);
+                const lecStr = String(r.leccion || w.titulo || '');
+                const lecM = lecStr.match(/(?:lecci[oó]n|chapter)\s*(\d+)/i);
+                const lNum = Number(r.leccionNum || r.chapterNum || (lecM && lecM[1]) || w.semana || 0);
                 if (!lNum) return;
                 if (!lessonMeta[lNum]) {
                     lessonMeta[lNum] = {
                         semana: w.semana || '',
                         fecha: r.fecha || '',
-                        bloque: r.bloque || '',
+                        bloque: r.bloque || r.componentes || '',
                         estandar: r.estandar || '',
                         expectativa: r.expectativa || '',
-                        leccionTitulo: r.leccionTitulo || r.tema || '',
-                        contenido: r.contenido || '',
-                        estrategia: r.estrategia || r.actividades || '',
-                        paginas: r.paginas || r.pag || ''
+                        leccionTitulo: r.leccionTitulo || r.leccion || r.tema || '',
+                        contenido: r.contenido || r.componentes || '',
+                        estrategia: r.estrategia || r.actividades || r.evaluacion || '',
+                        paginas: r.paginas || r.paginasLibro || r.pag || ''
                     };
                     weeksFallbackRows.push({
                         leccionNum: lNum,
@@ -1969,8 +1970,8 @@ ${!esPFAcumulativo ? `
                     if (r.fecha) m.fecha = r.fecha;
                     if (!m.estandar && r.estandar) m.estandar = r.estandar;
                     if (!m.expectativa && r.expectativa) m.expectativa = r.expectativa;
-                    if (!m.bloque && r.bloque) m.bloque = r.bloque;
-                    if (!m.paginas && (r.paginas || r.pag)) m.paginas = r.paginas || r.pag;
+                    if (!m.bloque && (r.bloque || r.componentes)) m.bloque = r.bloque || r.componentes;
+                    if (!m.paginas && (r.paginas || r.paginasLibro || r.pag)) m.paginas = r.paginas || r.paginasLibro || r.pag;
                     if (!m.estrategia && (r.estrategia || r.actividades)) m.estrategia = r.estrategia || r.actividades;
                 }
             });
@@ -2294,7 +2295,33 @@ ${!esPFAcumulativo ? `
         const criterioPrincipal = t.criterioPrincipal
             || (f.criterio && f.criterio !== rawTitulo ? f.criterio : '')
             || criterios.slice(0, 3).join(', ');
-        const fechaRaw = f.fecha || t.fecha || '';
+        let fechaRaw = f.fecha || t.fecha || '';
+        if (!fechaRaw) {
+            try {
+                const parcialObj = (Store.get('parciales') || []).find(p => String(p.id) === String(act.parcialId)) || null;
+                const allJ = Views.Evaluacion._getAllSavedJornalizaciones();
+                const srcJ = (act.jornalizacionSourceId && allJ.find(j => j && j.id === act.jornalizacionSourceId))
+                    || Views.Evaluacion.findMatchingJornalizacion(course, parcialObj);
+                if (srcJ && Array.isArray(srcJ.weeks)) {
+                    const targetNum = Number(t.leccionNum || (idx + 1));
+                    let matchedDate = '';
+                    srcJ.weeks.forEach(w => {
+                        (w.rows || []).forEach(r => {
+                            if (!r || r.isExamen || r.isActividadEscolar || !r.fecha) return;
+                            const lStr = String(r.leccion || w.titulo || '');
+                            const lM = lStr.match(/(?:lecci[oó]n|chapter)\s*(\d+)/i);
+                            const rowNum = Number(r.leccionNum || r.chapterNum || (lM && lM[1]) || w.semana || 0);
+                            if (rowNum === targetNum) matchedDate = r.fecha;
+                        });
+                    });
+                    if (matchedDate) {
+                        fechaRaw = matchedDate;
+                        f.fecha = matchedDate;
+                        if (f.tareaResumen) f.tareaResumen.fecha = matchedDate;
+                    }
+                }
+            } catch (_) {}
+        }
         const fechaIso = /^\d{4}-\d{2}-\d{2}/.test(fechaRaw) ? fechaRaw.slice(0, 10) : '';
         const fechaHumana = fechaRaw ? Views.Evaluacion._formatShortHumanDate(fechaRaw) : 'Sin definir';
         const actMax = parseFloat(act.puntajeMax) || 10;
@@ -2343,7 +2370,7 @@ ${!esPFAcumulativo ? `
                     <span style="font-size:10.5px; font-weight:700; color:#0b4fa3; background:#eff6ff; padding:2px 8px; border-radius:999px;">Seguimiento ${idx + 1}</span>
                     ${t.leccionNum ? `<span style="font-size:10.5px; font-weight:700; color:#047857; background:#ecfdf5; padding:2px 8px; border-radius:999px;">${subjKey === 'ingles' ? 'Chapter' : 'Lección'} ${esc(t.leccionNum)}</span>` : ''}
                     ${t.modalidad ? `<span style="font-size:10.5px; font-weight:700; color:#0369a1; background:#e0f2fe; padding:2px 8px; border-radius:999px;">${esc(t.modalidad)}</span>` : ''}
-                    ${t.paginas ? `<span style="font-size:10.5px; font-weight:600; color:#475569; background:#f1f5f9; padding:2px 8px; border-radius:999px; max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(t.paginas)}</span>` : ''}
+                    ${t.paginas ? `<span style="font-size:10.5px; font-weight:600; color:#475569; background:#f1f5f9; padding:2px 8px; border-radius:999px;">${esc(t.paginas)}</span>` : ''}
                 </div>
 
                 <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; border-top:1px solid #f1f5f9; border-bottom:1px solid #f1f5f9; padding:7px 0;">
@@ -2425,6 +2452,17 @@ ${!esPFAcumulativo ? `
         `;
 
         UI.modal(titulo, html, '', { dialog: true, maxWidth: '500px' });
+        const ovTask = document.getElementById('modal-overlay');
+        if (ovTask) {
+            const hEl = ovTask.querySelector('.modal-header h2, .modal-header h3, .modal-title');
+            if (hEl) {
+                hEl.style.whiteSpace = 'normal';
+                hEl.style.overflow = 'visible';
+                hEl.style.textOverflow = 'clip';
+                hEl.style.lineHeight = '1.3';
+                hEl.style.wordBreak = 'break-word';
+            }
+        }
         if (window.lucide) lucide.createIcons();
     };
 
@@ -2736,8 +2774,18 @@ ${!esPFAcumulativo ? `
         const n1 = norm(act1.nombre);
         const n2 = norm(act2.nombre);
 
-        // 1. Coincidencia por "valores" (Cuaderno de Valores, etc.)
-        if (n1.includes('valores') && n2.includes('valores')) return true;
+        // Excluir actividades propias de cada asignatura (como Actividades del Libro, exámenes o tareas de aula)
+        if (/actividades?\s+del\s+libro|examen|prueba\s+formativa|prueba\s+diagnostica|leccion|chapter|workbook/.test(n1) ||
+            /actividades?\s+del\s+libro|examen|prueba\s+formativa|prueba\s+diagnostica|leccion|chapter|workbook/.test(n2)) {
+            return false;
+        }
+
+        // 1. Coincidencia por "valores", "portada" o "diario de lectura" (transversales entre asignaturas)
+        if ((n1.includes('valores') && n2.includes('valores')) ||
+            (n1.includes('portada') && n2.includes('portada')) ||
+            (n1.includes('diario de lectura') && n2.includes('diario de lectura'))) {
+            return true;
+        }
 
         // 2. Coincidencia en dimensión actitudes o actitud
         if ((act1.dimensionKey === 'actitudes' || n1.includes('actitud')) && 
@@ -2745,14 +2793,9 @@ ${!esPFAcumulativo ? `
             return true;
         }
 
-        // 3. Mismo nombre en Proyectos Acumulativos
-        if (n1 === n2 && (act1.tipoEval === 'proyecto_acumulativo' || act2.tipoEval === 'proyecto_acumulativo')) {
-            return true;
-        }
-
-        // 4. Mismo nombre no genérico
+        // 3. Mismo nombre no genérico fuera de actividades de aula/examen
         const genericPatterns = /^(tarea|examen|prueba|actividad|trabajo|evaluacion|guia|laboratorio)\s*(\d+)?$/i;
-        if (n1 === n2 && !genericPatterns.test(n1) && n1.length > 3) {
+        if (n1 === n2 && !genericPatterns.test(n1) && n1.length > 3 && act1.dimensionKey !== 'aula' && act1.dimensionKey !== 'examenes') {
             return true;
         }
 
