@@ -58,8 +58,38 @@
                 { id: 'instalaciones', label: 'Instalaciones del Centro Educativo' },
                 { id: 'salon', label: 'Salón de reuniones del Centro Educativo' },
                 { id: 'aula', label: aulaLabel },
+                { id: 'orientacion', label: 'Departamento de Orientación' },
+                { id: 'consejeria', label: 'Departamento de Consejería' },
+                { id: 'direccion', label: 'Dirección del Centro Educativo' },
+                { id: 'secretaria', label: 'Secretaría' },
                 { id: 'otro', label: 'Otro lugar...' }
             ];
+        },
+
+        _getCentroMeta: function (centroNombre) {
+            const st = (typeof Store !== 'undefined' && Store) ? Store : (window.Store || null);
+            const sd = (st && st.data) ? st.data : {};
+            const cfg = sd.configAcademica || sd.config || {};
+            const pd = sd.perfilDocente || {};
+            const centros = Array.isArray(sd.centrosEducativos) ? sd.centrosEducativos : [];
+            const target = String(centroNombre || '').trim().toLowerCase();
+            let match = null;
+            if (target) {
+                match = centros.find(x => x && typeof x === 'object' && String(x.nombre || '').trim().toLowerCase() === target);
+            }
+            if (!match && centros.length && typeof centros[0] === 'object') match = centros[0];
+            const nombre = (match && match.nombre) || centroNombre || cfg.centroEducativo || 'Centro Educativo';
+            const dirParts = [];
+            const dirDirect = (match && (match.direccion || match.ubicacion || match.colonia || match.barrio)) || cfg.direccion || pd.direccion || '';
+            const muni = (match && (match.municipio || match.ciudad)) || cfg.municipio || pd.municipio || '';
+            const depto = (match && match.departamento) || cfg.departamento || pd.departamento || '';
+            if (dirDirect) dirParts.push(String(dirDirect).trim());
+            if (muni && !dirParts.join(' ').toLowerCase().includes(String(muni).trim().toLowerCase())) dirParts.push(String(muni).trim());
+            if (depto && !dirParts.join(' ').toLowerCase().includes(String(depto).trim().toLowerCase())) dirParts.push(String(depto).trim());
+            return {
+                nombre: String(nombre || 'Centro Educativo').trim(),
+                direccion: dirParts.filter(Boolean).join(', ')
+            };
         },
 
         _resolveLugarText: function (f) {
@@ -196,10 +226,17 @@
             const gradeOpts = this._getGradeOptions();
             const selectedOpt = gradeOpts.find(o => o.key === f.grado) || null;
             const st = (typeof Store !== 'undefined' && Store) ? Store : (window.Store || null);
+            const activeCourse = (st && st.getActiveCourse) ? st.getActiveCourse() : null;
             const allStudents = (st && st.data && Array.isArray(st.data.estudiantes)) ? st.data.estudiantes : [];
-            const students = selectedOpt
-                ? allStudents.filter(s => selectedOpt.courseIds.includes(s.cursoId))
-                : [];
+            let students = [];
+            if (selectedOpt) {
+                students = allStudents.filter(s => selectedOpt.courseIds.includes(s.cursoId));
+            } else if (activeCourse) {
+                const activeGradeOpt = gradeOpts.find(o => o.courseIds.includes(activeCourse.id));
+                students = activeGradeOpt
+                    ? allStudents.filter(s => activeGradeOpt.courseIds.includes(s.cursoId))
+                    : allStudents.filter(s => s.cursoId === activeCourse.id);
+            }
             const uniqueStudents = [];
             const seenNames = new Set();
             students.forEach(s => {
@@ -209,6 +246,7 @@
                     uniqueStudents.push(nm);
                 }
             });
+            uniqueStudents.sort((a, b) => a.localeCompare(b, 'es'));
 
             const lugarPresets = this._getLugarPresets(f.grado);
 
@@ -476,6 +514,7 @@
 
             if (!gen) gen = this._buildLocalComunicado(f);
 
+            const meta = this._getCentroMeta(f.centro);
             const rec = {
                 id: 'com_' + Date.now(),
                 createdAt: new Date().toISOString(),
@@ -484,6 +523,8 @@
                 idioma: f.idioma,
                 grado: f.grado,
                 lugar: f.lugar,
+                centro: meta.nombre,
+                direccion: meta.direccion,
                 asunto: gen.asunto,
                 cuerpo: gen.cuerpo
             };
@@ -510,26 +551,26 @@
 
             if (isEn) {
                 const titles = {
-                    reunion: `Parent-Teacher Meeting Invitation${gradoTxt}`,
-                    conducta: `Student Behavior Update${stuTxt}`,
-                    felicitacion: `Student Recognition & Congratulations${stuTxt}`,
-                    aviso: `Important School Notice${gradoTxt}`,
-                    aprendimos: `What We Learned in Class Today${gradoTxt}`,
-                    otro: `School Communication${gradoTxt}`
+                    reunion: 'Parent-Teacher Meeting Invitation',
+                    conducta: 'Student Behavior Report',
+                    felicitacion: 'Student Recognition & Congratulations',
+                    aviso: 'General School Notice',
+                    aprendimos: 'What We Learned in Class',
+                    otro: 'School Communication'
                 };
                 const greet = isClose ? 'Dear parents and families,\n\nWarm greetings!' : 'Dear Parents and Guardians,\n\nPlease receive a respectful greeting.';
-                const detail = f.detalle ? f.detalle : 'We would like to share important updates about our students’ learning progress and coordinate our joint support.';
+                const detail = f.detalle ? f.detalle : `We would like to share important updates about our students’ learning progress${gradoTxt} and coordinate our joint support.`;
                 const body = `${greet}\n\n${detail}${stuTxt ? ' (' + f.estudiante + ')' : ''}.\n\n${f.tipo === 'reunion' || hasLog ? logLineEn + '\n\n' : ''}Your presence and partnership are very valuable for our students’ success. If you have any questions, please feel free to reach out.\n\nWarm regards,\n${f.docente}\n${f.centro}`;
                 return { asunto: titles[f.tipo] || titles.otro, cuerpo: body };
             }
 
             const titlesEs = {
-                reunion: `Convocatoria a reunión de padres de familia${gradoTxt}`,
-                conducta: `Reporte de convivencia y seguimiento${stuTxt}`,
-                felicitacion: `Felicitación por excelente desempeño${stuTxt}`,
-                aviso: `Aviso importante para padres de familia${gradoTxt}`,
-                aprendimos: `Lo que aprendimos hoy en clase${gradoTxt}`,
-                otro: `Comunicado escolar${gradoTxt}`
+                reunion: 'Convocatoria a reunión de padres de familia',
+                conducta: 'Reporte de conducta y convivencia',
+                felicitacion: 'Felicitación y reconocimiento al mérito',
+                aviso: 'Aviso general para padres de familia',
+                aprendimos: 'Lo que aprendimos hoy en clase',
+                otro: 'Comunicado escolar'
             };
             const saludo = isClose
                 ? 'Queridos padres y madres de familia,\n\n¡Reciban un afectuoso saludo!'
@@ -607,13 +648,49 @@
         },
 
         _openPrintWindow: function (doc) {
+            const meta = this._getCentroMeta(doc.centro || (this.form && this.form.centro));
+            const centroNombre = doc.centro || meta.nombre || 'Centro Educativo';
+            const centroDir = doc.direccion || meta.direccion || '';
+            const fechaHoy = new Date(doc.createdAt || Date.now()).toLocaleDateString('es-HN', { day: '2-digit', month: 'long', year: 'numeric' });
             const w = window.open('', '_blank');
             if (!w) return;
-            w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${this._esc(doc.asunto)}</title>
-                <style>body{font-family:Arial,sans-serif;padding:36px;color:#0f172a;line-height:1.6;} h2{color:#0b4fa3;border-bottom:2px solid #008ca8;padding-bottom:6px;}</style></head>
-                <body><h2>${this._esc(doc.asunto)}</h2><div style="white-space:pre-line;font-size:14px;">${this._esc(doc.cuerpo)}</div></body></html>`);
+            w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${this._esc(doc.asunto)}</title>
+                <style>
+                    * { box-sizing: border-box; }
+                    body { margin: 0; background: #f1f5f9; font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; line-height: 1.65; }
+                    .no-print { position: sticky; top: 0; z-index: 20; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+                    .bar-btn { display: inline-flex; align-items: center; gap: 7px; border-radius: 10px; padding: 8px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; }
+                    .bar-btn.primary { background: #0b4fa3; border-color: #0b4fa3; color: #ffffff; }
+                    .sheet { max-width: 780px; margin: 20px auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 38px 42px; box-shadow: 0 6px 24px rgba(15,23,42,0.06); }
+                    .official-head { text-align: center; border-bottom: 2px solid #0b4fa3; padding-bottom: 14px; margin-bottom: 22px; }
+                    .official-centro { font-size: 19px; font-weight: 800; color: #0f172a; margin: 0 0 4px; }
+                    .official-dir { font-size: 13px; color: #475569; margin: 0 0 10px; }
+                    .official-doc { font-size: 15.5px; font-weight: 700; color: #0b4fa3; margin: 6px 0 0; }
+                    .official-date { text-align: right; font-size: 13px; color: #475569; margin-bottom: 18px; }
+                    .official-body { white-space: pre-line; font-size: 14.5px; color: #1e293b; }
+                    @media (max-width: 600px) { .sheet { margin: 10px; padding: 24px 20px; border-radius: 12px; } }
+                    @media print {
+                        body { background: #ffffff; }
+                        .no-print { display: none !important; }
+                        .sheet { margin: 0; border: none; border-radius: 0; box-shadow: none; padding: 12px 18px; max-width: 100%; }
+                    }
+                </style></head>
+                <body>
+                    <div class="no-print">
+                        <button type="button" class="bar-btn" onclick="if(window.opener){window.close();}else{history.back();}">&#8592; Regresar a Aula 360</button>
+                        <button type="button" class="bar-btn primary" onclick="window.print()">Imprimir / PDF</button>
+                    </div>
+                    <div class="sheet">
+                        <div class="official-head">
+                            <div class="official-centro">${this._esc(centroNombre)}</div>
+                            ${centroDir ? `<div class="official-dir">${this._esc(centroDir)}</div>` : ''}
+                            <div class="official-doc">${this._esc(doc.asunto)}</div>
+                        </div>
+                        <div class="official-date">${this._esc(fechaHoy)}</div>
+                        <div class="official-body">${this._esc(doc.cuerpo)}</div>
+                    </div>
+                </body></html>`);
             w.document.close();
-            setTimeout(() => w.print(), 250);
         },
 
         _esc: function (s) {
