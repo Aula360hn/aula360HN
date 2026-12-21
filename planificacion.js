@@ -4798,10 +4798,6 @@
             const centroOficial = rawCentro && !/centro\s+de\s+educaci[oó]n\s+b[aá]sica|\bc\.?\s*e\.?\s*b\.?\b/i.test(rawCentro)
                 ? `CENTRO DE EDUCACIÓN BÁSICA ${rawCentro.toUpperCase()}`
                 : (rawCentro || 'CENTRO DE EDUCACIÓN BÁSICA');
-            const gradoLargo = this._formatGradoLargo(m.grado || '');
-            const leccionTxt = m.leccionNum
-                ? `Lección ${m.leccionNum}${m.leccionTitulo ? ' – ' + m.leccionTitulo : ''}`
-                : this._formatTemaNatural(m.tema || '');
             return `
                 <div style="font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11.5px;line-height:1.45;">
                     <div style="text-align:center;border-bottom:2px solid #0b4fa3;padding-bottom:7px;margin-bottom:10px;">
@@ -4812,25 +4808,14 @@
                     <table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;margin-bottom:10px;font-size:11px;">
                         <tbody>
                             <tr>
-                                <td style="border:1px solid #64748b;padding:5px 7px;background:#f8fafc;width:55%;"><strong>Asignatura:</strong> ${this._esc(m.asignatura || '—')}</td>
-                                <td style="border:1px solid #64748b;padding:5px 7px;background:#f8fafc;width:45%;"><strong>Grado:</strong> ${this._esc(gradoLargo || m.grado || '—')}${m.seccion ? ` · Sec. ${this._esc(m.seccion)}` : ''}</td>
-                            </tr>
-                            <tr>
-                                <td style="border:1px solid #64748b;padding:5px 7px;"><strong>Docente:</strong> ${this._esc(m.docente || '—')}</td>
-                                <td style="border:1px solid #64748b;padding:5px 7px;"><strong>Parcial:</strong> ${this._esc(m.parcial || '—')}${valorTxt ? ` &nbsp;|&nbsp; <strong>Valor:</strong> ${this._esc(valorTxt)}` : ''}</td>
-                            </tr>
-                            <tr>
-                                <td style="border:1px solid #64748b;padding:5px 7px;" colspan="2"><strong>Lección / Tema:</strong> ${this._esc(leccionTxt || '—')}</td>
-                            </tr>
-                            <tr>
-                                <td style="border:1px solid #64748b;padding:5px 7px;"><strong>Nombre del Alumno:</strong> ________________________________________</td>
-                                <td style="border:1px solid #64748b;padding:5px 7px;"><strong>Fecha:</strong> ___________________ &nbsp; <strong>Nota:</strong> ______</td>
+                                <td style="border:1px solid #64748b;padding:5px 7px;width:58%;"><strong>Nombre del Alumno:</strong> ________________________________________</td>
+                                <td style="border:1px solid #64748b;padding:5px 7px;width:42%;"><strong>Fecha:</strong> ___________________ &nbsp; <strong>Nota:</strong> ______${valorTxt ? ` / ${this._esc(valorTxt)}` : ''}</td>
                             </tr>
                         </tbody>
                     </table>
                     ${bodyHtml}
                     <div style="margin-top:14px;padding-top:5px;border-top:1px solid #e2e8f0;text-align:right;font-size:9px;color:#64748b;">
-                        Generado con <strong>Aula 360 HN</strong> · Gestión Académica Docente
+                        Generado con <strong>Aula 360 HN</strong> · Tu aula, tu gestión, todo en 360
                     </div>
                 </div>
             `;
@@ -5817,7 +5802,7 @@
                     '\n\n' + useVf.map((q, i) => `${i + 1}. (  ) ${q.enunciado}`).join('\n') +
                     (o.includeClave ? `\n\nCLAVE: ${claveLines.join(' · ')}` : '');
             } else if (tipo === 'examen') {
-                const totalPct = Math.max(1, Math.min(20, Math.round(Number(o.examValor) || 20)));
+                const totalPct = Math.max(1, Math.min(100, Math.round(Number(o.examValor) || 20)));
                 const lecNum = Number(m.leccionNum) || 0;
                 const examOrdinal = lecNum >= 5 ? 'II' : 'I';
                 const rangoLec = lecNum >= 5 ? 'Lecciones 5–8 / 6–9' : 'Lecciones 1–4 / 1–5';
@@ -5828,15 +5813,14 @@
                     : /TERCER|^III\b|3/i.test(parcialRaw) ? 'TERCER PARCIAL'
                     : /CUART|^IV\b|4/i.test(parcialRaw) ? 'CUARTO PARCIAL'
                     : parcialRaw;
-                const examTipoLabel = String(o.examTipo || 'Escrito');
                 titulo = `EXAMEN ${examOrdinal} DE ${asigUpper} — ${parcialLabel}`;
-                subtitulo = `Tipo de examen: ${examTipoLabel} · Cobertura: ${rangoLec} · ${temaLimpio}`;
+                subtitulo = '';
                 valorTxt = `${totalPct} pts`;
                 const claveLines = [];
                 // 5 tipos oficiales + Aplicación Práctica (cuando existe en el banco), enteros sin decimales
                 const hasAp = pool.ap && pool.ap.length > 0;
                 const secPts = this._distributeIntPoints(totalPct, hasAp ? 6 : 5);
-                const instruccionesHtml = `<div style="margin:6px 0 8px;padding:6px 9px;background:#f8fafc;border-left:3px solid #0b4fa3;font-size:10.5px;"><strong>INSTRUCCIONES GENERALES:</strong> Lea cuidadosamente cada sección antes de responder. Trabaje de forma clara, ordenada y con letra legible. Valor total: <strong>${totalPct} puntos</strong> (máximo oficial: 20 pts).</div>`;
+                const instruccionesHtml = `<div style="margin:6px 0 8px;padding:6px 9px;background:#f8fafc;border-left:3px solid #0b4fa3;font-size:10.5px;"><strong>INSTRUCCIONES GENERALES:</strong> Lea cuidadosamente cada sección antes de responder. Trabaje de forma clara, ordenada y con letra legible. Valor total: <strong>${totalPct} puntos</strong>.</div>`;
                 const countsCheck = [
                     { label: 'Verdadero o Falso', n: Math.min(5, (pool.vf || []).length) },
                     { label: 'Selección Única', n: Math.min(5, (pool.om || []).length) },
