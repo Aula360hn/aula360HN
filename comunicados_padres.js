@@ -1,10 +1,11 @@
 /**
- * comunicados_padres.js — Módulo "Comunicados" (Comunicados a Padres — Aula 360 HN)
- * Tipos: Reunión, Conducta, Felicitación, Aviso, Lo que aprendimos, Otro.
- * Selector de Centro Educativo -> Grado y Sección -> Estudiante,
- * vinculación automática con registros reales del módulo de Conducta,
- * encabezado oficial sin abreviaturas con logotipo institucional,
- * lugares preestablecidos, firma de Maestro Guía, Copiar, WhatsApp, Imprimir/PDF e Historial homologado.
+ * comunicados_padres.js — Módulo "Comunicados" (Aula 360 HN)
+ * Flujo guiado en 3 pasos:
+ *   1. Categoría de comunicado (6 grandes áreas escolares)
+ *   2. Tipo de documento específico (individual o grupal)
+ *   3. Formulario dinámico adaptado al documento (con vinculación real a Conducta y Asistencia,
+ *      concordancia de género desde matrícula, encabezado oficial sin abreviaturas + logo,
+ *      firma de Maestro Guía, talonario de firma en autorizaciones/actas e Historial homologado).
  */
 (function () {
     const STORAGE_COM = 'a360_comunicados_padres_v1';
@@ -14,22 +15,103 @@
     window.Views = window.Views || {};
     Views.ComunicadosPadres = {
         viewMode: 'create', // 'create' | 'history'
+        step: 'categories', // 'categories' | 'form'
+        selectedCategory: null,
         result: null,
         form: null,
         histQuery: '',
 
-        TIPOS: [
-            { id: 'reunion', label: 'Convocatoria a reunión' },
-            { id: 'conducta', label: 'Reporte de conducta' },
-            { id: 'felicitacion', label: 'Felicitación / Mérito' },
-            { id: 'progreso', label: 'Informe de progreso académico' },
-            { id: 'autorizacion', label: 'Solicitud de autorización' },
-            { id: 'materiales', label: 'Solicitud de materiales' },
-            { id: 'suspension', label: 'Suspensión de clases' },
-            { id: 'salida_temprana', label: 'Salida temprana' },
-            { id: 'aviso', label: 'Aviso general' },
-            { id: 'otro', label: 'Otro' }
+        CATEGORIES: [
+            {
+                id: 'reuniones',
+                title: 'Convocatorias y reuniones',
+                desc: 'Juntas generales, citatorios individuales, entrega de notas y actas',
+                accent: '#0b4fa3',
+                bg: '#eff6ff',
+                border: '#bfdbfe',
+                docs: [
+                    { id: 'reunion', label: 'Junta general de padres de familia', scope: 'grupal', needsLogistics: true },
+                    { id: 'citatorio', label: 'Citatorio a reunión individual', scope: 'individual', needsLogistics: true },
+                    { id: 'entrega_notas', label: 'Notificación de entrega de boletines y notas', scope: 'grupal', needsLogistics: true },
+                    { id: 'acta_reunion', label: 'Acta o minuta de reunión de padres', scope: 'grupal', needsLogistics: true, hasSignatureSlip: true }
+                ]
+            },
+            {
+                id: 'conducta',
+                title: 'Conducta, convivencia y bienestar',
+                desc: 'Reportes de conducta, felicitaciones al mérito e incidentes escolares',
+                accent: '#0f766e',
+                bg: '#f0fdfa',
+                border: '#99f6e4',
+                docs: [
+                    { id: 'conducta', label: 'Reporte de conducta y convivencia', scope: 'individual', usesConduct: true, allowCita: true },
+                    { id: 'felicitacion', label: 'Felicitación y reconocimiento al mérito', scope: 'individual', usesConduct: true },
+                    { id: 'incidente_salud', label: 'Reporte de incidente, accidente o malestar escolar', scope: 'individual', needsTime: true }
+                ]
+            },
+            {
+                id: 'academico',
+                title: 'Seguimiento académico y asistencia',
+                desc: 'Alertas de riesgo académico, ausentismo, progreso y calendario de exámenes',
+                accent: '#b45309',
+                bg: '#fffbeb',
+                border: '#fde68a',
+                docs: [
+                    { id: 'riesgo_academico', label: 'Alerta de riesgo académico y plan de apoyo', scope: 'individual', allowCita: true },
+                    { id: 'ausentismo', label: 'Alerta de ausentismo o tardanzas', scope: 'individual', usesAttendance: true, allowCita: true },
+                    { id: 'progreso', label: 'Informe de progreso académico', scope: 'individual', allowCita: true },
+                    { id: 'evaluaciones', label: 'Planificación de evaluaciones y exámenes', scope: 'grupal', needsDate: true }
+                ]
+            },
+            {
+                id: 'autorizaciones',
+                title: 'Permisos y autorizaciones',
+                desc: 'Salidas pedagógicas, excursiones, deportes y uso de imagen institucional',
+                accent: '#6d28d9',
+                bg: '#f5f3ff',
+                border: '#ddd6fe',
+                docs: [
+                    { id: 'autorizacion', label: 'Permiso para salida escolar, excursión o evento', scope: 'mixto', needsLogistics: true, hasSignatureSlip: true },
+                    { id: 'uso_imagen', label: 'Autorización de uso de imagen y fotografías', scope: 'mixto', hasSignatureSlip: true }
+                ]
+            },
+            {
+                id: 'avisos',
+                title: 'Avisos generales y logística',
+                desc: 'Suspensiones de clases, salidas tempranas, materiales y circulares',
+                accent: '#0369a1',
+                bg: '#f0f9ff',
+                border: '#bae6fd',
+                docs: [
+                    { id: 'suspension', label: 'Aviso de suspensión de clases', scope: 'grupal', needsDate: true, needsReturnDate: true },
+                    { id: 'salida_temprana', label: 'Aviso de salida temprana o cambio de horario', scope: 'grupal', needsDate: true, needsTime: true },
+                    { id: 'materiales', label: 'Solicitud de útiles y materiales escolares', scope: 'grupal', needsDate: true },
+                    { id: 'aviso', label: 'Circular informativa general o evento cívico', scope: 'grupal', needsDate: true }
+                ]
+            },
+            {
+                id: 'institucional',
+                title: 'Inicio de año e institucional',
+                desc: 'Carta de bienvenida, reglamento del aula y comunicado libre',
+                accent: '#334155',
+                bg: '#f8fafc',
+                border: '#cbd5e1',
+                docs: [
+                    { id: 'bienvenida', label: 'Carta de bienvenida al ciclo escolar', scope: 'grupal' },
+                    { id: 'reglamento', label: 'Reglamento del aula y normas de convivencia', scope: 'grupal' },
+                    { id: 'otro', label: 'Comunicado personalizado / libre', scope: 'mixto', allowCita: true }
+                ]
+            }
         ],
+
+        _findDocMeta: function (docId) {
+            for (let i = 0; i < this.CATEGORIES.length; i++) {
+                const cat = this.CATEGORIES[i];
+                const d = cat.docs.find(x => x.id === docId);
+                if (d) return { cat, doc: d };
+            }
+            return { cat: this.CATEGORIES[0], doc: this.CATEGORIES[0].docs[0] };
+        },
 
         _expandCentroNombre: function (raw) {
             let s = String(raw || '').trim();
@@ -156,14 +238,7 @@
                 const label = sec ? `${g} · Sec. ${sec}` : g;
                 const key = label.toLowerCase();
                 if (!seen.has(key)) {
-                    seen.set(key, {
-                        key: label,
-                        label,
-                        grado: g,
-                        seccion: sec,
-                        courseIds: [c.id],
-                        centro: cCentro
-                    });
+                    seen.set(key, { key: label, label, grado: g, seccion: sec, courseIds: [c.id], centro: cCentro });
                 } else {
                     const entry = seen.get(key);
                     if (c.id && !entry.courseIds.includes(c.id)) entry.courseIds.push(c.id);
@@ -257,6 +332,28 @@
                 .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
         },
 
+        _getStudentAttendanceSummary: function (studentEntry) {
+            const st = (typeof Store !== 'undefined' && Store) ? Store : (window.Store || null);
+            if (!st || !studentEntry) return { ausencias: 0, tardanzas: 0, fechasAusencia: [] };
+            const allAtt = (typeof st.get === 'function' ? st.get('asistencia') : (st.data && st.data.asistencia)) || [];
+            const sIds = new Set(studentEntry.studentIds || []);
+            const cIds = new Set(studentEntry.courseIds || []);
+            const seenAus = new Set();
+            const seenTar = new Set();
+            allAtt.forEach(a => {
+                if (!a || !sIds.has(a.estudianteId)) return;
+                if (cIds.size && a.cursoId && !cIds.has(a.cursoId)) return;
+                const est = String(a.estado || '').toUpperCase();
+                if (est === 'A' || est === 'I' || est === 'F') seenAus.add(a.fecha || a.id);
+                else if (est === 'T') seenTar.add(a.fecha || a.id);
+            });
+            return {
+                ausencias: seenAus.size,
+                tardanzas: seenTar.size,
+                fechasAusencia: Array.from(seenAus).sort().slice(-5)
+            };
+        },
+
         _getLugarPresets: function (gradoLabel) {
             const aulaLabel = gradoLabel ? `Aula de ${gradoLabel}` : 'Aula de clases';
             return [
@@ -320,10 +417,11 @@
             const defaultCentro = (centroOpts.length === 1) ? centroOpts[0] : ((c && c.centroEducativo) || '');
             this.form = {
                 tipo: 'reunion',
-                tono: 'Formal',      // 'Formal' | 'Cercano'
-                idioma: 'Español',   // 'Español' | 'Inglés'
+                tono: 'Formal',
+                idioma: 'Español',
                 detalle: '',
                 fecha: '',
+                fechaReanudacion: '',
                 hora: '',
                 lugarTipo: 'instalaciones',
                 lugarCustom: '',
@@ -356,23 +454,32 @@
                 document.head.appendChild(st);
             }
             st.textContent = `
-                .cm-wrap { max-width: 780px; margin: 0 auto; padding: 6px 6px 96px; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; }
+                .cm-wrap { max-width: 800px; margin: 0 auto; padding: 6px 6px 96px; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; }
                 .cm-hero { background: #ffffff; border: 1px solid #e2e8f0; color: #0f172a; border-radius: 18px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); margin-bottom: 14px; }
                 .cm-hero-title { font-size: 18px; font-weight: 800; line-height: 1.2; color: #0f172a; letter-spacing: -0.01em; }
                 .cm-hero-sub { font-size: 12.5px; color: #64748b; margin-top: 2px; }
-                .cm-hbtn { background: #eff6ff; border: 1px solid #bfdbfe; color: #0b4fa3; border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: background 0.15s, border-color 0.15s; }
-                .cm-hbtn:hover { background: #dbeafe; border-color: #93c5fd; }
+                .cm-hbtn { background: #eff6ff; border: 1px solid #bfdbfe; color: #0b4fa3; border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+                .cm-hbtn:hover { background: #dbeafe; }
+                .cm-cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 11px; margin-bottom: 14px; }
+                .cm-cat-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 15px 16px; text-align: left; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s; display: flex; flex-direction: column; gap: 6px; }
+                .cm-cat-card:hover { border-color: #93c5fd; box-shadow: 0 6px 18px rgba(15,23,42,0.06); transform: translateY(-1px); }
+                .cm-cat-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; width: fit-content; }
+                .cm-cat-title { font-size: 15px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+                .cm-cat-desc { font-size: 12.5px; color: #64748b; line-height: 1.4; }
+                .cm-crumb { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+                .cm-back-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+                .cm-back-btn:hover { background: #f8fafc; border-color: #94a3b8; }
                 .cm-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 12px rgba(15,23,42,0.04); }
                 .cm-sec-lbl { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 7px; }
-                .cm-inp, .cm-sel, .cm-ta { width: 100%; box-sizing: border-box; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #0f172a; font-family: inherit; outline: none; transition: border-color 0.15s, background 0.15s, box-shadow 0.15s; }
+                .cm-inp, .cm-sel, .cm-ta { width: 100%; box-sizing: border-box; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #0f172a; font-family: inherit; outline: none; transition: border-color 0.15s, background 0.15s; }
                 .cm-inp:focus, .cm-sel:focus, .cm-ta:focus { border-color: #0b4fa3; background: #ffffff; box-shadow: 0 0 0 3px rgba(11,79,163,0.08); }
-                .cm-grid-t { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; }
-                .cm-tbtn { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.15s ease; }
-                .cm-tbtn:hover { border-color: #93c5fd; background: #f0f9ff; color: #0b4fa3; }
-                .cm-tbtn.active { background: #0b4fa3; border-color: #0b4fa3; color: #ffffff; font-weight: 700; box-shadow: 0 4px 10px rgba(11,79,163,0.18); }
+                .cm-doc-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-bottom: 14px; }
+                .cm-doc-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; border-radius: 12px; padding: 10px 12px; text-align: left; cursor: pointer; transition: all 0.15s ease; display: flex; flex-direction: column; gap: 3px; }
+                .cm-doc-btn:hover { border-color: #93c5fd; background: #f0f9ff; }
+                .cm-doc-btn.active { background: #0b4fa3; border-color: #0b4fa3; color: #ffffff; box-shadow: 0 4px 10px rgba(11,79,163,0.18); }
+                .cm-doc-scope { font-size: 11px; font-weight: 600; opacity: 0.78; }
                 .cm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-                .cm-chip { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
-                .cm-chip:hover { border-color: #93c5fd; color: #0b4fa3; }
+                .cm-chip { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
                 .cm-chip.active { background: #008ca8; border-color: #008ca8; color: #ffffff; font-weight: 700; }
                 .cm-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
                 .cm-divider { height: 1px; background: #f1f5f9; margin: 14px 0; }
@@ -386,31 +493,24 @@
                 .cm-lvl-Merito { background: #dcfce7; color: #15803d; }
                 .cm-logo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 9px 12px; margin-bottom: 14px; flex-wrap: wrap; }
                 .cm-logo-thumb { width: 38px; height: 38px; border-radius: 10px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; padding: 2px; }
-                .cm-gen-btn { width: 100%; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color: #ffffff; border: none; border-radius: 14px; padding: 13px 16px; font-size: 14.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 16px rgba(11,79,163,0.2); transition: transform 0.12s, box-shadow 0.15s; }
-                .cm-gen-btn:active { transform: scale(0.99); }
+                .cm-gen-btn { width: 100%; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color: #ffffff; border: none; border-radius: 14px; padding: 13px 16px; font-size: 14.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 16px rgba(11,79,163,0.2); }
                 .cm-gen-btn:disabled { opacity: 0.65; cursor: wait; }
                 .cm-result-card { background: #ffffff; border: 1px solid #bae6fd; border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(11,79,163,0.06); }
                 .cm-result-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
                 .cm-result-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #0b4fa3; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 4px 12px; }
                 .cm-icon-bar { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-                .cm-ibtn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; padding: 0; }
-                .cm-ibtn:hover { background: #f1f5f9; border-color: #94a3b8; }
+                .cm-ibtn { width: 38px; height: 38px; border-radius: 11px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
                 .cm-ibtn.wa { background: #16a34a; border-color: #16a34a; color: #ffffff; }
-                .cm-ibtn.wa:hover { background: #15803d; border-color: #15803d; }
                 .cm-ibtn.cp { background: #eff6ff; border-color: #bfdbfe; color: #0b4fa3; }
-                .cm-ibtn.cp:hover { background: #dbeafe; }
                 .cm-ibtn.pr { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
                 .cm-ibtn.del { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
-                .cm-ibtn.del:hover { background: #fee2e2; border-color: #fca5a5; }
                 .cm-hist-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
                 .cm-hist-search-wrap { flex: 1; position: relative; display: flex; align-items: center; }
                 .cm-hist-search-inp { width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 10px 44px 10px 16px; font-size: 13.5px; color: #0f172a; font-family: inherit; outline: none; }
-                .cm-hist-search-inp:focus { border-color: #0b4fa3; box-shadow: 0 0 0 3px rgba(11,79,163,0.08); }
                 .cm-hist-search-btn { position: absolute; right: 5px; width: 32px; height: 32px; min-width: 32px; min-height: 32px; flex-shrink: 0; border-radius: 50%; border: none; background: #eff6ff; color: #0b4fa3; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
                 .cm-hist-empty { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 18px; padding: 36px 20px; text-align: center; color: #64748b; }
                 .cm-hist-empty-ico { width: 58px; height: 58px; min-width: 58px; min-height: 58px; aspect-ratio: 1 / 1; flex-shrink: 0; border-radius: 50%; background: #eff6ff; color: #0b4fa3; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
-                .cm-hist-item { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); transition: border-color 0.15s; }
-                .cm-hist-item:hover { border-color: #bfdbfe; }
+                .cm-hist-item { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); }
                 .cm-hist-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: #64748b; }
                 .cm-meta-pill { background: #f1f5f9; color: #475569; border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 600; }
                 .cm-hist-preview { font-size: 13px; color: #334155; line-height: 1.5; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 10px 0 12px; }
@@ -428,7 +528,7 @@
                 <div class="cm-hero">
                     <div>
                         <div class="cm-hero-title">Comunicados</div>
-                        <div class="cm-hero-sub">Redacta y gestiona avisos para padres de familia</div>
+                        <div class="cm-hero-sub">Elige una categoría y genera documentos oficiales listos para enviar</div>
                     </div>
                     <button type="button" class="cm-hbtn" onclick="Views.ComunicadosPadres.toggleHistory()">
                         <i data-lucide="${this.viewMode === 'history' ? 'plus' : 'history'}" style="width:15px;height:15px;"></i>
@@ -437,36 +537,100 @@
                 </div>
             `;
 
-            const body = this.viewMode === 'history' ? this._renderHistory(hist) : this._renderCreator();
+            const body = this.viewMode === 'history'
+                ? this._renderHistory(hist)
+                : (this.step === 'categories' ? this._renderCategoryPicker() : this._renderCreator());
             c.innerHTML = `<div class="cm-wrap">${header}${body}</div>`;
             if (window.lucide) lucide.createIcons();
         },
 
+        _renderCategoryPicker: function () {
+            return `
+                <div style="font-size:13.5px;font-weight:700;color:#334155;margin:2px 2px 10px;">
+                    Selecciona la categoría de comunicado
+                </div>
+                <div class="cm-cat-grid">
+                    ${this.CATEGORIES.map(cat => `
+                        <button type="button" class="cm-cat-card" onclick="Views.ComunicadosPadres.selectCategory('${cat.id}')">
+                            <span class="cm-cat-badge" style="background:${cat.bg};color:${cat.accent};border:1px solid ${cat.border};">
+                                ${cat.docs.length} formatos
+                            </span>
+                            <div class="cm-cat-title">${this._esc(cat.title)}</div>
+                            <div class="cm-cat-desc">${this._esc(cat.desc)}</div>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        },
+
+        selectCategory: function (catId) {
+            const cat = this.CATEGORIES.find(c => c.id === catId) || this.CATEGORIES[0];
+            this.selectedCategory = cat.id;
+            const f = this._ensureForm();
+            if (!cat.docs.some(d => d.id === f.tipo)) {
+                f.tipo = cat.docs[0].id;
+            }
+            f.incluirCita = false;
+            f.extraConductLabels = [];
+            this._syncSelectedConductForStudent();
+            this.step = 'form';
+            this.render();
+        },
+
+        backToCategories: function () {
+            this.step = 'categories';
+            this.render();
+        },
+
         _renderCreator: function () {
             const f = this.form;
+            const { cat, doc } = this._findDocMeta(f.tipo);
+            this.selectedCategory = cat.id;
+
             const centroOpts = this._getCentroOptions();
             const gradeOpts = this._getGradeOptions(f.centro);
             const selectedOpt = gradeOpts.find(o => o.key === f.grado) || null;
             const studentList = this._getStudentsForSelection(f);
             const selectedStudent = studentList.find(s => s.nombre === f.estudiante) || null;
             const lugarPresets = this._getLugarPresets(f.grado);
-            const isConductType = f.tipo === 'conducta' || f.tipo === 'felicitacion';
-            const showLogistics = f.tipo === 'reunion' || f.incluirCita;
             const centroMeta = this._getCentroMeta(f.centro);
 
-            // Registros reales de conducta del estudiante seleccionado
-            const studentRecs = (isConductType && selectedStudent)
+            const showStudentField = doc.scope === 'individual' || doc.scope === 'mixto';
+            const showLogistics = Boolean(doc.needsLogistics) || Boolean(f.incluirCita);
+            const showDateOnly = !showLogistics && (Boolean(doc.needsDate) || Boolean(doc.needsTime));
+
+            const studentRecs = (doc.usesConduct && selectedStudent)
                 ? this._getStudentConductRecords(f, selectedStudent)
                 : [];
+            const attSummary = (doc.usesAttendance && selectedStudent)
+                ? this._getStudentAttendanceSummary(selectedStudent)
+                : null;
             const st = (typeof Store !== 'undefined' && Store) ? Store : (window.Store || null);
             const catalogTypes = (st && typeof st.getConductTypes === 'function') ? st.getConductTypes() : { positivas: [], incidencias: [] };
             const catalogList = f.tipo === 'felicitacion' ? (catalogTypes.positivas || []) : (catalogTypes.incidencias || []);
 
+            const scopeLabel = (s) => s === 'individual' ? 'Individual por estudiante' : (s === 'grupal' ? 'General del grado' : 'Individual o general');
+
             return `
+                <div class="cm-crumb">
+                    <button type="button" class="cm-back-btn" onclick="Views.ComunicadosPadres.backToCategories()">
+                        <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
+                        <span>Categorías</span>
+                    </button>
+                    <span class="cm-cat-badge" style="background:${cat.bg};color:${cat.accent};border:1px solid ${cat.border};">
+                        ${this._esc(cat.title)}
+                    </span>
+                </div>
+
                 <div class="cm-card">
-                    <span class="cm-sec-lbl">Tipo de comunicado</span>
-                    <div class="cm-grid-t">
-                        ${this.TIPOS.map(t => `<button type="button" class="cm-tbtn ${f.tipo === t.id ? 'active' : ''}" onclick="Views.ComunicadosPadres.onTipoChange('${t.id}')">${t.label}</button>`).join('')}
+                    <span class="cm-sec-lbl">Tipo de documento</span>
+                    <div class="cm-doc-list">
+                        ${cat.docs.map(d => `
+                            <button type="button" class="cm-doc-btn ${f.tipo === d.id ? 'active' : ''}" onclick="Views.ComunicadosPadres.onTipoChange('${d.id}')">
+                                <span style="font-size:13px;font-weight:700;line-height:1.25;">${this._esc(d.label)}</span>
+                                <span class="cm-doc-scope">${scopeLabel(d.scope)}</span>
+                            </button>
+                        `).join('')}
                     </div>
 
                     <div class="cm-grid2" style="margin-bottom:14px;">
@@ -505,22 +669,24 @@
                     </div>
 
                     <div class="cm-grid2" style="margin-bottom:12px;">
-                        <div>
-                            <label class="cm-sec-lbl">Estudiante ${isConductType ? '' : '(opcional)'}</label>
-                            ${studentList.length ? `
-                                <select class="cm-sel" onchange="Views.ComunicadosPadres.onStudentChange(this.value)">
-                                    <option value="">${isConductType ? 'Seleccionar estudiante...' : 'Todo el grado / Padres de familia'}</option>
-                                    ${studentList.map(s => `<option value="${this._esc(s.nombre)}" ${f.estudiante === s.nombre ? 'selected' : ''}>${this._esc(s.nombre)}</option>`).join('')}
-                                </select>
-                            ` : `<input class="cm-inp" placeholder="${f.centro && f.grado ? 'Nombre del estudiante' : 'Selecciona centro y grado para ver el listado'}" value="${this._esc(f.estudiante)}" oninput="Views.ComunicadosPadres.form.estudiante=this.value">`}
-                        </div>
+                        ${showStudentField ? `
+                            <div>
+                                <label class="cm-sec-lbl">Estudiante ${doc.scope === 'individual' ? '' : '(opcional)'}</label>
+                                ${studentList.length ? `
+                                    <select class="cm-sel" onchange="Views.ComunicadosPadres.onStudentChange(this.value)">
+                                        <option value="">${doc.scope === 'individual' ? 'Seleccionar estudiante...' : 'Todo el grado / Padres de familia'}</option>
+                                        ${studentList.map(s => `<option value="${this._esc(s.nombre)}" ${f.estudiante === s.nombre ? 'selected' : ''}>${this._esc(s.nombre)}</option>`).join('')}
+                                    </select>
+                                ` : `<input class="cm-inp" placeholder="${f.centro && f.grado ? 'Nombre del estudiante' : 'Selecciona centro y grado para ver el listado'}" value="${this._esc(f.estudiante)}" oninput="Views.ComunicadosPadres.form.estudiante=this.value">`}
+                            </div>
+                        ` : ''}
                         <div>
                             <label class="cm-sec-lbl">Firma del docente</label>
                             <input class="cm-inp" value="${this._esc(f.docente)}" oninput="Views.ComunicadosPadres.form.docente=this.value">
                         </div>
                     </div>
 
-                    ${isConductType ? `
+                    ${doc.usesConduct ? `
                         <div class="cm-cond-box">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
                                 <span style="font-size:12.5px;font-weight:700;color:#0f172a;">
@@ -549,7 +715,7 @@
                             }).join('') : `
                                 <div style="font-size:12px;color:#64748b;margin-bottom:8px;">
                                     ${selectedStudent
-                                        ? (f.tipo === 'felicitacion' ? 'No tiene méritos previos en el módulo de Conducta. Puedes agregar uno del catálogo:' : 'No tiene incidencias previas en el módulo de Conducta. Puedes seleccionar una del catálogo:')
+                                        ? (f.tipo === 'felicitacion' ? 'No tiene méritos previos en Conducta. Puedes agregar uno del catálogo:' : 'No tiene incidencias previas en Conducta. Puedes agregar una del catálogo:')
                                         : 'Al elegir centro, grado y estudiante se cargará automáticamente su historial de conducta.'}
                                 </div>
                             `}
@@ -574,12 +740,21 @@
                         </div>
                     ` : ''}
 
+                    ${doc.usesAttendance && selectedStudent ? `
+                        <div class="cm-cond-box">
+                            <div style="font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:4px;">Registro automático desde Libreta de Asistencia</div>
+                            <div style="font-size:12.5px;color:#334155;">
+                                Ausencias registradas: <strong>${attSummary.ausencias}</strong> · Tardanzas registradas: <strong>${attSummary.tardanzas}</strong>
+                            </div>
+                        </div>
+                    ` : ''}
+
                     <div style="margin-bottom:12px;">
-                        <label class="cm-sec-lbl">Detalle o motivo adicional (opcional)</label>
-                        <textarea class="cm-ta" rows="2" placeholder="Ej. Observaciones específicas, acuerdos o indicaciones para la familia..." oninput="Views.ComunicadosPadres.form.detalle=this.value">${this._esc(f.detalle)}</textarea>
+                        <label class="cm-sec-lbl">${this._getDetailLabel(f.tipo)}</label>
+                        <textarea class="cm-ta" rows="2" placeholder="${this._esc(this._getDetailPlaceholder(f.tipo))}" oninput="Views.ComunicadosPadres.form.detalle=this.value">${this._esc(f.detalle)}</textarea>
                     </div>
 
-                    ${f.tipo !== 'reunion' ? `
+                    ${doc.allowCita ? `
                         <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#334155;margin-bottom:${showLogistics ? '10px' : '14px'};cursor:pointer;">
                             <input type="checkbox" ${f.incluirCita ? 'checked' : ''} onchange="Views.ComunicadosPadres.setField('incluirCita', this.checked)">
                             <span>Incluir citación a reunión (fecha, hora y lugar)</span>
@@ -611,6 +786,26 @@
                                 <input class="cm-inp" placeholder="Ej. Cancha techada, Biblioteca..." value="${this._esc(f.lugarCustom)}" oninput="Views.ComunicadosPadres.form.lugarCustom=this.value;Views.ComunicadosPadres.form.lugar=this.value">
                             </div>
                         ` : ''}
+                    ` : ''}
+
+                    ${showDateOnly ? `
+                        <div class="cm-grid2" style="margin-bottom:12px;">
+                            <div>
+                                <label class="cm-sec-lbl">${f.tipo === 'suspension' ? 'Fecha de suspensión' : 'Fecha'}</label>
+                                <input type="date" class="cm-inp" value="${this._esc(f.fecha)}" oninput="Views.ComunicadosPadres.form.fecha=this.value">
+                            </div>
+                            ${doc.needsReturnDate ? `
+                                <div>
+                                    <label class="cm-sec-lbl">Fecha de reanudación (opcional)</label>
+                                    <input type="date" class="cm-inp" value="${this._esc(f.fechaReanudacion)}" oninput="Views.ComunicadosPadres.form.fechaReanudacion=this.value">
+                                </div>
+                            ` : (doc.needsTime ? `
+                                <div>
+                                    <label class="cm-sec-lbl">${f.tipo === 'salida_temprana' ? 'Hora de salida' : 'Hora del incidente'}</label>
+                                    <input type="time" class="cm-inp" value="${this._esc(f.hora)}" oninput="Views.ComunicadosPadres.form.hora=this.value">
+                                </div>
+                            ` : '')}
+                        </div>
                     ` : ''}
 
                     <div class="cm-logo-row">
@@ -653,13 +848,13 @@
                                 <button type="button" class="cm-ibtn wa" title="Compartir por WhatsApp" aria-label="Compartir por WhatsApp" onclick="Views.ComunicadosPadres.sendWhatsApp()">
                                     <i data-lucide="share-2" style="width:17px;height:17px;"></i>
                                 </button>
-                                <button type="button" class="cm-ibtn pr" title="Imprimir o guardar PDF" aria-label="Imprimir o guardar PDF" onclick="Views.ComunicadosPadres.printDoc()">
+                                <button type="button" class="cm-ibtn pr" title="Vista oficial / Imprimir PDF" aria-label="Vista oficial / Imprimir PDF" onclick="Views.ComunicadosPadres.printDoc()">
                                     <i data-lucide="printer" style="width:17px;height:17px;"></i>
                                 </button>
                             </div>
                         </div>
                         <div style="margin-bottom:10px;">
-                            <label class="cm-sec-lbl">Asunto</label>
+                            <label class="cm-sec-lbl">Título del documento</label>
                             <input class="cm-inp" style="font-weight:700;background:#ffffff;" value="${this._esc(this.result.asunto)}" oninput="Views.ComunicadosPadres.result.asunto=this.value;Views.ComunicadosPadres._persistLatest()">
                         </div>
                         <div>
@@ -669,6 +864,35 @@
                     </div>
                 ` : ''}
             `;
+        },
+
+        _getDetailLabel: function (tipo) {
+            const map = {
+                acta_reunion: 'Acuerdos y puntos tratados en la reunión',
+                incidente_salud: 'Descripción del incidente o malestar y atención brindada',
+                riesgo_academico: 'Asignaturas, tareas pendientes o plan de apoyo sugerido',
+                evaluaciones: 'Temario, fechas o indicaciones de evaluación',
+                autorizacion: 'Nombre de la actividad, destino y recomendaciones',
+                materiales: 'Listado de materiales solicitados',
+                suspension: 'Motivo de la suspensión (opcional)',
+                salida_temprana: 'Motivo de la salida temprana (opcional)',
+                reglamento: 'Normas clave adicionales del aula (opcional)'
+            };
+            return map[tipo] || 'Detalle o motivo adicional (opcional)';
+        },
+
+        _getDetailPlaceholder: function (tipo) {
+            const map = {
+                acta_reunion: 'Ej. 1. Elección de directiva. 2. Acuerdos de refuerzo académico...',
+                incidente_salud: 'Ej. Presentó fiebre leve durante el recreo; fue atendido en enfermería...',
+                riesgo_academico: 'Ej. Requiere reforzar tareas pendientes de Español y entregar guía el viernes...',
+                evaluaciones: 'Ej. Exámenes del primer parcial del 10 al 14 de abril...',
+                autorizacion: 'Ej. Visita educativa al Museo Nacional, llevar uniforme y merienda...',
+                materiales: 'Ej. Cartulina blanca, marcadores, tijera punta roma y pegamento...',
+                suspension: 'Ej. Consejo técnico docente / Alerta meteorológica...',
+                salida_temprana: 'Ej. Reunión administrativa del personal docente...'
+            };
+            return map[tipo] || 'Ej. Observaciones específicas, acuerdos o indicaciones para la familia...';
         },
 
         _renderHistory: function (hist) {
@@ -710,23 +934,19 @@
                 `;
             }
 
-            const tipoMap = {};
-            this.TIPOS.forEach(t => { tipoMap[t.id] = t.label; });
-
             return `
                 ${searchBar}
                 ${filtered.map(({ item, idx }) => {
                     const fechaStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString('es-HN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
-                    const tipoLbl = tipoMap[item.tipo] || '';
+                    const { doc } = this._findDocMeta(item.tipo);
                     return `
                         <div class="cm-hist-item">
                             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
                                 <div style="min-width:0;flex:1;">
                                     <div style="font-weight:700;font-size:14.5px;color:#0f172a;line-height:1.3;">${this._esc(item.asunto || 'Comunicado')}</div>
                                     <div class="cm-hist-meta">
-                                        ${tipoLbl ? `<span class="cm-meta-pill">${this._esc(tipoLbl)}</span>` : ''}
+                                        ${doc ? `<span class="cm-meta-pill">${this._esc(doc.label)}</span>` : ''}
                                         ${item.tono ? `<span class="cm-meta-pill">${this._esc(item.tono)}</span>` : ''}
-                                        ${item.idioma ? `<span class="cm-meta-pill">${this._esc(item.idioma)}</span>` : ''}
                                         ${fechaStr ? `<span>${this._esc(fechaStr)}</span>` : ''}
                                     </div>
                                 </div>
@@ -858,6 +1078,7 @@
             if (btn) { btn.disabled = true; btn.textContent = 'Redactando comunicado...'; }
 
             const meta = this._getCentroMeta(f.centro);
+            const { doc } = this._findDocMeta(f.tipo);
             const conductLines = this._collectConductBulletLines(f);
             let gen = null;
             const proxyUrl = (localStorage.getItem(PROXY_URL_KEY) || '').trim();
@@ -891,6 +1112,7 @@
                 centroRaw: meta.rawNombre,
                 centro: meta.nombre,
                 direccion: meta.direccion,
+                hasSignatureSlip: Boolean(doc.hasSignatureSlip),
                 asunto: gen.asunto,
                 cuerpo: gen.cuerpo
             };
@@ -941,6 +1163,7 @@
         },
 
         _buildLocalComunicado: function (f, meta, conductLines) {
+            const { doc } = this._findDocMeta(f.tipo);
             const isEn = f.idioma === 'Inglés';
             const isClose = f.tono === 'Cercano';
             const centroFull = (meta && meta.nombre) ? meta.nombre : this._expandCentroNombre(f.centro);
@@ -958,23 +1181,29 @@
                 ? (isFem ? `la alumna ${stuName}` : (isMasc ? `el alumno ${stuName}` : `el estudiante ${stuName}`))
                 : 'su hijo(a)';
             const suHijoEs = isFem ? 'su hija' : (isMasc ? 'su hijo' : 'su hijo(a)');
-            const isIndividual = Boolean(stuName) || f.tipo === 'conducta' || f.tipo === 'felicitacion' || f.tipo === 'progreso';
-            const includeAppointment = (f.tipo === 'reunion') || Boolean(f.incluirCita);
+            const isIndividual = (doc.scope === 'individual') || (doc.scope === 'mixto' && Boolean(stuName));
+            const includeAppointment = Boolean(doc.needsLogistics) || Boolean(f.incluirCita);
             const lugarVal = this._resolveLugarText(f);
             const fechaHum = this._formatHumanDateEs(f.fecha);
+            const reanudHum = this._formatHumanDateEs(f.fechaReanudacion);
             const horaHum = this._formatHumanTime(f.hora);
 
             const cargoEs = f.grado ? `Maestro Guía de ${f.grado}` : 'Maestro Guía';
             const cargoEn = f.grado ? `Homeroom Teacher — ${f.grado}` : 'Homeroom Teacher';
 
+            const attInfo = (doc.usesAttendance && stuEntry) ? this._getStudentAttendanceSummary(stuEntry) : null;
+            const attBlockEs = (attInfo && (attInfo.ausencias > 0 || attInfo.tardanzas > 0))
+                ? `Registro actual en Libreta de Asistencia:\n• Ausencias acumuladas: ${attInfo.ausencias}\n• Tardanzas registradas: ${attInfo.tardanzas}`
+                : '';
+
             const buildCitaParagraphEs = () => {
-                if (!includeAppointment) return '';
+                if (!includeAppointment || f.tipo === 'acta_reunion') return '';
                 const fechaPart = fechaHum ? ` el día ${fechaHum}` : '';
                 const horaPart = horaHum ? ` a las ${horaHum}` : '';
                 const lugarPart = lugarVal ? ` en ${lugarVal}` : '';
                 const whenWhere = `${fechaPart}${horaPart}${lugarPart}`;
 
-                if (f.tipo === 'conducta' || f.tipo === 'progreso') {
+                if (doc.allowCita) {
                     if (whenWhere) {
                         return isClose
                             ? `Por lo tanto, le solicito de manera atenta presentarse${whenWhere}, con el fin de conversar personalmente sobre esta situación y establecer acuerdos conjuntos en beneficio de ${suHijoEs}.`
@@ -984,130 +1213,135 @@
                         ? `Por lo tanto, le solicito coordinar una breve reunión en el centro educativo para conversar personalmente y llegar a acuerdos en beneficio de ${suHijoEs}; le confirmaré la fecha y hora por este medio.`
                         : `Por lo tanto, se le convoca a sostener una reunión de seguimiento en el centro educativo para establecer acuerdos conjuntos en beneficio de ${suHijoEs}; la fecha y hora exactas le serán confirmadas oportunamente.`;
                 }
-                if (whenWhere) {
-                    return `La reunión se llevará a cabo${whenWhere}.`;
+                if (f.tipo === 'autorizacion') {
+                    return whenWhere ? `La actividad está programada${whenWhere}.` : '';
                 }
+                if (whenWhere) return `La reunión se llevará a cabo${whenWhere}.`;
                 return 'La fecha, hora y lugar se los confirmaré oportunamente por este mismo medio.';
-            };
-
-            const buildCitaParagraphEn = () => {
-                if (!includeAppointment) return '';
-                const whenWhere = [f.fecha ? `on ${f.fecha}` : '', f.hora ? `at ${f.hora}` : '', lugarVal ? `at ${lugarVal}` : ''].filter(Boolean).join(' ');
-                if (f.tipo === 'conducta' || f.tipo === 'progreso') {
-                    return whenWhere
-                        ? `Therefore, you are formally requested to attend a meeting ${whenWhere} to discuss this matter personally and reach joint agreements in support of your child’s progress.`
-                        : 'Therefore, you are kindly requested to attend a brief follow-up meeting; I will confirm the date and time through this channel.';
-                }
-                return whenWhere ? `The meeting will take place ${whenWhere}.` : 'The date, time, and location will be confirmed shortly.';
             };
 
             const condBlockEs = (conductLines && conductLines.length)
                 ? `${f.tipo === 'felicitacion' ? 'Méritos y aspectos destacados:' : 'Aspectos registrados en el seguimiento de conducta:'}\n${conductLines.join('\n')}`
                 : '';
-            const condBlockEn = (conductLines && conductLines.length)
-                ? `${f.tipo === 'felicitacion' ? 'Recognized merits:' : 'Recorded behavior items:'}\n${conductLines.join('\n')}`
-                : '';
 
             if (isEn) {
-                const titles = {
+                const titlesEn = {
                     reunion: 'Parent-Teacher Meeting Invitation',
+                    citatorio: 'Individual Parent Meeting Summons',
+                    entrega_notas: 'Report Card Distribution Notice',
+                    acta_reunion: 'Parent-Teacher Meeting Minutes',
                     conducta: 'Student Behavior Report',
                     felicitacion: 'Student Recognition & Congratulations',
+                    incidente_salud: 'School Incident / Health Notice',
+                    riesgo_academico: 'Academic Risk Alert & Support Plan',
+                    ausentismo: 'Attendance & Tardiness Alert',
                     progreso: 'Academic Progress Report',
-                    autorizacion: 'Parent Authorization Request',
-                    materiales: 'School Materials Notice',
+                    evaluaciones: 'Assessment & Exam Schedule Notice',
+                    autorizacion: 'Field Trip / Activity Authorization Request',
+                    uso_imagen: 'Image & Photography Consent Form',
                     suspension: 'Notice of Class Suspension',
                     salida_temprana: 'Early Dismissal Notice',
-                    aviso: 'General School Notice',
+                    materiales: 'School Materials Request',
+                    aviso: 'General School Circular',
+                    bienvenida: 'Welcome Letter — School Year',
+                    reglamento: 'Classroom Rules & Coexistence Guidelines',
                     otro: 'School Communication'
                 };
                 const greet = isIndividual
-                    ? (isClose ? 'Dear parent or guardian,\n\nWarm greetings.' : 'Dear Parent or Guardian,\n\nPlease receive a respectful greeting.')
-                    : (isClose ? 'Dear parents and families,\n\nWarm greetings.' : 'Dear Parents and Guardians,\n\nPlease receive a respectful greeting.');
+                    ? (isClose ? 'Dear parent or guardian,\n\nI hope you and your family are doing well.' : 'Dear Parent or Guardian,\n\nPlease receive a respectful greeting.')
+                    : (isClose ? 'Dear parents and families,\n\nI hope you are doing well.' : 'Dear Parents and Guardians,\n\nPlease receive a respectful greeting.');
                 const stuRef = stuName ? `student ${stuName}` : 'your child';
-                const defaultEn = {
-                    reunion: `I cordially invite you to a parent-teacher meeting${gradoTxt} to review our students’ academic progress and coordinate our joint support.`,
-                    conducta: `I am writing to share a follow-up regarding the behavior and classroom conduct of ${stuRef}${gradoTxt}, with the aim of working together on their holistic development.`,
-                    felicitacion: `I am delighted to congratulate you on the dedication, responsibility, and positive attitude shown by ${stuRef}${gradoTxt}.`,
-                    progreso: `I am writing to share an academic progress update regarding ${stuRef}${gradoTxt}, so we can continue strengthening their learning together.`,
-                    autorizacion: `I am writing to request your signed authorization for the participation of ${stuRef}${gradoTxt} in an upcoming educational activity organized by the school.`,
-                    materiales: `I am writing to inform you about the materials required for our upcoming classroom activities${gradoTxt}, so students can come prepared.`,
-                    suspension: `I am writing to inform you that classes${gradoTxt} will be temporarily suspended as indicated below, and will resume according to official school instructions.`,
-                    salida_temprana: `I am writing to inform you that students${gradoTxt} will have an early dismissal, so please arrange timely pickup.`,
-                    aviso: `I am sharing an important notice regarding our upcoming school activities${gradoTxt}.`,
-                    otro: `I am reaching out to share important information regarding the educational process${gradoTxt}.`
-                };
-                const parts = [greet, defaultEn[f.tipo] || defaultEn.otro];
-                if (condBlockEn) parts.push(condBlockEn);
+                const parts = [greet, `I am writing regarding ${isIndividual ? stuRef : 'our students'}${gradoTxt} in connection with: ${titlesEn[f.tipo] || 'School Communication'}.`];
+                if (conductLines && conductLines.length) parts.push(conductLines.join('\n'));
                 if (f.detalle) parts.push(f.detalle);
-                const citaEn = buildCitaParagraphEn();
-                if (citaEn) parts.push(citaEn);
-                parts.push(f.tipo === 'reunion'
-                    ? 'Your attendance is very valuable for supporting each student’s learning on time.'
-                    : 'Thank you in advance for your continued support and partnership.');
+                parts.push('Thank you in advance for your support and partnership.');
                 parts.push(`Sincerely,\n${f.docente}\n${cargoEn}\n${centroFull}`);
-                return { asunto: titles[f.tipo] || titles.otro, cuerpo: parts.join('\n\n') };
+                return { asunto: titlesEn[f.tipo] || titlesEn.otro, cuerpo: parts.join('\n\n') };
             }
 
             const titlesEs = {
                 reunion: 'Convocatoria a reunión de padres de familia',
+                citatorio: 'Citatorio a reunión individual',
+                entrega_notas: 'Notificación de entrega de boletines y calificaciones',
+                acta_reunion: 'Acta de reunión de padres de familia',
                 conducta: 'Reporte de conducta y convivencia',
                 felicitacion: 'Felicitación y reconocimiento al mérito',
+                incidente_salud: 'Reporte de incidente o atención de salud escolar',
+                riesgo_academico: 'Alerta de riesgo académico y plan de apoyo',
+                ausentismo: 'Alerta de ausentismo y seguimiento de asistencia',
                 progreso: 'Informe de progreso académico',
-                autorizacion: 'Solicitud de autorización',
-                materiales: 'Solicitud de materiales escolares',
+                evaluaciones: 'Planificación de evaluaciones y exámenes',
+                autorizacion: 'Solicitud de autorización para actividad escolar',
+                uso_imagen: 'Autorización para uso de imagen institucional',
                 suspension: 'Aviso de suspensión de clases',
                 salida_temprana: 'Aviso de salida temprana',
-                aviso: 'Aviso general para padres de familia',
+                materiales: 'Solicitud de útiles y materiales escolares',
+                aviso: 'Circular informativa general',
+                bienvenida: 'Carta de bienvenida al ciclo escolar',
+                reglamento: 'Reglamento del aula y normas de convivencia',
                 otro: 'Comunicado escolar'
             };
-            const saludo = isIndividual
-                ? (isClose
-                    ? 'Estimado padre o madre de familia,\n\nEspero que usted y su familia se encuentren muy bien.'
-                    : 'Estimado padre, madre o encargado de familia,\n\nReciba un cordial y respetuoso saludo.')
-                : (isClose
-                    ? 'Estimados padres de familia,\n\nEspero que se encuentren muy bien.'
-                    : 'Estimados padres de familia,\n\nReciban un cordial y respetuoso saludo.');
 
-            const defaultBody = isClose ? {
-                reunion: `Le escribo con mucho aprecio para invitarle a una reunión de padres de familia${gradoTxt}, donde conversaremos sobre cómo van avanzando sus hijos y cómo podemos apoyarlos juntos.`,
-                conducta: `Le escribo de manera cercana para compartirle un seguimiento sobre el comportamiento y la convivencia en el aula ${stuDelEs}${gradoTxt}, con el deseo de apoyarle juntos en su formación.`,
-                felicitacion: `Le escribo con mucha alegría para felicitarle por la dedicación, responsabilidad y excelente actitud demostrada en clase por ${stuPorEs}${gradoTxt}. ¡Gracias por ese gran apoyo desde casa!`,
-                progreso: `Le escribo para compartirle cómo va avanzando el rendimiento académico ${stuDelEs}${gradoTxt}, con el propósito de seguir acompañando su aprendizaje juntos.`,
-                autorizacion: `Le escribo para solicitar su autorización para que ${stuPorEs}${gradoTxt} pueda participar en una actividad educativa programada por el centro.`,
-                materiales: `Le escribo para comentarle sobre los materiales que necesitaremos en clase${gradoTxt}, con el fin de que su hijo pueda venir preparado y aprovechar mejor la actividad.`,
-                suspension: `Le escribo para informarle de manera oportuna sobre la suspensión temporal de clases${gradoTxt}, con el fin de que pueda tomar las previsiones necesarias en casa.`,
-                salida_temprana: `Le escribo para avisarle con anticipación que los estudiantes${gradoTxt} tendrán salida temprana, por lo que le agradezco coordinar su retiro puntual.`,
-                aviso: `Le escribo para compartirle un aviso importante sobre nuestras próximas actividades escolares${gradoTxt}.`,
-                otro: `Le escribo para compartirle una información importante relacionada con el proceso educativo${gradoTxt}.`
-            } : {
-                reunion: `Me dirijo a ustedes para invitarles cordialmente a una reunión de padres de familia${gradoTxt}, con el propósito de analizar el avance académico de los estudiantes y establecer acuerdos de acompañamiento conjunto.`,
+            const saludo = f.tipo === 'acta_reunion'
+                ? `En las instalaciones de ${centroFull}${fechaHum ? ', el día ' + fechaHum : ''}${horaHum ? ' a las ' + horaHum : ''}, reunidos los padres de familia${gradoTxt} junto al docente guía, se hace constar lo siguiente:`
+                : (isIndividual
+                    ? (isClose
+                        ? 'Estimado padre o madre de familia,\n\nEspero que usted y su familia se encuentren muy bien.'
+                        : 'Estimado padre, madre o encargado de familia,\n\nReciba un cordial y respetuoso saludo.')
+                    : (isClose
+                        ? 'Estimados padres de familia,\n\nEspero que se encuentren muy bien.'
+                        : 'Estimados padres de familia,\n\nReciban un cordial y respetuoso saludo.'));
+
+            const bodyFormal = {
+                reunion: `Me dirijo a ustedes para invitarles cordialmente a una junta general de padres de familia${gradoTxt}, con el propósito de analizar el avance académico y establecer acuerdos de acompañamiento conjunto.`,
+                citatorio: `Me dirijo a usted para convocarle a una reunión individual relacionada con el seguimiento escolar ${stuDelEs}${gradoTxt}, con el fin de dialogar personalmente y coordinar acciones de apoyo.`,
+                entrega_notas: `Me dirijo a ustedes para informarles sobre la entrega oficial de boletines y calificaciones${gradoTxt}, espacio oportuno para revisar el rendimiento de cada estudiante.`,
+                acta_reunion: `Se desarrolló la agenda programada con la participación de los padres de familia asistentes, dejando registrados los siguientes puntos y acuerdos para seguimiento conjunto:`,
                 conducta: `Me dirijo a usted con el propósito de presentarle un reporte de seguimiento sobre el comportamiento y la convivencia en el aula ${stuDelEs}${gradoTxt}, a fin de fortalecer en conjunto su formación integral.`,
                 felicitacion: `Me dirijo a usted con especial satisfacción para felicitarle por la dedicación, responsabilidad y destacada actitud demostrada en clase por ${stuPorEs}${gradoTxt}. Le animo a continuar respaldando este esfuerzo desde el hogar.`,
-                progreso: `Me dirijo a usted con el propósito de informarle sobre el progreso y rendimiento académico ${stuDelEs}${gradoTxt}, a fin de coordinar oportunamente las acciones de acompañamiento necesarias.`,
-                autorizacion: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} con el propósito de solicitar su autorización formal para la participación ${stuDelEs}${gradoTxt} en la actividad educativa organizada por el centro.`,
-                materiales: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para informarle${isIndividual ? '' : 's'} los materiales escolares requeridos para las próximas actividades académicas${gradoTxt}, agradeciendo su apoyo para que sean presentados a tiempo.`,
-                suspension: `Me dirijo a ustedes para comunicarles oficialmente la suspensión temporal de clases${gradoTxt}, agradeciendo tomar las medidas correspondientes mientras se reanudan las actividades académicas.`,
-                salida_temprana: `Me dirijo a ustedes para comunicarles oficialmente que los estudiantes${gradoTxt} tendrán salida temprana, por lo que les agradezco prever el retiro puntual de sus hijos.`,
-                aviso: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para comunicarle${isIndividual ? '' : 's'} un aviso importante relacionado con la organización de las actividades escolares${gradoTxt}.`,
+                incidente_salud: `Me dirijo a usted de manera oportuna para informarle que${fechaHum ? ' el día ' + fechaHum : ' hoy'}${horaHum ? ' aproximadamente a las ' + horaHum : ''} se registró una situación de salud o incidente escolar con ${stuPorEs}${gradoTxt}, habiéndose brindado la atención inmediata correspondiente.`,
+                riesgo_academico: `Me dirijo a usted con el propósito de emitir una alerta preventiva sobre el rendimiento académico ${stuDelEs}${gradoTxt}, con el objetivo de implementar a tiempo un plan de apoyo que permita recuperar los aprendizajes esperados.`,
+                ausentismo: `Me dirijo a usted para manifestar mi preocupación por las ausencias o tardanzas acumuladas ${stuDelEs}${gradoTxt}, las cuales inciden directamente en la continuidad de su proceso de aprendizaje.`,
+                progreso: `Me dirijo a usted con el propósito de informarle sobre el progreso y rendimiento académico ${stuDelEs}${gradoTxt}, a fin de coordinar oportunamente el acompañamiento desde el hogar.`,
+                evaluaciones: `Me dirijo a ustedes para compartir la planificación de evaluaciones y exámenes${gradoTxt}${fechaHum ? ' programada a partir del ' + fechaHum : ''}, con el fin de apoyar el repaso y la preparación en casa.`,
+                autorizacion: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} con el propósito de solicitar su autorización formal para la participación ${isIndividual ? stuDelEs : 'de su hijo(a)'}${gradoTxt} en la actividad educativa organizada por el centro.`,
+                uso_imagen: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para solicitar su autorización para la toma y uso respetuoso de fotografías o videos ${isIndividual ? stuDelEs : 'de su hijo(a)'}${gradoTxt}, exclusivamente con fines educativos, evidencias pedagógicas y divulgación institucional del centro.`,
+                suspension: `Me dirijo a ustedes para comunicarles oficialmente la suspensión temporal de clases${gradoTxt}${fechaHum ? ' el día ' + fechaHum : ''}${reanudHum ? ', reanudándose las labores el ' + reanudHum : ''}.`,
+                salida_temprana: `Me dirijo a ustedes para comunicarles oficialmente que los estudiantes${gradoTxt} tendrán salida temprana${fechaHum ? ' el día ' + fechaHum : ''}${horaHum ? ' a las ' + horaHum : ''}, por lo que les agradezco prever su retiro puntual.`,
+                materiales: `Me dirijo a ustedes para informarle los útiles y materiales escolares requeridos para las próximas actividades académicas${gradoTxt}${fechaHum ? ' para el día ' + fechaHum : ''}, agradeciendo su apoyo para presentarlos a tiempo.`,
+                aviso: `Me dirijo a ustedes para comunicarles una circular informativa relacionada con las actividades escolares${gradoTxt}${fechaHum ? ' programadas para el ' + fechaHum : ''}.`,
+                bienvenida: `Me dirijo a ustedes con entusiasmo para darles una cordial bienvenida al presente ciclo escolar${gradoTxt}. Será un honor acompañar la formación académica y en valores de sus hijos junto a sus familias.`,
+                reglamento: `Me dirijo a ustedes para compartir el reglamento del aula y las normas básicas de convivencia${gradoTxt}, fundamentadas en el respeto, la puntualidad, la responsabilidad y el cuidado del espacio escolar.`,
                 otro: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} para remitirle${isIndividual ? '' : 's'} información relevante sobre el proceso educativo${gradoTxt}.`
             };
-            const cierre = f.tipo === 'reunion'
-                ? (isClose
-                    ? 'Su presencia es muy importante para acompañar a tiempo el aprendizaje de cada estudiante. Si no le es posible asistir, por favor avíseme para coordinar otro momento.'
-                    : 'Su presencia es fundamental para acompañar oportunamente el proceso de aprendizaje. En caso de no poder asistir, le agradeceré notificarlo con anticipación para reprogramar la atención.')
-                : (f.tipo === 'autorizacion'
-                    ? 'Le agradeceré devolver la presente autorización firmada o confirmar su aprobación por este mismo medio.'
-                    : (f.tipo === 'suspension' || f.tipo === 'salida_temprana'
-                        ? 'Agradezco su comprensión, puntualidad y estar atento(a) a cualquier nueva indicación oficial del centro educativo.'
-                        : (isIndividual
-                            ? (isClose
-                                ? `Muchas gracias por su atención, el diálogo en casa y el apoyo constante para el bienestar de ${suHijoEs}.`
-                                : `Agradezco de antemano su atención, el acompañamiento en casa y su apoyo constante para el bienestar y aprovechamiento escolar de ${suHijoEs}.`)
-                            : 'Agradezco de antemano su compromiso, comunicación y apoyo constante.')));
 
-            const parts = [saludo, defaultBody[f.tipo] || defaultBody.otro];
+            const bodyClose = {
+                ...bodyFormal,
+                reunion: `Le escribo con mucho aprecio para invitarle a una reunión de padres de familia${gradoTxt}, donde conversaremos sobre el avance de sus hijos y cómo apoyarlos juntos.`,
+                citatorio: `Le escribo de manera cercana para invitarle a una breve reunión individual sobre el avance ${stuDelEs}${gradoTxt}, y así conversar con tranquilidad sobre cómo apoyarle mejor.`,
+                conducta: `Le escribo de manera cercana para compartirle un seguimiento sobre el comportamiento y la convivencia en el aula ${stuDelEs}${gradoTxt}, con el deseo de apoyarle juntos en su formación.`,
+                felicitacion: `Le escribo con mucha alegría para felicitarle por la dedicación, responsabilidad y excelente actitud demostrada en clase por ${stuPorEs}${gradoTxt}. ¡Gracias por ese gran apoyo desde casa!`,
+                riesgo_academico: `Le escribo con aprecio y sentido de prevención para comentarle que ${stuPorEs}${gradoTxt} necesita un refuerzo adicional en sus actividades escolares; trabajando en equipo podremos nivelar su rendimiento a tiempo.`,
+                ausentismo: `Le escribo con aprecio para comentarle que hemos notado varias faltas o llegadas tarde ${stuDelEs}${gradoTxt}, y nos gustaría conocer si hay alguna situación en casa para buscar soluciones juntos.`,
+                bienvenida: `¡Qué alegría iniciar juntos este nuevo año escolar${gradoTxt}! Cuente con todo mi compromiso y cercanía para acompañar a su hijo en cada paso de su aprendizaje.`
+            };
+
+            const cierreMap = {
+                reunion: 'Su presencia es fundamental para acompañar oportunamente el aprendizaje de cada estudiante. Si no le es posible asistir, le agradeceré avisarme con anticipación.',
+                citatorio: 'Agradezco de antemano su puntual asistencia y disposición para trabajar en equipo por el bienestar de ' + suHijoEs + '.',
+                acta_reunion: 'Leída la presente acta y estando conformes los asistentes, se cierra la sesión para constancia y seguimiento.',
+                autorizacion: 'Le agradeceré devolver el talonario inferior debidamente firmado o confirmar su autorización por este mismo medio.',
+                uso_imagen: 'La participación es totalmente voluntaria; le agradeceré indicar su decisión en el talonario inferior.',
+                suspension: 'Agradezco su comprensión y estar atento a cualquier nueva indicación oficial del centro educativo.',
+                salida_temprana: 'Agradezco su comprensión y puntualidad para el retiro seguro de los estudiantes.'
+            };
+            const cierre = cierreMap[f.tipo] || (isIndividual
+                ? `Agradezco de antemano su atención, el diálogo en casa y su apoyo constante para el bienestar y aprovechamiento escolar de ${suHijoEs}.`
+                : 'Agradezco de antemano su compromiso, comunicación y apoyo constante.');
+
+            const parts = [saludo, (isClose ? bodyClose : bodyFormal)[f.tipo] || bodyFormal.otro];
             if (condBlockEs) parts.push(condBlockEs);
+            if (attBlockEs) parts.push(attBlockEs);
             if (f.detalle) parts.push(f.detalle);
             const citaEs = buildCitaParagraphEs();
             if (citaEs) parts.push(citaEs);
@@ -1155,6 +1389,11 @@
             const hist = this._loadHistory();
             if (!hist[idx]) return;
             this.result = hist[idx];
+            if (hist[idx].tipo) {
+                this._ensureForm();
+                this.form.tipo = hist[idx].tipo;
+            }
+            this.step = 'form';
             this.viewMode = 'create';
             this.render();
         },
@@ -1184,6 +1423,7 @@
             const centroDir = doc.direccion || meta.direccion || '';
             const logoUrl = meta.logo || '';
             const fechaHoy = new Date(doc.createdAt || Date.now()).toLocaleDateString('es-HN', { day: '2-digit', month: 'long', year: 'numeric' });
+            const showSlip = Boolean(doc.hasSignatureSlip) || doc.tipo === 'autorizacion' || doc.tipo === 'uso_imagen' || doc.tipo === 'acta_reunion';
 
             if (!document.getElementById('a360-com-print-css')) {
                 const st = document.createElement('style');
@@ -1202,9 +1442,13 @@
                     #a360-com-print-overlay .official-doc { font-size: 15.5px; font-weight: 700; color: #0b4fa3; margin: 4px 0 0; }
                     #a360-com-print-overlay .official-date { text-align: right; font-size: 13px; color: #475569; margin-bottom: 18px; }
                     #a360-com-print-overlay .official-body { white-space: pre-line; font-size: 14.5px; color: #1e293b; }
+                    #a360-com-print-overlay .official-slip { margin-top: 28px; padding-top: 18px; border-top: 1.5px dashed #94a3b8; font-size: 13px; color: #334155; }
+                    #a360-com-print-overlay .slip-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 26px; }
+                    #a360-com-print-overlay .slip-line { border-top: 1px solid #475569; padding-top: 5px; text-align: center; font-size: 12px; color: #475569; }
                     @media (max-width: 600px) {
                         #a360-com-print-overlay .cm-pv-sheet { margin: 12px 10px 36px; padding: 24px 18px; border-radius: 14px; }
                         #a360-com-print-overlay .official-head { flex-direction: column; gap: 8px; }
+                        #a360-com-print-overlay .slip-lines { grid-template-columns: 1fr; gap: 24px; }
                     }
                     @media print {
                         body.cm-printing-active > *:not(#a360-com-print-overlay) { display: none !important; }
@@ -1215,6 +1459,19 @@
                 `;
                 document.head.appendChild(st);
             }
+
+            const slipHtml = showSlip ? `
+                <div class="official-slip">
+                    <div style="font-weight:700;color:#0f172a;margin-bottom:6px;">
+                        ${doc.tipo === 'acta_reunion' ? 'Constancia de asistencia y conformidad' : 'Talonario de confirmación / autorización'}
+                    </div>
+                    ${doc.tipo === 'uso_imagen' ? '<div>&#9744; Sí autorizo &nbsp;&nbsp;&nbsp; &#9744; No autorizo el uso institucional de imagen.</div>' : ''}
+                    <div class="slip-lines">
+                        <div class="slip-line">Nombre del padre, madre o encargado</div>
+                        <div class="slip-line">Firma y fecha</div>
+                    </div>
+                </div>
+            ` : '';
 
             const ov = document.createElement('div');
             ov.id = 'a360-com-print-overlay';
@@ -1239,6 +1496,7 @@
                     </div>
                     <div class="official-date">${this._esc(fechaHoy)}</div>
                     <div class="official-body">${this._esc(doc.cuerpo)}</div>
+                    ${slipHtml}
                 </div>
             `;
             document.body.classList.add('cm-printing-active');
