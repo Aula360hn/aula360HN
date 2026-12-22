@@ -20075,8 +20075,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 </p>
             </div>
             ${acts.length < dim.max ? `
-                <button type="button" onclick="Views.Evaluacion.createActivity('${dimKey}', '${parcialId}')" style="height:38px; padding:0 16px; border-radius:10px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; border:none; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 3px 10px rgba(0, 140, 168,0.22); flex-shrink:0;">
-                    <i data-lucide="plus" style="width:15px; height:15px;"></i> Nueva Actividad
+                <button type="button" class="a360-add-circle-btn" onclick="Views.Evaluacion.createActivity('${dimKey}', '${parcialId}')" data-tip="Nueva actividad" title="Nueva actividad" aria-label="Nueva actividad" style="flex-shrink:0;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
             ` : '<span style="background:#fef3c7; color:#b45309; border:1px solid #fde68a; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:800;">Límite alcanzado</span>'}
         </div>
@@ -20142,7 +20142,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 <h3 class="title">${dim.nombre}</h3>
                 <p class="subtitle">${subtitleText}</p>
             </div>
-            ${canCreate ? `<button class="btn btn-primary" onclick="Views.Evaluacion.createActivity('${dimKey}'${filteredParcialId ? `, '${filteredParcialId}'` : ''})"><i data-lucide="plus" style="width:16px"></i> Nueva Actividad</button>` : '<span class="badge badge-warning">Límite alcanzado</span>'}
+            ${canCreate ? `<button type="button" class="a360-add-circle-btn" onclick="Views.Evaluacion.createActivity('${dimKey}'${filteredParcialId ? `, '${filteredParcialId}'` : ''})" data-tip="Nueva actividad" title="Nueva actividad" aria-label="Nueva actividad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>` : '<span class="badge badge-warning">Límite alcanzado</span>'}
         </div>
 
         ${parciales.length > 0 ? `
