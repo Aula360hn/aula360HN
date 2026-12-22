@@ -157,16 +157,44 @@ const Router = {
     getLastActivity() {
         try {
             const raw = localStorage.getItem('a360_last_activity');
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            if (!parsed || !parsed.route || !this.routes[parsed.route]) return null;
-            return parsed;
-        } catch (_) {
-            return null;
-        }
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.route && this.routes[parsed.route]) {
+                    return parsed;
+                }
+            }
+        } catch (_) {}
+
+        // Respaldo inteligente inicial si aún no existe registro guardado tras actualizar
+        try {
+            if (typeof Store !== 'undefined' && typeof Store.getActiveCourse === 'function') {
+                const c = Store.getActiveCourse();
+                if (c) {
+                    const asig = c.asignatura || c.materia || c.nombre || '';
+                    const grado = c.grado ? (c.grado + (c.seccion ? ' "' + c.seccion + '"' : '')) : '';
+                    const courseLabel = [asig, grado].filter(Boolean).join(' · ');
+                    const acts = (Store.data && Array.isArray(Store.data.actividades))
+                        ? Store.data.actividades.filter(a => String(a.cursoId) === String(c.id))
+                        : [];
+                    const asists = (Store.data && Array.isArray(Store.data.asistencia))
+                        ? Store.data.asistencia.filter(a => String(a.cursoId) === String(c.id))
+                        : [];
+                    if (acts.length > 0 && this.routes['evaluacion']) {
+                        return { route: 'evaluacion', title: 'Actividades de Evaluación', courseId: c.id, courseLabel: courseLabel, timestamp: Date.now() };
+                    }
+                    if (asists.length > 0 && this.routes['asistencia']) {
+                        return { route: 'asistencia', title: 'Asistencia', courseId: c.id, courseLabel: courseLabel, timestamp: Date.now() };
+                    }
+                    if (this.routes['cuadro']) {
+                        return { route: 'cuadro', title: 'Cuadro Controlador', courseId: c.id, courseLabel: courseLabel, timestamp: Date.now() };
+                    }
+                }
+            }
+        } catch (_) {}
+        return null;
     },
 
-    saveLastActivity(routeId, resolvedTitle) {
+    saveLastActivity(routeId, resolvedTitle, extraDetail) {
         const ignored = new Set(['panel', 'inicio', 'onboarding', 'plan-pro', 'redes-sociales']);
         if (!routeId || ignored.has(routeId)) return;
         try {
@@ -180,6 +208,7 @@ const Router = {
             const payload = {
                 route: routeId,
                 title: resolvedTitle || routeId,
+                detail: extraDetail || '',
                 courseId: c ? c.id : '',
                 courseLabel: courseLabel,
                 timestamp: Date.now()

@@ -1856,19 +1856,19 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             })();
 
             const lastAct = (isSummaryHome && typeof Router !== 'undefined' && typeof Router.getLastActivity === 'function') ? Router.getLastActivity() : null;
-            const lastActSub = lastAct ? [lastAct.title, lastAct.courseLabel].filter(Boolean).join(' · ') : '';
+            const lastActSub = lastAct ? [lastAct.title, lastAct.detail, lastAct.courseLabel].filter(Boolean).join(' · ') : '';
             const continueCardHtml = lastAct
-                ? '<button type="button" onclick="Router.resumeLastActivity()" style="width:100%; background:#ffffff; border:1px solid #d8dee6; border-radius:12px; padding:10px 12px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; box-shadow:0 2px 6px rgba(15,23,42,0.04); transition:border-color 0.16s ease, transform 0.14s ease; box-sizing:border-box;">' +
+                ? '<button type="button" class="a360-continue-card" onclick="Router.resumeLastActivity()" style="width:100%; background:#ffffff; border:1px solid #d8dee6; border-radius:12px; padding:10px 12px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; box-shadow:0 2px 6px rgba(15,23,42,0.04); transition:border-color 0.16s ease, transform 0.14s ease; box-sizing:border-box;">' +
                     '<div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">' +
                         '<div style="width:36px; height:36px; border-radius:50%; background:#eff6ff; color:#0b4fa3; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
-                            '<i data-lucide="history" style="width:18px; height:18px;"></i>' +
+                            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>' +
                         '</div>' +
                         '<div style="display:flex; flex-direction:column; min-width:0; gap:1px;">' +
                             '<span style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.2;">Continuar</span>' +
                             '<span style="font-size:11.5px; font-weight:600; color:#64748b; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + lastActSub + '</span>' +
                         '</div>' +
                     '</div>' +
-                    '<i data-lucide="chevron-right" style="width:18px; height:18px; color:#94a3b8; flex-shrink:0;"></i>' +
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg>' +
                 '</button>'
                 : '';
 
