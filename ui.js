@@ -793,9 +793,9 @@ const UI = {
                     #danger-confirm-btn:disabled { opacity:0.42; cursor:not-allowed; }
                     #danger-typed:focus { border-color:#e11d48 !important; box-shadow:0 0 0 3px rgba(225,29,72,0.12); }
                 </style>
-                <div class="danger-box" style="background:#ffffff; border-radius:16px; overflow:hidden; border:1px solid #fecdd3; box-shadow:0 20px 44px -12px rgba(15,23,42,0.28); max-width:540px; width:100%; margin:0 auto;">
+                <div class="danger-box" style="background:#ffffff; border-radius:16px; overflow:hidden; border:1px solid #fecdd3; box-shadow:0 20px 44px -12px rgba(15,23,42,0.28); width:100%; margin:0 auto; box-sizing:border-box;">
                     <!-- Compact Header -->
-                    <div style="padding:14px 16px 10px; display:flex; align-items:flex-start; gap:11px; border-bottom:1px solid #f1f5f9;">
+                    <div style="padding:13px 16px 10px; display:flex; align-items:flex-start; gap:11px; border-bottom:1px solid #f1f5f9;">
                         <div style="width:36px;height:36px;background:#fee2e2;color:#dc2626;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -809,10 +809,10 @@ const UI = {
                         <button type="button" onclick="UI.closeModal()" aria-label="Cerrar" style="width:28px;height:28px;border-radius:8px;border:none;background:#f8fafc;color:#64748b;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;">✕</button>
                     </div>
                     <!-- Compact Body -->
-                    <div style="padding:12px 16px 15px;">
+                    <div style="padding:11px 16px 14px;">
                         ${impactHtml}
                         ${typedHtml}
-                        <div style="display:flex;gap:8px;margin-top:13px;">
+                        <div style="display:flex;gap:8px;margin-top:12px;">
                             <button type="button" onclick="UI.closeModal()" style="flex:1;height:38px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#475569;font-size:12.5px;font-weight:700;cursor:pointer;">
                                 Cancelar
                             </button>
@@ -825,17 +825,28 @@ const UI = {
                 </div>
             </div>`;
 
-        this.modal('', overlayHtml, '', { dialog: true, maxWidth: '550px' });
-        // Hide default modal chrome
+        this.modal('', overlayHtml, '', { dialog: true, maxWidth: '580px', bodyPadding: '0', noTopBar: true });
+        // Hide default modal chrome & enforce wide single-card layout without vertical scroll
         setTimeout(() => {
             const overlay = document.getElementById('modal-overlay');
             if (overlay) {
                 const header = overlay.querySelector('.modal-header');
                 if (header) header.style.display = 'none';
                 const body = overlay.querySelector('.modal-body');
-                if (body) { body.style.padding = '0'; body.style.overflow = 'visible'; }
+                if (body) {
+                    body.style.setProperty('padding', '0', 'important');
+                    body.style.setProperty('overflow', 'visible', 'important');
+                }
                 const modal = overlay.querySelector('.modal');
-                if (modal) { modal.style.background = 'transparent'; modal.style.boxShadow = 'none'; modal.style.border = 'none'; }
+                if (modal) {
+                    modal.style.setProperty('background', 'transparent', 'important');
+                    modal.style.setProperty('box-shadow', 'none', 'important');
+                    modal.style.setProperty('border', 'none', 'important');
+                    modal.style.setProperty('width', '96%', 'important');
+                    modal.style.setProperty('max-width', '580px', 'important');
+                    modal.style.setProperty('max-height', 'none', 'important');
+                    modal.style.setProperty('overflow', 'visible', 'important');
+                }
                 overlay.style.background = 'rgba(15,23,42,0.55)';
                 overlay.style.backdropFilter = 'blur(5px)';
             }
