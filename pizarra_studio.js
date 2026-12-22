@@ -70,6 +70,7 @@
 
         _escHtml: function (s) {
             return String(s == null ? '' : s)
+                .replace(/(^|[\s(\[¡¿])'([A-Za-z]+'[A-Za-z]+)'(?=[\s.,;:!?)\]]|$)/g, '$1$2')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')

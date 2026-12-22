@@ -478,13 +478,13 @@
               "modalidad": "Individual"
             }
           ],
-          "objetivo_operativo_clase": "Solicitar y brindar información personal básica en inglés mediante la práctica en parejas de 'What's Your Name?' y el ejercicio A del Workbook, empleando correctamente las contracciones 'What's' e 'I'm' con claridad.",
-          "objetivo_operativo_clase_en": "Ask for and provide basic personal information in English through pair practice of 'What's Your Name?' and Workbook Exercise A, accurately using the contractions 'What's' and 'I'm' with clarity.",
+          "objetivo_operativo_clase": "Solicitar y brindar información personal básica en inglés mediante la práctica en parejas de 'What's Your Name?' y el ejercicio A del Workbook, empleando correctamente las contracciones What's e I'm con claridad.",
+          "objetivo_operativo_clase_en": "Ask for and provide basic personal information in English through pair practice of 'What's Your Name?' and Workbook Exercise A, accurately using the contractions What's and I'm with clarity.",
           "objetivo_componentes_didacticos": {
             "verbo_accion": "Solicitar / Ask for",
             "contenido": "y brindar información personal básica en inglés / and provide basic personal information in English",
             "condicion": "mediante la práctica en parejas de 'What's Your Name?' y el ejercicio A del Workbook / through pair practice of 'What's Your Name?' and Workbook Exercise A",
-            "finalidad_criterio": "empleando correctamente las contracciones 'What's' e 'I'm' con claridad / accurately using the contractions 'What's' and 'I'm' with clarity"
+            "finalidad_criterio": "empleando correctamente las contracciones What's e I'm con claridad / accurately using the contractions What's and I'm with clarity"
           },
           "guia_docente_autosuficiente": {
             "modelos_y_dialogos": [
@@ -526,7 +526,7 @@
             "Teacher's Guide pp. 4-6",
             "Practice Notebook"
           ],
-          "objetivo": "Solicitar y brindar información personal básica en inglés mediante la práctica en parejas de 'What's Your Name?' y el ejercicio A del Workbook, empleando correctamente las contracciones 'What's' e 'I'm' con claridad."
+          "objetivo": "Solicitar y brindar información personal básica en inglés mediante la práctica en parejas de 'What's Your Name?' y el ejercicio A del Workbook, empleando correctamente las contracciones What's e I'm con claridad."
         },
         {
           "sesion": "2/5",
@@ -1065,7 +1065,7 @@
         "Sistematizan las estructuras del verbo To Be y el vocabulario clave del Capítulo 1 en su cuaderno de práctica y ejercicios de consolidación."
       ],
       "objetivos_operativos": [
-        "Solicitar y brindar información personal básica en inglés mediante la práctica en parejas de 'What's Your Name?' y el ejercicio A del Workbook, empleando correctamente las contracciones 'What's' e 'I'm' con claridad.",
+        "Solicitar y brindar información personal básica en inglés mediante la práctica en parejas de 'What's Your Name?' y el ejercicio A del Workbook, empleando correctamente las contracciones What's e I'm con claridad.",
         "Dramatizar saludos y entrevistas de información personal y escribir los números del 0 al 10 mediante el 'Role Play' de la página 3 y los ejercicios C, D y E del Workbook, demostrando cortesía y precisión ortográfica.",
         "Extraer datos personales de textos breves y deletrear nombres y apellidos en inglés mediante la lectura 'What's Your Name?', 'Reading Check-Up' y la entrevista de deletreo de la página 5, registrando la información con exactitud.",
         "Redactar un párrafo de presentación personal y pronunciar enlaces consonante-vocal mediante los ejercicios de 'Linked Sounds' y 'Side by Side Journal' de la página 6, aplicando correctamente el verbo 'to be' y las mayúsculas.",
@@ -1318,13 +1318,13 @@
               "modalidad": "Individual"
             }
           ],
-          "objetivo_operativo_clase": "Identificar y ubicar objetos del aula en inglés mediante el diálogo modelo 'Where Is It?', 'Make a List!' y los ejercicios A y B del Workbook (pág. 6), empleando correctamente 'Where's' e 'It's on the...' con precisión.",
-          "objetivo_operativo_clase_en": "Identify and locate classroom objects in English through the model dialog 'Where Is It?', 'Make a List!', and Workbook Exercises A and B (p. 6), accurately using 'Where's' and 'It's on the...'.",
+          "objetivo_operativo_clase": "Identificar y ubicar objetos del aula en inglés mediante el diálogo modelo 'Where Is It?', 'Make a List!' y los ejercicios A y B del Workbook (pág. 6), empleando correctamente Where's e 'It's on the...' con precisión.",
+          "objetivo_operativo_clase_en": "Identify and locate classroom objects in English through the model dialog 'Where Is It?', 'Make a List!', and Workbook Exercises A and B (p. 6), accurately using Where's and 'It's on the...'.",
           "objetivo_componentes_didacticos": {
             "verbo_accion": "Identificar / Identify",
             "contenido": "y ubicar objetos del aula en inglés / and locate classroom objects in English",
             "condicion": "mediante el diálogo modelo 'Where Is It?', 'Make a List!' y los ejercicios A y B del Workbook (pág. 6) / through the model dialog 'Where Is It?', 'Make a List!', and Workbook Exercises A and B (p. 6)",
-            "finalidad_criterio": "empleando correctamente 'Where's' e 'It's on the...' con precisión / accurately using 'Where's' and 'It's on the...'"
+            "finalidad_criterio": "empleando correctamente Where's e 'It's on the...' con precisión / accurately using Where's and 'It's on the...'"
           },
           "guia_docente_autosuficiente": {
             "modelos_y_dialogos": [
@@ -1363,7 +1363,7 @@
             "Teacher's Guide pp. 18-22",
             "Practice Notebook"
           ],
-          "objetivo": "Identificar y ubicar objetos del aula en inglés mediante el diálogo modelo 'Where Is It?', 'Make a List!' y los ejercicios A y B del Workbook (pág. 6), empleando correctamente 'Where's' e 'It's on the...' con precisión."
+          "objetivo": "Identificar y ubicar objetos del aula en inglés mediante el diálogo modelo 'Where Is It?', 'Make a List!' y los ejercicios A y B del Workbook (pág. 6), empleando correctamente Where's e 'It's on the...' con precisión."
         },
         {
           "sesion": "2/7",
@@ -1506,8 +1506,8 @@
           "contenidos_actitudinales_en": [
             "Grammatical accuracy when distinguishing masculine, feminine, and neuter pronouns."
           ],
-          "expectativa_logro": "Emplean correctamente 'He's, She's, It's' y 'They're' al preguntar y responder sobre la ubicación de personas y objetos en el hogar.",
-          "expectativa_logro_en": "Correctly use 'He's, She's, It's' and 'They're' when asking and answering about the location of people and objects at home.",
+          "expectativa_logro": "Emplean correctamente 'He's, She's, It's' y They're al preguntar y responder sobre la ubicación de personas y objetos en el hogar.",
+          "expectativa_logro_en": "Correctly use 'He's, She's, It's' and They're when asking and answering about the location of people and objects at home.",
           "materiales": [
             "Student Book p. 12",
             "Activity Workbook pp. 8-9",
@@ -2107,14 +2107,14 @@
       "expectativas_logro": [
         "Localizan objetos del aula utilizando 'Where's...?' e 'It's on the...' y elaboran listados de vocabulario escolar.",
         "Preguntan y responden sobre la ubicación de personas en las diferentes áreas del hogar usando 'I'm, We're, You're, They're in the...'.",
-        "Emplean correctamente 'He's, She's, It's' y 'They're' al preguntar y responder sobre la ubicación de personas y objetos en el hogar.",
+        "Emplean correctamente 'He's, She's, It's' y They're al preguntar y responder sobre la ubicación de personas y objetos en el hogar.",
         "Comprenden textos breves sobre nacionalidades y procedencia y practican fórmulas de saludo cotidiano.",
         "Preguntan y responden sobre la ubicación de personas en lugares de la ciudad aplicando todas las personas gramaticales de To Be.",
         "Extraen información específica de textos breves y grabaciones sobre la ubicación de personas y reportan quiénes están presentes o ausentes en clase.",
         "Elaboran planos etiquetados de su hogar y aula en inglés y consolidan el vocabulario clave y estructuras de ubicación del Capítulo 2."
       ],
       "objetivos_operativos": [
-        "Identificar y ubicar objetos del aula en inglés mediante el diálogo modelo 'Where Is It?', 'Make a List!' y los ejercicios A y B del Workbook (pág. 6), empleando correctamente 'Where's' e 'It's on the...' con precisión.",
+        "Identificar y ubicar objetos del aula en inglés mediante el diálogo modelo 'Where Is It?', 'Make a List!' y los ejercicios A y B del Workbook (pág. 6), empleando correctamente Where's e 'It's on the...' con precisión.",
         "Ubicar personas en las habitaciones del hogar en inglés mediante los diálogos de 'Where Are You?' (SB p. 11) y el ejercicio C del Workbook (pág. 7), utilizando adecuadamente las contracciones 'I'm, We're, They're' y la preposición 'in'.",
         "Emplear los pronombres 'he, she, it' y sus contracciones con el verbo 'to be' mediante la práctica de 'Where's Bob?' (SB p. 12) y los ejercicios D a H del Workbook (págs. 8-9), discriminando género y número con exactitud.",
         "Identificar países, ciudades y nacionalidades y practicar saludos cotidianos mediante la lectura 'The Students in My English Class', 'How to Say It!' y el ejercicio L del Workbook (pág. 11), demostrando respeto intercultural.",
@@ -3189,7 +3189,7 @@
           {
             "pagina": "SB 31 / TG 72",
             "tema": "Culture & Language Notes: Laundromat & his vs. he's / their vs. they're",
-            "texto_literal": "Laundromat: A commercial place with machines to wash and dry clothes. Language Note: Distinguish in writing and speech between 'his' (possessive) and 'he's' (he is), and between 'their' (possessive) and 'they're' (they are)."
+            "texto_literal": "Laundromat: A commercial place with machines to wash and dry clothes. Language Note: Distinguish in writing and speech between 'his' (possessive) and he's (he is), and between 'their' (possessive) and they're (they are)."
           }
         ],
         "recuerdo_que": [
@@ -3241,12 +3241,12 @@
           ],
           "secuencia_didactica": {
             "inicio_10_min": "Presentan las 7 acciones de Vocabulary Preview (SB p. 27) y demuestran posesión con objetos personales de los estudiantes (my book, his pen, her notebook, TG p. 65).",
-            "desarrollo_25_min": "Practican en parejas los 5 diálogos modelo de 'I'm Fixing My Sink' (SB p. 28) y resuelven en el aula los ejercicios A, B, C y D del Workbook (WB pp. 21-22).\n\n--- ACTIVIDADES PLANTEADAS, INSTRUCCIONES Y RESPUESTAS ---\n\nModelos y diálogos:\n  • A: Hi! What are you doing? B: I'm fixing my sink.\n  • A: What's Bob doing? B: He's fixing his car. | A: What's Mary doing? B: She's cleaning her room.\n  • A: What are you doing? B: We're cleaning our apartment. | A: What are your children doing? B: They're doing their homework.\n\nEjercicios y respuestas (Answer Key):\n  • WB p. 21 Ex. A (WHAT ARE THEY DOING?): 1. What's Jason doing? — He's cleaning his room. | 2. What's Peggy doing? — She's fixing her car. | 3. What are you doing? — I'm cleaning my apartment. | 4. What are your children doing? — They're doing their homework. | 5. What are you doing? — We're fixing our sink.\n  • WB p. 22 Ex. B, C & D: B: 1. my | 2. our | 3. their | 4. her | 5. its | 6. your | 7. his | C (Listening): 1. our | 2. his | 3. her | 4. their | 5. your | 6. my | D (Puzzle): Across 1. MY, 3. OUR, 6. THEIR, 7. HIS; Down 2. YOUR, 4. ITS, 5. HER.\n\nGuiones de escucha (Listening Scripts):\n  • WB p. 22 Ex. C: 1. We're cleaning our room. 2. He's doing his homework. 3. She's washing her hair. 4. They're fixing their car. 5. You're fixing your TV. 6. I'm feeding my cat.\n\nPronunciación y notas técnicas:\n  • Possessive adjectives agree with the possessor, not the noun possessed (She's cleaning her room; He's fixing his car).\n  • Distinguish 'his' (possessive) from 'he's' (he is), and 'their' (possessive) from 'they're' (they are).",
+            "desarrollo_25_min": "Practican en parejas los 5 diálogos modelo de 'I'm Fixing My Sink' (SB p. 28) y resuelven en el aula los ejercicios A, B, C y D del Workbook (WB pp. 21-22).\n\n--- ACTIVIDADES PLANTEADAS, INSTRUCCIONES Y RESPUESTAS ---\n\nModelos y diálogos:\n  • A: Hi! What are you doing? B: I'm fixing my sink.\n  • A: What's Bob doing? B: He's fixing his car. | A: What's Mary doing? B: She's cleaning her room.\n  • A: What are you doing? B: We're cleaning our apartment. | A: What are your children doing? B: They're doing their homework.\n\nEjercicios y respuestas (Answer Key):\n  • WB p. 21 Ex. A (WHAT ARE THEY DOING?): 1. What's Jason doing? — He's cleaning his room. | 2. What's Peggy doing? — She's fixing her car. | 3. What are you doing? — I'm cleaning my apartment. | 4. What are your children doing? — They're doing their homework. | 5. What are you doing? — We're fixing our sink.\n  • WB p. 22 Ex. B, C & D: B: 1. my | 2. our | 3. their | 4. her | 5. its | 6. your | 7. his | C (Listening): 1. our | 2. his | 3. her | 4. their | 5. your | 6. my | D (Puzzle): Across 1. MY, 3. OUR, 6. THEIR, 7. HIS; Down 2. YOUR, 4. ITS, 5. HER.\n\nGuiones de escucha (Listening Scripts):\n  • WB p. 22 Ex. C: 1. We're cleaning our room. 2. He's doing his homework. 3. She's washing her hair. 4. They're fixing their car. 5. You're fixing your TV. 6. I'm feeding my cat.\n\nPronunciación y notas técnicas:\n  • Possessive adjectives agree with the possessor, not the noun possessed (She's cleaning her room; He's fixing his car).\n  • Distinguish 'his' (possessive) from he's (he is), and 'their' (possessive) from they're (they are).",
             "cierre_10_min": "Copian en su cuaderno de práctica los 7 verbos de Vocabulary Preview (SB p. 27) y el cuadro de adjetivos posesivos (SB p. 28)."
           },
           "secuencia_didactica_en": {
             "inicio_10_min": "Present the 7 actions in Vocabulary Preview (SB p. 27) and demonstrate possession with students' personal objects (my book, his pen, her notebook, TG p. 65).",
-            "desarrollo_25_min": "Practice in pairs the 5 model dialogs in 'I'm Fixing My Sink' (SB p. 28) and complete Workbook Exercises A, B, C, and D (WB pp. 21-22) in class.\n\n--- ACTIVITIES, PROMPTS, SCRIPTS & ANSWER KEY ---\n\nModels & dialogs:\n  • A: Hi! What are you doing? B: I'm fixing my sink.\n  • A: What's Bob doing? B: He's fixing his car. | A: What's Mary doing? B: She's cleaning her room.\n  • A: What are you doing? B: We're cleaning our apartment. | A: What are your children doing? B: They're doing their homework.\n\nExercises & Answer Key:\n  • WB p. 21 Ex. A (WHAT ARE THEY DOING?): 1. What's Jason doing? — He's cleaning his room. | 2. What's Peggy doing? — She's fixing her car. | 3. What are you doing? — I'm cleaning my apartment. | 4. What are your children doing? — They're doing their homework. | 5. What are you doing? — We're fixing our sink.\n  • WB p. 22 Ex. B, C & D: B: 1. my | 2. our | 3. their | 4. her | 5. its | 6. your | 7. his | C (Listening): 1. our | 2. his | 3. her | 4. their | 5. your | 6. my | D (Puzzle): Across 1. MY, 3. OUR, 6. THEIR, 7. HIS; Down 2. YOUR, 4. ITS, 5. HER.\n\nListening Scripts:\n  • WB p. 22 Ex. C: 1. We're cleaning our room. 2. He's doing his homework. 3. She's washing her hair. 4. They're fixing their car. 5. You're fixing your TV. 6. I'm feeding my cat.\n\nPronunciation & Technical Notes:\n  • Possessive adjectives agree with the possessor, not the noun possessed (She's cleaning her room; He's fixing his car).\n  • Distinguish 'his' (possessive) from 'he's' (he is), and 'their' (possessive) from 'they're' (they are).",
+            "desarrollo_25_min": "Practice in pairs the 5 model dialogs in 'I'm Fixing My Sink' (SB p. 28) and complete Workbook Exercises A, B, C, and D (WB pp. 21-22) in class.\n\n--- ACTIVITIES, PROMPTS, SCRIPTS & ANSWER KEY ---\n\nModels & dialogs:\n  • A: Hi! What are you doing? B: I'm fixing my sink.\n  • A: What's Bob doing? B: He's fixing his car. | A: What's Mary doing? B: She's cleaning her room.\n  • A: What are you doing? B: We're cleaning our apartment. | A: What are your children doing? B: They're doing their homework.\n\nExercises & Answer Key:\n  • WB p. 21 Ex. A (WHAT ARE THEY DOING?): 1. What's Jason doing? — He's cleaning his room. | 2. What's Peggy doing? — She's fixing her car. | 3. What are you doing? — I'm cleaning my apartment. | 4. What are your children doing? — They're doing their homework. | 5. What are you doing? — We're fixing our sink.\n  • WB p. 22 Ex. B, C & D: B: 1. my | 2. our | 3. their | 4. her | 5. its | 6. your | 7. his | C (Listening): 1. our | 2. his | 3. her | 4. their | 5. your | 6. my | D (Puzzle): Across 1. MY, 3. OUR, 6. THEIR, 7. HIS; Down 2. YOUR, 4. ITS, 5. HER.\n\nListening Scripts:\n  • WB p. 22 Ex. C: 1. We're cleaning our room. 2. He's doing his homework. 3. She's washing her hair. 4. They're fixing their car. 5. You're fixing your TV. 6. I'm feeding my cat.\n\nPronunciation & Technical Notes:\n  • Possessive adjectives agree with the possessor, not the noun possessed (She's cleaning her room; He's fixing his car).\n  • Distinguish 'his' (possessive) from he's (he is), and 'their' (possessive) from they're (they are).",
             "cierre_10_min": "Copy the 7 Vocabulary Preview verbs (SB p. 27) and the possessive adjectives chart (SB p. 28) into their practice notebook."
           },
           "plan_pizarra": {
@@ -3352,7 +3352,7 @@
             ],
             "pronunciacion_y_notas": [
               "Possessive adjectives agree with the possessor, not the noun possessed (She's cleaning her room; He's fixing his car).",
-              "Distinguish 'his' (possessive) from 'he's' (he is), and 'their' (possessive) from 'they're' (they are)."
+              "Distinguish 'his' (possessive) from he's (he is), and 'their' (possessive) from they're (they are)."
             ]
           },
           "fraccion": "1/6",
@@ -4361,13 +4361,13 @@
               ]
             }
           ],
-          "objetivo_operativo_clase": "Formular preguntas de sí/no y respuestas cortas negativas mediante 'Tell Me About...' (SB pp. 38-39) y WB p. 28, aplicando correctamente 'isn't' y 'aren't'.",
-          "objetivo_operativo_clase_en": "Formulate Yes/No questions and negative short answers through 'Tell Me About...' (SB pp. 38-39) and WB p. 28, accurately applying 'isn't' and 'aren't'.",
+          "objetivo_operativo_clase": "Formular preguntas de sí/no y respuestas cortas negativas mediante 'Tell Me About...' (SB pp. 38-39) y WB p. 28, aplicando correctamente isn't y aren't.",
+          "objetivo_operativo_clase_en": "Formulate Yes/No questions and negative short answers through 'Tell Me About...' (SB pp. 38-39) and WB p. 28, accurately applying isn't and aren't.",
           "objetivo_componentes_didacticos": {
             "verbo_accion": "Formular / Formulate",
             "contenido": "preguntas de sí/no y respuestas cortas negativas / Yes/No questions and negative short answers",
             "condicion": "mediante 'Tell Me About...' (SB pp. 38-39) y WB p. 28 / through 'Tell Me About...' (SB pp. 38-39) and WB p. 28",
-            "finalidad_criterio": "aplicando correctamente 'isn't' y 'aren't' / accurately applying 'isn't' and 'aren't'"
+            "finalidad_criterio": "aplicando correctamente isn't y aren't / accurately applying isn't and aren't"
           },
           "guia_docente_autosuficiente": {
             "modelos_y_dialogos": [
@@ -5417,12 +5417,12 @@
           ],
           "secuencia_didactica": {
             "inicio_10_min": "Repasan rápidamente las reglas de los Capítulos 4, 5 y 6.",
-            "desarrollo_25_min": "Resuelven individualmente en el aula 'CHECK-UP TEST: Chapters 4-6' (WB p. 40: Secciones A–E).\n\n--- ACTIVIDADES PLANTEADAS, INSTRUCCIONES Y RESPUESTAS ---\n\nModelos y diálogos:\n  • Review of Ch. 4-6 structures.\n\nEjercicios y respuestas (Answer Key):\n  • WB p. 40 Ex. B & C: B: 1. Where | 2. grandmother | 3. niece | 4. Who | 5. his | 6. their | 7. her | C: 1. It's thin. / He's thin. | 2. They're tall. | 3. It's new.\n\nPronunciación y notas técnicas:\n  • Focus on 'its' (possessive) vs. 'it's' (it is).",
+            "desarrollo_25_min": "Resuelven individualmente en el aula 'CHECK-UP TEST: Chapters 4-6' (WB p. 40: Secciones A–E).\n\n--- ACTIVIDADES PLANTEADAS, INSTRUCCIONES Y RESPUESTAS ---\n\nModelos y diálogos:\n  • Review of Ch. 4-6 structures.\n\nEjercicios y respuestas (Answer Key):\n  • WB p. 40 Ex. B & C: B: 1. Where | 2. grandmother | 3. niece | 4. Who | 5. his | 6. their | 7. her | C: 1. It's thin. / He's thin. | 2. They're tall. | 3. It's new.\n\nPronunciación y notas técnicas:\n  • Focus on 'its' (possessive) vs. it's (it is).",
             "cierre_10_min": "Socializan respuestas correctas en plenaria."
           },
           "secuencia_didactica_en": {
             "inicio_10_min": "Quickly review the rules of Chapters 4, 5, and 6.",
-            "desarrollo_25_min": "Individually complete 'CHECK-UP TEST: Chapters 4-6' (WB p. 40: Sections A–E) in class.\n\n--- ACTIVITIES, PROMPTS, SCRIPTS & ANSWER KEY ---\n\nModels & dialogs:\n  • Review of Ch. 4-6 structures.\n\nExercises & Answer Key:\n  • WB p. 40 Ex. B & C: B: 1. Where | 2. grandmother | 3. niece | 4. Who | 5. his | 6. their | 7. her | C: 1. It's thin. / He's thin. | 2. They're tall. | 3. It's new.\n\nPronunciation & Technical Notes:\n  • Focus on 'its' (possessive) vs. 'it's' (it is).",
+            "desarrollo_25_min": "Individually complete 'CHECK-UP TEST: Chapters 4-6' (WB p. 40: Sections A–E) in class.\n\n--- ACTIVITIES, PROMPTS, SCRIPTS & ANSWER KEY ---\n\nModels & dialogs:\n  • Review of Ch. 4-6 structures.\n\nExercises & Answer Key:\n  • WB p. 40 Ex. B & C: B: 1. Where | 2. grandmother | 3. niece | 4. Who | 5. his | 6. their | 7. her | C: 1. It's thin. / He's thin. | 2. They're tall. | 3. It's new.\n\nPronunciation & Technical Notes:\n  • Focus on 'its' (possessive) vs. it's (it is).",
             "cierre_10_min": "Share correct answers in plenary."
           },
           "plan_pizarra": {
@@ -5476,7 +5476,7 @@
             },
             "guiones_escucha": [],
             "pronunciacion_y_notas": [
-              "Focus on 'its' (possessive) vs. 'it's' (it is)."
+              "Focus on 'its' (possessive) vs. it's (it is)."
             ]
           }
         }
@@ -7911,12 +7911,12 @@
           ],
           "secuencia_didactica": {
             "inicio_10_min": "Leen los horarios semanales de Jeff, Julie y los Baker (SB p. 90).",
-            "desarrollo_25_min": "Practican en parejas preguntas con 'yes' y 'no' (SB p. 91) y resuelven WB p. 71 Ex. E (Yes and No) y Ex. F (do/does).\n\n--- ACTIVIDADES PLANTEADAS, INSTRUCCIONES Y RESPUESTAS ---\n\nModelos y diálogos:\n  • A: Does Jeff play tennis on Tuesday? B: Yes, he does. | Does Julie sing on Thursday? B: No, she doesn't.\n\nEjercicios y respuestas (Answer Key):\n  • WB p. 71 Ex. F (do/does): 1. do | 2. does | 3. do | 4. does | 5. do | 6. does | 7. Do | 8. do | 9. does | 10. Do | 11. does | 12. does | 13. do.\n\nPronunciación y notas técnicas:\n  • After 'doesn't', always use the base form of the verb ('He doesn't cook', NOT 'doesn't cooks').",
+            "desarrollo_25_min": "Practican en parejas preguntas con 'yes' y 'no' (SB p. 91) y resuelven WB p. 71 Ex. E (Yes and No) y Ex. F (do/does).\n\n--- ACTIVIDADES PLANTEADAS, INSTRUCCIONES Y RESPUESTAS ---\n\nModelos y diálogos:\n  • A: Does Jeff play tennis on Tuesday? B: Yes, he does. | Does Julie sing on Thursday? B: No, she doesn't.\n\nEjercicios y respuestas (Answer Key):\n  • WB p. 71 Ex. F (do/does): 1. do | 2. does | 3. do | 4. does | 5. do | 6. does | 7. Do | 8. do | 9. does | 10. Do | 11. does | 12. does | 13. do.\n\nPronunciación y notas técnicas:\n  • After doesn't, always use the base form of the verb ('He doesn't cook', NOT 'doesn't cooks').",
             "cierre_10_min": "Completan WB p. 71 Ex. G 'Write About Yourself' (I like/I don't like...)."
           },
           "secuencia_didactica_en": {
             "inicio_10_min": "Read the weekly schedules of Jeff, Julie, and the Bakers (SB p. 90).",
-            "desarrollo_25_min": "Practice 'yes'/'no' questions in pairs (SB p. 91) and complete WB p. 71 Ex. E and F.\n\n--- ACTIVITIES, PROMPTS, SCRIPTS & ANSWER KEY ---\n\nModels & dialogs:\n  • A: Does Jeff play tennis on Tuesday? B: Yes, he does. | Does Julie sing on Thursday? B: No, she doesn't.\n\nExercises & Answer Key:\n  • WB p. 71 Ex. F (do/does): 1. do | 2. does | 3. do | 4. does | 5. do | 6. does | 7. Do | 8. do | 9. does | 10. Do | 11. does | 12. does | 13. do.\n\nPronunciation & Technical Notes:\n  • After 'doesn't', always use the base form of the verb ('He doesn't cook', NOT 'doesn't cooks').",
+            "desarrollo_25_min": "Practice 'yes'/'no' questions in pairs (SB p. 91) and complete WB p. 71 Ex. E and F.\n\n--- ACTIVITIES, PROMPTS, SCRIPTS & ANSWER KEY ---\n\nModels & dialogs:\n  • A: Does Jeff play tennis on Tuesday? B: Yes, he does. | Does Julie sing on Thursday? B: No, she doesn't.\n\nExercises & Answer Key:\n  • WB p. 71 Ex. F (do/does): 1. do | 2. does | 3. do | 4. does | 5. do | 6. does | 7. Do | 8. do | 9. does | 10. Do | 11. does | 12. does | 13. do.\n\nPronunciation & Technical Notes:\n  • After doesn't, always use the base form of the verb ('He doesn't cook', NOT 'doesn't cooks').",
             "cierre_10_min": "Complete WB p. 71 Ex. G 'Write About Yourself'."
           },
           "plan_pizarra": {
@@ -7969,7 +7969,7 @@
             },
             "guiones_escucha": [],
             "pronunciacion_y_notas": [
-              "After 'doesn't', always use the base form of the verb ('He doesn't cook', NOT 'doesn't cooks')."
+              "After doesn't, always use the base form of the verb ('He doesn't cook', NOT 'doesn't cooks')."
             ]
           }
         },
@@ -8721,12 +8721,12 @@
           ],
           "secuencia_didactica": {
             "inicio_10_min": "Explican el uso de have (I/we/you/they) vs. has (he/she/it) y don't/doesn't have.",
-            "desarrollo_25_min": "Resuelven WB p. 80 Ex. J (have/has) y Ex. K (What Are They Saying?).\n\n--- ACTIVIDADES PLANTEADAS, INSTRUCCIONES Y RESPUESTAS ---\n\nModelos y diálogos:\n  • 'My daughter has curly hair. My parents have an old car.'\n\nEjercicios y respuestas (Answer Key):\n  • WB p. 80 Ex. J (have/has): 1. have | 2. has | 3. have | 4. have | 5. has | 6. have | 7. has | 8. have.\n\nPronunciación y notas técnicas:\n  • After 'doesn't', use 'have' (NOT 'has').",
+            "desarrollo_25_min": "Resuelven WB p. 80 Ex. J (have/has) y Ex. K (What Are They Saying?).\n\n--- ACTIVIDADES PLANTEADAS, INSTRUCCIONES Y RESPUESTAS ---\n\nModelos y diálogos:\n  • 'My daughter has curly hair. My parents have an old car.'\n\nEjercicios y respuestas (Answer Key):\n  • WB p. 80 Ex. J (have/has): 1. have | 2. has | 3. have | 4. have | 5. has | 6. have | 7. has | 8. have.\n\nPronunciación y notas técnicas:\n  • After doesn't, use 'have' (NOT 'has').",
             "cierre_10_min": "Practican 'How to Say It!: Reacting to Information' (SB p. 103)."
           },
           "secuencia_didactica_en": {
             "inicio_10_min": "Explain have vs. has and don't/doesn't have.",
-            "desarrollo_25_min": "Complete WB p. 80 Ex. J and Ex. K.\n\n--- ACTIVITIES, PROMPTS, SCRIPTS & ANSWER KEY ---\n\nModels & dialogs:\n  • 'My daughter has curly hair. My parents have an old car.'\n\nExercises & Answer Key:\n  • WB p. 80 Ex. J (have/has): 1. have | 2. has | 3. have | 4. have | 5. has | 6. have | 7. has | 8. have.\n\nPronunciation & Technical Notes:\n  • After 'doesn't', use 'have' (NOT 'has').",
+            "desarrollo_25_min": "Complete WB p. 80 Ex. J and Ex. K.\n\n--- ACTIVITIES, PROMPTS, SCRIPTS & ANSWER KEY ---\n\nModels & dialogs:\n  • 'My daughter has curly hair. My parents have an old car.'\n\nExercises & Answer Key:\n  • WB p. 80 Ex. J (have/has): 1. have | 2. has | 3. have | 4. have | 5. has | 6. have | 7. has | 8. have.\n\nPronunciation & Technical Notes:\n  • After doesn't, use 'have' (NOT 'has').",
             "cierre_10_min": "Practice 'How to Say It!: Reacting to Information' (SB p. 103)."
           },
           "plan_pizarra": {
@@ -8779,7 +8779,7 @@
             },
             "guiones_escucha": [],
             "pronunciacion_y_notas": [
-              "After 'doesn't', use 'have' (NOT 'has')."
+              "After doesn't, use 'have' (NOT 'has')."
             ]
           }
         },
@@ -9860,7 +9860,7 @@
           {
             "pagina": "SB 126",
             "tema": "Pronunciation: Can & Can't",
-            "texto_literal": "Affirmative 'can' is reduced /kən/; negative 'can't' has a clear final /t/."
+            "texto_literal": "Affirmative 'can' is reduced /kən/; negative can't has a clear final /t/."
           }
         ],
         "sabia_que": [],
@@ -9982,8 +9982,8 @@
               "modalidad": "Individual"
             }
           ],
-          "objetivo_operativo_clase": "Expresar habilidades y ocupaciones mediante WB pp. 92-94, aplicando 'can' y 'can't' con precisión.",
-          "objetivo_operativo_clase_en": "Express abilities and occupations through WB pp. 92-94, accurately applying 'can' and 'can't'.",
+          "objetivo_operativo_clase": "Expresar habilidades y ocupaciones mediante WB pp. 92-94, aplicando 'can' y can't con precisión.",
+          "objetivo_operativo_clase_en": "Express abilities and occupations through WB pp. 92-94, accurately applying 'can' and can't.",
           "objetivo_componentes_didacticos": {
             "verbo_accion": "Expresar / Express",
             "contenido": "habilidades y ocupaciones / abilities and occupations",
@@ -10140,20 +10140,20 @@
           "contenidos_actitudinales_en": [
             "Courtesy and attentive listening."
           ],
-          "expectativa_logro": "Discriminan 'can' y 'can't' en escucha y habla.",
-          "expectativa_logro_en": "Distinguish 'can' and 'can't' in listening and speaking.",
+          "expectativa_logro": "Discriminan 'can' y can't en escucha y habla.",
+          "expectativa_logro_en": "Distinguish 'can' and can't in listening and speaking.",
           "materiales": [
             "Student Book p. 126",
             "Activity Workbook p. 95"
           ],
           "secuencia_didactica": {
             "inicio_10_min": "Practican el GrammarRap G 'Of Course They Can!' (WB p. 95).",
-            "desarrollo_25_min": "Realizan dictado de discriminación can/can't y repasan el resumen de Chapter 13.\n\n--- ACTIVIDADES PLANTEADAS, INSTRUCCIONES Y RESPUESTAS ---\n\nModelos y diálogos:\n  • 'She can speak French very well.'\n\nEjercicios y respuestas (Answer Key):\n  • WB p. 95: Choral rhythm drill.\n\nPronunciación y notas técnicas:\n  • Stress 'can't' clearly in negative responses.",
+            "desarrollo_25_min": "Realizan dictado de discriminación can/can't y repasan el resumen de Chapter 13.\n\n--- ACTIVIDADES PLANTEADAS, INSTRUCCIONES Y RESPUESTAS ---\n\nModelos y diálogos:\n  • 'She can speak French very well.'\n\nEjercicios y respuestas (Answer Key):\n  • WB p. 95: Choral rhythm drill.\n\nPronunciación y notas técnicas:\n  • Stress can't clearly in negative responses.",
             "cierre_10_min": "Verifican su cuaderno de práctica."
           },
           "secuencia_didactica_en": {
             "inicio_10_min": "Practice GrammarRap G 'Of Course They Can!' (WB p. 95).",
-            "desarrollo_25_min": "Complete a can/can't listening discrimination drill and review Chapter 13 summary.\n\n--- ACTIVITIES, PROMPTS, SCRIPTS & ANSWER KEY ---\n\nModels & dialogs:\n  • 'She can speak French very well.'\n\nExercises & Answer Key:\n  • WB p. 95: Choral rhythm drill.\n\nPronunciation & Technical Notes:\n  • Stress 'can't' clearly in negative responses.",
+            "desarrollo_25_min": "Complete a can/can't listening discrimination drill and review Chapter 13 summary.\n\n--- ACTIVITIES, PROMPTS, SCRIPTS & ANSWER KEY ---\n\nModels & dialogs:\n  • 'She can speak French very well.'\n\nExercises & Answer Key:\n  • WB p. 95: Choral rhythm drill.\n\nPronunciation & Technical Notes:\n  • Stress can't clearly in negative responses.",
             "cierre_10_min": "Check their practice notebook."
           },
           "plan_pizarra": {
@@ -10184,11 +10184,11 @@
               ]
             }
           ],
-          "objetivo_operativo_clase": "Discriminar 'can' y 'can't' en la comunicación oral mediante WB p. 95 y SB p. 126.",
-          "objetivo_operativo_clase_en": "Distinguish 'can' and 'can't' in oral communication through WB p. 95 and SB p. 126.",
+          "objetivo_operativo_clase": "Discriminar 'can' y can't en la comunicación oral mediante WB p. 95 y SB p. 126.",
+          "objetivo_operativo_clase_en": "Distinguish 'can' and can't in oral communication through WB p. 95 and SB p. 126.",
           "objetivo_componentes_didacticos": {
             "verbo_accion": "Discriminar / Distinguish",
-            "contenido": "'can' y 'can't' / 'can' and 'can't'",
+            "contenido": "'can' y can't / 'can' and can't",
             "condicion": "mediante WB p. 95 y SB p. 126 / through WB p. 95 and SB p. 126",
             "finalidad_criterio": "con claridad / clearly"
           },
@@ -10203,7 +10203,7 @@
             },
             "guiones_escucha": [],
             "pronunciacion_y_notas": [
-              "Stress 'can't' clearly in negative responses."
+              "Stress can't clearly in negative responses."
             ]
           }
         },
@@ -10355,7 +10355,7 @@
       "expectativas_logro": [
         "Formulan preguntas y respuestas con 'Can you...?' y 'Yes, I can / No, I can't'.",
         "Usan 'have to' y 'has to' para reportar deberes semanales.",
-        "Discriminan 'can' y 'can't' en escucha y habla.",
+        "Discriminan 'can' y can't en escucha y habla.",
         "Redactan un párrafo breve combinando can/can't y have to.",
         "Completan el repaso de Chapter 13 sin errores."
       ],
@@ -13532,8 +13532,8 @@
           },
           {
             "item": 5,
-            "enunciado_en": "In negative short answers, we can contract 'is not' to 'isn't' and 'are not' to 'aren't'.",
-            "enunciado_es": "En respuestas cortas negativas podemos contraer 'is not' a 'isn't' y 'are not' a 'aren't'.",
+            "enunciado_en": "In negative short answers, we can contract 'is not' to isn't and 'are not' to aren't.",
+            "enunciado_es": "En respuestas cortas negativas podemos contraer 'is not' a isn't y 'are not' a aren't.",
             "respuesta": "True (T) / Verdadero (V)",
             "referencia": "Ch. 5 (SB p. 38)"
           }
