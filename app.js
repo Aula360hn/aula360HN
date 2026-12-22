@@ -1858,21 +1858,25 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             const lastAct = (isSummaryHome && typeof Router !== 'undefined' && typeof Router.getLastActivity === 'function') ? Router.getLastActivity() : null;
             const lastActSub = lastAct ? [lastAct.title, lastAct.detail, lastAct.courseLabel].filter(Boolean).join(' · ') : '';
             const continueCardHtml = lastAct
-                ? '<button type="button" class="a360-continue-card" onclick="Router.resumeLastActivity()" style="width:100%; background:#ffffff; border:1px solid #d8dee6; border-radius:12px; padding:10px 12px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; box-shadow:0 2px 6px rgba(15,23,42,0.04); transition:border-color 0.16s ease, transform 0.14s ease; box-sizing:border-box;">' +
-                    '<div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">' +
-                        '<div style="width:36px; height:36px; border-radius:50%; background:#eff6ff; color:#0b4fa3; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
-                            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>' +
+                ? '<button type="button" class="a360-continue-card" onclick="Router.resumeLastActivity()" style="width:100%; background:linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%); border:1.5px solid #bae6fd; border-left:4px solid #0b4fa3; border-radius:12px; padding:11px 13px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:11px; text-align:left; box-shadow:0 4px 12px rgba(11,79,163,0.09); transition:transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease; box-sizing:border-box;">' +
+                    '<div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">' +
+                        '<div style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg, #0b4fa3 0%, #0284c7 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 3px 8px rgba(11,79,163,0.24);">' +
+                            '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>' +
                         '</div>' +
-                        '<div style="display:flex; flex-direction:column; min-width:0; gap:1px;">' +
-                            '<span style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.2;">Continuar</span>' +
-                            '<span style="font-size:11.5px; font-weight:600; color:#64748b; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + lastActSub + '</span>' +
+                        '<div style="display:flex; flex-direction:column; min-width:0; gap:2px;">' +
+                            '<span style="font-size:13.5px; font-weight:800; color:#0b4fa3; line-height:1.2;">Continuar</span>' +
+                            '<span style="font-size:12px; font-weight:600; color:#334155; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + lastActSub + '</span>' +
                         '</div>' +
                     '</div>' +
-                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg>' +
+                    '<div style="width:28px; height:28px; border-radius:50%; background:#ffffff; border:1px solid #bfdbfe; color:#0b4fa3; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
+                        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
+                    '</div>' +
                 '</button>'
                 : '';
 
             return '<style>' +
+                '.a360-continue-card:hover { box-shadow: 0 6px 16px rgba(11,79,163,0.14) !important; border-color: #7dd3fc !important; transform: translateY(-1px); }' +
+                '.a360-continue-card:active { transform: scale(0.99); }' +
                 '.sace-portal-tile:focus-visible { outline: 2px solid #008ca8 !important; outline-offset: 2px; }' +
                 '@media (max-width: 640px) {' +
                     '.analytics-dashboard-viewport { gap: 9px !important; padding: 4px 6px 14px !important; }' +
