@@ -20052,10 +20052,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
     <div style="display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box; padding-bottom:28px;">
         <!-- Barra Superior Compacta -->
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <button type="button" onclick="Views.Evaluacion.volverDeCalificar('${parcialId}', '${dimKey}')" style="height:36px; padding:0 12px; border-radius:10px; background:#ffffff; color:#1e293b; border:1.5px solid #cbd5e1; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-                <i data-lucide="arrow-left" style="width:14px; height:14px;"></i> Volver
+            <button type="button" onclick="Router.navigate('evaluacion')" style="height:36px; padding:0 12px; border-radius:10px; background:#ffffff; color:#1e293b; border:1.5px solid #cbd5e1; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;" title="Regresar a Actividades de Evaluación">
+                <i data-lucide="arrow-left" style="width:14px; height:14px;"></i> Parciales y dimensiones
             </button>
-            <button type="button" onclick="Router.navigate('cuadro')" style="height:36px; padding:0 12px; border-radius:10px; background:#eff6ff; color:#0b4fa3; border:1.5px solid #bae6fd; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;" title="Regresar al Cuadro Controlador">
+            <button type="button" onclick="Router.navigate('cuadro')" style="height:36px; padding:0 12px; border-radius:10px; background:#eff6ff; color:#0b4fa3; border:1.5px solid #bae6fd; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;" title="Ir al Cuadro Controlador">
                 <i data-lucide="sheet" style="width:14px; height:14px; color:#008ca8;"></i> Cuadro Controlador
             </button>
         </div>
