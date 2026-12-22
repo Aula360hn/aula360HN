@@ -756,95 +756,76 @@ const UI = {
     // impacts: array de strings describiendo qué se perderá (ej: ['300 estudiantes', 'Asistencias'])
     // requireTyped: si true, el usuario debe escribir "ELIMINAR" para confirmar
     danger(msg, impacts, onConfirm, requireTyped = false) {
-        // 1. Sonido de alarma via Web Audio API (sin archivos externos)
-        try {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) {
-                const ctx = new AudioCtx();
-                const playBeep = (freq, start, dur, vol = 0.6) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.connect(gain); gain.connect(ctx.destination);
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
-                    gain.gain.setValueAtTime(0, ctx.currentTime + start);
-                    gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + start + 0.02);
-                    gain.gain.linearRampToValueAtTime(0, ctx.currentTime + start + dur);
-                    osc.start(ctx.currentTime + start);
-                    osc.stop(ctx.currentTime + start + dur + 0.05);
-                };
-                // Tres pulsos de alarma descendentes
-                playBeep(880, 0.0, 0.18);
-                playBeep(660, 0.22, 0.18);
-                playBeep(440, 0.44, 0.28);
-            }
-        } catch(e) { /* silencioso si no hay soporte */ }
-
         const impactHtml = impacts && impacts.length > 0
-            ? `<div style="margin:16px 0; background:#fff1f2; border:1px solid #fecdd3; border-radius:10px; padding:12px 14px;">
-                <div style="font-size:10px; font-weight:800; color:#be123c; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">⚠ Datos que se perderán para siempre:</div>
-                ${impacts.map(i => `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#9f1239;font-weight:600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                    ${i}
+            ? `<div style="margin:10px 0; background:#fff1f2; border:1px solid #ffe4e6; border-radius:10px; padding:8px 11px; display:flex; flex-direction:column; gap:4px;">
+                ${impacts.map(i => `<div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#9f1239;font-weight:600;line-height:1.35;">
+                    <span style="width:5px;height:5px;border-radius:50%;background:#e11d48;flex-shrink:0;margin-top:6px;"></span>
+                    <span>${i}</span>
                 </div>`).join('')}
                </div>`
             : '';
 
         const typedHtml = requireTyped
-            ? `<div style="margin-top:14px;">
-                <label style="font-size:11px;font-weight:800;color:#be123c;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">🔒 Ingresa la contraseña de seguridad:</label>
-                <div style="position:relative;">
-                    <input id="danger-typed" type="password" autocomplete="off" placeholder="Contraseña de seguridad"
-                        style="width:100%;padding:10px 44px 10px 14px;border:2px solid #fecdd3;border-radius:10px;font-size:14px;font-weight:700;color:#be123c;background:#fff1f2;outline:none;box-sizing:border-box;"
-                        oninput="(function(el){const b=document.getElementById('danger-confirm-btn');const pwd=Store.data.securityPassword||'Aula360';if(b)b.disabled=el.value!==pwd;})(this)">
-                    <button type="button" onclick="(function(btn){const inp=document.getElementById('danger-typed');inp.type=inp.type==='password'?'text':'password';btn.innerHTML=inp.type==='password'?'👁️':'🙈';})(this)"
-                        style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:0;">👁️</button>
+            ? `<div style="margin-top:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <label for="danger-typed" style="font-size:11.5px;font-weight:700;color:#334155;">Contraseña de seguridad</label>
+                    <span style="font-size:10.5px;color:#94a3b8;">Configurada en Ajustes</span>
                 </div>
-                <div style="font-size:10px;color:#94a3b8;margin-top:4px;">La contraseña de seguridad se configura en Ajustes.</div>
+                <div style="position:relative;">
+                    <input id="danger-typed" type="password" autocomplete="off" placeholder="Ingresa tu contraseña"
+                        style="width:100%;height:38px;padding:0 38px 0 12px;border:1.5px solid #fda4af;border-radius:10px;font-size:13px;font-weight:700;color:#0f172a;background:#ffffff;outline:none;box-sizing:border-box;"
+                        oninput="(function(el){const b=document.getElementById('danger-confirm-btn');const pwd=Store.data.securityPassword||'Aula360';if(b)b.disabled=el.value!==pwd;})(this)">
+                    <button type="button" onclick="(function(btn){const inp=document.getElementById('danger-typed');const show=inp.type==='password';inp.type=show?'text':'password';btn.style.color=show?'#0b4fa3':'#64748b';})(this)"
+                        aria-label="Mostrar u ocultar contraseña"
+                        style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#64748b;display:inline-flex;align-items:center;justify-content:center;padding:4px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
                </div>`
             : '';
 
         const overlayHtml = `
             <div id="danger-modal-wrap" style="font-family:'Inter',system-ui,sans-serif;">
                 <style>
-                    @keyframes dangerShake { 0%,100%{transform:translateX(0)} 15%{transform:translateX(-6px)} 30%{transform:translateX(6px)} 45%{transform:translateX(-5px)} 60%{transform:translateX(5px)} 75%{transform:translateX(-3px)} 90%{transform:translateX(3px)} }
-                    @keyframes dangerIn { from{opacity:0;transform:scale(0.93) translateY(16px)} to{opacity:1;transform:scale(1) translateY(0)} }
-                    #danger-modal-wrap .danger-box { animation: dangerIn 0.25s cubic-bezier(0.16,1,0.3,1), dangerShake 0.5s 0.1s cubic-bezier(0.36,0.07,0.19,0.97); }
-                    #danger-confirm-btn:not(:disabled):hover { filter:brightness(1.1); transform:scale(1.02); }
-                    #danger-confirm-btn:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
-                    #danger-typed:focus { border-color:#e11d48 !important; box-shadow:0 0 0 3px rgba(225,29,72,0.15); }
+                    @keyframes dangerIn { from{opacity:0;transform:scale(0.95) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
+                    #danger-modal-wrap .danger-box { animation: dangerIn 0.2s cubic-bezier(0.16,1,0.3,1); }
+                    #danger-confirm-btn:not(:disabled):hover { filter:brightness(1.06); }
+                    #danger-confirm-btn:disabled { opacity:0.42; cursor:not-allowed; }
+                    #danger-typed:focus { border-color:#e11d48 !important; box-shadow:0 0 0 3px rgba(225,29,72,0.12); }
                 </style>
-                <div class="danger-box" style="background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 0 0 3px #fecdd3, 0 25px 50px -12px rgba(0,0,0,0.3); max-width:480px; margin:0 auto;">
-                    <!-- Red header stripe -->
-                    <div style="background:linear-gradient(135deg,#dc2626,#be123c); padding:24px; text-align:center;">
-                        <div style="width:56px;height:56px;background:rgba(255,255,255,0.15);border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <div class="danger-box" style="background:#ffffff; border-radius:16px; overflow:hidden; border:1px solid #fecdd3; box-shadow:0 20px 44px -12px rgba(15,23,42,0.28); max-width:430px; width:100%; margin:0 auto;">
+                    <!-- Compact Header -->
+                    <div style="padding:14px 16px 10px; display:flex; align-items:flex-start; gap:11px; border-bottom:1px solid #f1f5f9;">
+                        <div style="width:36px;height:36px;background:#fee2e2;color:#dc2626;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                                 <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
                             </svg>
                         </div>
-                        <div style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">⚠ ACCIÓN IRREVERSIBLE</div>
-                        <div style="font-size:17px;font-weight:900;color:#fff;line-height:1.3;">${msg}</div>
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-size:11px;font-weight:700;color:#dc2626;line-height:1.1;margin-bottom:2px;">Acción irreversible</div>
+                            <div style="font-size:15px;font-weight:800;color:#0f172a;line-height:1.25;">${msg}</div>
+                        </div>
+                        <button type="button" onclick="UI.closeModal()" aria-label="Cerrar" style="width:28px;height:28px;border-radius:8px;border:none;background:#f8fafc;color:#64748b;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;">✕</button>
                     </div>
-                    <!-- Body -->
-                    <div style="padding:20px 24px;">
-                        <div style="font-size:13px;color:#64748b;text-align:center;line-height:1.5;margin-bottom:4px;">Esta acción <strong style="color:#dc2626;">no se puede deshacer</strong>. Los datos eliminados no podrán recuperarse.</div>
+                    <!-- Compact Body -->
+                    <div style="padding:12px 16px 15px;">
                         ${impactHtml}
                         ${typedHtml}
-                        <div style="display:flex;gap:10px;margin-top:18px;">
-                            <button onclick="UI.closeModal()" style="flex:1;padding:13px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;color:#475569;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'">
-                                Cancelar — mantener datos
+                        <div style="display:flex;gap:8px;margin-top:13px;">
+                            <button type="button" onclick="UI.closeModal()" style="flex:1;height:38px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#475569;font-size:12.5px;font-weight:700;cursor:pointer;">
+                                Cancelar
                             </button>
-                            <button id="danger-confirm-btn" ${requireTyped ? 'disabled' : ''}
-                                style="flex:1;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,#dc2626,#be123c);color:#fff;font-size:13px;font-weight:800;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 14px rgba(220,38,38,0.35);">
-                                Sí, eliminar permanentemente
+                            <button type="button" id="danger-confirm-btn" ${requireTyped ? 'disabled' : ''}
+                                style="flex:1;height:38px;border-radius:10px;border:none;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#ffffff;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,0.24);">
+                                Confirmar
                             </button>
                         </div>
                     </div>
                 </div>
             </div>`;
 
-        this.modal('', overlayHtml, '', { dialog: true });
+        this.modal('', overlayHtml, '', { dialog: true, maxWidth: '440px' });
         // Hide default modal chrome
         setTimeout(() => {
             const overlay = document.getElementById('modal-overlay');
@@ -852,11 +833,11 @@ const UI = {
                 const header = overlay.querySelector('.modal-header');
                 if (header) header.style.display = 'none';
                 const body = overlay.querySelector('.modal-body');
-                if (body) body.style.padding = '0';
+                if (body) { body.style.padding = '0'; body.style.overflow = 'visible'; }
                 const modal = overlay.querySelector('.modal');
-                if (modal) { modal.style.background = 'transparent'; modal.style.boxShadow = 'none'; }
-                overlay.style.background = 'rgba(15,23,42,0.6)';
-                overlay.style.backdropFilter = 'blur(6px)';
+                if (modal) { modal.style.background = 'transparent'; modal.style.boxShadow = 'none'; modal.style.border = 'none'; }
+                overlay.style.background = 'rgba(15,23,42,0.55)';
+                overlay.style.backdropFilter = 'blur(5px)';
             }
             const btn = document.getElementById('danger-confirm-btn');
             if (btn) {
