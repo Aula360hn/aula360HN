@@ -16719,6 +16719,63 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             Router.navigate('enlace-familiar');
         },
 
+        openAlertStudentDetail(studentId, studentName) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const scope = this._statsScope || 'mes';
+            const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
+            const yearPrefix = `${this.currentYear}-`;
+            const allAtt = (typeof Store !== 'undefined' ? Store.get('asistencia') : []) || [];
+            const recs = allAtt
+                .filter(a => a && a.cursoId === c.id && a.estudianteId === studentId && a.fecha && (a.estado === 'A' || a.estado === 'T' || a.estado === 'J' || a.estado === 'PM' || a.estado === 'E'))
+                .filter(a => {
+                    if (scope === 'anio') return a.fecha.startsWith(yearPrefix);
+                    if (scope === 'mes') return a.fecha.startsWith(monthPrefix);
+                    return true;
+                })
+                .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+
+            const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+            const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+            const fmtD = (iso) => {
+                const p = String(iso).split('-').map(Number);
+                const d = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+                return `${dias[d.getDay()] || ''} ${p[2]} ${meses[(p[1] || 1) - 1] || ''} ${p[0]}`;
+            };
+            const stMeta = {
+                A: { lbl: 'Ausente', bg: '#fee2e2', fg: '#b91c1c' },
+                T: { lbl: 'Tardanza', bg: '#fef3c7', fg: '#b45309' },
+                J: { lbl: 'Justificado', bg: '#e0f2fe', fg: '#0369a1' },
+                PM: { lbl: 'Permiso', bg: '#e0f2fe', fg: '#0369a1' },
+                E: { lbl: 'Excusa', bg: '#e0f2fe', fg: '#0369a1' }
+            };
+            const rowsHtml = recs.length
+                ? recs.map(r => {
+                    const m = stMeta[r.estado] || { lbl: r.estado, bg: '#f1f5f9', fg: '#334155' };
+                    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;">
+                        <span style="font-weight:700;color:#0f172a;">${fmtD(r.fecha)}</span>
+                        <span style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:${m.bg};color:${m.fg};">${m.lbl}</span>
+                    </div>`;
+                }).join('')
+                : `<div style="font-size:12.5px;color:#64748b;text-align:center;padding:12px;">Sin incidencias registradas en este período.</div>`;
+
+            const safeNm = String(studentName || '').replace(/'/g, "\\'");
+            const body = `
+                <div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;">
+                    ${rowsHtml}
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+                    <button type="button" onclick="UI.closeModal(); Views.Asistencia._openAbsenceNoticeForStudent('${safeNm}');"
+                        style="height:36px;padding:0 14px;border-radius:10px;border:none;background:#0b4fa3;color:#ffffff;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                        <i data-lucide="send" style="width:14px;height:14px;"></i>
+                        <span>Enviar comunicado</span>
+                    </button>
+                </div>
+            `;
+            UI.modal(studentName || 'Detalle de asistencia', body, '', { dialog: true, maxWidth: '380px', bodyPadding: '14px' });
+            if (window.lucide) window.lucide.createIcons();
+        },
+
         _renderMobileList(c, activeStudents, todayStr) {
             const attRecords = (typeof Store !== 'undefined' ? Store.get('asistencia') : []) || [];
             const activeTab = this._mobileTab || 'hoy';
@@ -17069,7 +17126,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                         const safeNm = al.nombre.replace(/'/g, "\\'");
                                         return `
                                             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:11px; background:${al.isStreak ? '#fef2f2' : '#fffbeb'}; border:1px solid ${al.isStreak ? '#fecaca' : '#fde68a'};">
-                                                <div style="min-width:0; flex:1;">
+                                                <div style="min-width:0; flex:1; cursor:pointer;" onclick="Views.Asistencia.openAlertStudentDetail('${al.id}', '${safeNm}')">
                                                     <div style="font-size:12.5px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${al.nombre}</div>
                                                     <div style="font-size:11px; font-weight:700; color:${al.isStreak ? '#b91c1c' : '#b45309'};">${al.reasonText}</div>
                                                 </div>
