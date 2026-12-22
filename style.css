@@ -16103,8 +16103,10 @@ input.emg-grade-input {
     #content.gdhn-content {
         padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
     }
-    #fab-quick-nav {
-        bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    #fab-quick-nav,
+    #gdhn-fab-radial-overlay {
+        display: none !important;
+        pointer-events: none !important;
     }
 
     /* Eliminar encabezados duplicados de módulos en teléfono (el título ya vive en la barra superior #page-title) */
@@ -17059,4 +17061,11 @@ body.a360-drawer-mode .sidebar-backdrop {
 body.a360-drawer-mode .sidebar-backdrop.active {
     opacity: 1 !important;
     pointer-events: auto !important;
+}
+
+/* Botón flotante radial deshabilitado en todas las pantallas */
+#fab-quick-nav,
+#gdhn-fab-radial-overlay {
+    display: none !important;
+    pointer-events: none !important;
 }

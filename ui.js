@@ -2125,12 +2125,11 @@ const UI = {
         const aiBtn = document.getElementById('ai-assistant-btn');
         if (aiBtn) aiBtn.style.display = showTutor ? '' : 'none';
 
-        if (prefs.fabRadialMenu !== true) {
-            const fab = document.getElementById('fab-quick-nav');
-            if (fab) fab.remove();
-            const fabOverlay = document.getElementById('gdhn-fab-radial-overlay');
-            if (fabOverlay) fabOverlay.remove();
-        }
+        // Botón flotante radial deshabilitado globalmente para evitar obstrucciones en pantalla
+        const fab = document.getElementById('fab-quick-nav');
+        if (fab) fab.remove();
+        const fabOverlay = document.getElementById('gdhn-fab-radial-overlay');
+        if (fabOverlay) fabOverlay.remove();
         if (prefs.pildoraVolver === false) {
             const pill = document.getElementById('nav-back-pill');
             if (pill) pill.remove();

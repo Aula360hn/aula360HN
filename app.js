@@ -12685,7 +12685,7 @@ ${st.observaciones}`;
             p.presetActivo = mode;
 
             if (mode === 'completo') {
-                p.fabRadialMenu = true;
+                p.fabRadialMenu = false;
                 p.pildoraVolver = true;
                 p.saltosRapidosCentros = true;
                 p.autoColapsarMenu = true;
@@ -12704,7 +12704,7 @@ ${st.observaciones}`;
                 m.complementarios = true;
                 UI.toast('Modo Completo activado: todas las funciones y módulos visibles', 'success');
             } else if (mode === 'esencial') {
-                p.fabRadialMenu = true;
+                p.fabRadialMenu = false;
                 p.pildoraVolver = true;
                 p.saltosRapidosCentros = true;
                 p.autoColapsarMenu = true;
