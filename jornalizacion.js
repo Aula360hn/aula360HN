@@ -4361,6 +4361,8 @@
             this.viewMode = this.viewMode === 'history' ? 'editor' : 'history';
             if (this.viewMode === 'history') {
                 this._histFilter = this._histFilter || 'Todas';
+                this._histCentro = this._histCentro || 'Todos';
+                this._histParcial = this._histParcial || 'Todos';
                 this._histSearchOpen = false;
                 this._histQuery = '';
             }
@@ -4368,6 +4370,21 @@
         },
         setHistFilter: function (asig) {
             this._histFilter = asig || 'Todas';
+            this.render();
+        },
+        setHistCentro: function (centro) {
+            this._histCentro = centro || 'Todos';
+            this.render();
+        },
+        setHistParcial: function (parcial) {
+            this._histParcial = parcial || 'Todos';
+            this.render();
+        },
+        resetHistFilters: function () {
+            this._histFilter = 'Todas';
+            this._histCentro = 'Todos';
+            this._histParcial = 'Todos';
+            this._histQuery = '';
             this.render();
         },
         toggleHistSearch: function () {
@@ -4395,16 +4412,52 @@
             this.render();
         },
 
+        _normParcialNum: function (p) {
+            const s = String(p || '').toLowerCase();
+            if (/\b(iv|4|cuarto)\b/.test(s)) return '4';
+            if (/\b(iii|3|tercer|tercero)\b/.test(s)) return '3';
+            if (/\b(ii|2|segundo)\b/.test(s)) return '2';
+            if (/\b(i|1|primer|primero)\b/.test(s)) return '1';
+            return s.trim();
+        },
+
         _renderHistory: function (hist) {
             const curFilter = this._histFilter || 'Todas';
+            const curCentro = this._histCentro || 'Todos';
+            const curParcial = this._histParcial || 'Todos';
             const q = String(this._histQuery || '').trim().toLowerCase();
             const baseSubjects = ['Todas', 'Español', 'Matemáticas', 'Ciencias Naturales', 'Estudios Sociales', 'Inglés', 'Educación Cívica', 'Educación Artística', 'Educación Física', 'Tecnología'];
             const extraSubjects = (hist || []).map(h => String(h.asignatura || '').trim()).filter(Boolean);
             const pills = Array.from(new Set([...baseSubjects, ...extraSubjects]));
 
-            const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+            // Opciones dinámicas de Centro Educativo (desde Store + Historial)
+            const centroMap = new Map();
+            const addCentro = (nm) => {
+                const s = String(nm || '').trim();
+                if (!s) return;
+                const k = norm(s);
+                if (!centroMap.has(k)) centroMap.set(k, s);
+            };
+            const sd = (window.Store && Store.data) ? Store.data : {};
+            if (Array.isArray(sd.centrosEducativos)) sd.centrosEducativos.forEach(x => addCentro(typeof x === 'string' ? x : (x && x.nombre)));
+            if (Array.isArray(sd.cursos)) sd.cursos.forEach(c => addCentro(c && c.centroEducativo));
+            (hist || []).forEach(h => addCentro(h && h.centro));
+            const centroOptions = Array.from(centroMap.values());
+
+            const parcialOptions = [
+                { val: 'Todos', label: 'Todos los parciales' },
+                { val: '1', label: 'I Parcial' },
+                { val: '2', label: 'II Parcial' },
+                { val: '3', label: 'III Parcial' },
+                { val: '4', label: 'IV Parcial' }
+            ];
+
             const filtered = (hist || []).filter(h => {
                 if (curFilter !== 'Todas' && norm(h.asignatura) !== norm(curFilter)) return false;
+                if (curCentro !== 'Todos' && norm(h.centro) !== norm(curCentro)) return false;
+                if (curParcial !== 'Todos' && this._normParcialNum(h.parcial) !== curParcial) return false;
                 if (q) {
                     const hay = norm(`${h.asignatura || ''} ${h.grado || ''} ${h.parcial || ''} ${h.centro || ''}`);
                     if (!hay.includes(norm(q))) return false;
@@ -4412,8 +4465,10 @@
                 return true;
             });
 
+            const hasActiveFilters = curFilter !== 'Todas' || curCentro !== 'Todos' || curParcial !== 'Todos' || Boolean(q);
+
             const filterBar = `
-                <div class="jn-hist-bar">
+                <div class="jn-hist-bar" style="margin-bottom:8px;">
                     <div class="jn-hist-pills">
                         ${pills.map(sub => {
                             const escSub = sub.replace(/'/g, "\\'");
@@ -4424,47 +4479,83 @@
                         <i data-lucide="search" style="width:16px;height:16px;"></i>
                     </button>
                 </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px;">
+                    <select class="jn-inp" style="padding:8px 10px;font-size:12.5px;font-weight:700;border-radius:12px;" onchange="Views.Jornalizacion.setHistCentro(this.value)" aria-label="Filtrar por centro educativo">
+                        <option value="Todos" ${curCentro === 'Todos' ? 'selected' : ''}>Todos los centros</option>
+                        ${centroOptions.map(c => `<option value="${this._esc(c)}" ${norm(curCentro) === norm(c) ? 'selected' : ''}>${this._esc(c)}</option>`).join('')}
+                    </select>
+                    <select class="jn-inp" style="padding:8px 10px;font-size:12.5px;font-weight:700;border-radius:12px;" onchange="Views.Jornalizacion.setHistParcial(this.value)" aria-label="Filtrar por parcial">
+                        ${parcialOptions.map(p => `<option value="${p.val}" ${curParcial === p.val ? 'selected' : ''}>${p.label}</option>`).join('')}
+                    </select>
+                </div>
                 ${this._histSearchOpen ? `
-                    <div style="margin-bottom:12px;">
-                        <input type="search" class="jn-inp" placeholder="Buscar por asignatura, grado o parcial..." value="${this._esc(this._histQuery || '')}" oninput="Views.Jornalizacion.setHistQuery(this.value)" autofocus>
+                    <div style="margin-bottom:10px;">
+                        <input type="search" class="jn-inp" placeholder="Buscar por asignatura, grado, parcial o centro..." value="${this._esc(this._histQuery || '')}" oninput="Views.Jornalizacion.setHistQuery(this.value)" autofocus>
+                    </div>
+                ` : ''}
+                ${(hist || []).length > 0 ? `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;color:#64748b;padding:0 2px;">
+                        <span>Mostrando <strong style="color:#0f172a;">${filtered.length}</strong> de ${(hist || []).length} jornalización(es)</span>
+                        ${hasActiveFilters ? `<button type="button" onclick="Views.Jornalizacion.resetHistFilters()" style="border:none;background:none;color:#0b4fa3;font-size:12px;font-weight:700;cursor:pointer;padding:0;">Limpiar filtros</button>` : ''}
                     </div>
                 ` : ''}
             `;
 
             if (!filtered.length) {
-                const isFiltered = curFilter !== 'Todas' || Boolean(q);
                 return `
                     ${filterBar}
                     <div class="jn-hist-empty">
                         <div class="jn-hist-empty-ico">
                             <i data-lucide="history" style="width:30px;height:30px;"></i>
                         </div>
-                        <div style="font-size:17px;font-weight:800;color:#0f172a;margin-bottom:6px;">${isFiltered ? `Sin jornalizaciones en ${this._esc(curFilter)}` : 'Tu historial está vacío'}</div>
-                        <div style="font-size:13px;color:#64748b;max-width:260px;line-height:1.45;">${isFiltered ? 'Prueba seleccionando otra asignatura o genera una nueva jornalización.' : 'Las jornalizaciones que generes aparecerán aquí.'}</div>
-                        <button type="button" class="jn-hist-cta" onclick="Views.Jornalizacion.toggleHistory()">Generar Jornalización</button>
+                        <div style="font-size:17px;font-weight:800;color:#0f172a;margin-bottom:6px;">${hasActiveFilters ? 'Sin jornalizaciones con estos filtros' : 'Tu historial está vacío'}</div>
+                        <div style="font-size:13px;color:#64748b;max-width:280px;line-height:1.45;">${hasActiveFilters ? 'Prueba cambiando el centro educativo, parcial o asignatura seleccionada.' : 'Las jornalizaciones que generes aparecerán aquí.'}</div>
+                        ${hasActiveFilters
+                            ? `<button type="button" class="jn-hist-cta" onclick="Views.Jornalizacion.resetHistFilters()">Ver todas</button>`
+                            : `<button type="button" class="jn-hist-cta" onclick="Views.Jornalizacion.toggleHistory()">Generar Jornalización</button>`}
                     </div>
                 `;
             }
 
+            // Agrupar visualmente por Centro Educativo si hay más de un centro en los resultados
+            const groups = new Map();
+            filtered.forEach(h => {
+                const cName = String(h.centro || 'Centro Educativo').trim();
+                if (!groups.has(cName)) groups.set(cName, []);
+                groups.get(cName).push(h);
+            });
+            const showGroupHeaders = groups.size > 1;
+
+            const renderItemCard = (h) => `
+                <div class="jn-card" style="margin-bottom:0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                    <div style="min-width:0;flex:1;cursor:pointer;" onclick="Views.Jornalizacion.loadFromHistory('${h.id}')">
+                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
+                            <span style="font-size:11px;font-weight:700;color:#0b4fa3;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:999px;">${this._esc(h.asignatura || 'Asignatura')}</span>
+                            <span style="font-size:11px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;padding:2px 8px;border-radius:999px;">${this._esc(h.parcial || 'Parcial')}</span>
+                        </div>
+                        <div style="font-weight:800;color:#0f172a;font-size:13.5px;line-height:1.25;">${this._esc(h.grado || 'Grado')}${!showGroupHeaders ? ` · ${this._esc(h.centro || 'Centro Educativo')}` : ''}</div>
+                        <div style="font-size:11.5px;color:#64748b;margin-top:2px;">${(h.weeks || []).length} semanas${h.updatedAt ? ` · ${new Date(h.updatedAt).toLocaleDateString()}` : ''}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
+                        <button type="button" class="jn-btn-s" onclick="Views.Jornalizacion.loadFromHistory('${h.id}')">Abrir</button>
+                        <button type="button" class="jn-btn-s" style="color:#dc2626 !important;background:#fef2f2 !important;border-color:#fecaca !important;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;" onclick="Views.Jornalizacion.deleteFromHistory('${h.id}')" title="Eliminar" aria-label="Eliminar">
+                            <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const listHtml = Array.from(groups.entries()).map(([cName, items]) => `
+                ${showGroupHeaders ? `<div style="font-size:12px;font-weight:800;color:#475569;margin:10px 2px 6px;display:flex;align-items:center;justify-content:space-between;"><span>${this._esc(cName)}</span><span style="font-weight:600;color:#94a3b8;">${items.length}</span></div>` : ''}
+                <div style="display:grid;gap:9px;margin-bottom:10px;">
+                    ${items.map(renderItemCard).join('')}
+                </div>
+            `).join('');
+
             return `
                 ${filterBar}
-                <div style="display:grid;gap:9px;margin-bottom:16px;">
-                    ${filtered.map(h => `
-                        <div class="jn-card" style="margin-bottom:0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                            <div style="min-width:0;flex:1;cursor:pointer;" onclick="Views.Jornalizacion.loadFromHistory('${h.id}')">
-                                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap;">
-                                    <span style="font-size:10.5px;font-weight:800;color:#0b4fa3;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:999px;">${this._esc(h.asignatura || 'Asignatura')}</span>
-                                    <span style="font-size:11px;font-weight:700;color:#64748b;">${this._esc(h.parcial || '')}</span>
-                                </div>
-                                <div style="font-weight:800;color:#0f172a;font-size:13.5px;line-height:1.25;">${this._esc(h.grado || 'Grado')} · ${this._esc(h.centro || 'Centro Educativo')}</div>
-                                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">${(h.weeks || []).length} semanas${h.updatedAt ? ` · ${new Date(h.updatedAt).toLocaleDateString()}` : ''}</div>
-                            </div>
-                            <div style="display:flex;gap:6px;flex-shrink:0;">
-                                <button type="button" class="jn-btn-s" onclick="Views.Jornalizacion.loadFromHistory('${h.id}')">Abrir</button>
-                                <button type="button" class="jn-btn-s" style="color:#dc2626 !important;" onclick="Views.Jornalizacion.deleteFromHistory('${h.id}')" title="Eliminar">✕</button>
-                            </div>
-                        </div>
-                    `).join('')}
+                <div style="margin-bottom:14px;">
+                    ${listHtml}
                 </div>
                 <div style="text-align:center;">
                     <button type="button" class="jn-hist-cta" style="margin-top:4px;" onclick="Views.Jornalizacion.toggleHistory()">Generar Jornalización</button>
