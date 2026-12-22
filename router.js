@@ -602,14 +602,16 @@ const Router = {
                 // Render route
                 try {
                     if (this.routes[routeId]) {
-                        container.classList.remove('a360-view-enter');
+                        container.classList.remove('a360-view-enter', 'a360-slide-from-right', 'a360-slide-from-left');
                         container.innerHTML = this.routes[routeId]();
                         void container.offsetWidth;
-                        container.classList.add('a360-view-enter');
+                        const isBackToHome = (routeId === 'panel' || routeId === 'inicio') && prevRouteForScroll && prevRouteForScroll !== 'panel' && prevRouteForScroll !== 'inicio';
+                        const slideClass = (isReturningBack || isBackToHome) ? 'a360-slide-from-left' : 'a360-slide-from-right';
+                        container.classList.add(slideClass);
                         if (this._viewEnterTimer) clearTimeout(this._viewEnterTimer);
                         this._viewEnterTimer = setTimeout(() => {
-                            container.classList.remove('a360-view-enter');
-                        }, 180);
+                            container.classList.remove('a360-view-enter', 'a360-slide-from-right', 'a360-slide-from-left');
+                        }, 340);
 
                         // Restaurar scroll al regresar o iniciar arriba al entrar de frente
                         const targetScroll = (isReturningBack && typeof this._scrollPositions[routeId] === 'number')

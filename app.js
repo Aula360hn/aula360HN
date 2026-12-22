@@ -1858,24 +1858,24 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             const lastAct = (isSummaryHome && typeof Router !== 'undefined' && typeof Router.getLastActivity === 'function') ? Router.getLastActivity() : null;
             const lastActSub = lastAct ? [lastAct.title, lastAct.detail, lastAct.courseLabel].filter(Boolean).join(' · ') : '';
             const continueCardHtml = lastAct
-                ? '<button type="button" class="a360-continue-card" onclick="Router.resumeLastActivity()" style="width:100%; background:linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%); border:1.5px solid #bae6fd; border-left:4px solid #0b4fa3; border-radius:12px; padding:11px 13px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:11px; text-align:left; box-shadow:0 4px 12px rgba(11,79,163,0.09); transition:transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease; box-sizing:border-box;">' +
+                ? '<button type="button" class="a360-continue-card" onclick="Router.resumeLastActivity()" style="width:100%; background:linear-gradient(135deg, #00b49c 0%, #008ca8 48%, #0b4fa3 100%); border:none; border-radius:13px; padding:11px 14px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:11px; text-align:left; box-shadow:0 6px 16px rgba(11,79,163,0.22); transition:transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease; box-sizing:border-box;">' +
                     '<div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">' +
-                        '<div style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg, #0b4fa3 0%, #0284c7 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 3px 8px rgba(11,79,163,0.24);">' +
+                        '<div style="width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,0.20); border:1px solid rgba(255,255,255,0.32); color:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
                             '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>' +
                         '</div>' +
                         '<div style="display:flex; flex-direction:column; min-width:0; gap:2px;">' +
-                            '<span style="font-size:13.5px; font-weight:800; color:#0b4fa3; line-height:1.2;">Continuar</span>' +
-                            '<span style="font-size:12px; font-weight:600; color:#334155; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + lastActSub + '</span>' +
+                            '<span style="font-size:13.5px; font-weight:800; color:#ffffff; line-height:1.2; letter-spacing:0.01em;">Continuar</span>' +
+                            '<span style="font-size:12px; font-weight:600; color:rgba(255,255,255,0.92); line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + lastActSub + '</span>' +
                         '</div>' +
                     '</div>' +
-                    '<div style="width:28px; height:28px; border-radius:50%; background:#ffffff; border:1px solid #bfdbfe; color:#0b4fa3; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
+                    '<div style="width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.20); border:1px solid rgba(255,255,255,0.30); color:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
                         '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
                     '</div>' +
                 '</button>'
                 : '';
 
             return '<style>' +
-                '.a360-continue-card:hover { box-shadow: 0 6px 16px rgba(11,79,163,0.14) !important; border-color: #7dd3fc !important; transform: translateY(-1px); }' +
+                '.a360-continue-card:hover { box-shadow: 0 8px 20px rgba(11,79,163,0.30) !important; filter: brightness(1.04); transform: translateY(-1px); }' +
                 '.a360-continue-card:active { transform: scale(0.99); }' +
                 '.sace-portal-tile:focus-visible { outline: 2px solid #008ca8 !important; outline-offset: 2px; }' +
                 '@media (max-width: 640px) {' +
@@ -2034,14 +2034,15 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             } else {
                 const container = document.getElementById('content');
                 if (container) {
-                    container.classList.remove('a360-view-enter');
+                    const slideCls = (this.activeCategory === 'all') ? 'a360-slide-from-left' : 'a360-slide-from-right';
+                    container.classList.remove('a360-view-enter', 'a360-slide-from-right', 'a360-slide-from-left');
                     container.innerHTML = this.render();
                     void container.offsetWidth;
-                    container.classList.add('a360-view-enter');
+                    container.classList.add(slideCls);
                     clearTimeout(this._viewEnterTimer);
                     this._viewEnterTimer = setTimeout(() => {
-                        container.classList.remove('a360-view-enter');
-                    }, 180);
+                        container.classList.remove('a360-view-enter', 'a360-slide-from-right', 'a360-slide-from-left');
+                    }, 340);
                     if (window.lucide) window.lucide.createIcons();
                     container.scrollTop = 0;
                 }

@@ -17069,3 +17069,50 @@ body.a360-drawer-mode .sidebar-backdrop.active {
     display: none !important;
     pointer-events: none !important;
 }
+
+/* Transiciones fluidas de deslizamiento entre pantallas (entrada derecha / regreso izquierda) */
+.gdhn-main,
+.gdhn-content {
+    overflow-x: hidden;
+}
+
+@keyframes a360SlideInRight {
+    0% {
+        opacity: 0.25;
+        transform: translate3d(34%, 0, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes a360SlideInLeft {
+    0% {
+        opacity: 0.25;
+        transform: translate3d(-34%, 0, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.a360-view-enter,
+.a360-slide-from-right {
+    animation: a360SlideInRight 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+}
+
+.a360-slide-from-left {
+    animation: a360SlideInLeft 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .a360-view-enter,
+    .a360-slide-from-right,
+    .a360-slide-from-left {
+        animation: none !important;
+    }
+}
