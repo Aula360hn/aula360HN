@@ -16145,9 +16145,13 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
                 </th>`;
             }).join('');
 
-            // Table rows
-            window._gdhnNavList = students.map(s => s.id);
-            let tRows = studentStats.map(({ s, counts, risk }, rowIdx) => {
+            // Table rows (desertores, traslados e inactivos se manejan en silencio: ocultos por defecto)
+            const inactiveStats = studentStats.filter(({ s }) => s.estadoMatricula === 'Desertor' || s.estadoMatricula === 'Traslado' || s.estadoMatricula === 'Inactivo');
+            const visibleStudentStats = this._showInactiveInTable
+                ? studentStats
+                : studentStats.filter(({ s }) => s.estadoMatricula !== 'Desertor' && s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Inactivo');
+            window._gdhnNavList = visibleStudentStats.map(({ s }) => s.id);
+            let tRows = visibleStudentStats.map(({ s, counts, risk }, rowIdx) => {
                 const isInactive = s.estadoMatricula === 'Desertor' || s.estadoMatricula === 'Traslado' || s.estadoMatricula === 'Inactivo';
                 const rDot = isInactive ? '' : `<span class="risk-dot risk-${risk}" title="${risk==='high'?'Atención prioritaria':risk==='mid'?'Seguimiento':'Sin riesgo'}"></span>`;
                 
@@ -16167,7 +16171,7 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
                     return `<td class="att-nav-cell${isSat ? ' col-sat' : ''}${isOtherMonth ? ' col-other-month' : ''}${isToday ? ' is-today' : ''}" tabindex="0"
                         data-att-sid="${s.id}" data-att-date="${ds}"
                         data-row="${rowIdx}" data-col="${ci}"
-                        data-nrows="${students.length}" data-ncols="${visibleCols.length}"
+                        data-nrows="${visibleStudentStats.length}" data-ncols="${visibleCols.length}"
                         style="text-align:center;vertical-align:middle;"
                         onclick="Views.Asistencia.openCellPopover(this)"
                         onkeydown="Views.Asistencia.handleAttKey(event,this)">
@@ -16501,6 +16505,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         <span class="legend-chip-item"><span class="risk-dot risk-mid" style="display:inline-block;"></span> Seguimiento</span>
         <span class="legend-chip-item"><span class="risk-dot risk-high" style="display:inline-block;"></span> Prioritario</span>
         <span style="font-size:10px;color:#94A3B8;border:1px solid #E2E5EF;padding:2px 6px;border-radius:5px;">&#x2191;&#x2193;&#x2190;&#x2192; Navegar</span>
+        ${inactiveStats.length > 0 ? `<button type="button" onclick="Views.Asistencia._showInactiveInTable=!Views.Asistencia._showInactiveInTable; Router.navigate('asistencia');" style="font-size:10.5px;font-weight:700;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:2px 8px;cursor:pointer;">${this._showInactiveInTable ? 'Ocultar' : 'Mostrar'} retiros/traslados (${inactiveStats.length})</button>` : ''}
       </span>
     </div>
     `}
