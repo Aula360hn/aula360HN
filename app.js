@@ -16255,6 +16255,11 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
     .att-header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .att-mob-week-btn { width:100%; height:36px; padding:0 11px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:6px; cursor:pointer; box-shadow:0 1px 2px rgba(15,23,42,0.04); transition:border-color 0.15s, background 0.15s; }
     .att-mob-week-btn:active { background:#eff6ff; border-color:#008ca8; }
+    .att-pro-table { border-collapse: collapse !important; }
+    .att-pro-table th,
+    .att-pro-table td { border-right: 1px solid #e2e8f0 !important; border-bottom: 1px solid #e2e8f0 !important; }
+    .att-pro-table th:last-child,
+    .att-pro-table td:last-child { border-right: none !important; }
     .att-mob-day-strip { display:none; }
     .att-col-focused { background:rgba(0, 140, 168, 0.08) !important; }
     th.att-col-focused { background:rgba(0, 140, 168, 0.14) !important; box-shadow:inset 0 -2px 0 #008ca8; }
@@ -16406,17 +16411,25 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
   <div class="inspector-table-section">
     ${window.innerWidth <= 768 ? `
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-      <div style="display:inline-flex; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:12px; padding:3px; gap:3px; flex:1;">
-        <button type="button" onclick="Views.Asistencia.setMobileViewMode('list')" style="flex:1; height:34px; border:none; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:${this._mobileViewMode !== 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode !== 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode !== 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
-          <i data-lucide="layout-grid" style="width:14px; height:14px;"></i>
+    <div style="display:flex; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:nowrap;">
+      <div style="display:inline-flex; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:11px; padding:3px; gap:3px; flex-shrink:0;">
+        <button type="button" onclick="Views.Asistencia.setMobileViewMode('list')" style="height:32px; padding:0 10px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:${this._mobileViewMode !== 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode !== 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode !== 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+          <i data-lucide="layout-grid" style="width:13px; height:13px;"></i>
           <span>Tarjetas</span>
         </button>
-        <button type="button" onclick="Views.Asistencia.setMobileViewMode('table')" style="flex:1; height:34px; border:none; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:${this._mobileViewMode === 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode === 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode === 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
-          <i data-lucide="table" style="width:14px; height:14px;"></i>
+        <button type="button" onclick="Views.Asistencia.setMobileViewMode('table')" style="height:32px; padding:0 10px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:${this._mobileViewMode === 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode === 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode === 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+          <i data-lucide="table" style="width:13px; height:13px;"></i>
           <span>Tabla</span>
         </button>
       </div>
+      <button type="button" onclick="Views.Asistencia.openMonthPicker()" title="Cambiar mes" aria-label="Cambiar mes" style="flex:1; min-width:0; height:38px; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:#ffffff; border:1px solid #cbd5e1; border-radius:11px; padding:0 8px; cursor:pointer; font-size:12px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden;">
+        <i data-lucide="calendar" style="width:14px; height:14px; color:#008ca8; flex-shrink:0;"></i>
+        <span style="overflow:hidden; text-overflow:ellipsis;">${monthNames[month]} ${year}</span>
+        <i data-lucide="chevron-down" style="width:13px; height:13px; color:#64748b; flex-shrink:0;"></i>
+      </button>
+      <button type="button" onclick="Views.Asistencia.openMobileOptionsModal()" title="Opciones de asistencia" aria-label="Opciones de asistencia" style="width:38px; height:38px; flex-shrink:0; border-radius:11px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;">
+        <i data-lucide="sliders-horizontal" style="width:16px; height:16px;"></i>
+      </button>
     </div>` : ''}
     ${(window.innerWidth <= 768 && this._mobileViewMode !== 'table') ? this._renderMobileList(c, activeStudents, todayStr) : `
     <!-- Selector de Semanas con Lógica Inteligente (Rojo / Amarillo / Verde) -->
