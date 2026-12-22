@@ -204,6 +204,10 @@
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" stroke="#f59e0b" fill="#f59e0b" fill-opacity="0.2"></polygon></svg>
                                 <span>Asistente de Inicio</span>
                             </button>
+                            <button type="button" class="a360-tools-item" data-tool-route="periodos-academicos" role="menuitem" onclick="window.navigateHeaderTool('periodos-academicos')">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h8" stroke="#f59e0b"/><path d="M8 18h5" stroke="#f59e0b"/></svg>
+                                <span>Períodos Académicos</span>
+                            </button>
                             <button type="button" class="a360-tools-item" data-tool-route="banco-rubricas" role="menuitem" onclick="window.navigateHeaderTool('banco-rubricas')">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path><path d="m9 13 2 2 4-4" stroke="#f59e0b"></path></svg>
                                 <span>Banco de Rúbricas</span>
@@ -324,7 +328,7 @@
     <script src="store.js?v=20261220160500"></script>
     <script src="auth.js?v=20261221154500"></script>
     <script src="google_sheets_sync.js?v=2026.08.23.01"></script>
-    <script src="ui.js?v=20261221233600"></script>
+    <script src="ui.js?v=20261222151200"></script>
     <script src="ai.js?v=2026.09.29.01"></script>
     <script src="conducta.js?v=20261130296"></script>
     <script src="sace_logic.js?v=2026112702"></script>
@@ -332,9 +336,9 @@
     <script src="app_greeting.js?v=20261222144800"></script>
     <script src="demo_copilot.js?v=20261217132500"></script>
     <script src="diagnosticas_catalog.js"></script>
-    <script src="app.js?v=20261222144800"></script>
+    <script src="app.js?v=20261222151200"></script>
     <script src="reportes.js?v=20261130296"></script>
-    <script src="router.js?v=20261222131500"></script>
+    <script src="router.js?v=20261222151200"></script>
     <script src="cuadro_sace.js?v=20261130296"></script>
     <script src="sace.js?v=20261220195000"></script>
     <script src="pruebas_diagnosticas.js?v=2026.09.29.01"></script>
@@ -372,7 +376,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261222210302';
+            window.__A360_BUILD_VERSION = 'aula360-20261222214124';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -394,7 +398,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261222210302') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261222214124') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {

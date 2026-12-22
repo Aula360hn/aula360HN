@@ -1755,6 +1755,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 herramientas: [
                     ecoTools.find(t => t.id === 'reportes'),
                     ecoTools.find(t => t.id === 'estadistica-condensado'),
+                    { id: 'periodos-academicos', cat: 'herramientas', label: 'Períodos Académicos', sub: 'Cierre de año e historial', accent: '#d97706', circleBg: '#fef3c7', saceIcon: 'horarios', badge: 'Ciclo ' + ((Store.data && Store.data.configAcademica && Store.data.configAcademica.anioLectivo) || new Date().getFullYear()), badgeColor: '#b45309', badgeBg: '#fffbeb' },
                     { id: 'banco-rubricas', cat: 'herramientas', label: 'Banco de Rúbricas', sub: 'Criterios reutilizables', accent: '#0284c7', circleBg: '#e0f2fe', saceIcon: 'rubricas', badge: 'Rúbricas', badgeColor: '#0369a1', badgeBg: '#f0f9ff' },
                     { id: 'respaldo', cat: 'herramientas', label: 'Respaldo de Datos', sub: 'Copia local y nube', accent: '#7c3aed', circleBg: '#ede9fe', saceIcon: 'descargas', badge: 'Seguro', badgeColor: '#6d28d9', badgeBg: '#f5f3ff' },
                     { id: 'onboarding', cat: 'herramientas', label: 'Asistente de Inicio', sub: 'Configuración guiada', accent: '#059669', circleBg: '#d1fae5', saceIcon: 'centros', badge: 'Guía', badgeColor: '#047857', badgeBg: '#ecfdf5' },
@@ -13305,6 +13306,12 @@ ${st.observaciones}`;
         },
 
         openCicloEscolarModal() {
+            if (window.Router && typeof Router.navigate === 'function') {
+                Router.navigate('periodos-academicos');
+            }
+        },
+
+        renderPeriodosAcademicos() {
             const cfg = Store.data.configAcademica || {};
             const curYear = Number(cfg.anioLectivo) || new Date().getFullYear();
             const nextYear = curYear + 1;
@@ -13314,20 +13321,38 @@ ${st.observaciones}`;
             const califCount = (Store.data.calificaciones || []).length;
             const archivados = Array.isArray(Store.data.ciclosArchivados) ? Store.data.ciclosArchivados : [];
 
-            const html = `
-                <div style="display:flex; flex-direction:column; gap:14px; font-family:inherit;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
+            return `
+            <div style="max-width:780px; margin:0 auto; padding:6px 8px 28px; display:flex; flex-direction:column; gap:14px; font-family:inherit; box-sizing:border-box;">
+                <!-- 1. PERÍODO ACTIVO Y RESPALDO -->
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:16px; box-shadow:0 2px 10px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:12px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
                         <div>
-                            <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em;">Ciclo Escolar Activo</div>
-                            <div style="font-size:20px; font-weight:900; color:#0b4fa3; margin-top:2px;">Año Lectivo ${curYear}</div>
-                            <div style="font-size:12px; color:#64748b; margin-top:2px;">${cursosCount} cursos · ${estCount} estudiantes · ${califCount} calificaciones</div>
+                            <div style="font-size:11px; font-weight:800; color:#008ca8; letter-spacing:0.04em;">Período académico activo</div>
+                            <div style="font-size:22px; font-weight:900; color:#0b4fa3; margin-top:2px;">Año lectivo ${curYear}</div>
+                            <div style="font-size:12.5px; color:#64748b; margin-top:2px;">
+                                ${curSistema === 'anglosajon' ? 'Sistema Anglosajón (Ago – Jun)' : 'Sistema Gubernamental (Feb – Nov)'} · ${cursosCount} cursos · ${estCount} estudiantes · ${califCount} calificaciones
+                            </div>
                         </div>
-                        <button type="button" onclick="Views.Config.downloadCycleBackup(${curYear})" style="display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 12px; border-radius:10px; border:1px solid #bae6fd; background:#f0f9ff; color:#0b4fa3; font-size:12px; font-weight:700; cursor:pointer;">
-                            <i data-lucide="download" style="width:14px; height:14px;"></i> Respaldar ${curYear}
-                        </button>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" onclick="Views.Config.downloadCycleBackup(${curYear})" style="display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 13px; border-radius:10px; border:1px solid #bae6fd; background:#f0f9ff; color:#0b4fa3; font-size:12px; font-weight:700; cursor:pointer;">
+                                <i data-lucide="download" style="width:15px; height:15px;"></i> Respaldar ${curYear}
+                            </button>
+                            <input type="file" id="a360-import-cycle-file" accept=".json" style="display:none;" onchange="Views.Config.importCycleBackupFile(this)">
+                            <button type="button" onclick="document.getElementById('a360-import-cycle-file')?.click()" style="display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 13px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; font-weight:700; cursor:pointer;">
+                                <i data-lucide="upload" style="width:15px; height:15px;"></i> Cargar respaldo (.json)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. CREAR / INICIAR NUEVO PERÍODO ACADÉMICO -->
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:16px; box-shadow:0 2px 10px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:13px;">
+                    <div>
+                        <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Crear nuevo período académico (Cierre de ciclo)</div>
+                        <div style="font-size:12px; color:#64748b; margin-top:2px;">Archiva el año ${curYear} en tu historial y prepara un año nuevo completamente limpio, sin datos huérfanos.</div>
                     </div>
 
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
                         <div>
                             <label for="ciclo-nuevo-anio" style="display:block; font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px;">Nuevo año lectivo</label>
                             <input id="ciclo-nuevo-anio" type="number" min="2024" max="2040" value="${nextYear}" style="width:100%; box-sizing:border-box; height:40px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; font-weight:800; color:#0f172a; background:#ffffff;">
@@ -13348,45 +13373,109 @@ ${st.observaciones}`;
                         </label>
                         <label style="display:flex; align-items:flex-start; gap:9px; font-size:12.5px; color:#1e293b; cursor:pointer; line-height:1.4;">
                             <input id="ciclo-auto-backup" type="checkbox" checked style="margin-top:2px; width:16px; height:16px; accent-color:#0b4fa3; flex-shrink:0;">
-                            <span><strong>Archivar y descargar respaldo de ${curYear} (.json)</strong> automáticamente antes de iniciar el nuevo ciclo.</span>
+                            <span><strong>Archivar y descargar respaldo de ${curYear} (.json)</strong> en tu dispositivo automáticamente antes de iniciar el nuevo período.</span>
                         </label>
                     </div>
 
                     <div style="font-size:12px; color:#475569; line-height:1.5;">
                         <strong style="color:#0f172a;">Qué se conserva:</strong> Perfil docente, centros educativos y logotipos, dimensiones de evaluación, asignaturas personalizadas, contraseña y licencia.<br>
-                        <strong style="color:#b91c1c;">Qué se reinicia por completo (sin datos huérfanos):</strong> Matrícula, notas, actividades, asistencias, conducta, bitácoras, agendas, jornalizaciones, planificaciones, instrumentos de evaluación, comunicados, pizarra y cachés del ciclo ${curYear} (todo queda respaldado en tu archivo).
+                        <strong style="color:#b91c1c;">Qué se reinicia por completo:</strong> Matrícula, notas, actividades, asistencias, conducta, bitácoras, agendas, jornalizaciones, planificaciones, instrumentos de evaluación, comunicados, pizarra y cachés del ciclo ${curYear}.
                     </div>
 
-                    ${archivados.length > 0 ? `
-                    <div style="border-top:1px solid #f1f5f9; padding-top:10px;">
-                        <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;">Ciclos Archivados (${archivados.length})</div>
-                        <div style="display:flex; flex-direction:column; gap:6px;">
-                            ${archivados.map(ar => `
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:#f8fafc; border-radius:10px; font-size:12px; flex-wrap:wrap;">
-                                    <div>
-                                        <strong style="color:#0f172a;">Ciclo ${Views.Config._escCfg(ar.anio)}</strong>
-                                        <span style="color:#64748b;"> · ${ar.cursos || 0} cursos · ${ar.estudiantes || 0} alumnos</span>
-                                    </div>
-                                    <div style="display:flex; align-items:center; gap:6px;">
-                                        <button type="button" onclick="Views.Config.confirmRestoreArchivedCycle('${Views.Config._escCfg(ar.storageKey)}', ${Number(ar.anio) || curYear})" style="border:1px solid #bfdbfe; background:#eff6ff; color:#1d4ed8; border-radius:8px; padding:4px 9px; font-size:11.5px; font-weight:700; cursor:pointer;">Restaurar</button>
-                                        <button type="button" onclick="Views.Config.downloadArchivedCycle('${Views.Config._escCfg(ar.storageKey)}', ${Number(ar.anio) || curYear})" style="border:1px solid #cbd5e1; background:#ffffff; color:#0b4fa3; border-radius:8px; padding:4px 9px; font-size:11.5px; font-weight:700; cursor:pointer;">Descargar</button>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>` : ''}
-
-                    <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; padding-top:4px; flex-wrap:wrap;">
-                        <button type="button" onclick="UI.closeModal()" style="height:40px; padding:0 15px; border-radius:11px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
+                    <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
                         <button type="button" onclick="Views.Config.confirmCerrarCicloEscolar()" style="height:40px; padding:0 18px; border-radius:11px; border:none; background:linear-gradient(135deg,#dc2626,#b91c1c); color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(220,38,38,0.22);">
-                            <i data-lucide="archive" style="width:15px; height:15px;"></i> Cerrar ${curYear} e Iniciar Nuevo Ciclo
+                            <i data-lucide="archive" style="width:15px; height:15px;"></i> Cerrar ${curYear} e Iniciar Nuevo Período
                         </button>
                     </div>
                 </div>
-            `;
 
-            UI.modal('Ciclo Escolar y Cierre de Año', html, '', { dialog: true, maxWidth: '540px' });
-            if (window.lucide) lucide.createIcons();
+                <!-- 3. HISTORIAL DE PERÍODOS ARCHIVADOS -->
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:16px; box-shadow:0 2px 10px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Historial de períodos archivados</div>
+                        <span style="font-size:11.5px; font-weight:700; color:#64748b;">${archivados.length} ${archivados.length === 1 ? 'registro' : 'registros'}</span>
+                    </div>
+                    ${archivados.length > 0 ? `
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            ${archivados.map(ar => {
+                                const fechaCierre = ar.cerradoEn ? new Date(ar.cerradoEn).toLocaleDateString('es-HN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+                                return `
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; font-size:12.5px; flex-wrap:wrap;">
+                                    <div style="min-width:0;">
+                                        <div style="font-weight:800; color:#0f172a;">Período ${Views.Config._escCfg(ar.anio)} ${fechaCierre ? `<span style="font-weight:600; color:#64748b; font-size:11.5px;">· Archivado el ${fechaCierre}</span>` : ''}</div>
+                                        <div style="font-size:11.5px; color:#64748b; margin-top:2px;">${ar.cursos || 0} cursos · ${ar.estudiantes || 0} estudiantes · ${ar.calificaciones || 0} calificaciones</div>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <button type="button" onclick="Views.Config.confirmRestoreArchivedCycle('${Views.Config._escCfg(ar.storageKey)}', ${Number(ar.anio) || curYear})" style="border:1px solid #bfdbfe; background:#eff6ff; color:#1d4ed8; border-radius:9px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                                            <i data-lucide="rotate-ccw" style="width:13px; height:13px;"></i> Restaurar
+                                        </button>
+                                        <button type="button" onclick="Views.Config.downloadArchivedCycle('${Views.Config._escCfg(ar.storageKey)}', ${Number(ar.anio) || curYear})" style="border:1px solid #cbd5e1; background:#ffffff; color:#0b4fa3; border-radius:9px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                                            <i data-lucide="download" style="width:13px; height:13px;"></i> Descargar
+                                        </button>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    ` : `
+                        <div style="padding:18px 12px; text-align:center; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1; color:#64748b; font-size:12.5px;">
+                            Aún no has archivado ningún período académico. Cuando cierres un año escolar, aparecerá aquí para consultarlo, descargarlo o restaurarlo cuando lo necesites.
+                        </div>
+                    `}
+                </div>
+            </div>`;
+        },
+
+        importCycleBackupFile(inputEl) {
+            const file = inputEl && inputEl.files && inputEl.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(String(ev.target.result || ''));
+                    if (!parsed || !parsed.data || !Array.isArray(parsed.data.cursos)) {
+                        if (window.UI && UI.toast) UI.toast('El archivo seleccionado no es un respaldo válido de Aula 360 HN.', 'error');
+                        return;
+                    }
+                    const yr = (parsed.meta && parsed.meta.anioLectivo) || (parsed.data.configAcademica && parsed.data.configAcademica.anioLectivo) || 'respaldado';
+                    UI.danger(
+                        `¿Cargar respaldo del período ${yr}?`,
+                        [
+                            `Se restaurarán los datos completos del archivo "${file.name}".`,
+                            `Si tienes datos actuales sin guardar, descarga primero un respaldo de tu período activo.`
+                        ],
+                        () => {
+                            const currentArchives = Array.isArray(Store.data.ciclosArchivados) ? Store.data.ciclosArchivados : [];
+                            Store.data = parsed.data;
+                            if (currentArchives.length > 0 && (!Array.isArray(Store.data.ciclosArchivados) || Store.data.ciclosArchivados.length === 0)) {
+                                Store.data.ciclosArchivados = currentArchives;
+                            }
+                            if (parsed.moduleArchives) {
+                                const ma = parsed.moduleArchives;
+                                try {
+                                    if (ma.jornalizaciones !== undefined) localStorage.setItem('a360_jornalizaciones_v1', JSON.stringify(ma.jornalizaciones));
+                                    if (ma.jornNoClass !== undefined) localStorage.setItem('a360_jorn_noclass_v1', JSON.stringify(ma.jornNoClass));
+                                    if (ma.planificaciones !== undefined) localStorage.setItem('a360_planificaciones_v1', JSON.stringify(ma.planificaciones));
+                                    if (ma.evaluaciones !== undefined) localStorage.setItem('a360_evaluaciones_v1', JSON.stringify(ma.evaluaciones));
+                                    if (ma.comunicados !== undefined) localStorage.setItem('a360_comunicados_padres_v1', JSON.stringify(ma.comunicados));
+                                    if (ma.pizarra !== undefined && ma.pizarra !== null) localStorage.setItem('a360_pizarra_pro_v1', JSON.stringify(ma.pizarra));
+                                    if (ma.pizarraProj !== undefined && ma.pizarraProj !== null) localStorage.setItem('a360_pz_proj_notes_v1', JSON.stringify(ma.pizarraProj));
+                                } catch (_) {}
+                            }
+                            try { localStorage.removeItem('a360_last_activity'); } catch (_) {}
+                            Store.save();
+                            if (window.UI && UI.updateHeader) UI.updateHeader();
+                            if (window.UI && UI.toast) UI.toast(`✅ Período ${yr} cargado correctamente.`, 'success');
+                            Router.navigate('panel');
+                        },
+                        true
+                    );
+                } catch (err) {
+                    if (window.UI && UI.toast) UI.toast('No se pudo leer el archivo JSON: ' + err.message, 'error');
+                } finally {
+                    inputEl.value = '';
+                }
+            };
+            reader.readAsText(file);
         },
 
         _collectCycleModuleData() {
@@ -13637,9 +13726,9 @@ ${st.observaciones}`;
                 UI.closeModal();
                 if (window.UI && UI.updateHeader) UI.updateHeader();
                 if (window.UI && UI.toast) {
-                    UI.toast(`✅ Ciclo ${curYear} archivado. ¡Bienvenido al Ciclo Escolar ${newYear}!`, 'success');
+                    UI.toast(`✅ Ciclo ${curYear} archivado. ¡Bienvenido al Período Académico ${newYear}!`, 'success');
                 }
-                Router.navigate('config');
+                Router.navigate('periodos-academicos');
             } catch (err) {
                 console.error('[CierreCiclo] Error:', err);
                 if (window.UI && UI.toast) UI.toast('Error al reiniciar ciclo escolar: ' + err.message, 'error');

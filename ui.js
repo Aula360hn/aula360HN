@@ -1755,6 +1755,7 @@ const UI = {
                 label: 'SISTEMA Y HERRAMIENTAS',
                 items: [
                     { id: 'onboarding', icon: 'compass', label: 'Asistente de Inicio', color: '#10b981', locked: false },
+                    { id: 'periodos-academicos', icon: 'calendar-range', label: 'Períodos Académicos', color: '#f59e0b', locked: false },
                     { id: 'banco-rubricas', icon: 'folder-check', label: 'Banco de Rúbricas', color: '#06b6d4', locked: false },
                     { id: 'respaldo', icon: 'database-backup', label: 'Respaldo de Datos', color: '#c084fc', locked: false },
                     { id: 'redes-sociales', icon: 'share-2', label: 'Redes Sociales', color: '#ec4899', locked: false },

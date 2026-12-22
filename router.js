@@ -282,7 +282,7 @@ const Router = {
 
 
         // Guard: if no course, force 'cursos' unless global module
-        const globalModules = ['panel', 'cursos', 'estudiantes', 'asistencia', 'conducta', 'evaluacion', 'cuadro', 'sart', 'reportes', 'horario', 'config', 'respaldo', 'agenda', 'pruebas-diagnosticas', 'pruebas-formativas', 'cuadro1', 'libreria-todas', 'libreria-carpetas', 'libreria-recientes', 'libreria-sincronizar', 'libreria-favoritos', 'libreria-marcadores', 'libreria-red', 'libreria-nube', 'libreria-prefs', 'libreria-lector', 'pizarra', 'jornalizacion-hn', 'planificacion-hn', 'evaluacion-hn', 'banco-curricular', 'formalizacion', 'archivos', 'banco-rubricas', 'bitacora', 'equipos-trabajo', 'horario-aseo', 'organizacion-grado', 'onboarding', 'plan-pro', 'redes-sociales'];
+        const globalModules = ['panel', 'cursos', 'estudiantes', 'asistencia', 'conducta', 'evaluacion', 'cuadro', 'sart', 'reportes', 'horario', 'config', 'periodos-academicos', 'respaldo', 'agenda', 'pruebas-diagnosticas', 'pruebas-formativas', 'cuadro1', 'libreria-todas', 'libreria-carpetas', 'libreria-recientes', 'libreria-sincronizar', 'libreria-favoritos', 'libreria-marcadores', 'libreria-red', 'libreria-nube', 'libreria-prefs', 'libreria-lector', 'pizarra', 'jornalizacion-hn', 'planificacion-hn', 'evaluacion-hn', 'banco-curricular', 'formalizacion', 'archivos', 'banco-rubricas', 'bitacora', 'equipos-trabajo', 'horario-aseo', 'organizacion-grado', 'onboarding', 'plan-pro', 'redes-sociales'];
         if (!Store.data.activeCourseId && !globalModules.includes(routeId)) {
             if (Store.data.cursos.length === 0) {
                 UI.toast('Crea un curso primero', 'warning');
@@ -394,6 +394,7 @@ const Router = {
                     conducta: 'Conducta',
                     'reporte-conducta': 'Reporte Conducta',
                     config: 'Ajustes Generales',
+                    'periodos-academicos': 'Períodos Académicos',
                     evaluacion: 'Actividades de Evaluación',
                     dimensiones: 'Dimensiones',
                     'plano-clase': 'Plano de Clase',
@@ -439,6 +440,7 @@ const Router = {
                     asistencia: 'Seguimiento y Control de Ausentismo',
                     conducta: 'Registro de Méritos, Valores e Incidencias Disciplinarias',
                     config: 'Parámetros Académicos y Períodos',
+                    'periodos-academicos': 'Ciclos Escolares, Cierre de Año e Historial',
                     evaluacion: 'Registro de Notas y Competencias',
                     sart: 'Monitoreo de Riesgo y Alertas Tempranas',
                     reportes: 'Generación de Documentación y Actas',
@@ -491,7 +493,7 @@ const Router = {
                     cursos: 'cursos', estudiantes: 'cursos', horario: 'cursos', sart: 'cursos', bitacora: 'cursos',
                     reportes: 'herramientas', 'estadistica-condensado': 'herramientas', 'parte-mensual': 'herramientas',
                     'reporte-parcial': 'herramientas', 'banco-rubricas': 'herramientas', respaldo: 'herramientas',
-                    onboarding: 'herramientas', config: 'herramientas', 'redes-sociales': 'herramientas', 'plan-pro': 'herramientas'
+                    onboarding: 'herramientas', config: 'herramientas', 'periodos-academicos': 'herramientas', 'redes-sociales': 'herramientas', 'plan-pro': 'herramientas'
                 };
                 const activeBnavCat = (routeId === 'panel' || routeId === 'inicio')
                     ? (panelCatNow === 'all' ? '' : panelCatNow)
@@ -1079,6 +1081,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         asistencia: () => Views.Asistencia.render(),
         conducta: () => ((window.Views && window.Views.Conducta) ? window.Views.Conducta.render() : ((window.Conducta) ? window.Conducta.render() : '<div class="empty-state">Módulo Conducta cargando...</div>')),
         config: Views.Config.render,
+        'periodos-academicos': () => Views.Config.renderPeriodosAcademicos(),
         planificador: () => {
             if (typeof Views.Planificador.renderTeacherLab === 'function') {
                 return Views.Planificador.renderTeacherLab();
