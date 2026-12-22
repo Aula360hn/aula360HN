@@ -1855,6 +1855,23 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 '</div>';
             })();
 
+            const lastAct = (isSummaryHome && typeof Router !== 'undefined' && typeof Router.getLastActivity === 'function') ? Router.getLastActivity() : null;
+            const lastActSub = lastAct ? [lastAct.title, lastAct.courseLabel].filter(Boolean).join(' · ') : '';
+            const continueCardHtml = lastAct
+                ? '<button type="button" onclick="Router.resumeLastActivity()" style="width:100%; background:#ffffff; border:1px solid #d8dee6; border-radius:12px; padding:10px 12px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; box-shadow:0 2px 6px rgba(15,23,42,0.04); transition:border-color 0.16s ease, transform 0.14s ease; box-sizing:border-box;">' +
+                    '<div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">' +
+                        '<div style="width:36px; height:36px; border-radius:50%; background:#eff6ff; color:#0b4fa3; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
+                            '<i data-lucide="history" style="width:18px; height:18px;"></i>' +
+                        '</div>' +
+                        '<div style="display:flex; flex-direction:column; min-width:0; gap:1px;">' +
+                            '<span style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.2;">Continuar</span>' +
+                            '<span style="font-size:11.5px; font-weight:600; color:#64748b; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + lastActSub + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<i data-lucide="chevron-right" style="width:18px; height:18px; color:#94a3b8; flex-shrink:0;"></i>' +
+                '</button>'
+                : '';
+
             return '<style>' +
                 '.sace-portal-tile:focus-visible { outline: 2px solid #008ca8 !important; outline-offset: 2px; }' +
                 '@media (max-width: 640px) {' +
@@ -1875,6 +1892,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             '</style>' +
             '<div class="analytics-dashboard-viewport" style="width:100%; display:flex; flex-direction:column; gap:12px; padding:6px 10px 16px; max-width:1440px; margin:0 auto; box-sizing:border-box;">' +
                 heroHtml +
+                continueCardHtml +
                 '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:2px 2px 0;">' +
                     '<div style="font-size:11px; font-weight:900; color:#1e293b; text-transform:uppercase; letter-spacing:0.05em; display:flex; align-items:center; gap:6px; white-space:nowrap; flex-shrink:0;">' +
                         (!isSummaryHome ? '<button type="button" onclick="Views.Panel.setCategory(\'all\')" title="Volver al Resumen del Curso" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; border-radius:999px; padding:2px 8px; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px; text-transform:none; letter-spacing:0;">← Resumen</button>' : '<span style="width:7px; height:7px; border-radius:2px; background:#008ca8; display:inline-block; box-shadow:2.5px 2.5px 0 #F39C12;"></span>') +

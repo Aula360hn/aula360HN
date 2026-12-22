@@ -154,6 +154,57 @@ const Router = {
         this.navigate(r);
     },
 
+    getLastActivity() {
+        try {
+            const raw = localStorage.getItem('a360_last_activity');
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !parsed.route || !this.routes[parsed.route]) return null;
+            return parsed;
+        } catch (_) {
+            return null;
+        }
+    },
+
+    saveLastActivity(routeId, resolvedTitle) {
+        const ignored = new Set(['panel', 'inicio', 'onboarding', 'plan-pro', 'redes-sociales']);
+        if (!routeId || ignored.has(routeId)) return;
+        try {
+            const c = (typeof Store !== 'undefined' && typeof Store.getActiveCourse === 'function') ? Store.getActiveCourse() : null;
+            let courseLabel = '';
+            if (c) {
+                const asig = c.asignatura || c.materia || c.nombre || '';
+                const grado = c.grado ? (c.grado + (c.seccion ? ' "' + c.seccion + '"' : '')) : '';
+                courseLabel = [asig, grado].filter(Boolean).join(' · ');
+            }
+            const payload = {
+                route: routeId,
+                title: resolvedTitle || routeId,
+                courseId: c ? c.id : '',
+                courseLabel: courseLabel,
+                timestamp: Date.now()
+            };
+            localStorage.setItem('a360_last_activity', JSON.stringify(payload));
+        } catch (_) {}
+    },
+
+    resumeLastActivity() {
+        const last = this.getLastActivity();
+        if (!last || !last.route) return;
+        try {
+            if (last.courseId && typeof Store !== 'undefined' && typeof Store.getActiveCourse === 'function') {
+                const cur = Store.getActiveCourse();
+                if (!cur || String(cur.id) !== String(last.courseId)) {
+                    const exists = (Store.get('cursos') || []).some(c => String(c.id) === String(last.courseId));
+                    if (exists && typeof Store.setActiveCourse === 'function') {
+                        Store.setActiveCourse(last.courseId);
+                    }
+                }
+            }
+        } catch (_) {}
+        this.navigate(last.route);
+    },
+
     downloadEmergencyBackup() {
         try {
             if (typeof Store !== 'undefined' && typeof Store.exportData === 'function') {
@@ -397,6 +448,7 @@ const Router = {
                     : (titleMap[routeId] || 'Aula 360 HN');
                 if (titleEl) titleEl.innerText = resolvedTitle;
                 if (subEl) subEl.innerText = subtitleMap[routeId] || 'Gestión Académica Profesional';
+                this.saveLastActivity(routeId, resolvedTitle);
 
                 // Sincronizar los 5 grupos de la barra inferior móvil con la ruta o categoría activa
                 const bnavRouteGroup = {
