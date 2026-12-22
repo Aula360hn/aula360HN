@@ -3960,6 +3960,20 @@ ${!esPFAcumulativo ? `
         }
 
         const tiposDisponibles = subjConfig.tipos || TiposActividad;
+        const hasLockedParcial = !isEdit && !!pId;
+        const activeParcialObj = pId === 'recuperacion'
+            ? { nombre: 'Recuperación' }
+            : parciales.find(p => String(p.id) === String(pId));
+        const activeParcialIdx = parciales.findIndex(p => String(p.id) === String(pId));
+        const parcialPalettes = [
+            { bg: '#eff6ff', border: '#bfdbfe', text: '#1d4ed8' }, // I Parcial (Azul)
+            { bg: '#f0fdf4', border: '#bbf7d0', text: '#15803d' }, // II Parcial (Verde)
+            { bg: '#fffbeb', border: '#fde68a', text: '#b45309' }, // III Parcial (Ámbar)
+            { bg: '#f5f3ff', border: '#ddd6fe', text: '#6d28d9' }  // IV Parcial (Púrpura)
+        ];
+        const activeParcialStyle = (activeParcialIdx >= 0 && parcialPalettes[activeParcialIdx])
+            ? parcialPalettes[activeParcialIdx]
+            : { bg: '#f1f5f9', border: '#cbd5e1', text: '#334155' };
 
         // UI Builder
         UI.modal(title, `
@@ -3967,33 +3981,76 @@ ${!esPFAcumulativo ? `
                 
                 <!-- BOTONES SUPERIORES (ÍCONOS UNIVERSALES) -->
                 <div style="margin-bottom:10px; padding-bottom:9px; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                    <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                        <button type="button" onclick="UI.closeModal()" style="width:38px; height:38px; padding:0; background:#f8fafc; border:1.5px solid #cbd5e1; color:#334155; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;" title="Regresar" aria-label="Regresar"><i data-lucide="arrow-left" style="width:17px; height:17px;"></i></button>
                         ${isEdit
-                            ? `<button type="button" onclick="UI.closeModal(); Views.Evaluacion.deleteActivity('${actToEdit.id}', '${dKey}');" style="width:38px; height:38px; padding:0; background:#fee2e2; border:1.5px solid #fca5a5; color:#dc2626; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;" title="Eliminar esta actividad y sus notas" aria-label="Eliminar"><i data-lucide="trash-2" style="width:17px; height:17px;"></i></button>`
-                            : `<button type="button" onclick="Views.Evaluacion.resetForm()" style="width:38px; height:38px; padding:0; background:#f8fafc; border:1.5px solid #cbd5e1; color:#475569; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;" title="Limpiar todos los campos" aria-label="Limpiar"><i data-lucide="rotate-ccw" style="width:16px; height:16px;"></i></button>`}
+                            ? `<button type="button" onclick="UI.closeModal(); Views.Evaluacion.deleteActivity('${actToEdit.id}', '${dKey}');" style="width:38px; height:38px; padding:0; background:#fee2e2; border:1.5px solid #fca5a5; color:#dc2626; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;" title="Eliminar esta actividad y sus notas" aria-label="Eliminar"><i data-lucide="trash-2" style="width:17px; height:17px;"></i></button>`
+                            : (hasLockedParcial && activeParcialObj
+                                ? `<span style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; background:${activeParcialStyle.bg}; border:1px solid ${activeParcialStyle.border}; color:${activeParcialStyle.text}; font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${activeParcialObj.nombre}</span>`
+                                : '')}
                     </div>
-                    <div style="display:flex; gap:8px; align-items:center;">
+                    <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
                         <button type="button" onclick="Views.Evaluacion.saveSmartActivity('${isEdit ? actToEdit.id : ''}')" style="width:40px; height:38px; padding:0; background:#0b4fa3; border:none; color:#ffffff; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(11,79,163,0.22); cursor:pointer;" title="${isEdit ? 'Guardar cambios' : 'Guardar actividad'}" aria-label="Guardar">
                              <i data-lucide="save" style="width:18px; height:18px;"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- SECCIÓN 1: INTELIGENCIA SEGÚN ESPACIO CURRICULAR -->
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <div style="background: #00C853; border-radius: 8px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;">
-                                <i data-lucide="brain-circuit" style="width: 15px; color: #fff;"></i>
+                <!-- SECCIÓN 1: INTELIGENCIA SEGÚN ESPACIO CURRICULAR (DESPLEGABLE COMPACTO) -->
+                <style>
+                    .a360-intel-details {
+                        background: #f8fafc;
+                        border: 1px solid #e2e8f0;
+                        border-radius: 11px;
+                        margin-bottom: 10px;
+                        overflow: hidden;
+                    }
+                    .a360-intel-summary {
+                        list-style: none;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 8px;
+                        padding: 8px 11px;
+                        cursor: pointer;
+                        user-select: none;
+                    }
+                    .a360-intel-summary::-webkit-details-marker { display: none; }
+                    .a360-intel-chev {
+                        width: 15px;
+                        height: 15px;
+                        color: #64748b;
+                        transition: transform 0.18s ease;
+                        flex-shrink: 0;
+                    }
+                    .a360-intel-details[open] .a360-intel-chev {
+                        transform: rotate(180deg);
+                    }
+                    .a360-intel-body {
+                        padding: 0 11px 10px;
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+                        gap: 8px;
+                        border-top: 1px solid #eef2f7;
+                        padding-top: 9px;
+                    }
+                </style>
+                <details class="a360-intel-details">
+                    <summary class="a360-intel-summary">
+                        <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
+                            <div style="background: #00C853; border-radius: 7px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i data-lucide="brain-circuit" style="width: 13px; height: 13px; color: #fff;"></i>
                             </div>
-                            <span style="font-size: 12.5px; font-weight: 800; color: #0f172a;">Inteligencia Aula 360</span>
+                            <span style="font-size: 12px; font-weight: 700; color: #0f172a; white-space: nowrap;">Inteligencia Aula 360</span>
                         </div>
-                        <span style="background: rgba(0, 200, 83, 0.12); color: #007E33; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; border: 1px solid rgba(0, 200, 83, 0.25); display: inline-flex; align-items: center; gap: 5px;">
-                            <i data-lucide="${subjConfig.icon || 'compass'}" style="width: 12px; height: 12px;"></i> ${subjConfig.badge || subjConfig.label}
-                        </span>
-                    </div>
-                    
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
+                            <span style="background: rgba(0, 200, 83, 0.11); color: #007E33; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 7px; border: 1px solid rgba(0, 200, 83, 0.22); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                <i data-lucide="${subjConfig.icon || 'compass'}" style="width: 11px; height: 11px; flex-shrink: 0;"></i> ${subjConfig.badge || subjConfig.label}
+                            </span>
+                            <i data-lucide="chevron-down" class="a360-intel-chev"></i>
+                        </div>
+                    </summary>
+                    <div class="a360-intel-body">
                         <div class="form-group" style="margin: 0;">
                             <label class="form-label" style="font-size: 11px; color: #64748b; font-weight: 700; margin-bottom:3px;">Tipo de actividad</label>
                             <select id="sel-tipo-act" class="form-control" onchange="Views.Evaluacion.onTipoChanged(this.value)" style="height: 36px; border-radius: 9px; font-weight: 600; font-size:12.5px;">
@@ -4008,7 +4065,7 @@ ${!esPFAcumulativo ? `
                             </select>
                         </div>
                     </div>
-                </div>
+                </details>
 
                 <!-- SECCIÓN 2: DATOS -->
                 <div style="display:grid; gap:10px;">
@@ -4042,14 +4099,16 @@ ${!esPFAcumulativo ? `
                             </div>
                         </div>
 
-                        <div class="form-group" style="margin:0;">
-                            <label class="form-label" style="font-size:11.5px; margin-bottom:4px;">Parcial</label>
-                            <select id="inp-parcial" name="parcialId" class="form-control" required style="height:38px; font-size:13px;">
-                                <option value="">Seleccionar...</option>
-                                ${parciales.map(p => `<option value="${p.id}" ${pId===p.id ? 'selected' : ''}>${p.nombre}</option>`).join('')}
-                                <option value="recuperacion" ${pId==='recuperacion' ? 'selected' : ''}>Recuperación</option>
-                            </select>
-                        </div>
+                        ${hasLockedParcial
+                            ? `<input type="hidden" id="inp-parcial" name="parcialId" value="${pId}">`
+                            : `<div class="form-group" style="margin:0;">
+                                <label class="form-label" style="font-size:11.5px; margin-bottom:4px;">Parcial</label>
+                                <select id="inp-parcial" name="parcialId" class="form-control" required style="height:38px; font-size:13px;">
+                                    <option value="">Seleccionar...</option>
+                                    ${parciales.map(p => `<option value="${p.id}" ${pId===p.id ? 'selected' : ''}>${p.nombre}</option>`).join('')}
+                                    <option value="recuperacion" ${pId==='recuperacion' ? 'selected' : ''}>Recuperación</option>
+                                </select>
+                            </div>`}
 
                         <div class="form-group" style="margin:0; grid-column: 1 / -1;">
                             <label class="form-label" style="font-size:11.5px; margin-bottom:6px;">Tipo de evaluación</label>
