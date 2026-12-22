@@ -2058,9 +2058,9 @@ var Views = window.Views = Object.assign(window.Views || {}, {
         scrollCarousel(containerId, dir) {
             const el = document.getElementById(containerId);
             if (!el) return;
-            const card = el.querySelector('.course-card-premium');
-            const cardWidth = card ? card.offsetWidth : 280;
-            const scrollAmount = (cardWidth + 20) * (dir > 0 ? 1 : -1);
+            const card = el.querySelector('.mc-tile, .course-card-premium');
+            const cardWidth = card ? card.offsetWidth : 200;
+            const scrollAmount = (cardWidth + 14) * (dir > 0 ? 1 : -1);
             el.scrollBy({ left: scrollAmount, behavior: 'smooth' });
         },
 
@@ -2100,7 +2100,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                         carousel.scrollLeft = scrollLeft - walk;
                     });
 
-                    carousel.querySelectorAll('.course-card-premium').forEach(card => {
+                    carousel.querySelectorAll('.mc-tile, .course-card-premium').forEach(card => {
                         card.addEventListener('click', (e) => {
                             if (isMoved) {
                                 e.stopPropagation();
@@ -2162,6 +2162,8 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             return `
                 <style>
                     .mc-grid-v2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 12px; width: 100%; box-sizing: border-box; }
+                    .a360-carousel { display: flex !important; flex-wrap: nowrap !important; gap: 12px !important; overflow-x: auto !important; overflow-y: visible !important; padding: 6px 4px 14px 4px !important; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+                    .a360-carousel .mc-tile { flex: 0 0 185px !important; width: 185px !important; min-width: 185px !important; scroll-snap-align: start; }
                     .mc-tile { position: relative; width: 100%; min-height: 124px; background: #ffffff; border: 1px solid #eef2f6; color: #1e293b; border-radius: 16px; padding: 20px 8px 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; text-align: center; transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
                     .mc-tile:hover { border-color: #cbd5e1; box-shadow: 0 6px 16px rgba(15,23,42,0.08); transform: translateY(-2px); }
                     .mc-tile.is-active { background: #eff6ff; border: 2px solid #008ca8; box-shadow: 0 6px 16px rgba(0, 140, 168,0.16); }
@@ -2188,6 +2190,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                         .mc-status-bar button { white-space: nowrap !important; flex-shrink: 0 !important; padding: 4px 10px !important; font-size: 11px !important; }
                         .mc-jump-bar { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; margin-bottom: 10px !important; padding: 4px 6px !important; }
                         .mc-grid-v2 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+                        .a360-carousel .mc-tile { flex: 0 0 148px !important; width: 148px !important; min-width: 148px !important; }
                         .mc-tile { min-height: 112px !important; padding: 20px 4px 9px !important; border-radius: 15px !important; gap: 5px !important; }
                         .mc-tile-menu-btn { top: 5px !important; left: 5px !important; width: 21px !important; height: 21px !important; }
                         .mc-tile-badge { top: 5px !important; right: 5px !important; font-size: 7.5px !important; padding: 1.5px 5.5px !important; max-width: calc(100% - 32px) !important; }
@@ -2220,7 +2223,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                                 <i data-lucide="columns-3"></i>
                             </button>
                         </div>
-                        <button type="button" class="a360-add-circle-btn" onclick="Views.Cursos.showModal()" title="Nuevo Curso" aria-label="Nuevo Curso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H14"/><path d="M6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M12 8v6"/><path d="M9 11h6"/></svg></button>
+                        <button type="button" class="a360-add-circle-btn" onclick="Views.Cursos.showModal()" data-tip="Agregar nuevo curso" title="Agregar nuevo curso" aria-label="Agregar nuevo curso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                     </div>
                 </div>
 
@@ -16275,9 +16278,10 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
         .att-mob-day-strip .att-mob-day-pill .dp-badge { min-width:16px; height:16px; font-size:9px; top:-3px; right:-3px; }
         .att-mob-day-strip .att-mob-day-pill .dp-date { font-size:10px; }
         .att-pro-table .th-student,
-        .att-pro-table .td-student { min-width: 115px !important; max-width: 125px !important; width: 120px !important; font-size: 11.5px !important; padding: 6px 8px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .att-pro-table .td-student { min-width: 148px !important; max-width: 165px !important; width: 154px !important; font-size: 11px !important; padding: 5px 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .att-pro-table th:not(.th-student),
-        .att-pro-table td:not(.td-student) { min-width: 38px !important; padding: 6px 4px !important; font-size: 11px !important; }
+        .att-pro-table td:not(.td-student) { min-width: 26px !important; width: 28px !important; padding: 4px 2px !important; font-size: 10.5px !important; text-align: center !important; }
+        .att-pro-table .att-chip { width: 22px !important; height: 22px !important; font-size: 10px !important; line-height: 22px !important; }
     }
 </style>
 ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="position:relative; z-index:9999;"><div id="att-picker-panel" class="att-picker-hidden" style="position:absolute; right:0; top:0; z-index:9999;"></div></div>' : ''}
