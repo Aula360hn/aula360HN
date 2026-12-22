@@ -314,7 +314,7 @@ const Router = {
                     conducta: 'Conducta',
                     'reporte-conducta': 'Reporte Conducta',
                     config: 'Ajustes Generales',
-                    evaluacion: 'Evaluación',
+                    evaluacion: 'Actividades de Evaluación',
                     dimensiones: 'Dimensiones',
                     'plano-clase': 'Plano de Clase',
                     sace: 'Módulo SACE',
@@ -334,7 +334,7 @@ const Router = {
                     'pizarra': 'Pizarra',
                     'jornalizacion-hn': 'Jornalización HN',
                     'planificacion-hn': 'Planificación HN',
-                    'evaluacion-hn': 'Evaluación HN',
+                    'evaluacion-hn': 'Instrumentos de Evaluación',
                     'enlace-familiar': 'Comunicados',
                     'notas-rapidas': 'Bloc de Notas',
                     planificador: 'Teacher Lab HN',
@@ -386,7 +386,7 @@ const Router = {
                 const subEl = document.getElementById('page-subtitle');
                 const panelCatLabels = {
                     all: 'Inicio',
-                    evaluacion: 'Evaluación',
+                    evaluacion: 'Actividades de Evaluación',
                     personalidad: 'Personalidad',
                     gestion: 'Gestión',
                     cursos: 'Cursos',
@@ -1065,7 +1065,7 @@ window.addEventListener('DOMContentLoaded', async () => {
                     }
                 }
             }, 0);
-            return '<div style="padding:18px;text-align:center;color:#64748b;">Cargando Evaluación HN...</div>';
+            return '<div style="padding:18px;text-align:center;color:#64748b;">Cargando Instrumentos de Evaluación...</div>';
         },
         'enlace-familiar': () => {
             setTimeout(() => { if (window.Views && Views.ComunicadosPadres) Views.ComunicadosPadres.render(); }, 0);

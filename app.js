@@ -1705,7 +1705,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             const ecoTools = [
                 { id: 'jornalizacion-hn', cat: 'gestion', label: 'Jornalización HN', sub: 'Temporalidad 8+1', accent: '#0284c7', circleBg: '#e0f2fe', saceIcon: 'jornalizacion-hn', badge: '9 sem', badgeColor: '#0369a1', badgeBg: '#f0f9ff' },
                 { id: 'planificacion-hn', cat: 'gestion', label: 'Planificación HN', sub: 'Plan diario y semanal', accent: '#0b4fa3', circleBg: '#dbeafe', saceIcon: 'planificacion-hn', badge: 'Planes', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
-                { id: 'evaluacion-hn', cat: 'evaluacion', label: 'Evaluación HN', sub: 'Rúbricas, pruebas y exámenes', accent: '#0f766e', circleBg: '#ccfbf1', saceIcon: 'rubricas', badge: 'Instrumentos', badgeColor: '#0f766e', badgeBg: '#f0fdfa' },
+                { id: 'evaluacion-hn', cat: 'evaluacion', label: 'Instrumentos de Evaluación', sub: 'Rúbricas, pruebas y exámenes', accent: '#0f766e', circleBg: '#ccfbf1', saceIcon: 'rubricas', badge: 'Instrumentos', badgeColor: '#0f766e', badgeBg: '#f0fdfa' },
                 { id: 'pizarra', cat: 'gestion', label: 'Pizarra', sub: 'Lienzo y Plan Pizarra', accent: '#008ca8', circleBg: '#cffafe', saceIcon: 'pizarra', badge: 'En vivo', badgeColor: '#0e7490', badgeBg: '#ecfeff' },
                 { id: 'cuadro', cat: 'evaluacion', label: 'Cuadro Controlador', sub: 'Notas y parciales', accent: '#008ca8', circleBg: '#dbeafe', saceIcon: 'notas', badge: ptsAsigActive + ' pts', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
                 { id: 'asistencia', cat: 'personalidad', label: 'Asistencia', sub: 'Pase de lista diario', accent: '#16a34a', circleBg: '#dcfce7', saceIcon: 'voucher', badge: asistHoyActive ? 'Lista hoy' : 'Pendiente', badgeColor: asistHoyActive ? '#15803d' : '#b45309', badgeBg: asistHoyActive ? '#dcfce7' : '#fef3c7' },
@@ -1718,17 +1718,17 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 { id: 'horario', cat: 'cursos', label: 'Horario', sub: 'Jornada y clases', accent: '#7c3aed', circleBg: '#ede9fe', saceIcon: 'horarios', badge: agendaPend > 0 ? (agendaPend + ' hoy') : 'Semanal', badgeColor: agendaPend > 0 ? '#6d28d9' : '#475569', badgeBg: agendaPend > 0 ? '#f5f3ff' : '#f1f5f9' },
                 { id: 'equipos-trabajo', cat: 'gestion', label: 'Equipos de Trabajo', sub: 'Plano y equipos', accent: '#ea580c', circleBg: '#ffedd5', saceIcon: 'equipos', badge: 'Interactivo', badgeColor: '#c2410c', badgeBg: '#fff7ed' }
             ];
-            const evalDimTool = { id: 'evaluacion', cat: 'evaluacion', label: 'Dimensiones', sub: 'Criterios y rúbricas', accent: '#0d9488', circleBg: '#ccfbf1', saceIcon: 'rubricas', badge: '100%', badgeColor: '#0f766e', badgeBg: '#f0fdfa' };
+            const evalDimTool = { id: 'evaluacion', cat: 'evaluacion', label: 'Actividades de Evaluación', sub: 'Dimensiones, criterios y rúbricas', accent: '#0d9488', circleBg: '#ccfbf1', saceIcon: 'rubricas', badge: '100%', badgeColor: '#0f766e', badgeBg: '#f0fdfa' };
             const saceModTool = { id: 'sace', cat: 'evaluacion', label: 'Módulo SACE', sub: 'Macros oficiales SACE', accent: sartActiveCount > 0 ? '#dc2626' : '#0b4fa3', circleBg: '#dbeafe', saceIcon: 'sace_macro', badge: sartActiveCount > 0 ? (sartActiveCount + ' SART') : 'Oficial', badgeColor: sartActiveCount > 0 ? '#b91c1c' : '#0b4fa3', badgeBg: sartActiveCount > 0 ? '#fee2e2' : '#eff6ff' };
             const catSpecificTools = {
                 evaluacion: [
+                    evalDimTool,
                     ecoTools.find(t => t.id === 'evaluacion-hn'),
                     ecoTools.find(t => t.id === 'cuadro'),
-                    evalDimTool,
-                    { id: 'cuadro1', cat: 'evaluacion', label: 'Cuadro #1', sub: 'Consolidado oficial', accent: '#0284c7', circleBg: '#e0f2fe', saceIcon: 'notas', badge: 'SACE', badgeColor: '#0369a1', badgeBg: '#f0f9ff' },
-                    saceModTool,
+                    { id: 'pruebas-diagnosticas', cat: 'evaluacion', label: 'Pruebas Diagnósticas', sub: 'Evaluación inicial', accent: '#ea580c', circleBg: '#ffedd5', saceIcon: 'formativas', badge: 'Inicio', badgeColor: '#c2410c', badgeBg: '#fff7ed' },
                     ecoTools.find(t => t.id === 'pruebas-formativas'),
-                    { id: 'pruebas-diagnosticas', cat: 'evaluacion', label: 'Diagnósticas', sub: 'Evaluación inicial', accent: '#ea580c', circleBg: '#ffedd5', saceIcon: 'formativas', badge: 'Inicio', badgeColor: '#c2410c', badgeBg: '#fff7ed' }
+                    { id: 'cuadro1', cat: 'evaluacion', label: 'Cuadro #1', sub: 'Consolidado oficial', accent: '#0284c7', circleBg: '#e0f2fe', saceIcon: 'notas', badge: 'SACE', badgeColor: '#0369a1', badgeBg: '#f0f9ff' },
+                    saceModTool
                 ],
                 personalidad: [
                     ecoTools.find(t => t.id === 'asistencia'),
@@ -19908,8 +19908,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         <div class="ev-hdr-left">
                             <div class="ev-hdr-ico"><i data-lucide="pie-chart" style="width:19px; height:19px;"></i></div>
                             <div style="min-width:0;">
-                                <h2 class="ev-hdr-title">Competencias y Dimensiones</h2>
-                                <p class="ev-hdr-sub">Evaluación Continua y Seguimiento de Logros</p>
+                                <h2 class="ev-hdr-title">Actividades de Evaluación</h2>
+                                <p class="ev-hdr-sub">Evaluación continua por dimensiones y parciales</p>
                             </div>
                         </div>
                         <div class="a360-icon-dock" style="flex-shrink:0;">
@@ -19927,6 +19927,12 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         const totalActivitiesParcial = parcialActivities.length;
                         const isCurrent = today >= parcial.fechaInicio && today <= parcial.fechaFin;
                         const rom = ['I', 'II', 'III', 'IV'][idx] || (idx + 1);
+                        const pPalette = [
+                            { accent: '#2563eb', bg: '#eff6ff', border: '#bfdbfe', text: '#1d4ed8' },
+                            { accent: '#16a34a', bg: '#f0fdf4', border: '#bbf7d0', text: '#15803d' },
+                            { accent: '#d97706', bg: '#fffbeb', border: '#fde68a', text: '#b45309' },
+                            { accent: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe', text: '#6d28d9' }
+                        ][idx % 4];
                         if (this.state.expandedParcials[parcial.id] === undefined) {
                             this.state.expandedParcials[parcial.id] = isCurrent;
                         }
@@ -19935,18 +19941,18 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
                         return `
                         <div class="ev-parcial-block">
-                            <div class="ev-parcial-card" onclick="Views.Evaluacion.toggleParcial('${parcial.id}')">
+                            <div class="ev-parcial-card" style="border-color:${pPalette.border}; border-left:4px solid ${pPalette.accent}; background:linear-gradient(90deg, ${pPalette.bg} 0%, #ffffff 42%);" onclick="Views.Evaluacion.toggleParcial('${parcial.id}')">
                                 <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
-                                    <div class="ev-parcial-ico">${rom}</div>
+                                    <div class="ev-parcial-ico" style="background:${pPalette.accent}; color:#ffffff; border-color:${pPalette.accent};">${rom}</div>
                                     <div style="min-width:0; flex:1;">
                                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                            <h3 style="color:#0f172a; font-size:14.5px; font-weight:900; margin:0; line-height:1.2;">${parcial.nombre}</h3>
-                                            ${isCurrent ? '<span style="background:#eff6ff; color:#0b4fa3; font-size:9.5px; font-weight:900; padding:1.5px 7px; border-radius:999px; border:1px solid #bae6fd;">ACTUAL</span>' : ''}
+                                            <h3 style="color:${pPalette.text}; font-size:14.5px; font-weight:900; margin:0; line-height:1.2;">${parcial.nombre}</h3>
+                                            ${isCurrent ? `<span style="background:${pPalette.bg}; color:${pPalette.text}; font-size:9.5px; font-weight:800; padding:1.5px 7px; border-radius:999px; border:1px solid ${pPalette.border};">Actual</span>` : ''}
                                         </div>
                                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:3px; font-size:11px; color:#64748b; font-weight:700;">
                                             <span style="white-space:nowrap;">${fmtShortDate(parcial.fechaInicio)} &ndash; ${fmtShortDate(parcial.fechaFin)}</span>
                                             <span>&middot;</span>
-                                            <span style="color:#0b4fa3; font-weight:800; white-space:nowrap;">${totalActivitiesParcial} act.</span>
+                                            <span style="color:${pPalette.text}; font-weight:800; white-space:nowrap;">${totalActivitiesParcial} act.</span>
                                             ${emgCnt > 0 ? `<button type="button" onclick="event.stopPropagation(); Views.Evaluacion.openEmergencyGradesModal('${parcial.id}');" style="display:inline-flex; align-items:center; gap:3px; background:#fef3c7; color:#b45309; border:1px solid #fde68a; border-radius:999px; padding:1px 7px; font-size:10px; font-weight:800; cursor:pointer;"><i data-lucide="zap" style="width:10px; height:10px;"></i>${emgCnt}</button>` : ''}
                                         </div>
                                     </div>

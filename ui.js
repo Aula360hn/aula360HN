@@ -1711,13 +1711,13 @@ const UI = {
                     },
                     { id: 'evaluacion-menu', icon: 'clipboard-check', label: 'Evaluación', color: '#f59e0b', locked: !course,
                         subItems: [
-                            { id: 'evaluacion-hn', label: 'Evaluación HN', icon: 'clipboard-check', color: '#0f766e' },
+                            { id: 'evaluacion', label: 'Actividades de Evaluación', icon: 'pie-chart', color: '#a855f7' },
+                            { id: 'evaluacion-hn', label: 'Instrumentos de Evaluación', icon: 'clipboard-check', color: '#0f766e' },
                             { id: 'cuadro', label: 'Cuadro Controlador', icon: 'sheet', color: '#06b6d4' },
-                            { id: 'evaluacion', label: 'Dimensiones', icon: 'pie-chart', color: '#a855f7' },
-                            { id: 'cuadro1', label: 'Cuadro #1', icon: 'table', color: '#10b981' },
-                            { id: 'sace', label: 'Módulo SACE', icon: 'server', color: '#0ea5e9' },
+                            { id: 'pruebas-diagnosticas', label: 'Pruebas Diagnósticas', icon: 'microscope', color: '#ec4899' },
                             { id: 'pruebas-formativas', label: 'Pruebas Formativas', icon: 'file-text', color: '#3b82f6' },
-                            { id: 'pruebas-diagnosticas', label: 'Diagnósticas', icon: 'microscope', color: '#ec4899' }
+                            { id: 'cuadro1', label: 'Cuadro #1', icon: 'table', color: '#10b981' },
+                            { id: 'sace', label: 'Módulo SACE', icon: 'server', color: '#0ea5e9' }
                         ]
                     },
                     { id: 'clase-menu', icon: 'presentation', label: 'Gestión de Clase', color: '#f97316', locked: false,
@@ -1730,7 +1730,7 @@ const UI = {
                             { id: 'pizarra', label: 'Pizarra Digital', icon: 'pen-tool', color: '#008ca8' },
                             { id: 'jornalizacion-hn', label: 'Jornalización HN', icon: 'calendar-range', color: '#0284c7' },
                             { id: 'planificacion-hn', label: 'Planificación HN', icon: 'sparkles', color: '#0b4fa3' },
-                            { id: 'evaluacion-hn', label: 'Evaluación HN', icon: 'clipboard-check', color: '#0f766e' },
+                            { id: 'evaluacion-hn', label: 'Instrumentos de Evaluación', icon: 'clipboard-check', color: '#0f766e' },
                             { id: 'enlace-familiar', label: 'Comunicados', icon: 'message-square-heart', color: '#10b981' }
                         ]
                     }
