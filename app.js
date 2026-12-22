@@ -16997,37 +16997,37 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             </div>
                         </div>
 
-                        <!-- Nivel 1: 4 Tarjetas KPI -->
+                        <!-- Nivel 1: 4 Tarjetas KPI limpias (suman 100%) -->
                         <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
                             <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:13px; padding:10px 12px;">
-                                <div style="font-size:22px; font-weight:800; color:#15803d; line-height:1.1;">${realAttPct}%</div>
-                                <div style="font-size:11px; font-weight:700; color:#166534; margin-top:3px;">Asistencia real (${mP + mT})</div>
+                                <div style="font-size:22px; font-weight:800; color:#15803d; line-height:1.1;">${pShare}%</div>
+                                <div style="font-size:11px; font-weight:700; color:#166534; margin-top:3px;">Asistencia</div>
                             </div>
-                            <div style="background:${unjAbsPct >= 10 ? '#fef2f2' : '#fff7ed'}; border:1px solid ${unjAbsPct >= 10 ? '#fecaca' : '#fed7aa'}; border-radius:13px; padding:10px 12px;">
-                                <div style="font-size:22px; font-weight:800; color:${unjAbsPct >= 10 ? '#dc2626' : '#c2410c'}; line-height:1.1;">${unjAbsPct}%</div>
-                                <div style="font-size:11px; font-weight:700; color:#9a3412; margin-top:3px;">Ausentismo inj. (${mA})</div>
+                            <div style="background:${aShare >= 10 ? '#fef2f2' : '#fff7ed'}; border:1px solid ${aShare >= 10 ? '#fecaca' : '#fed7aa'}; border-radius:13px; padding:10px 12px;">
+                                <div style="font-size:22px; font-weight:800; color:${aShare >= 10 ? '#dc2626' : '#c2410c'}; line-height:1.1;">${aShare}%</div>
+                                <div style="font-size:11px; font-weight:700; color:#9a3412; margin-top:3px;">Ausentismo</div>
                             </div>
-                            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:13px; padding:10px 12px;">
-                                <div style="font-size:22px; font-weight:800; color:#0b4fa3; line-height:1.1;">${punctPct}%</div>
-                                <div style="font-size:11px; font-weight:700; color:#1e40af; margin-top:3px;">Puntualidad (${mP} P · ${mT} T)</div>
+                            <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:13px; padding:10px 12px;">
+                                <div style="font-size:22px; font-weight:800; color:#d97706; line-height:1.1;">${tShare}%</div>
+                                <div style="font-size:11px; font-weight:700; color:#b45309; margin-top:3px;">Tardanzas</div>
                             </div>
-                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; padding:10px 12px;">
-                                <div style="font-size:22px; font-weight:800; color:#0284c7; line-height:1.1;">${justPct}%</div>
-                                <div style="font-size:11px; font-weight:700; color:#475569; margin-top:3px;">Justificados (${mJ})</div>
+                            <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:13px; padding:10px 12px;">
+                                <div style="font-size:22px; font-weight:800; color:#0284c7; line-height:1.1;">${jShare}%</div>
+                                <div style="font-size:11px; font-weight:700; color:#0369a1; margin-top:3px;">Justificados</div>
                             </div>
                         </div>
 
-                        <!-- Nivel 2: Gráfico de barras apiladas -->
+                        <!-- Nivel 2: Resumen visual por días -->
                         <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px;">
                             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-                                <span style="font-size:12px; font-weight:800; color:#0f172a;">Distribución por barras apiladas</span>
-                                <span style="font-size:11px; color:#64748b; font-weight:600;">${mTotal} reg.</span>
+                                <span style="font-size:12px; font-weight:800; color:#0f172a;">Comportamiento reciente</span>
+                                <span style="font-size:10.5px; color:#64748b; font-weight:600;">Últimos días</span>
                             </div>
-                            <div style="height:12px; border-radius:999px; overflow:hidden; display:flex; background:#e2e8f0; margin-bottom:10px;">
-                                ${pShare > 0 ? `<div style="width:${pShare}%; background:#16a34a;" title="Presentes ${pShare}%"></div>` : ''}
-                                ${tShare > 0 ? `<div style="width:${tShare}%; background:#f59e0b;" title="Tardanzas ${tShare}%"></div>` : ''}
-                                ${aShare > 0 ? `<div style="width:${aShare}%; background:#dc2626;" title="Ausentes ${aShare}%"></div>` : ''}
-                                ${jShare > 0 ? `<div style="width:${jShare}%; background:#0284c7;" title="Justificados ${jShare}%"></div>` : ''}
+                            <div style="height:10px; border-radius:999px; overflow:hidden; display:flex; background:#e2e8f0; margin-bottom:10px;">
+                                ${pShare > 0 ? `<div style="width:${pShare}%; background:#16a34a;"></div>` : ''}
+                                ${tShare > 0 ? `<div style="width:${tShare}%; background:#f59e0b;"></div>` : ''}
+                                ${aShare > 0 ? `<div style="width:${aShare}%; background:#dc2626;"></div>` : ''}
+                                ${jShare > 0 ? `<div style="width:${jShare}%; background:#0284c7;"></div>` : ''}
                             </div>
                             ${stackedDays.length ? `
                                 <div style="display:grid; grid-template-columns:repeat(${stackedDays.length}, minmax(0, 1fr)); gap:6px; align-items:end; height:76px; padding-top:4px;">
@@ -17037,16 +17037,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                         const ht = Math.round((d.T / tot) * 100);
                                         const ha = Math.round((d.A / tot) * 100);
                                         const hj = Math.max(0, 100 - hp - ht - ha);
-                                        const dayNum = String(d.fecha).slice(8, 10);
+                                        const dp = String(d.fecha).split('-').map(Number);
+                                        const dtObj = new Date(dp[0], (dp[1] || 1) - 1, dp[2] || 1);
+                                        const dowLbl = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][dtObj.getDay()] || '';
+                                        const dayNum = dp[2] || '';
                                         return `
-                                            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; height:100%;">
-                                                <div style="width:100%; max-width:26px; flex:1; border-radius:6px; overflow:hidden; display:flex; flex-direction:column-reverse; background:#e2e8f0;">
+                                            <div style="display:flex; flex-direction:column; align-items:center; gap:3px; height:100%;">
+                                                <div style="width:100%; max-width:24px; flex:1; border-radius:6px; overflow:hidden; display:flex; flex-direction:column-reverse; background:#e2e8f0;">
                                                     ${hp > 0 ? `<div style="height:${hp}%; background:#16a34a;"></div>` : ''}
                                                     ${ht > 0 ? `<div style="height:${ht}%; background:#f59e0b;"></div>` : ''}
                                                     ${ha > 0 ? `<div style="height:${ha}%; background:#dc2626;"></div>` : ''}
                                                     ${hj > 0 ? `<div style="height:${hj}%; background:#0284c7;"></div>` : ''}
                                                 </div>
-                                                <span style="font-size:10px; font-weight:700; color:#64748b;">${dayNum}</span>
+                                                <span style="font-size:9.5px; font-weight:700; color:#64748b; white-space:nowrap;">${dowLbl} ${dayNum}</span>
                                             </div>
                                         `;
                                     }).join('')}
@@ -17054,10 +17057,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             ` : `<div style="font-size:11.5px; color:#64748b; text-align:center;">Sin días registrados en este período.</div>`}
                         </div>
 
-                        <!-- Alertas automáticas -->
+                        <!-- Alertas -->
                         <div style="border-top:1px solid #f1f5f9; padding-top:10px;">
                             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-                                <span style="font-size:12.5px; font-weight:800; color:#0f172a;">Alertas automáticas (3+ faltas · 4+ tardanzas)</span>
+                                <span style="font-size:12.5px; font-weight:800; color:#0f172a;">Alertas</span>
                                 <span style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; background:${alertList.length ? '#fee2e2' : '#dcfce7'}; color:${alertList.length ? '#b91c1c' : '#15803d'};">${alertList.length}</span>
                             </div>
                             ${alertList.length ? `
@@ -17080,7 +17083,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                 </div>
                             ` : `
                                 <div style="font-size:12px; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:8px 10px; font-weight:600;">
-                                    Sin alertas activas de racha, ausencias ni tardanzas en este período.
+                                    Sin alertas activas en este período.
                                 </div>
                             `}
                         </div>
