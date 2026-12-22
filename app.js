@@ -16436,6 +16436,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
       </button>
     </div>` : ''}
     ${(window.innerWidth <= 768 && this._mobileViewMode !== 'table') ? this._renderMobileList(c, activeStudents, todayStr) : `
+    ${window.innerWidth <= 768 ? `
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; flex:1; text-align:center;">
+        <div><div style="font-size:15px; font-weight:800; color:#15803d; line-height:1.1;">${todayP}</div><div style="font-size:9.5px; font-weight:700; color:#64748b;">Pres.</div></div>
+        <div><div style="font-size:15px; font-weight:800; color:#d97706; line-height:1.1;">${todayT}</div><div style="font-size:9.5px; font-weight:700; color:#64748b;">Tard.</div></div>
+        <div><div style="font-size:15px; font-weight:800; color:#dc2626; line-height:1.1;">${todayA}</div><div style="font-size:9.5px; font-weight:700; color:#64748b;">Aus.</div></div>
+        <div><div style="font-size:15px; font-weight:800; color:#0284c7; line-height:1.1;">${todayJ}</div><div style="font-size:9.5px; font-weight:700; color:#64748b;">Just.</div></div>
+      </div>
+      <button type="button" onclick="Views.Asistencia.openDailyAttendance()" style="height:34px; padding:0 11px; border-radius:10px; border:1px solid ${smartBorder}; background:${smartBg}; color:#ffffff; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; flex-shrink:0;">
+        <i data-lucide="${smartIcon}" style="width:14px; height:14px;"></i>
+        <span>Pasar lista</span>
+      </button>
+    </div>` : ''}
     <!-- Selector de Semanas con Lógica Inteligente (Rojo / Amarillo / Verde) -->
     <div class="att-week-tabs-bar" style="gap:8px;">
       <div class="a360-desktop-pills" style="display:flex; align-items:center; gap:6px; flex:1; overflow-x:auto; padding:2px 0;">
@@ -16988,127 +17001,38 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         },
 
         openMonthPicker(reRender = false) {
-            if (window.innerWidth <= 640) {
-                if (!reRender || this._tempYear === null) {
-                    this._tempYear = this.currentYear;
-                }
-                const FULL_MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-                const selM = this.currentMonth;
-                const monthsGrid = FULL_MONTHS.map((m, i) => {
-                    if (i === 0 || i === 11) return '';
-                    const isActive = (i === selM && this._tempYear === this.currentYear);
-                    return `
-                        <button type="button" onclick="Views.Asistencia._pickMonthAndClose(${i})"
-                            style="height:48px; border-radius:12px; border:1.5px solid ${isActive ? '#10b981' : '#e2e8f0'}; background:${isActive ? '#10b981' : '#ffffff'}; color:${isActive ? '#ffffff' : '#0f172a'}; font-size:13.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:${isActive ? '0 4px 12px rgba(16,185,129,0.22)' : 'none'};">
-                            ${m}
-                        </button>
-                    `;
-                }).join('');
-
-                const modalBody = `
-                    <div id="att-mobile-month-grid" style="display:flex; flex-direction:column; gap:14px;">
-                        <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:8px 12px;">
-                            <button type="button" onclick="Views.Asistencia._changeTempYear(-1, event)" style="width:40px; height:40px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; display:grid; place-items:center; cursor:pointer;">
-                                <i data-lucide="chevron-left" style="width:20px; height:20px;"></i>
-                            </button>
-                            <span style="font-size:18px; font-weight:900; color:#059669;">${this._tempYear}</span>
-                            <button type="button" onclick="Views.Asistencia._changeTempYear(1, event)" style="width:40px; height:40px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; display:grid; place-items:center; cursor:pointer;">
-                                <i data-lucide="chevron-right" style="width:20px; height:20px;"></i>
-                            </button>
-                        </div>
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
-                            ${monthsGrid}
-                        </div>
-                    </div>
-                `;
-                const footerHtml = `
-                    <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="width:100%; height:42px; font-size:13px; font-weight:700; border-radius:10px;">Cerrar</button>
-                `;
-                UI.modal('Cambiar Mes', modalBody, footerHtml, { dialog: true, maxWidth: '420px', bodyPadding: '16px' });
-                if (window.lucide) window.lucide.createIcons();
-                return;
-            }
-
-            const existing = document.getElementById('att-picker-panel');
-            if (existing && !existing.classList.contains('att-picker-hidden') && !reRender) {
-                existing.classList.add('att-picker-hidden');
-                return;
-            }
-
-            if (!reRender) {
-                this._closeAllPopovers();
+            if (!reRender || this._tempYear === null) {
                 this._tempYear = this.currentYear;
             }
-
-            const trigger = document.getElementById('att-month-trigger') || document.getElementById('att-picker-panel-mobile-anchor');
-            if (!trigger) return;
-
-            const MONTHS = ['ENE', 'FEB', 'MAR', 'AB', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+            const SHORT_MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
             const selM = this.currentMonth;
+            const monthsGrid = SHORT_MONTHS.map((m, i) => {
+                const isActive = (i === selM && this._tempYear === this.currentYear);
+                return `
+                    <button type="button" onclick="Views.Asistencia._pickMonthAndClose(${i})"
+                        style="height:40px; border-radius:10px; border:1.5px solid ${isActive ? '#0b4fa3' : '#e2e8f0'}; background:${isActive ? '#0b4fa3' : '#ffffff'}; color:${isActive ? '#ffffff' : '#0f172a'}; font-size:12.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;">
+                        ${m}
+                    </button>
+                `;
+            }).join('');
 
-            const panel = document.getElementById('att-picker-panel');
-
-            let html = `<div style="background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); padding: 16px; border: 1px solid var(--border-soft); width: 220px;"> `;
-
-            // Year selector
-            html += `
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <button onclick="Views.Asistencia._changeTempYear(-1, event)" style="padding: 4px; border-radius: 6px; color: var(--text-muted);" class="hover:bg-gray-100"><i data-lucide="chevron-left" style="width:18px;"></i></button>
-                        <span style="font-weight: 800; font-size: 15px; color: var(--primary);">${this._tempYear}</span>
-                        <button onclick="Views.Asistencia._changeTempYear(1, event)" style="padding: 4px; border-radius: 6px; color: var(--text-muted);" class="hover:bg-gray-100"><i data-lucide="chevron-right" style="width:18px;"></i></button>
+            const modalBody = `
+                <div id="att-mobile-month-grid" style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1px solid #e2e8f0; border-radius:11px; padding:5px 8px;">
+                        <button type="button" onclick="Views.Asistencia._changeTempYear(-1, event)" aria-label="Año anterior" style="width:32px; height:32px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; display:grid; place-items:center; cursor:pointer;">
+                            <i data-lucide="chevron-left" style="width:16px; height:16px;"></i>
+                        </button>
+                        <span style="font-size:15px; font-weight:800; color:#0b4fa3;">${this._tempYear}</span>
+                        <button type="button" onclick="Views.Asistencia._changeTempYear(1, event)" aria-label="Año siguiente" style="width:32px; height:32px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; display:grid; place-items:center; cursor:pointer;">
+                            <i data-lucide="chevron-right" style="width:16px; height:16px;"></i>
+                        </button>
                     </div>
-    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
-        `;
-
-            MONTHS.forEach((m, i) => {
-                if (i === 0 || i === 11) return; // Skip ENE and DIC
-
-        const isActive = (i === selM && this._tempYear === this.currentYear);
-        const bg = isActive ? 'var(--primary)' : 'transparent';
-        const color = isActive ? 'white' : 'var(--text-main)';
-        const border = isActive ? 'border-color: var(--primary);' : 'border-color: transparent;';
-        const hoverClass = isActive ? '' : 'hover:bg-emerald-50 hover:text-emerald-700';
-
-        html += `
-        <button
-            onclick="Views.Asistencia._pickMonthAndClose(${i})"
-            class="${hoverClass}"
-            style="background:${bg}; color:${color}; border: 1px solid transparent; ${border} border-radius: 6px; padding: 6px 0; font-size: 13px; font-weight: 700; cursor:pointer; transition:all 0.2s;">
-            ${m}
-        </button>`;
-            });
-
-        html += `</div></div> `;
-            panel.innerHTML = html;
-
-            if (!reRender) {
-                panel.classList.remove('att-picker-hidden');
-
-                // Temporarily make visible to measure accurately
-                panel.style.visibility = 'hidden';
-                panel.style.display = 'block';
-
-                const rect = trigger.getBoundingClientRect();
-                const popRect = panel.getBoundingClientRect();
-
-                panel.style.position = 'fixed';
-                panel.style.zIndex = '99999';
-                if (rect.width === 0 || window.innerWidth <= 768) {
-                    const mobileAnchor = document.getElementById('att-picker-panel-mobile-anchor');
-                    const mRect = mobileAnchor ? mobileAnchor.getBoundingClientRect() : { bottom: 72, right: window.innerWidth - 16 };
-                    panel.style.top = Math.min(mRect.bottom + 4, window.innerHeight - popRect.height - 16) + 'px';
-                    panel.style.left = Math.max(12, Math.min(window.innerWidth - popRect.width - 12, (mRect.right || window.innerWidth - 16) - popRect.width)) + 'px';
-                } else {
-                    panel.style.top = (rect.bottom + 8) + 'px';
-                    panel.style.left = (rect.left + rect.width / 2 - popRect.width / 2) + 'px';
-                }
-                panel.style.transform = 'none';
-
-                panel.style.visibility = '';
-                panel.style.display = '';
-
-                setTimeout(() => document.addEventListener('mousedown', Views.Asistencia._outsideClick), 50);
-            }
+                    <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:7px;">
+                        ${monthsGrid}
+                    </div>
+                </div>
+            `;
+            UI.modal('Cambiar mes', modalBody, '', { dialog: true, maxWidth: '286px', bodyPadding: '12px' });
             if (window.lucide) window.lucide.createIcons();
         },
 

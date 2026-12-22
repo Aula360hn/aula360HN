@@ -2125,7 +2125,7 @@ const UI = {
         const aiBtn = document.getElementById('ai-assistant-btn');
         if (aiBtn) aiBtn.style.display = showTutor ? '' : 'none';
 
-        if (prefs.fabRadialMenu === false) {
+        if (prefs.fabRadialMenu !== true) {
             const fab = document.getElementById('fab-quick-nav');
             if (fab) fab.remove();
             const fabOverlay = document.getElementById('gdhn-fab-radial-overlay');
