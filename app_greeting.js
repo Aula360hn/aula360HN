@@ -629,7 +629,7 @@ var AppGreeting = window.AppGreeting = {
                 '<!-- Avatar & Saludo Principal -->' +
                 '<div style="display:flex; align-items:center; gap:12px;">' +
                     '<div class="copilot-avatar-trigger" style="cursor:pointer; flex-shrink:0;" title="Tutor 360 - Copiloto del Aula" onclick="if(window.Tutor360) Tutor360.react(\'success\', 1800);">' +
-                        '<div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:44px; height:44px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div></div><span class="copilot-beacon" title="En línea"></span>' +
+                        '<div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:58px; height:58px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png?v=20261222" alt="Tutor 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png?v=20261222" alt="Tutor 360" class="copilot-avatar-standalone" /></div></div><span class="copilot-beacon" title="En línea"></span>' +
                     '</div>' +
 
                     '<div style="flex:1; min-width:0;">' +

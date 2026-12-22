@@ -141,7 +141,7 @@
 
             return `
                 <div ${idAttr} class="copilot-avatar-trigger tutor360-widget-container ${customClass}" ${onClickAttr} title="Tutor 360 - Copiloto Académico" style="cursor:pointer; width:${size}px; height:${size}px; display:inline-flex; align-items:center; justify-content:center; position:relative;">
-                    <div class="copilot-avatar-circle tutor360-reactive-avatar state-${state}" data-size="${size}" data-state="${state}" style="width:${size}px; height:${size}px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png" alt="Tutor 360 - Guiño" class="copilot-avatar-standalone" /></div></div>
+                    <div class="copilot-avatar-circle tutor360-reactive-avatar state-${state}" data-size="${size}" data-state="${state}" style="width:${size}px; height:${size}px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png?v=20261222" alt="Tutor 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png?v=20261222" alt="Tutor 360 - Guiño" class="copilot-avatar-standalone" /></div></div>
                     ${showBadge ? `
                         <span class="copilot-beacon tutor360-status-beacon beacon-${state}" title="En línea"></span>
                     ` : ''}

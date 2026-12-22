@@ -1543,7 +1543,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     '<div style="display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap;">' +
                         '<button class="btn btn-primary btn-sm" onclick="Router.navigate(\'cursos\')">Ir a Mis Cursos</button>' +
                         '<button type="button" class="btn btn-sm copilot-pill-btn" onclick="AppGreeting.showGreetingModal(true)" title="Tutor 360 - Copiloto del Aula" style="background:#FFFFFF; color:#064E3B; font-weight:800; font-size:12px; padding:6px 14px; border-radius:20px; border:1.5px solid #10B981; display:inline-flex; align-items:center; gap:8px; cursor:pointer; box-shadow:0 2px 8px rgba(16,185,129,0.22);">' +
-                            '<div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:24px; height:24px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png" alt="Tutor 360" class="copilot-avatar-standalone" /></div></div>' +
+                            '<div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:28px; height:28px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png?v=20261222" alt="Tutor 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png?v=20261222" alt="Tutor 360" class="copilot-avatar-standalone" /></div></div>' +
                             '<span>Tutor 360 - Copiloto</span>' +
                         '</button>' +
                     '</div>' +
@@ -11360,12 +11360,12 @@ ${st.observaciones}`;
                     <div style="background:linear-gradient(135deg, #064e3b 0%, #047857 55%, #059669 100%); border-radius:18px; padding:18px 22px; color:#fff; margin-bottom:18px; box-shadow:0 8px 24px rgba(4,120,87,0.25); position:relative; overflow:hidden;">
                         <div style="position:relative; z-index:2; display:flex; align-items:center; gap:16px;">
                                 <div class="copilot-avatar-trigger" style="width:68px; height:68px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Tutor 360 - Copiloto del Aula" onclick="if(window.Tutor360) Tutor360.react('success', 1800);">
-                                    <div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:60px; height:60px;">
+                                    <div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:66px; height:66px;">
                                         <div class="copilot-face copilot-face-front">
-                                            <img src="assistant_avatar_head.png" alt="Tutor 360" class="copilot-avatar-standalone" />
+                                            <img src="assistant_avatar_head.png?v=20261222" alt="Tutor 360" class="copilot-avatar-standalone" />
                                         </div>
                                         <div class="copilot-face copilot-face-back">
-                                            <img src="assistant_avatar_head_wink.png" alt="Tutor 360 - Guiño" class="copilot-avatar-standalone" />
+                                            <img src="assistant_avatar_head_wink.png?v=20261222" alt="Tutor 360 - Guiño" class="copilot-avatar-standalone" />
                                         </div>
                                     </div>
                                     <span class="copilot-beacon" title="En línea"></span>
