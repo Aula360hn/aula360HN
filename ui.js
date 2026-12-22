@@ -793,7 +793,7 @@ const UI = {
                     #danger-confirm-btn:disabled { opacity:0.42; cursor:not-allowed; }
                     #danger-typed:focus { border-color:#e11d48 !important; box-shadow:0 0 0 3px rgba(225,29,72,0.12); }
                 </style>
-                <div class="danger-box" style="background:#ffffff; border-radius:16px; overflow:hidden; border:1px solid #fecdd3; box-shadow:0 20px 44px -12px rgba(15,23,42,0.28); max-width:430px; width:100%; margin:0 auto;">
+                <div class="danger-box" style="background:#ffffff; border-radius:16px; overflow:hidden; border:1px solid #fecdd3; box-shadow:0 20px 44px -12px rgba(15,23,42,0.28); max-width:540px; width:100%; margin:0 auto;">
                     <!-- Compact Header -->
                     <div style="padding:14px 16px 10px; display:flex; align-items:flex-start; gap:11px; border-bottom:1px solid #f1f5f9;">
                         <div style="width:36px;height:36px;background:#fee2e2;color:#dc2626;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
@@ -825,7 +825,7 @@ const UI = {
                 </div>
             </div>`;
 
-        this.modal('', overlayHtml, '', { dialog: true, maxWidth: '440px' });
+        this.modal('', overlayHtml, '', { dialog: true, maxWidth: '550px' });
         // Hide default modal chrome
         setTimeout(() => {
             const overlay = document.getElementById('modal-overlay');
