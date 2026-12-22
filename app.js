@@ -13320,6 +13320,8 @@ ${st.observaciones}`;
             const estCount = (Store.data.estudiantes || []).length;
             const califCount = (Store.data.calificaciones || []).length;
             const archivados = Array.isArray(Store.data.ciclosArchivados) ? Store.data.ciclosArchivados : [];
+            const driveUrl = (Store.data.perfilDocente && Store.data.perfilDocente.googleDriveUrl) ? String(Store.data.perfilDocente.googleDriveUrl).trim() : '';
+            const hasCloudSync = !!(window.GoogleSheetsSync && typeof GoogleSheetsSync.isConfigured === 'function' && GoogleSheetsSync.isConfigured());
 
             return `
             <div style="max-width:780px; margin:0 auto; padding:6px 8px 28px; display:flex; flex-direction:column; gap:14px; font-family:inherit; box-sizing:border-box;">
@@ -13341,6 +13343,10 @@ ${st.observaciones}`;
                             <button type="button" onclick="document.getElementById('a360-import-cycle-file')?.click()" style="display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 13px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; font-weight:700; cursor:pointer;">
                                 <i data-lucide="upload" style="width:15px; height:15px;"></i> Cargar respaldo (.json)
                             </button>
+                            ${driveUrl ? `
+                            <a href="${Views.Config._escCfg(driveUrl)}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 13px; border-radius:10px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:12px; font-weight:700; text-decoration:none;">
+                                <i data-lucide="hard-drive" style="width:15px; height:15px;"></i> Abrir Google Drive
+                            </a>` : ''}
                         </div>
                     </div>
                 </div>
@@ -13375,6 +13381,11 @@ ${st.observaciones}`;
                             <input id="ciclo-auto-backup" type="checkbox" checked style="margin-top:2px; width:16px; height:16px; accent-color:#0b4fa3; flex-shrink:0;">
                             <span><strong>Archivar y descargar respaldo de ${curYear} (.json)</strong> en tu dispositivo automáticamente antes de iniciar el nuevo período.</span>
                         </label>
+                        ${hasCloudSync ? `
+                        <label style="display:flex; align-items:flex-start; gap:9px; font-size:12.5px; color:#1e293b; cursor:pointer; line-height:1.4;">
+                            <input id="ciclo-sync-cloud" type="checkbox" checked style="margin-top:2px; width:16px; height:16px; accent-color:#15803d; flex-shrink:0;">
+                            <span><strong>Respaldar primero en la nube (Google Sheets) con aborto seguro</strong> (si falla la conexión o la subida, el cierre se cancela sin borrar datos).</span>
+                        </label>` : ''}
                     </div>
 
                     <div style="font-size:12px; color:#475569; line-height:1.5;">
@@ -13603,36 +13614,77 @@ ${st.observaciones}`;
             const sistema = document.getElementById('ciclo-sistema')?.value || 'gubernamental';
             const keepCursos = document.getElementById('ciclo-keep-cursos')?.checked !== false;
             const autoBackup = document.getElementById('ciclo-auto-backup')?.checked !== false;
+            const syncCloudEl = document.getElementById('ciclo-sync-cloud');
+            const syncCloud = !!(syncCloudEl && syncCloudEl.checked);
+
+            const cursosCount = (Store.data.cursos || []).length;
+            const estCount = (Store.data.estudiantes || []).length;
+            const califCount = (Store.data.calificaciones || []).length;
+            const asistCount = (Store.data.asistencia || []).length;
+            const modData = this._collectCycleModuleData();
+            const docsCount = (modData.jornalizaciones?.length || 0) + (modData.planificaciones?.length || 0) + (modData.comunicados?.length || 0);
+
+            const destinoParts = ['Historial local'];
+            if (autoBackup) destinoParts.push(`descarga Aula360_Archivo_Ciclo_${curYear}.json`);
+            if (syncCloud) destinoParts.push('nube Google Sheets (aborto seguro si falla)');
 
             UI.danger(
-                `¿Cerrar el Ciclo ${curYear} e iniciar ${newYear}?`,
+                `¿Cerrar el Período ${curYear} e iniciar ${newYear}?`,
                 [
-                    `Se archivará una copia completa del ciclo ${curYear}${autoBackup ? ' y se descargará en tu dispositivo (.json)' : ''}.`,
-                    `Se limpiarán estudiantes, calificaciones, actividades, asistencias, conducta y bitácoras de ${curYear}.`,
+                    `Resumen a archivar: ${cursosCount} cursos · ${estCount} estudiantes · ${califCount} calificaciones · ${asistCount} asistencias${docsCount > 0 ? ` · ${docsCount} planes/comunicados` : ''}.`,
+                    `Destino del respaldo: ${destinoParts.join(' + ')}.`,
                     keepCursos
-                        ? `Se conservarán tus cursos y horarios actualizados al año ${newYear} con sus 4 parciales nuevos (${sistema === 'anglosajon' ? 'Anglosajón' : 'Gubernamental'}).`
-                        : `Se eliminarán los cursos anteriores para comenzar el año ${newYear} desde cero.`
+                        ? `Nuevo período ${newYear}: conserva estructura de cursos y horarios con sus 4 parciales (${sistema === 'anglosajon' ? 'Anglosajón' : 'Gubernamental'}), sin datos huérfanos.`
+                        : `Nuevo período ${newYear}: se reinicia desde cero sin cursos previos.`
                 ],
                 () => {
-                    Views.Config.executeCerrarCicloEscolar({ curYear, newYear, sistema, keepCursos, autoBackup });
+                    Views.Config.executeCerrarCicloEscolar({ curYear, newYear, sistema, keepCursos, autoBackup, syncCloud });
                 },
                 true
             );
         },
 
-        executeCerrarCicloEscolar({ curYear, newYear, sistema, keepCursos, autoBackup }) {
+        async executeCerrarCicloEscolar({ curYear, newYear, sistema, keepCursos, autoBackup, syncCloud }) {
             try {
-                // 1. Respaldo y archivo del ciclo cerrado
+                // 0. Preparar y validar respaldo completo ANTES de borrar cualquier registro (aborto seguro)
+                const archivePayload = {
+                    meta: { app: 'Aula 360 HN', tipo: 'Cierre de Ciclo Escolar', anioLectivo: curYear, cerradoEn: new Date().toISOString() },
+                    data: Store.data,
+                    moduleArchives: this._collectCycleModuleData()
+                };
+                let serializedArchive = '';
+                try {
+                    serializedArchive = JSON.stringify(archivePayload);
+                    if (!serializedArchive || serializedArchive.length < 10) {
+                        throw new Error('Respaldo vacío o inválido');
+                    }
+                } catch (serErr) {
+                    if (window.UI && UI.toast) UI.toast('Cierre cancelado: no se pudo generar un respaldo JSON válido. Tus datos siguen intactos.', 'error');
+                    return;
+                }
+
+                // 0.5 Respaldo previo en la nube con aborto seguro si falla
+                if (syncCloud && window.GoogleSheetsSync && typeof GoogleSheetsSync.isConfigured === 'function' && GoogleSheetsSync.isConfigured()) {
+                    if (window.UI && UI.toast) UI.toast('☁️ Respaldando período ' + curYear + ' en la nube antes de cerrar...', 'info');
+                    let cloudOk = false;
+                    try {
+                        cloudOk = await GoogleSheetsSync.uploadToSheets(true);
+                    } catch (_) {
+                        cloudOk = false;
+                    }
+                    if (!cloudOk) {
+                        if (window.UI && UI.toast) UI.toast('⚠️ Cierre cancelado: falló el respaldo en la nube. Tus datos de ' + curYear + ' permanecen intactos.', 'error');
+                        return;
+                    }
+                }
+
+                // 1. Descarga local y archivo en Historial del ciclo cerrado
                 if (autoBackup) {
                     this.downloadCycleBackup(curYear);
                 }
                 const archiveKey = `a360_archivo_ciclo_${curYear}_${Date.now()}`;
                 try {
-                    localStorage.setItem(archiveKey, JSON.stringify({
-                        meta: { app: 'Aula 360 HN', anioLectivo: curYear, cerradoEn: new Date().toISOString() },
-                        data: Store.data,
-                        moduleArchives: this._collectCycleModuleData()
-                    }));
+                    localStorage.setItem(archiveKey, serializedArchive);
                 } catch (_) {}
 
                 const prevArchives = Array.isArray(Store.data.ciclosArchivados) ? Store.data.ciclosArchivados : [];
