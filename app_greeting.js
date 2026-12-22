@@ -613,7 +613,7 @@ var AppGreeting = window.AppGreeting = {
                 '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">' +
                     '<div style="display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.14); backdrop-filter:blur(8px); padding:3px 9px; border-radius:20px; font-size:9.5px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; color:#ECFDF5; border:1px solid rgba(167,243,208,0.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">' +
                         '<span style="width:6px; height:6px; border-radius:50%; background:#6EE7B7; box-shadow:0 0 8px #6EE7B7; flex-shrink:0;"></span>' +
-                        '<span style="overflow:hidden; text-overflow:ellipsis;">TUTOR 360 &bull; COPILOTO</span>' +
+                        '<span style="overflow:hidden; text-overflow:ellipsis;">Copiloto Aula 360</span>' +
                     '</div>' +
                     '<div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">' +
                         '<button type="button" id="app-greeting-disable-top-btn" onclick="AppGreeting.disableGreetingModal()" title="Desactivar esta pantalla al iniciar" style="background:rgba(15,23,42,0.28); border:1px solid rgba(255,255,255,0.34); border-radius:20px; height:26px; padding:0 9px; color:#ffffff; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; transition:all 0.15s;" onmouseover="this.style.background=\'rgba(15,23,42,0.48)\';" onmouseout="this.style.background=\'rgba(15,23,42,0.28)\';">' +
@@ -628,8 +628,8 @@ var AppGreeting = window.AppGreeting = {
 
                 '<!-- Avatar & Saludo Principal -->' +
                 '<div style="display:flex; align-items:center; gap:12px;">' +
-                    '<div class="copilot-avatar-trigger" style="cursor:pointer; flex-shrink:0;" title="Tutor 360 - Copiloto del Aula" onclick="if(window.Tutor360) Tutor360.react(\'success\', 1800);">' +
-                        '<div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:58px; height:58px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png?v=20261222" alt="Tutor 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png?v=20261222" alt="Tutor 360" class="copilot-avatar-standalone" /></div></div><span class="copilot-beacon" title="En línea"></span>' +
+                    '<div class="copilot-avatar-trigger" style="cursor:pointer; flex-shrink:0;" title="Copiloto Aula 360" onclick="if(window.Tutor360) Tutor360.react(\'success\', 1800);">' +
+                        '<div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:58px; height:58px;"><div class="copilot-face copilot-face-front"><img src="assistant_avatar_head.png?v=20261222" alt="Copiloto Aula 360" class="copilot-avatar-standalone" /></div><div class="copilot-face copilot-face-back"><img src="assistant_avatar_head_wink.png?v=20261222" alt="Copiloto Aula 360" class="copilot-avatar-standalone" /></div></div><span class="copilot-beacon" title="En línea"></span>' +
                     '</div>' +
 
                     '<div style="flex:1; min-width:0;">' +
@@ -652,7 +652,7 @@ var AppGreeting = window.AppGreeting = {
                     '</div>' +
                     '<div style="flex:1; min-width:0;">' +
                         '<div style="font-size:9.5px; font-weight:800; color:#059669; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:2px;">' +
-                            (isLandingTour ? 'Guía de Demostración · Tutor 360' : 'Orientación del Copiloto') +
+                            (isLandingTour ? 'Guía de Demostración' : 'Orientación del Día') +
                         '</div>' +
                         '<div style="font-size:11.5px; color:#1E293B; line-height:1.35; font-weight:500;">' +
                             greetingBodyMsg +

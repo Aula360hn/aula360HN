@@ -186,8 +186,8 @@
                         Seleccionar Curso
                     </button>
                 </div>
-                    <button id="header-copilot-btn" type="button" onclick="if(window.AppGreeting) AppGreeting.showGreetingModal(true); else if(window.openAssistant) window.openAssistant();" title="Tutor 360 · Copiloto" aria-label="Abrir Tutor 360 Copiloto" style="position:relative; width:38px; height:38px; padding:0; border:none; background:transparent; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">
-                        <img src="assistant_avatar_head.png?v=20261222" alt="Tutor 360" class="copilot-avatar-circle" style="width:36px; height:36px; object-fit:contain; display:block;" />
+                    <button id="header-copilot-btn" type="button" onclick="if(window.AppGreeting) AppGreeting.showGreetingModal(true); else if(window.openAssistant) window.openAssistant();" title="Copiloto Aula 360" aria-label="Abrir Copiloto Aula 360" style="position:relative; width:38px; height:38px; padding:0; border:none; background:transparent; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">
+                        <img src="assistant_avatar_head.png?v=20261222" alt="Copiloto Aula 360" class="copilot-avatar-circle" style="width:36px; height:36px; object-fit:contain; display:block;" />
                         <span style="position:absolute; right:2px; bottom:3px; width:8px; height:8px; border-radius:50%; background:#10b981; border:1.5px solid #ffffff; box-shadow:0 0 6px rgba(16,185,129,0.75); pointer-events:none;"></span>
                     </button>
                     <div class="a360-header-tools-wrap" id="header-tools-wrap">
@@ -329,10 +329,10 @@
     <script src="conducta.js?v=20261130296"></script>
     <script src="sace_logic.js?v=2026112702"></script>
     <script src="student_avatars.js"></script>
-    <script src="app_greeting.js?v=20261222140000"></script>
+    <script src="app_greeting.js?v=20261222144800"></script>
     <script src="demo_copilot.js?v=20261217132500"></script>
     <script src="diagnosticas_catalog.js"></script>
-    <script src="app.js?v=20261222140000"></script>
+    <script src="app.js?v=20261222144800"></script>
     <script src="reportes.js?v=20261130296"></script>
     <script src="router.js?v=20261222131500"></script>
     <script src="cuadro_sace.js?v=20261130296"></script>
@@ -372,7 +372,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261222202521';
+            window.__A360_BUILD_VERSION = 'aula360-20261222210302';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -394,7 +394,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261222202521') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261222210302') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {

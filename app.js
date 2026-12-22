@@ -1874,6 +1874,29 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 '</button>'
                 : '';
 
+            const yearEndBannerHtml = (function() {
+                if (!isSummaryHome) return '';
+                const cfgAc = (Store.data && Store.data.configAcademica) || {};
+                const curYear = Number(cfgAc.anioLectivo) || (c && Number(c.anio)) || new Date().getFullYear();
+                const ivParcial = (m.allParciales || []).find(p => Number(p.numero) === 4);
+                const ivFin = (ivParcial && ivParcial.fechaFin)
+                    || (cfgAc.parcialesFechas && cfgAc.parcialesFechas[4] && cfgAc.parcialesFechas[4].fin)
+                    || (curYear + '-11-30');
+                if (!ivFin || todayISO <= ivFin) return '';
+                return '<div style="width:100%; background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:12px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box; flex-wrap:wrap;">' +
+                    '<div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">' +
+                        '<div style="width:32px; height:32px; border-radius:50%; background:#fef3c7; color:#b45309; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
+                            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>' +
+                        '</div>' +
+                        '<div style="min-width:0;">' +
+                            '<div style="font-size:12.5px; font-weight:800; color:#92400e; line-height:1.2;">Año lectivo ' + curYear + ' finalizado</div>' +
+                            '<div style="font-size:11px; font-weight:600; color:#a16207; line-height:1.25;">Archiva este ciclo y prepara un inicio limpio para ' + (curYear + 1) + '.</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<button type="button" onclick="if(window.Views&&Views.Config&&Views.Config.openCicloEscolarModal) Views.Config.openCicloEscolarModal();" style="height:32px; padding:0 12px; border-radius:9px; border:none; background:#d97706; color:#ffffff; font-size:11.5px; font-weight:800; cursor:pointer; white-space:nowrap; flex-shrink:0;">Cerrar ciclo →</button>' +
+                '</div>';
+            })();
+
             return '<style>' +
                 '.a360-continue-card:hover { box-shadow: 0 8px 20px rgba(11,79,163,0.30) !important; filter: brightness(1.04); transform: translateY(-1px); }' +
                 '.a360-continue-card:active { transform: scale(0.99); }' +
@@ -1897,6 +1920,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             '<div class="analytics-dashboard-viewport" style="width:100%; display:flex; flex-direction:column; gap:12px; padding:6px 10px 16px; max-width:1440px; margin:0 auto; box-sizing:border-box;">' +
                 heroHtml +
                 continueCardHtml +
+                yearEndBannerHtml +
                 '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:2px 2px 0;">' +
                     '<div style="font-size:11px; font-weight:900; color:#1e293b; text-transform:uppercase; letter-spacing:0.05em; display:flex; align-items:center; gap:6px; white-space:nowrap; flex-shrink:0;">' +
                         (!isSummaryHome ? '<button type="button" onclick="Views.Panel.setCategory(\'all\')" title="Volver al Resumen del Curso" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; border-radius:999px; padding:2px 8px; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px; text-transform:none; letter-spacing:0;">← Resumen</button>' : '<span style="width:7px; height:7px; border-radius:2px; background:#008ca8; display:inline-block; box-shadow:2.5px 2.5px 0 #F39C12;"></span>') +
@@ -11356,25 +11380,25 @@ ${st.observaciones}`;
             }
 
             const modalHtml = `
-                <div style="font-family:'Inter',system-ui,sans-serif; max-width:760px; margin:0 auto; padding:4px;">
-                    <div style="background:linear-gradient(135deg, #064e3b 0%, #047857 55%, #059669 100%); border-radius:18px; padding:18px 22px; color:#fff; margin-bottom:18px; box-shadow:0 8px 24px rgba(4,120,87,0.25); position:relative; overflow:hidden;">
-                        <div style="position:relative; z-index:2; display:flex; align-items:center; gap:16px;">
-                                <div class="copilot-avatar-trigger" style="width:68px; height:68px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Tutor 360 - Copiloto del Aula" onclick="if(window.Tutor360) Tutor360.react('success', 1800);">
-                                    <div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:66px; height:66px;">
-                                        <div class="copilot-face copilot-face-front">
-                                            <img src="assistant_avatar_head.png?v=20261222" alt="Tutor 360" class="copilot-avatar-standalone" />
-                                        </div>
-                                        <div class="copilot-face copilot-face-back">
-                                            <img src="assistant_avatar_head_wink.png?v=20261222" alt="Tutor 360 - Guiño" class="copilot-avatar-standalone" />
-                                        </div>
+                <div style="font-family:'Inter',system-ui,sans-serif; max-width:740px; margin:0 auto; padding:2px;">
+                    <div style="background:linear-gradient(135deg, #064e3b 0%, #047857 55%, #059669 100%); border-radius:16px; padding:16px 18px; color:#fff; margin-bottom:14px; box-shadow:0 8px 22px rgba(4,120,87,0.22); position:relative; overflow:hidden;">
+                        <div style="position:relative; z-index:2; display:flex; align-items:center; gap:14px;">
+                            <div class="copilot-avatar-trigger" style="width:66px; height:66px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;" title="Copiloto Aula 360" onclick="if(window.Tutor360) Tutor360.react('success', 1800);">
+                                <div class="copilot-avatar-circle tutor360-reactive-avatar state-idle" style="width:64px; height:64px;">
+                                    <div class="copilot-face copilot-face-front">
+                                        <img src="assistant_avatar_head.png?v=20261222" alt="Copiloto Aula 360" class="copilot-avatar-standalone" />
                                     </div>
-                                    <span class="copilot-beacon" title="En línea"></span>
+                                    <div class="copilot-face copilot-face-back">
+                                        <img src="assistant_avatar_head_wink.png?v=20261222" alt="Copiloto Aula 360" class="copilot-avatar-standalone" />
+                                    </div>
                                 </div>
+                                <span class="copilot-beacon" title="En línea"></span>
+                            </div>
                             <div style="flex:1; min-width:0;">
-                                <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.2); backdrop-filter:blur(6px); padding:3px 10px; border-radius:20px; font-size:11px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:4px;">
-                                    <i data-lucide="compass" style="width:12px; height:12px;"></i> Tutor 360 &bull; ${curMeta.badge}
+                                <div style="display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.18); backdrop-filter:blur(6px); padding:2px 9px; border-radius:20px; font-size:10.5px; font-weight:700; margin-bottom:4px;">
+                                    <i data-lucide="compass" style="width:12px; height:12px;"></i> ${curMeta.badge}
                                 </div>
-                                <h2 style="font-size:19px; font-weight:900; margin:0 0 4px 0; color:#fff; line-height:1.25;">
+                                <h2 style="font-size:17.5px; font-weight:800; margin:0 0 3px 0; color:#fff; line-height:1.25;">
                                     ${curMeta.title}
                                 </h2>
                                 <p style="font-size:12px; margin:0; color:#d1fae5; line-height:1.45; max-width:580px;">
@@ -11384,33 +11408,33 @@ ${st.observaciones}`;
                         </div>
                     </div>
 
-                    <!-- Selector Rápido de Módulo de Tutorías -->
-                    <div style="display:flex; gap:6px; overflow-x:auto; padding:6px; background:#f1f5f9; border-radius:12px; margin-bottom:14px; scrollbar-width:none;">
-                        <button onclick="Views.Assistant.setModule('general')" style="background:${mod === 'general' || mod === 'panel' ? '#059669' : '#ffffff'}; color:${mod === 'general' || mod === 'panel' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'general' || mod === 'panel' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'general' || mod === 'panel' ? '800' : '600'}; font-size:11.5px; padding:5px 12px; border-radius:8px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">
-                            🎓 Catálogo de Tutorías
+                    <!-- Selector Rápido de Módulo de Tutorías (en cuadrícula fluida sin barras de desplazamiento) -->
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; padding:8px; background:#f1f5f9; border-radius:12px; margin-bottom:10px;">
+                        <button type="button" onclick="Views.Assistant.setModule('general')" style="background:${mod === 'general' || mod === 'panel' ? '#059669' : '#ffffff'}; color:${mod === 'general' || mod === 'panel' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'general' || mod === 'panel' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'general' || mod === 'panel' ? '700' : '600'}; font-size:11.5px; padding:6px 10px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                            Catálogo
                         </button>
-                        <button onclick="Views.Assistant.setModule('cuadro')" style="background:${mod === 'cuadro' || mod === 'evaluacion' ? '#059669' : '#ffffff'}; color:${mod === 'cuadro' || mod === 'evaluacion' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'cuadro' || mod === 'evaluacion' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'cuadro' || mod === 'evaluacion' ? '800' : '600'}; font-size:11.5px; padding:5px 12px; border-radius:8px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">
-                            📝 Evaluación & Cuadro
+                        <button type="button" onclick="Views.Assistant.setModule('cuadro')" style="background:${mod === 'cuadro' || mod === 'evaluacion' ? '#059669' : '#ffffff'}; color:${mod === 'cuadro' || mod === 'evaluacion' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'cuadro' || mod === 'evaluacion' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'cuadro' || mod === 'evaluacion' ? '700' : '600'}; font-size:11.5px; padding:6px 10px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                            Evaluación y Cuadro
                         </button>
-                        <button onclick="Views.Assistant.setModule('asistencia')" style="background:${mod === 'asistencia' ? '#059669' : '#ffffff'}; color:${mod === 'asistencia' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'asistencia' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'asistencia' ? '800' : '600'}; font-size:11.5px; padding:5px 12px; border-radius:8px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">
-                            📅 Asistencia
+                        <button type="button" onclick="Views.Assistant.setModule('asistencia')" style="background:${mod === 'asistencia' ? '#059669' : '#ffffff'}; color:${mod === 'asistencia' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'asistencia' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'asistencia' ? '700' : '600'}; font-size:11.5px; padding:6px 10px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                            Asistencia
                         </button>
-                        <button onclick="Views.Assistant.setModule('cuadro1')" style="background:${mod === 'cuadro1' ? '#059669' : '#ffffff'}; color:${mod === 'cuadro1' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'cuadro1' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'cuadro1' ? '800' : '600'}; font-size:11.5px; padding:5px 12px; border-radius:8px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">
-                            📑 Cuadro #1 SACE
+                        <button type="button" onclick="Views.Assistant.setModule('cuadro1')" style="background:${mod === 'cuadro1' ? '#059669' : '#ffffff'}; color:${mod === 'cuadro1' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'cuadro1' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'cuadro1' ? '700' : '600'}; font-size:11.5px; padding:6px 10px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                            Cuadro #1 SACE
                         </button>
-                        <button onclick="Views.Assistant.setModule('estudiantes')" style="background:${mod === 'estudiantes' ? '#059669' : '#ffffff'}; color:${mod === 'estudiantes' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'estudiantes' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'estudiantes' ? '800' : '600'}; font-size:11.5px; padding:5px 12px; border-radius:8px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">
-                            👥 Matrícula & DIN
+                        <button type="button" onclick="Views.Assistant.setModule('estudiantes')" style="background:${mod === 'estudiantes' ? '#059669' : '#ffffff'}; color:${mod === 'estudiantes' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'estudiantes' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'estudiantes' ? '700' : '600'}; font-size:11.5px; padding:6px 10px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                            Matrícula
                         </button>
-                        <button onclick="Views.Assistant.setModule('cursos')" style="background:${mod === 'cursos' ? '#059669' : '#ffffff'}; color:${mod === 'cursos' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'cursos' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'cursos' ? '800' : '600'}; font-size:11.5px; padding:5px 12px; border-radius:8px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">
-                            🏫 Cursos
+                        <button type="button" onclick="Views.Assistant.setModule('cursos')" style="background:${mod === 'cursos' ? '#059669' : '#ffffff'}; color:${mod === 'cursos' ? '#ffffff' : '#475569'}; border:1px solid ${mod === 'cursos' ? '#059669' : '#cbd5e1'}; font-weight:${mod === 'cursos' ? '700' : '600'}; font-size:11.5px; padding:6px 10px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                            Cursos
                         </button>
                     </div>
 
-                    <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:16px; border-bottom:1.5px solid #e2e8f0;">
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; padding-bottom:10px; margin-bottom:14px; border-bottom:1px solid #e2e8f0;">
                         ${tabs.map(t => {
                             const isCur = t.id === tab;
                             return `
-                                <button onclick="Views.Assistant.setTab('${t.id}')" style="background:${isCur ? '#059669' : '#f8fafc'}; color:${isCur ? '#ffffff' : '#475569'}; border:1px solid ${isCur ? '#059669' : '#cbd5e1'}; font-weight:${isCur ? '800' : '600'}; font-size:12px; padding:7px 14px; border-radius:10px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s;">
+                                <button type="button" onclick="Views.Assistant.setTab('${t.id}')" style="background:${isCur ? '#059669' : '#f8fafc'}; color:${isCur ? '#ffffff' : '#475569'}; border:1px solid ${isCur ? '#059669' : '#cbd5e1'}; font-weight:${isCur ? '700' : '600'}; font-size:11.5px; padding:6px 11px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.15s;">
                                     ${t.label}
                                 </button>
                             `;
@@ -11423,7 +11447,7 @@ ${st.observaciones}`;
                 </div>
             `;
 
-            UI.modal('✨ Tutor 360 • Copiloto del Aula', modalHtml);
+            UI.modal('Copiloto Aula 360', modalHtml, '', { dialog: true, maxWidth: '760px' });
             if (window.lucide) window.lucide.createIcons();
         }
     },
@@ -13329,8 +13353,8 @@ ${st.observaciones}`;
                     </div>
 
                     <div style="font-size:12px; color:#475569; line-height:1.5;">
-                        <strong style="color:#0f172a;">Qué se conserva:</strong> Perfil docente, centros educativos, dimensiones de evaluación, contraseña y licencia.<br>
-                        <strong style="color:#b91c1c;">Qué se reinicia:</strong> Matrícula, notas, actividades, asistencias, conducta, bitácoras y agendas del ciclo ${curYear} (todo queda archivado en tu respaldo).
+                        <strong style="color:#0f172a;">Qué se conserva:</strong> Perfil docente, centros educativos y logotipos, dimensiones de evaluación, asignaturas personalizadas, contraseña y licencia.<br>
+                        <strong style="color:#b91c1c;">Qué se reinicia por completo (sin datos huérfanos):</strong> Matrícula, notas, actividades, asistencias, conducta, bitácoras, agendas, jornalizaciones, planificaciones, instrumentos de evaluación, comunicados, pizarra y cachés del ciclo ${curYear} (todo queda respaldado en tu archivo).
                     </div>
 
                     ${archivados.length > 0 ? `
@@ -13338,12 +13362,15 @@ ${st.observaciones}`;
                         <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;">Ciclos Archivados (${archivados.length})</div>
                         <div style="display:flex; flex-direction:column; gap:6px;">
                             ${archivados.map(ar => `
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:#f8fafc; border-radius:10px; font-size:12px;">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:#f8fafc; border-radius:10px; font-size:12px; flex-wrap:wrap;">
                                     <div>
                                         <strong style="color:#0f172a;">Ciclo ${Views.Config._escCfg(ar.anio)}</strong>
                                         <span style="color:#64748b;"> · ${ar.cursos || 0} cursos · ${ar.estudiantes || 0} alumnos</span>
                                     </div>
-                                    <button type="button" onclick="Views.Config.downloadArchivedCycle('${Views.Config._escCfg(ar.storageKey)}', ${Number(ar.anio) || curYear})" style="border:1px solid #cbd5e1; background:#ffffff; color:#0b4fa3; border-radius:8px; padding:4px 9px; font-size:11.5px; font-weight:700; cursor:pointer;">Descargar</button>
+                                    <div style="display:flex; align-items:center; gap:6px;">
+                                        <button type="button" onclick="Views.Config.confirmRestoreArchivedCycle('${Views.Config._escCfg(ar.storageKey)}', ${Number(ar.anio) || curYear})" style="border:1px solid #bfdbfe; background:#eff6ff; color:#1d4ed8; border-radius:8px; padding:4px 9px; font-size:11.5px; font-weight:700; cursor:pointer;">Restaurar</button>
+                                        <button type="button" onclick="Views.Config.downloadArchivedCycle('${Views.Config._escCfg(ar.storageKey)}', ${Number(ar.anio) || curYear})" style="border:1px solid #cbd5e1; background:#ffffff; color:#0b4fa3; border-radius:8px; padding:4px 9px; font-size:11.5px; font-weight:700; cursor:pointer;">Descargar</button>
+                                    </div>
                                 </div>
                             `).join('')}
                         </div>
@@ -13362,6 +13389,24 @@ ${st.observaciones}`;
             if (window.lucide) lucide.createIcons();
         },
 
+        _collectCycleModuleData() {
+            const readJson = (k, fallback) => {
+                try {
+                    const v = localStorage.getItem(k);
+                    return v ? JSON.parse(v) : fallback;
+                } catch (_) { return fallback; }
+            };
+            return {
+                jornalizaciones: readJson('a360_jornalizaciones_v1', []),
+                jornNoClass: readJson('a360_jorn_noclass_v1', []),
+                planificaciones: readJson('a360_planificaciones_v1', []),
+                evaluaciones: readJson('a360_evaluaciones_v1', []),
+                comunicados: readJson('a360_comunicados_padres_v1', []),
+                pizarra: readJson('a360_pizarra_pro_v1', null),
+                pizarraProj: readJson('a360_pz_proj_notes_v1', null)
+            };
+        },
+
         downloadCycleBackup(yearLabel) {
             try {
                 const yr = yearLabel || (Store.data.configAcademica && Store.data.configAcademica.anioLectivo) || new Date().getFullYear();
@@ -13372,7 +13417,8 @@ ${st.observaciones}`;
                         anioLectivo: yr,
                         exportadoEn: new Date().toISOString()
                     },
-                    data: Store.data
+                    data: Store.data,
+                    moduleArchives: this._collectCycleModuleData()
                 };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
                 const a = document.createElement('a');
@@ -13382,9 +13428,61 @@ ${st.observaciones}`;
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(a.href);
-                if (window.UI && UI.toast) UI.toast(`Respaldo del ciclo ${yr} descargado.`, 'success');
+                if (window.UI && UI.toast) UI.toast(`Respaldo completo del ciclo ${yr} descargado.`, 'success');
             } catch (err) {
                 if (window.UI && UI.toast) UI.toast('No se pudo descargar el respaldo: ' + err.message, 'error');
+            }
+        },
+
+        confirmRestoreArchivedCycle(storageKey, anio) {
+            UI.danger(
+                `¿Restaurar el Ciclo Escolar ${anio}?`,
+                [
+                    `Se cargarán nuevamente los cursos, estudiantes, calificaciones, asistencias, jornalizaciones, planificaciones y comunicados archivados del ciclo ${anio}.`,
+                    `Te recomendamos respaldar tu ciclo actual antes si ya ingresaste datos nuevos.`
+                ],
+                () => {
+                    Views.Config.restoreArchivedCycle(storageKey, anio);
+                },
+                true
+            );
+        },
+
+        restoreArchivedCycle(storageKey, anio) {
+            try {
+                const raw = localStorage.getItem(storageKey);
+                if (!raw) {
+                    if (window.UI && UI.toast) UI.toast('El archivo local de ese ciclo ya no está en este navegador.', 'warning');
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.data) {
+                    if (window.UI && UI.toast) UI.toast('El archivo del ciclo no tiene un formato válido.', 'error');
+                    return;
+                }
+                const currentArchives = Array.isArray(Store.data.ciclosArchivados) ? Store.data.ciclosArchivados : [];
+                Store.data = parsed.data;
+                Store.data.ciclosArchivados = currentArchives;
+                if (parsed.moduleArchives) {
+                    const ma = parsed.moduleArchives;
+                    try {
+                        if (ma.jornalizaciones !== undefined) localStorage.setItem('a360_jornalizaciones_v1', JSON.stringify(ma.jornalizaciones));
+                        if (ma.jornNoClass !== undefined) localStorage.setItem('a360_jorn_noclass_v1', JSON.stringify(ma.jornNoClass));
+                        if (ma.planificaciones !== undefined) localStorage.setItem('a360_planificaciones_v1', JSON.stringify(ma.planificaciones));
+                        if (ma.evaluaciones !== undefined) localStorage.setItem('a360_evaluaciones_v1', JSON.stringify(ma.evaluaciones));
+                        if (ma.comunicados !== undefined) localStorage.setItem('a360_comunicados_padres_v1', JSON.stringify(ma.comunicados));
+                        if (ma.pizarra !== undefined && ma.pizarra !== null) localStorage.setItem('a360_pizarra_pro_v1', JSON.stringify(ma.pizarra));
+                        if (ma.pizarraProj !== undefined && ma.pizarraProj !== null) localStorage.setItem('a360_pz_proj_notes_v1', JSON.stringify(ma.pizarraProj));
+                    } catch (_) {}
+                }
+                try { localStorage.removeItem('a360_last_activity'); } catch (_) {}
+                Store.save();
+                UI.closeModal();
+                if (window.UI && UI.updateHeader) UI.updateHeader();
+                if (window.UI && UI.toast) UI.toast(`✅ Ciclo Escolar ${anio} restaurado correctamente.`, 'success');
+                Router.navigate('panel');
+            } catch (err) {
+                if (window.UI && UI.toast) UI.toast('Error al restaurar ciclo: ' + err.message, 'error');
             }
         },
 
@@ -13443,7 +13541,8 @@ ${st.observaciones}`;
                 try {
                     localStorage.setItem(archiveKey, JSON.stringify({
                         meta: { app: 'Aula 360 HN', anioLectivo: curYear, cerradoEn: new Date().toISOString() },
-                        data: Store.data
+                        data: Store.data,
+                        moduleArchives: this._collectCycleModuleData()
                     }));
                 } catch (_) {}
 
@@ -13458,7 +13557,7 @@ ${st.observaciones}`;
                 });
                 Store.data.ciclosArchivados = prevArchives.slice(0, 6);
 
-                // 2. Limpiar colecciones transaccionales del ciclo anterior
+                // 2. Limpiar TODAS las colecciones transaccionales del ciclo anterior (cero datos huérfanos)
                 Store.data.estudiantes = [];
                 Store.data.matriculas = [];
                 Store.data.actividades = [];
@@ -13473,9 +13572,23 @@ ${st.observaciones}`;
                 Store.data.horarioAseo = [];
                 Store.data.organizacionGrado = [];
                 Store.data.diasNoLectivos = [];
+                Store.data.jornalizaciones = [];
+                Store.data.planificaciones = [];
+                Store.data.comunicados = [];
 
-                // Limpiar cachés por ciclo en localStorage (Cuadro 1, Formativas, Diagnósticas, Personalidad SACE)
+                // Limpiar TODOS los historiales y cachés de módulos del ciclo anterior en localStorage
                 try {
+                    const exactCycleKeys = [
+                        'a360_jornalizaciones_v1',
+                        'a360_jorn_noclass_v1',
+                        'a360_planificaciones_v1',
+                        'a360_evaluaciones_v1',
+                        'a360_comunicados_padres_v1',
+                        'a360_pizarra_pro_v1',
+                        'a360_pz_proj_notes_v1',
+                        'a360_last_activity'
+                    ];
+                    exactCycleKeys.forEach(k => localStorage.removeItem(k));
                     const keysToClear = [];
                     for (let i = 0; i < localStorage.length; i++) {
                         const k = localStorage.key(i);
