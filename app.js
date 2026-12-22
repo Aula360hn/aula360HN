@@ -16693,6 +16693,32 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             Router.navigate('asistencia');
         },
 
+        _setStatsScope(scope) {
+            this._statsScope = scope || 'mes';
+            Router.navigate('asistencia');
+        },
+
+        _openAbsenceNoticeForStudent(studentName) {
+            const c = Store.getActiveCourse();
+            if (window.Views && Views.ComunicadosPadres) {
+                const cp = Views.ComunicadosPadres;
+                cp._ensureForm();
+                cp.viewMode = 'create';
+                cp.step = 'form';
+                cp.selectedCategory = 'academico';
+                cp.form.tipo = 'ausentismo';
+                if (c) {
+                    cp.form.centro = c.centroEducativo || cp.form.centro;
+                    const g = String(c.grado || c.nombre || '').trim();
+                    const sec = String(c.seccion || '').trim();
+                    cp.form.grado = sec ? `${g} · Sec. ${sec}` : g;
+                }
+                cp.form.estudiante = studentName || '';
+                cp.result = null;
+            }
+            Router.navigate('enlace-familiar');
+        },
+
         _renderMobileList(c, activeStudents, todayStr) {
             const attRecords = (typeof Store !== 'undefined' ? Store.get('asistencia') : []) || [];
             const activeTab = this._mobileTab || 'hoy';
@@ -16845,48 +16871,252 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     </div>
                 `;
             } else {
+                const scope = this._statsScope || 'mes';
                 const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
-                const mRecs = attRecords.filter(a => a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefix) && activeIds.has(a.estudianteId));
-                const mP = mRecs.filter(r => r.estado === 'P').length;
-                const mT = mRecs.filter(r => r.estado === 'T').length;
-                const mA = mRecs.filter(r => r.estado === 'A').length;
-                const mJ = mRecs.filter(r => r.estado === 'J' || r.estado === 'PM' || r.estado === 'E').length;
-                const mTotal = mRecs.length;
-                const mPct = mTotal > 0 ? Math.round(((mP + mJ) / mTotal) * 100) : 0;
+                const yearPrefix = `${this.currentYear}-`;
+
+                // Rango del parcial activo para el filtro por parcial
+                let parcialRange = null;
+                let parcialLabel = 'Parcial activo';
+                try {
+                    const cParciales = (typeof Store.getParcialByCourse === 'function') ? Store.getParcialByCourse(c.id) : [];
+                    const pActStr = String(Store.data?.configAcademica?.parcialActivo || '1');
+                    const pNum = pActStr.includes('4') || pActStr.includes('IV') ? 4 : (pActStr.includes('3') || pActStr.includes('III') ? 3 : (pActStr.includes('2') || pActStr.includes('II') ? 2 : 1));
+                    const foundP = cParciales.find(p => Number(p.numero) === pNum);
+                    if (foundP && foundP.fechaInicio && foundP.fechaFin) {
+                        parcialRange = { start: foundP.fechaInicio, end: foundP.fechaFin };
+                        parcialLabel = foundP.nombre || `Parcial ${pNum}`;
+                    } else {
+                        const defRanges = {
+                            1: { start: `${this.currentYear}-02-01`, end: `${this.currentYear}-04-15`, lbl: 'I Parcial' },
+                            2: { start: `${this.currentYear}-04-16`, end: `${this.currentYear}-06-30`, lbl: 'II Parcial' },
+                            3: { start: `${this.currentYear}-07-01`, end: `${this.currentYear}-09-15`, lbl: 'III Parcial' },
+                            4: { start: `${this.currentYear}-09-16`, end: `${this.currentYear}-11-30`, lbl: 'IV Parcial' }
+                        };
+                        parcialRange = defRanges[pNum] || defRanges[1];
+                        parcialLabel = parcialRange.lbl;
+                    }
+                } catch (_) {}
+
+                const scopedRecs = attRecords.filter(a => {
+                    if (!a || a.cursoId !== c.id || !a.fecha || !activeIds.has(a.estudianteId)) return false;
+                    if (scope === 'anio') return a.fecha.startsWith(yearPrefix);
+                    if (scope === 'parcial' && parcialRange) return a.fecha >= parcialRange.start && a.fecha <= parcialRange.end;
+                    return a.fecha.startsWith(monthPrefix);
+                });
+
+                const mP = scopedRecs.filter(r => r.estado === 'P').length;
+                const mT = scopedRecs.filter(r => r.estado === 'T').length;
+                const mA = scopedRecs.filter(r => r.estado === 'A').length;
+                const mJ = scopedRecs.filter(r => r.estado === 'J' || r.estado === 'PM' || r.estado === 'E').length;
+                const mTotal = scopedRecs.length;
+                const asistidos = mP + mT;
+                const realAttPct = mTotal > 0 ? Math.round((asistidos / mTotal) * 100) : 0;
+                const unjAbsPct = mTotal > 0 ? Math.round((mA / mTotal) * 100) : 0;
+                const punctPct = asistidos > 0 ? Math.round((mP / asistidos) * 100) : 0;
+                const justPct = mTotal > 0 ? Math.round((mJ / mTotal) * 100) : 0;
+
+                // Sistema de alertas automáticas: racha >= 3 ausencias, 3+ acumuladas, o >3 tardanzas
+                const alertList = [];
+                const topAbsList = [];
+                activeStudents.forEach(st => {
+                    const sRecs = scopedRecs
+                        .filter(r => r.estudianteId === st.id)
+                        .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+                    let curStreak = 0, maxStreak = 0, totalAbs = 0, totalTar = 0;
+                    sRecs.forEach(r => {
+                        if (r.estado === 'A') {
+                            totalAbs++;
+                            curStreak++;
+                            if (curStreak > maxStreak) maxStreak = curStreak;
+                        } else {
+                            curStreak = 0;
+                            if (r.estado === 'T') totalTar++;
+                        }
+                    });
+                    const stName = st.nombreCompleto || st.nombre || 'Estudiante';
+                    if (totalAbs > 0) topAbsList.push({ id: st.id, nombre: stName, totalAbs });
+                    if (maxStreak >= 3 || totalAbs >= 3 || totalTar >= 4) {
+                        const reasons = [];
+                        if (maxStreak >= 3) reasons.push(`Racha: ${maxStreak} seguidas`);
+                        else if (totalAbs >= 3) reasons.push(`${totalAbs} ausencias`);
+                        if (totalTar >= 4) reasons.push(`${totalTar} tardanzas`);
+                        alertList.push({
+                            id: st.id,
+                            nombre: stName,
+                            maxStreak,
+                            totalAbs,
+                            totalTar,
+                            isStreak: maxStreak >= 3,
+                            reasonText: reasons.join(' · ')
+                        });
+                    }
+                });
+                alertList.sort((a, b) => (b.isStreak - a.isStreak) || (b.totalAbs - a.totalAbs) || (b.totalTar - a.totalTar));
+                topAbsList.sort((a, b) => b.totalAbs - a.totalAbs);
+                const top5Abs = topAbsList.slice(0, 5);
+                const maxTopAbs = top5Abs.length ? top5Abs[0].totalAbs : 1;
+
+                // Datos para gráfico de barras apiladas (últimos 6 días con registros en el período)
+                const byDateMap = new Map();
+                scopedRecs.forEach(r => {
+                    if (!byDateMap.has(r.fecha)) byDateMap.set(r.fecha, { fecha: r.fecha, P: 0, T: 0, A: 0, J: 0 });
+                    const b = byDateMap.get(r.fecha);
+                    if (r.estado === 'P') b.P++;
+                    else if (r.estado === 'T') b.T++;
+                    else if (r.estado === 'A') b.A++;
+                    else if (r.estado === 'J' || r.estado === 'PM' || r.estado === 'E') b.J++;
+                });
+                const stackedDays = Array.from(byDateMap.values())
+                    .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)))
+                    .slice(-7);
+
+                const pShare = mTotal > 0 ? Math.round((mP / mTotal) * 100) : 0;
+                const tShare = mTotal > 0 ? Math.round((mT / mTotal) * 100) : 0;
+                const aShare = mTotal > 0 ? Math.round((mA / mTotal) * 100) : 0;
+                const jShare = mTotal > 0 ? Math.max(0, 100 - pShare - tShare - aShare) : 0;
+
+                const scopeTitle = scope === 'anio' ? `Año ${this.currentYear}` : (scope === 'parcial' ? parcialLabel : `${monthLabel} ${this.currentYear}`);
+                const scopePills = [
+                    { id: 'mes', lbl: 'Mes' },
+                    { id: 'parcial', lbl: 'Parcial' },
+                    { id: 'anio', lbl: 'Año' }
+                ];
 
                 tabBodyHtml = `
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:16px 14px; box-shadow:0 2px 10px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:12px;">
-                        <div style="display:flex; align-items:center; justify-content:space-between;">
-                            <span style="font-size:13.5px; font-weight:800; color:#0f172a;">Resumen · ${monthLabel} ${this.currentYear}</span>
-                            <span style="font-size:12px; font-weight:800; color:#16a34a; background:#f0fdf4; padding:3px 10px; border-radius:999px;">${mPct}% asistencia</span>
-                        </div>
-                        <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; text-align:center;">
-                            <div>
-                                <div style="font-size:20px; font-weight:800; color:#16a34a; line-height:1.15;">${mP}</div>
-                                <div style="font-size:10.5px; font-weight:600; color:#64748b; margin-top:4px;">Presentes</div>
-                            </div>
-                            <div>
-                                <div style="font-size:20px; font-weight:800; color:#ea580c; line-height:1.15;">${mT}</div>
-                                <div style="font-size:10.5px; font-weight:600; color:#64748b; margin-top:4px;">Tardanzas</div>
-                            </div>
-                            <div>
-                                <div style="font-size:20px; font-weight:800; color:#dc2626; line-height:1.15;">${mA}</div>
-                                <div style="font-size:10.5px; font-weight:600; color:#64748b; margin-top:4px;">Ausentes</div>
-                            </div>
-                            <div>
-                                <div style="font-size:20px; font-weight:800; color:#ca8a04; line-height:1.15;">${mJ}</div>
-                                <div style="font-size:10.5px; font-weight:600; color:#64748b; margin-top:4px;">Justificados</div>
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:14px; box-shadow:0 2px 10px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:14px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                            <span style="font-size:13.5px; font-weight:800; color:#0f172a;">Estadísticas · ${scopeTitle}</span>
+                            <div style="display:inline-flex; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:999px; padding:2px; gap:2px;">
+                                ${scopePills.map(sp => `
+                                    <button type="button" onclick="Views.Asistencia._setStatsScope('${sp.id}')"
+                                        style="border:none; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer; background:${scope === sp.id ? '#0b4fa3' : 'transparent'}; color:${scope === sp.id ? '#ffffff' : '#475569'};">
+                                        ${sp.lbl}
+                                    </button>
+                                `).join('')}
                             </div>
                         </div>
-                        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; padding-top:4px;">
+
+                        <!-- Nivel 1: 4 Tarjetas KPI -->
+                        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+                            <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:13px; padding:10px 12px;">
+                                <div style="font-size:22px; font-weight:800; color:#15803d; line-height:1.1;">${realAttPct}%</div>
+                                <div style="font-size:11px; font-weight:700; color:#166534; margin-top:3px;">Asistencia real (${mP + mT})</div>
+                            </div>
+                            <div style="background:${unjAbsPct >= 10 ? '#fef2f2' : '#fff7ed'}; border:1px solid ${unjAbsPct >= 10 ? '#fecaca' : '#fed7aa'}; border-radius:13px; padding:10px 12px;">
+                                <div style="font-size:22px; font-weight:800; color:${unjAbsPct >= 10 ? '#dc2626' : '#c2410c'}; line-height:1.1;">${unjAbsPct}%</div>
+                                <div style="font-size:11px; font-weight:700; color:#9a3412; margin-top:3px;">Ausentismo inj. (${mA})</div>
+                            </div>
+                            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:13px; padding:10px 12px;">
+                                <div style="font-size:22px; font-weight:800; color:#0b4fa3; line-height:1.1;">${punctPct}%</div>
+                                <div style="font-size:11px; font-weight:700; color:#1e40af; margin-top:3px;">Puntualidad (${mP} P · ${mT} T)</div>
+                            </div>
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; padding:10px 12px;">
+                                <div style="font-size:22px; font-weight:800; color:#0284c7; line-height:1.1;">${justPct}%</div>
+                                <div style="font-size:11px; font-weight:700; color:#475569; margin-top:3px;">Justificados (${mJ})</div>
+                            </div>
+                        </div>
+
+                        <!-- Nivel 2: Gráfico de barras apiladas -->
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                                <span style="font-size:12px; font-weight:800; color:#0f172a;">Distribución por barras apiladas</span>
+                                <span style="font-size:11px; color:#64748b; font-weight:600;">${mTotal} reg.</span>
+                            </div>
+                            <div style="height:12px; border-radius:999px; overflow:hidden; display:flex; background:#e2e8f0; margin-bottom:10px;">
+                                ${pShare > 0 ? `<div style="width:${pShare}%; background:#16a34a;" title="Presentes ${pShare}%"></div>` : ''}
+                                ${tShare > 0 ? `<div style="width:${tShare}%; background:#f59e0b;" title="Tardanzas ${tShare}%"></div>` : ''}
+                                ${aShare > 0 ? `<div style="width:${aShare}%; background:#dc2626;" title="Ausentes ${aShare}%"></div>` : ''}
+                                ${jShare > 0 ? `<div style="width:${jShare}%; background:#0284c7;" title="Justificados ${jShare}%"></div>` : ''}
+                            </div>
+                            ${stackedDays.length ? `
+                                <div style="display:grid; grid-template-columns:repeat(${stackedDays.length}, minmax(0, 1fr)); gap:6px; align-items:end; height:76px; padding-top:4px;">
+                                    ${stackedDays.map(d => {
+                                        const tot = d.P + d.T + d.A + d.J || 1;
+                                        const hp = Math.round((d.P / tot) * 100);
+                                        const ht = Math.round((d.T / tot) * 100);
+                                        const ha = Math.round((d.A / tot) * 100);
+                                        const hj = Math.max(0, 100 - hp - ht - ha);
+                                        const dayNum = String(d.fecha).slice(8, 10);
+                                        return `
+                                            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; height:100%;">
+                                                <div style="width:100%; max-width:26px; flex:1; border-radius:6px; overflow:hidden; display:flex; flex-direction:column-reverse; background:#e2e8f0;">
+                                                    ${hp > 0 ? `<div style="height:${hp}%; background:#16a34a;"></div>` : ''}
+                                                    ${ht > 0 ? `<div style="height:${ht}%; background:#f59e0b;"></div>` : ''}
+                                                    ${ha > 0 ? `<div style="height:${ha}%; background:#dc2626;"></div>` : ''}
+                                                    ${hj > 0 ? `<div style="height:${hj}%; background:#0284c7;"></div>` : ''}
+                                                </div>
+                                                <span style="font-size:10px; font-weight:700; color:#64748b;">${dayNum}</span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `<div style="font-size:11.5px; color:#64748b; text-align:center;">Sin días registrados en este período.</div>`}
+                        </div>
+
+                        <!-- Alertas automáticas -->
+                        <div style="border-top:1px solid #f1f5f9; padding-top:10px;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                                <span style="font-size:12.5px; font-weight:800; color:#0f172a;">Alertas automáticas (3+ faltas · 4+ tardanzas)</span>
+                                <span style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; background:${alertList.length ? '#fee2e2' : '#dcfce7'}; color:${alertList.length ? '#b91c1c' : '#15803d'};">${alertList.length}</span>
+                            </div>
+                            ${alertList.length ? `
+                                <div style="display:flex; flex-direction:column; gap:6px;">
+                                    ${alertList.map(al => {
+                                        const safeNm = al.nombre.replace(/'/g, "\\'");
+                                        return `
+                                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:11px; background:${al.isStreak ? '#fef2f2' : '#fffbeb'}; border:1px solid ${al.isStreak ? '#fecaca' : '#fde68a'};">
+                                                <div style="min-width:0; flex:1;">
+                                                    <div style="font-size:12.5px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${al.nombre}</div>
+                                                    <div style="font-size:11px; font-weight:700; color:${al.isStreak ? '#b91c1c' : '#b45309'};">${al.reasonText}</div>
+                                                </div>
+                                                <button type="button" onclick="Views.Asistencia._openAbsenceNoticeForStudent('${safeNm}')" title="Enviar alerta de ausentismo" aria-label="Enviar alerta de ausentismo"
+                                                    style="width:32px; height:32px; flex-shrink:0; border-radius:9px; border:1px solid #bfdbfe; background:#ffffff; color:#0b4fa3; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;">
+                                                    <i data-lucide="send" style="width:14px; height:14px;"></i>
+                                                </button>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div style="font-size:12px; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:8px 10px; font-weight:600;">
+                                    Sin alertas activas de racha, ausencias ni tardanzas en este período.
+                                </div>
+                            `}
+                        </div>
+
+                        <!-- Top 5 ausencias injustificadas -->
+                        ${top5Abs.length ? `
+                            <div style="border-top:1px solid #f1f5f9; padding-top:10px;">
+                                <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-bottom:8px;">Top 5 ausencias injustificadas</div>
+                                <div style="display:flex; flex-direction:column; gap:7px;">
+                                    ${top5Abs.map((it, idx) => {
+                                        const barW = Math.max(14, Math.round((it.totalAbs / maxTopAbs) * 100));
+                                        return `
+                                            <div>
+                                                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px; gap:8px;">
+                                                    <span style="font-weight:700; color:#1e293b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${idx + 1}. ${it.nombre}</span>
+                                                    <span style="font-weight:800; color:#dc2626; flex-shrink:0;">${it.totalAbs} ${it.totalAbs === 1 ? 'falta' : 'faltas'}</span>
+                                                </div>
+                                                <div style="height:6px; border-radius:999px; background:#f1f5f9; overflow:hidden;">
+                                                    <div style="width:${barW}%; height:100%; background:#ef4444; border-radius:999px;"></div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; padding-top:2px;">
                             <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('report')"
-                                style="height:40px; border-radius:12px; border:1.5px solid #bbf7d0; background:#f0fdf4; color:#166534; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
-                                <i data-lucide="file-text" style="width:16px; height:16px;"></i>
-                                <span>Exportar Reporte</span>
+                                style="height:38px; border-radius:11px; border:1.5px solid #bbf7d0; background:#f0fdf4; color:#166534; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
+                                <i data-lucide="file-text" style="width:15px; height:15px;"></i>
+                                <span>Exportar reporte</span>
                             </button>
                             <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('rule')"
-                                style="height:40px; border-radius:12px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
-                                <i data-lucide="sliders" style="width:16px; height:16px;"></i>
+                                style="height:38px; border-radius:11px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
+                                <i data-lucide="sliders" style="width:15px; height:15px;"></i>
                                 <span>Reglas</span>
                             </button>
                         </div>

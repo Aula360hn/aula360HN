@@ -328,7 +328,7 @@
     <script src="app_greeting.js?v=20261217132500"></script>
     <script src="demo_copilot.js?v=20261217132500"></script>
     <script src="diagnosticas_catalog.js"></script>
-    <script src="app.js?v=20261221211500"></script>
+    <script src="app.js?v=20261221221000"></script>
     <script src="reportes.js?v=20261130296"></script>
     <script src="router.js?v=20261221154500"></script>
     <script src="cuadro_sace.js?v=20261130296"></script>
@@ -368,7 +368,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261222035944';
+            window.__A360_BUILD_VERSION = 'aula360-20261222040910';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -390,7 +390,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261222035944') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261222040910') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {
