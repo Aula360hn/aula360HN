@@ -4832,7 +4832,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                                         <i data-lucide="copy"></i>
                                     </button>
                                 ` : ''}
-                                <button type="button" class="e-tool-icon-btn" data-tip="Importar Excel" aria-label="Importar Excel" onclick="Views.Estudiantes.importExcel()">
+                                <button type="button" class="e-tool-icon-btn" data-tip="Importar PDF SACE / Excel" aria-label="Importar PDF SACE o Excel" onclick="Views.Estudiantes.importExcel()">
                                     <i data-lucide="upload-cloud"></i>
                                 </button>
                                 <button type="button" class="e-tool-icon-btn" data-tip="Plantilla Excel" aria-label="Plantilla Excel" onclick="Views.Estudiantes.exportExcel()">
@@ -4968,8 +4968,9 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                             </div>
                             <h3 style="font-size:1.2rem; font-weight:800; color:#0F172A; margin-bottom:8px;">Aún no hay estudiantes</h3>
                             <p style="color:#64748B; font-size:0.95rem; max-width:400px; margin:0 auto 24px;">${isGlobal ? 'El banco global está vacío. Registra estudiantes aquí para tenerlos disponibles en todos tus cursos.' : 'Este curso no tiene estudiantes matriculados. Agrega uno nuevo o matricula desde el banco.'}</p>
-                            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
                                 <button class="btn btn-primary" style="border-radius:10px; font-weight:700;" onclick="Views.Estudiantes.showModal()"><i data-lucide="plus" style="width:16px;"></i> Nuevo Estudiante</button>
+                                <button class="btn btn-secondary" style="border-radius:10px; font-weight:700; background:#f0fdf4; border-color:#bbf7d0; color:#15803d;" onclick="Views.Estudiantes.importExcel()"><i data-lucide="file-up" style="width:16px;"></i> Importar PDF SACE / Excel</button>
                                 ${!isGlobal ? `<button class="btn btn-secondary" style="border-radius:10px; font-weight:700; background:#fff; border-color:#CBD5E1;" onclick="Views.Estudiantes.showEnrollModal()"><i data-lucide="user-plus" style="width:16px;"></i> Matricular Existente</button>` : ''}
                             </div>
                         </div>
@@ -6419,15 +6420,155 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             document.body.removeChild(link);
             UI.toast('Plantilla CSV descargada exitosamente', 'success');
         },
+        async _ensurePdfJs() {
+            if (window.pdfjsLib) {
+                if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
+                }
+                return window.pdfjsLib;
+            }
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'pdf.min.js';
+                script.onload = () => {
+                    if (window.pdfjsLib) {
+                        if (window.pdfjsLib.GlobalWorkerOptions) {
+                            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
+                        }
+                        resolve(window.pdfjsLib);
+                    } else {
+                        reject(new Error('No se pudo inicializar el lector PDF local.'));
+                    }
+                };
+                script.onerror = () => reject(new Error('No se encontró pdf.min.js para leer el archivo PDF.'));
+                document.head.appendChild(script);
+            });
+        },
+
+        async importSacePdf(file) {
+            try {
+                UI.toast('Leyendo archivo PDF de matrícula SACE...', 'info');
+                const pdfjs = await this._ensurePdfJs();
+                const buffer = await file.arrayBuffer();
+                const pdf = await pdfjs.getDocument({ data: new Uint8Array(buffer) }).promise;
+
+                // 1. Extraer líneas ordenadas por coordenada Y/X de todas las páginas
+                const allLines = [];
+                for (let p = 1; p <= pdf.numPages; p++) {
+                    const page = await pdf.getPage(p);
+                    const content = await page.getTextContent();
+                    const rows = [];
+                    (content.items || []).forEach(it => {
+                        const str = String(it.str || '').trim();
+                        if (!str) return;
+                        const x = (it.transform && it.transform[4]) || 0;
+                        const y = (it.transform && it.transform[5]) || 0;
+                        let row = rows.find(r => Math.abs(r.y - y) <= 4.5);
+                        if (!row) {
+                            row = { y, items: [] };
+                            rows.push(row);
+                        }
+                        row.items.push({ x, str });
+                    });
+                    rows.sort((a, b) => b.y - a.y);
+                    rows.forEach(r => {
+                        r.items.sort((a, b) => a.x - b.x);
+                        const line = r.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+                        if (!line) return;
+                        // Ignorar pies de página de impresión de navegador/SACE
+                        if (/^https?:\/\/sace\.se\.gob\.hn/i.test(line)) return;
+                        if (/sace\.se\.gob\.hn\/alumnos/i.test(line)) return;
+                        if (/^\d+\s*\/\s*\d+$/.test(line)) return;
+                        if (/^\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}/i.test(line)) return;
+                        allLines.push(line);
+                    });
+                }
+
+                const fullText = allLines.join(' \n ');
+                const monthMap = {
+                    ENERO: '01', FEBRERO: '02', MARZO: '03', ABRIL: '04', MAYO: '05', JUNIO: '06',
+                    JULIO: '07', AGOSTO: '08', SEPTIEMBRE: '09', SETIEMBRE: '09', OCTUBRE: '10',
+                    NOVIEMBRE: '11', DICIEMBRE: '12'
+                };
+
+                // 2. Extraer registros anclados en el DNI hondureño de 13 dígitos + nombre (incluso en 2 líneas) + fecha de nacimiento SACE
+                const rowRegex = /(?:^|[\s\n])(\d{13}|\d{4}-\d{4}-\d{5})[\s\n]+([A-ZÁÉÍÓÚÜÑ][A-ZÁÉÍÓÚÜÑ\s\n.'-]{3,120}?)[\s\n]+(?:(ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|SETIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)\s*-\s*(\d{1,2})\s*-\s*(\d{4})|(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4}))/gi;
+
+                const extracted = [];
+                let match;
+                let idx = 0;
+                while ((match = rowRegex.exec(fullText)) !== null) {
+                    const rawDni = String(match[1] || '').replace(/\D/g, '');
+                    let rawName = String(match[2] || '')
+                        .replace(/\r?\n/g, ' ')
+                        .replace(/\s+/g, ' ')
+                        .replace(/^[\d\s.\-]+/, '')
+                        .trim();
+                    let isoDate = '';
+                    if (match[3] && match[4] && match[5]) {
+                        const mm = monthMap[String(match[3]).toUpperCase()] || '';
+                        const dd = String(match[4]).padStart(2, '0');
+                        const yyyy = String(match[5]);
+                        if (mm) isoDate = `${yyyy}-${mm}-${dd}`;
+                    } else if (match[6] && match[7] && match[8]) {
+                        isoDate = `${match[8]}-${String(match[7]).padStart(2, '0')}-${String(match[6]).padStart(2, '0')}`;
+                    }
+                    if (!rawName || rawName.length < 4) continue;
+                    extracted.push({
+                        tempId: 'sace_pdf_' + Date.now() + '_' + (idx++),
+                        nombreCompleto: rawName,
+                        identidad: rawDni,
+                        genero: '',
+                        fechaNacimiento: isoDate,
+                        datosPadre: '',
+                        telefono: '',
+                        domicilio: ''
+                    });
+                }
+
+                if (extracted.length === 0) {
+                    UI.toast('No se detectaron alumnos en el PDF. Asegúrate de que sea el PDF oficial descargado de SACE (no una foto escaneada).', 'warning');
+                    return;
+                }
+
+                // 3. Inferencia inteligente de género aprovechando el orden oficial SACE (Femenino A-Z primero, luego Masculino A-Z)
+                const normFirst = (nm) => String(nm || '').trim().split(/\s+/)[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+                let splitIdx = -1;
+                for (let i = 1; i < extracted.length; i++) {
+                    const prev = normFirst(extracted[i - 1].nombreCompleto);
+                    const curr = normFirst(extracted[i].nombreCompleto);
+                    if (curr.localeCompare(prev) < 0) {
+                        if (splitIdx === -1) splitIdx = i;
+                        else { splitIdx = -2; break; } // más de un reinicio alfabético
+                    }
+                }
+                if (splitIdx > 0) {
+                    extracted.forEach((st, i) => {
+                        st.genero = i < splitIdx ? 'F' : 'M';
+                    });
+                }
+
+                UI.toast(`✅ ${extracted.length} estudiante(s) extraídos del PDF SACE`, 'success');
+                this.showPastePreview(extracted);
+            } catch (err) {
+                console.error('[importSacePdf] Error:', err);
+                UI.toast('No se pudo leer el PDF de SACE: ' + (err.message || err), 'error');
+            }
+        },
+
         importExcel() {
             const input = document.createElement('input');
             input.type = 'file';
-            input.accept = '.xlsx, .xls, .csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, text/csv';
+            input.accept = '.pdf, application/pdf, .xlsx, .xls, .csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, text/csv';
             input.onchange = e => {
                 const file = e.target.files[0];
                 if (!file) return;
 
                 const fileName = file.name.toLowerCase();
+                if (fileName.endsWith('.pdf') || file.type === 'application/pdf') {
+                    this.importSacePdf(file);
+                    return;
+                }
 
                 const processRawRows = (rawRows) => {
                     if (!rawRows || rawRows.length < 2) {
