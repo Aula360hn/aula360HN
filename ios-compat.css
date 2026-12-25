@@ -1,0 +1,182 @@
+/* ============================================================================
+ * Aula 360 HN — Capa de Compatibilidad Aislada para iOS (iPhone / iPad)
+ * ----------------------------------------------------------------------------
+ * TODAS las reglas están estrictamente acotadas a `html.a360-ios` (clase que
+ * ios-compat.js solo agrega en dispositivos Apple iOS/iPadOS).
+ * En Android, Windows, macOS desktop y Linux este archivo tiene efecto CERO.
+ * ============================================================================ */
+
+html.a360-ios {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+html.a360-ios body {
+  overscroll-behavior-y: none;
+  min-height: 100dvh;
+  min-height: calc(var(--a360-vh, 1vh) * 100);
+}
+
+/* 1. Altura dinámica real (evita cortes detrás de la barra inferior de Safari) */
+html.a360-ios .gdhn-app,
+html.a360-ios .gdhn-main {
+  min-height: 100dvh !important;
+  min-height: calc(var(--a360-vh, 1vh) * 100) !important;
+}
+
+html.a360-ios #gdhn-splash {
+  height: 100dvh !important;
+  height: calc(var(--a360-vh, 1vh) * 100) !important;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 24px) !important;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px) !important;
+}
+
+/* 2. Zonas seguras de iPhone: Notch / Dynamic Island arriba */
+html.a360-ios.a360-ios-standalone .gdhn-header {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+}
+
+html.a360-ios .gdhn-sidebar {
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+}
+
+/* 3. Zonas seguras de iPhone: Home Indicator abajo */
+html.a360-ios .mobile-bottom-nav,
+html.a360-ios #a360-mobile-bottom-nav {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px) !important;
+  height: auto !important;
+  min-height: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+html.a360-ios .gdhn-content {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.a360-ios .bulk-banner {
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+html.a360-ios #toast-container {
+  top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+}
+
+/* 4. Modales seguros en iOS (sin salirse del notch ni quedar detrás del teclado) */
+html.a360-ios .modal-overlay {
+  height: 100dvh !important;
+  height: calc(var(--a360-vh, 1vh) * 100) !important;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px) !important;
+}
+
+html.a360-ios .modal-overlay .modal,
+html.a360-ios .modal-overlay .modal-box,
+html.a360-ios .modal-overlay .modal-content {
+  max-height: calc(var(--a360-vh, 1vh) * 90 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 5. Evitar auto-zoom de Safari al tocar campos de texto (font-size >= 16px) */
+html.a360-ios input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not(.quick-status-pill),
+html.a360-ios textarea,
+html.a360-ios select:not(.quick-status-pill) {
+  font-size: 16px !important;
+}
+
+/* 6. Evitar selección de texto accidental al tocar controles de navegación */
+html.a360-ios .gdhn-header,
+html.a360-ios .mobile-bottom-nav,
+html.a360-ios .bottom-nav-item,
+html.a360-ios .btn,
+html.a360-ios button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 7. Banner discreto de instalación para Safari iOS (solo cuando no está instalada) */
+.a360-ios-install-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  z-index: 9500;
+  background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 28px rgba(11, 79, 163, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: inherit;
+  animation: a360IosBannerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes a360IosBannerIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.a360-ios-install-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 3px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.a360-ios-install-ico img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 7px;
+}
+
+.a360-ios-install-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.a360-ios-install-text strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.a360-ios-install-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 2px;
+}
+
+.a360-ios-install-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}

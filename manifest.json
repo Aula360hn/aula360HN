@@ -3,12 +3,12 @@
   "name": "Aula 360 HN",
   "short_name": "Aula 360",
   "description": "Aula 360 HN - Sistema Académico Profesional para Docentes. Gestión de estudiantes, asistencia y evaluación.",
-  "start_url": "./index.html",
+  "start_url": "./aula360.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFFFFF",
-  "theme_color": "#003399",
+  "theme_color": "#0b4fa3",
   "lang": "es",
   "dir": "ltr",
   "categories": [
@@ -68,7 +68,7 @@
       "name": "Tomar Asistencia",
       "short_name": "Asistencia",
       "description": "Registrar la asistencia del día",
-      "url": "./index.html",
+      "url": "./aula360.html",
       "icons": [
         {
           "src": "logo-192.png",
@@ -81,7 +81,7 @@
       "name": "Nueva Calificación",
       "short_name": "Evaluar",
       "description": "Añadir una nueva nota a los estudiantes",
-      "url": "./index.html",
+      "url": "./aula360.html",
       "icons": [
         {
           "src": "logo-192.png",
