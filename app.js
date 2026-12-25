@@ -6421,23 +6421,28 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             UI.toast('Plantilla CSV descargada exitosamente', 'success');
         },
         async _ensurePdfJs() {
-            if (window.pdfjsLib) {
-                if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
-                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
+            const getLib = () => window.pdfjsLib || window['pdfjs-dist/build/pdf'] || null;
+            let lib = getLib();
+            if (lib) {
+                window.pdfjsLib = lib;
+                if (lib.GlobalWorkerOptions && !lib.GlobalWorkerOptions.workerSrc) {
+                    lib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
                 }
-                return window.pdfjsLib;
+                return lib;
             }
             return new Promise((resolve, reject) => {
                 const script = document.createElement('script');
-                script.src = 'pdf.min.js';
+                script.src = 'pdf.min.js?v=20261224';
                 script.onload = () => {
-                    if (window.pdfjsLib) {
-                        if (window.pdfjsLib.GlobalWorkerOptions) {
-                            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
+                    const loaded = getLib();
+                    if (loaded) {
+                        window.pdfjsLib = loaded;
+                        if (loaded.GlobalWorkerOptions) {
+                            loaded.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
                         }
-                        resolve(window.pdfjsLib);
+                        resolve(loaded);
                     } else {
-                        reject(new Error('No se pudo inicializar el lector PDF local.'));
+                        reject(new Error('No se pudo inicializar el lector PDF local (pdfjs-dist).'));
                     }
                 };
                 script.onerror = () => reject(new Error('No se encontró pdf.min.js para leer el archivo PDF.'));
@@ -6450,19 +6455,62 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 UI.toast('Leyendo archivo PDF de matrícula SACE...', 'info');
                 const pdfjs = await this._ensurePdfJs();
                 const buffer = await file.arrayBuffer();
-                const pdf = await pdfjs.getDocument({ data: new Uint8Array(buffer) }).promise;
+                let pdf;
+                try {
+                    pdf = await pdfjs.getDocument({ data: new Uint8Array(buffer) }).promise;
+                } catch (workerErr) {
+                    console.warn('[importSacePdf] Reintentando sin Web Worker:', workerErr);
+                    pdf = await pdfjs.getDocument({ data: new Uint8Array(buffer), disableWorker: true }).promise;
+                }
 
-                // 1. Extraer líneas ordenadas por coordenada Y/X de todas las páginas
+                const monthMap = {
+                    ENERO: '01', FEBRERO: '02', MARZO: '03', ABRIL: '04', MAYO: '05', JUNIO: '06',
+                    JULIO: '07', AGOSTO: '08', SEPTIEMBRE: '09', SETIEMBRE: '09', OCTUBRE: '10',
+                    NOVIEMBRE: '11', DICIEMBRE: '12'
+                };
+                const parseSaceDate = (txt) => {
+                    const s = String(txt || '').trim();
+                    const mEs = s.match(/(ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|SETIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)\s*-\s*(\d{1,2})\s*-\s*(\d{4})/i);
+                    if (mEs) {
+                        const mm = monthMap[mEs[1].toUpperCase()] || '';
+                        if (mm) return `${mEs[3]}-${mm}-${String(mEs[2]).padStart(2, '0')}`;
+                    }
+                    const mDmy = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+                    if (mDmy) return `${mDmy[3]}-${String(mDmy[2]).padStart(2, '0')}-${String(mDmy[1]).padStart(2, '0')}`;
+                    return '';
+                };
+                const isNoiseItem = (str) => {
+                    const s = String(str || '').trim();
+                    if (!s) return true;
+                    if (/^https?:\/\/sace\.se\.gob\.hn/i.test(s)) return true;
+                    if (/sace\.se\.gob\.hn\/alumnos/i.test(s)) return true;
+                    if (/^\d+\s*\/\s*\d+$/.test(s)) return true;
+                    if (/^\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}/i.test(s)) return true;
+                    if (/^(#|identidad|nombre|edad)$/i.test(s)) return true;
+                    return false;
+                };
+
+                const pagesItems = [];
                 const allLines = [];
+                const dniXs = [];
+                const dateXs = [];
+
                 for (let p = 1; p <= pdf.numPages; p++) {
                     const page = await pdf.getPage(p);
                     const content = await page.getTextContent();
+                    const items = [];
                     const rows = [];
+
                     (content.items || []).forEach(it => {
                         const str = String(it.str || '').trim();
-                        if (!str) return;
+                        if (!str || isNoiseItem(str)) return;
                         const x = (it.transform && it.transform[4]) || 0;
                         const y = (it.transform && it.transform[5]) || 0;
+                        items.push({ x, y, str });
+
+                        if (/^(\d{13}|\d{4}-\d{4}-\d{5})$/.test(str)) dniXs.push(x);
+                        if (/(ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|SETIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)\s*-\s*\d{1,2}\s*-\s*\d{4}/i.test(str)) dateXs.push(x);
+
                         let row = rows.find(r => Math.abs(r.y - y) <= 4.5);
                         if (!row) {
                             row = { y, items: [] };
@@ -6470,60 +6518,112 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                         }
                         row.items.push({ x, str });
                     });
+
+                    pagesItems.push(items);
                     rows.sort((a, b) => b.y - a.y);
                     rows.forEach(r => {
                         r.items.sort((a, b) => a.x - b.x);
                         const line = r.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
-                        if (!line) return;
-                        // Ignorar pies de página de impresión de navegador/SACE
-                        if (/^https?:\/\/sace\.se\.gob\.hn/i.test(line)) return;
-                        if (/sace\.se\.gob\.hn\/alumnos/i.test(line)) return;
-                        if (/^\d+\s*\/\s*\d+$/.test(line)) return;
-                        if (/^\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}/i.test(line)) return;
-                        allLines.push(line);
+                        if (line && !isNoiseItem(line)) allLines.push(line);
                     });
                 }
 
-                const fullText = allLines.join(' \n ');
-                const monthMap = {
-                    ENERO: '01', FEBRERO: '02', MARZO: '03', ABRIL: '04', MAYO: '05', JUNIO: '06',
-                    JULIO: '07', AGOSTO: '08', SEPTIEMBRE: '09', SETIEMBRE: '09', OCTUBRE: '10',
-                    NOVIEMBRE: '11', DICIEMBRE: '12'
-                };
-
-                // 2. Extraer registros anclados en el DNI hondureño de 13 dígitos + nombre (incluso en 2 líneas) + fecha de nacimiento SACE
-                const rowRegex = /(?:^|[\s\n])(\d{13}|\d{4}-\d{4}-\d{5})[\s\n]+([A-ZÁÉÍÓÚÜÑ][A-ZÁÉÍÓÚÜÑ\s\n.'-]{3,120}?)[\s\n]+(?:(ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|SETIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)\s*-\s*(\d{1,2})\s*-\s*(\d{4})|(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4}))/gi;
+                // Metadatos del encabezado SACE (si existen)
+                const headerBlob = allLines.slice(0, 20).join(' ');
+                const totalMatch = headerBlob.match(/Total\s+de\s+Alumnos:\s*(\d+)/i);
+                const expectedTotal = totalMatch ? parseInt(totalMatch[1], 10) : 0;
+                const cursoMatch = headerBlob.match(/Curso:\s*([A-ZÁÉÍÓÚÜÑ0-9°º\s]+?)(?=\s+Secci[oó]n:|\s+Jornada:|\s+Total|$)/i);
+                const seccMatch = headerBlob.match(/Secci[oó]n:\s*([A-Z0-9]+)/i);
+                const metaLabel = [cursoMatch ? cursoMatch[1].trim() : '', seccMatch ? ('Sec. ' + seccMatch[1].trim()) : ''].filter(Boolean).join(' · ');
 
                 const extracted = [];
-                let match;
+                const seenDnis = new Set();
                 let idx = 0;
-                while ((match = rowRegex.exec(fullText)) !== null) {
-                    const rawDni = String(match[1] || '').replace(/\D/g, '');
-                    let rawName = String(match[2] || '')
-                        .replace(/\r?\n/g, ' ')
-                        .replace(/\s+/g, ' ')
-                        .replace(/^[\d\s.\-]+/, '')
-                        .trim();
-                    let isoDate = '';
-                    if (match[3] && match[4] && match[5]) {
-                        const mm = monthMap[String(match[3]).toUpperCase()] || '';
-                        const dd = String(match[4]).padStart(2, '0');
-                        const yyyy = String(match[5]);
-                        if (mm) isoDate = `${yyyy}-${mm}-${dd}`;
-                    } else if (match[6] && match[7] && match[8]) {
-                        isoDate = `${match[8]}-${String(match[7]).padStart(2, '0')}-${String(match[6]).padStart(2, '0')}`;
-                    }
-                    if (!rawName || rawName.length < 4) continue;
-                    extracted.push({
-                        tempId: 'sace_pdf_' + Date.now() + '_' + (idx++),
-                        nombreCompleto: rawName,
-                        identidad: rawDni,
-                        genero: '',
-                        fechaNacimiento: isoDate,
-                        datosPadre: '',
-                        telefono: '',
-                        domicilio: ''
+
+                // 1. Extracción exacta por columnas X/Y (preserva nombres divididos en 2 o 3 líneas sin perder apellidos)
+                if (dniXs.length > 0 && dateXs.length > 0) {
+                    const median = (arr) => {
+                        const s = [...arr].sort((a, b) => a - b);
+                        return s[Math.floor(s.length / 2)];
+                    };
+                    const dniColX = median(dniXs);
+                    const dateColX = median(dateXs);
+                    const nameMinX = dniColX + 45;
+                    const nameMaxX = dateColX - 8;
+
+                    pagesItems.forEach(items => {
+                        const dniAnchors = items
+                            .filter(it => /^(\d{13}|\d{4}-\d{4}-\d{5})$/.test(it.str) && Math.abs(it.x - dniColX) <= 30)
+                            .sort((a, b) => b.y - a.y);
+
+                        for (let i = 0; i < dniAnchors.length; i++) {
+                            const cur = dniAnchors[i];
+                            const prevY = i > 0 ? dniAnchors[i - 1].y : (cur.y + 18);
+                            const nextY = i + 1 < dniAnchors.length ? dniAnchors[i + 1].y : (cur.y - 32);
+
+                            // Banda vertical de esta fila (desde un poco arriba del DNI hasta justo antes del siguiente DNI)
+                            const bandTop = Math.min(cur.y + 10, (cur.y + prevY) / 2 + 2);
+                            const bandBottom = i + 1 < dniAnchors.length
+                                ? Math.max(nextY + 5, cur.y - 28)
+                                : (cur.y - 26);
+
+                            const rowItems = items.filter(it => it.y <= bandTop && it.y > bandBottom);
+                            const nameParts = rowItems
+                                .filter(it => it.x >= nameMinX && it.x < nameMaxX)
+                                .sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x))
+                                .map(it => it.str);
+                            const dateParts = rowItems
+                                .filter(it => it.x >= nameMaxX)
+                                .sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x))
+                                .map(it => it.str);
+
+                            const rawDni = cur.str.replace(/\D/g, '');
+                            const rawName = nameParts.join(' ').replace(/\s+/g, ' ').replace(/^[\d\s.\-]+/, '').trim();
+                            const isoDate = parseSaceDate(dateParts.join(' '));
+
+                            if (!rawName || rawName.length < 4) continue;
+                            if (rawDni && seenDnis.has(rawDni)) continue;
+                            if (rawDni) seenDnis.add(rawDni);
+
+                            extracted.push({
+                                tempId: 'sace_pdf_' + Date.now() + '_' + (idx++),
+                                nombreCompleto: rawName,
+                                identidad: rawDni,
+                                genero: '',
+                                fechaNacimiento: isoDate,
+                                datosPadre: '',
+                                telefono: '',
+                                domicilio: ''
+                            });
+                        }
                     });
+                }
+
+                // 2. Respaldo por expresión regular si el PDF tiene otro diseño de columnas
+                if (extracted.length === 0) {
+                    const fullText = allLines.join(' \n ');
+                    const rowRegex = /(?:^|[\s\n])(\d{13}|\d{4}-\d{4}-\d{5})[\s\n]+([A-ZÁÉÍÓÚÜÑ][A-ZÁÉÍÓÚÜÑ\s\n.'-]{3,120}?)[\s\n]+(?:(ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|SETIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)\s*-\s*(\d{1,2})\s*-\s*(\d{4})|(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4}))/gi;
+                    let match;
+                    while ((match = rowRegex.exec(fullText)) !== null) {
+                        const rawDni = String(match[1] || '').replace(/\D/g, '');
+                        const rawName = String(match[2] || '').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').replace(/^[\d\s.\-]+/, '').trim();
+                        const isoDate = match[3]
+                            ? `${match[5]}-${monthMap[String(match[3]).toUpperCase()] || '01'}-${String(match[4]).padStart(2, '0')}`
+                            : `${match[8]}-${String(match[7]).padStart(2, '0')}-${String(match[6]).padStart(2, '0')}`;
+                        if (!rawName || rawName.length < 4) continue;
+                        if (rawDni && seenDnis.has(rawDni)) continue;
+                        if (rawDni) seenDnis.add(rawDni);
+                        extracted.push({
+                            tempId: 'sace_pdf_' + Date.now() + '_' + (idx++),
+                            nombreCompleto: rawName,
+                            identidad: rawDni,
+                            genero: '',
+                            fechaNacimiento: isoDate,
+                            datosPadre: '',
+                            telefono: '',
+                            domicilio: ''
+                        });
+                    }
                 }
 
                 if (extracted.length === 0) {
@@ -6539,7 +6639,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     const curr = normFirst(extracted[i].nombreCompleto);
                     if (curr.localeCompare(prev) < 0) {
                         if (splitIdx === -1) splitIdx = i;
-                        else { splitIdx = -2; break; } // más de un reinicio alfabético
+                        else { splitIdx = -2; break; }
                     }
                 }
                 if (splitIdx > 0) {
@@ -6548,7 +6648,8 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     });
                 }
 
-                UI.toast(`✅ ${extracted.length} estudiante(s) extraídos del PDF SACE`, 'success');
+                const countTxt = expectedTotal > 0 ? `${extracted.length} de ${expectedTotal}` : `${extracted.length}`;
+                UI.toast(`✅ ${countTxt} estudiante(s) extraídos del PDF SACE${metaLabel ? ` (${metaLabel})` : ''}`, 'success');
                 this.showPastePreview(extracted);
             } catch (err) {
                 console.error('[importSacePdf] Error:', err);
