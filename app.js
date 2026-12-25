@@ -6529,12 +6529,22 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 }
 
                 // Metadatos del encabezado SACE (si existen)
-                const headerBlob = allLines.slice(0, 20).join(' ');
+                const headerBlob = allLines.slice(0, 22).join(' ');
                 const totalMatch = headerBlob.match(/Total\s+de\s+Alumnos:\s*(\d+)/i);
                 const expectedTotal = totalMatch ? parseInt(totalMatch[1], 10) : 0;
+                const centroMatch = headerBlob.match(/\(\s*[A-Z0-9]+\s*\)\s*-\s*([A-ZÁÉÍÓÚÜÑ0-9\s.,'"-]+?)(?=\s+Departamento:|\s+Municipio:|\s+Modalidad:|\s+Curso:|$)/i);
                 const cursoMatch = headerBlob.match(/Curso:\s*([A-ZÁÉÍÓÚÜÑ0-9°º\s]+?)(?=\s+Secci[oó]n:|\s+Jornada:|\s+Total|$)/i);
                 const seccMatch = headerBlob.match(/Secci[oó]n:\s*([A-Z0-9]+)/i);
-                const metaLabel = [cursoMatch ? cursoMatch[1].trim() : '', seccMatch ? ('Sec. ' + seccMatch[1].trim()) : ''].filter(Boolean).join(' · ');
+                const jornMatch = headerBlob.match(/Jornada:\s*(?:JORNADA\s+)?([A-ZÁÉÍÓÚÜÑ]+)/i);
+                const pdfMeta = {
+                    source: 'sace-pdf',
+                    centro: centroMatch ? centroMatch[1].trim() : '',
+                    grado: cursoMatch ? cursoMatch[1].trim() : '',
+                    seccion: seccMatch ? seccMatch[1].trim() : '',
+                    jornada: jornMatch ? jornMatch[1].trim() : '',
+                    expectedTotal
+                };
+                const metaLabel = [pdfMeta.centro, pdfMeta.grado, pdfMeta.seccion ? ('Sec. ' + pdfMeta.seccion) : ''].filter(Boolean).join(' · ');
 
                 const extracted = [];
                 const seenDnis = new Set();
@@ -6650,7 +6660,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
 
                 const countTxt = expectedTotal > 0 ? `${extracted.length} de ${expectedTotal}` : `${extracted.length}`;
                 UI.toast(`✅ ${countTxt} estudiante(s) extraídos del PDF SACE${metaLabel ? ` (${metaLabel})` : ''}`, 'success');
-                this.showPastePreview(extracted);
+                this.showPastePreview(extracted, pdfMeta);
             } catch (err) {
                 console.error('[importSacePdf] Error:', err);
                 UI.toast('No se pudo leer el PDF de SACE: ' + (err.message || err), 'error');
@@ -7831,12 +7841,73 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             }, 50);
         },
 
-        showPastePreview(studentsList) {
-            const c = Store.getActiveCourse();
-            
-            // Categorize students
+        showPastePreview(studentsList, pdfMeta = null) {
+            const allCursos = (Store.get('cursos') || []).filter(x => x.estado !== 'ARCHIVADO' && x.estado !== 'FINALIZADO');
+            const normCmp = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            const gradeNum = (s) => {
+                const n = normCmp(s);
+                if (/\b(7|7mo|septimo)\b/.test(n)) return '7';
+                if (/\b(8|8vo|octavo)\b/.test(n)) return '8';
+                if (/\b(9|9no|noveno)\b/.test(n)) return '9';
+                if (/\b(10|decimo)\b/.test(n)) return '10';
+                if (/\b(11|undecimo)\b/.test(n)) return '11';
+                if (/\b(12|duodecimo)\b/.test(n)) return '12';
+                const d = n.match(/\b(\d{1,2})\b/);
+                return d ? d[1] : n;
+            };
+            const centerMatches = (cCentro, pdfCentro) => {
+                const a = normCmp(cCentro).replace(/\b(ceb|cebg|instituto|escuela|centro|educacion|basica|gubernamental|oficial)\b/g, '').replace(/\s+/g, ' ').trim();
+                const b = normCmp(pdfCentro).replace(/\b(ceb|cebg|instituto|escuela|centro|educacion|basica|gubernamental|oficial)\b/g, '').replace(/\s+/g, ' ').trim();
+                if (!a || !b) return true;
+                return a.includes(b) || b.includes(a);
+            };
+            const courseMatchesPdf = (course, meta) => {
+                if (!course || !meta) return true;
+                const cOk = !meta.centro || centerMatches(course.centroEducativo || course.centro, meta.centro);
+                const gOk = !meta.grado || !course.grado || gradeNum(course.grado) === gradeNum(meta.grado);
+                const sOk = !meta.seccion || !course.seccion || normCmp(course.seccion) === normCmp(meta.seccion);
+                return cOk && gOk && sOk;
+            };
+
+            // Auto-detectar curso destino que coincida con el PDF SACE (para evitar mezclar centros distintos)
+            let c = Store.getActiveCourse();
+            let autoMatchedCourse = null;
+            if (pdfMeta && pdfMeta.source === 'sace-pdf') {
+                autoMatchedCourse = allCursos.find(cr => {
+                    if (!courseMatchesPdf(cr, pdfMeta)) return false;
+                    if (pdfMeta.jornada && (cr.jornadaP || cr.jornada)) {
+                        const jPdf = normCmp(pdfMeta.jornada).slice(0, 4);
+                        const jCr = normCmp(cr.jornadaP || cr.jornada).slice(0, 4);
+                        if (jPdf && jCr && jPdf !== jCr) return false;
+                    }
+                    return true;
+                }) || allCursos.find(cr => courseMatchesPdf(cr, pdfMeta)) || null;
+
+                if (autoMatchedCourse) {
+                    c = autoMatchedCourse;
+                } else if (c && !courseMatchesPdf(c, pdfMeta)) {
+                    // Si el PDF es de OTRO centro/grado que el curso activo, NO preseleccionar el curso activo para evitar mezclar matrículas
+                    c = null;
+                }
+            }
+
+            const selectedCourseId = c ? c.id : '';
+            window._pasteTargetCourseId = selectedCourseId;
+            window._pastePdfMeta = pdfMeta;
+            window._pasteRawStudents = studentsList;
+
+            // Categorize students against the target course
+            const prevActiveId = Store.data.activeCourseId;
+            Store.data.activeCourseId = selectedCourseId || null;
             const { catA, catB, catC, catD } = this.categorizeStudents(studentsList);
-            
+            Store.data.activeCourseId = prevActiveId;
+
+            const activeCourseNow = Store.getActiveCourse();
+            const hasCenterMismatch = Boolean(pdfMeta && pdfMeta.centro && activeCourseNow && !courseMatchesPdf(activeCourseNow, pdfMeta));
+            const pdfSummaryText = pdfMeta
+                ? [pdfMeta.centro, pdfMeta.grado, pdfMeta.seccion ? `Sec. ${pdfMeta.seccion}` : '', pdfMeta.jornada].filter(Boolean).join(' · ')
+                : '';
+
             // Store globally for confirmation step
             window._pasteCatA = catA;
             window._pasteCatB = catB;
@@ -7917,19 +7988,25 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             UI.modal('Vista Previa de Alumnos Detectados', `
                 ${modalStyles}
                 <div style="padding:4px; font-family:var(--font-main, sans-serif);">
-                    <div style="margin-bottom:20px;">
-                        ${c ? `
-                        <div style="padding:12px 16px; background:var(--primary-dim); border:1px solid rgba(16, 185, 129,0.1); border-radius:12px; margin-bottom:12px; display:flex; align-items:center; gap:12px;">
-                            <div style="background:var(--primary); color:white; width:36px; height:36px; border-radius:10px; display:grid; place-items:center; box-shadow:var(--shadow-sm);">
-                                <i data-lucide="graduation-cap" style="width:20px;"></i>
-                            </div>
-                            <div>
-                                <div style="font-size:13px; font-weight:800; color:var(--primary);">${c.asignatura}</div>
-                                <div style="font-size:11px; font-weight:700; color:var(--text-soft);">${c.grado} - Sección ${c.seccion} (${c.jornadaP || 'Matutina'})</div>
-                            </div>
+                    <div style="margin-bottom:16px;">
+                        ${hasCenterMismatch && !autoMatchedCourse ? `
+                        <div style="padding:10px 13px; background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:11px; margin-bottom:10px; font-size:12px; color:#92400e; line-height:1.4;">
+                            <strong>⚠️ Centro o grupo distinto al curso activo:</strong> Este PDF pertenece a <strong>${pdfSummaryText}</strong>, por lo que no se vinculó automáticamente a <strong>${activeCourseNow.asignatura} (${activeCourseNow.centroEducativo || ''})</strong> para evitar mezclar matrículas. Elige el curso correcto abajo o guárdalos solo en el Banco Global.
                         </div>` : ''}
-                        <div style="font-size:16px; font-weight:900; color:var(--text-main); margin-bottom:4px;">${studentsList.length} estudiantes procesados</div>
-                        <p style="font-size:12px; color:var(--text-soft); line-height:1.4; font-weight:600;">Revisa la clasificación en las pestañas. Solo los nuevos alumnos válidos serán registrados en el sistema.</p>
+                        <div style="padding:11px 13px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:10px;">
+                            <label for="preview-target-course" style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:5px;">
+                                Curso destino para esta matrícula ${pdfSummaryText ? `<span style="font-weight:600; color:#008ca8;">(PDF: ${pdfSummaryText})</span>` : ''}
+                            </label>
+                            <select id="preview-target-course" onchange="window._pasteTargetCourseId = this.value;" style="width:100%; height:38px; border-radius:9px; border:1.5px solid #cbd5e1; padding:0 10px; font-size:12.5px; font-weight:700; color:#0f172a; background:#ffffff; box-sizing:border-box;">
+                                <option value="" ${!selectedCourseId ? 'selected' : ''}>📦 Solo guardar en Banco Global (sin asignar a curso)</option>
+                                ${allCursos.map(cr => {
+                                    const lbl = [cr.asignatura || cr.nombre, cr.grado ? `${cr.grado}${cr.seccion ? ' Sec. ' + cr.seccion : ''}` : '', cr.centroEducativo || '', cr.jornadaP || cr.jornada || ''].filter(Boolean).join(' · ');
+                                    return `<option value="${cr.id}" ${String(cr.id) === String(selectedCourseId) ? 'selected' : ''}>${lbl}</option>`;
+                                }).join('')}
+                            </select>
+                        </div>
+                        <div style="font-size:15.5px; font-weight:900; color:var(--text-main); margin-bottom:3px;">${studentsList.length} estudiantes procesados</div>
+                        <p style="font-size:12px; color:var(--text-soft); line-height:1.4; font-weight:600; margin:0;">Revisa la clasificación en las pestañas. Solo los nuevos alumnos válidos serán registrados en el sistema.</p>
                     </div>
 
                     <!-- Navigation Tabs -->
@@ -8167,7 +8244,12 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 return;
             }
 
-            const courseId = Store.data.activeCourseId;
+            const selTargetEl = document.getElementById('preview-target-course');
+            const courseId = selTargetEl ? (selTargetEl.value || null) : (window._pasteTargetCourseId !== undefined ? (window._pasteTargetCourseId || null) : Store.data.activeCourseId);
+            if (courseId && String(Store.data.activeCourseId) !== String(courseId)) {
+                Store.data.activeCourseId = courseId;
+                if (window.UI && UI.updateHeader) UI.updateHeader();
+            }
             let savedCount = 0;
             let reusedCount = 0;
 
