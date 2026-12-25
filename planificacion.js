@@ -4405,10 +4405,6 @@
             const isEvalHist = this.evalViewMode === 'history';
             const topTabsHtml = `
                 <div class="ev-top-hero">
-                    <svg class="ev-top-arc-bg" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-                        <circle cx="118" cy="92" r="68" stroke="rgba(0,140,168,0.13)" stroke-width="15" stroke-dasharray="310 120" stroke-linecap="round"/>
-                        <circle cx="118" cy="92" r="44" stroke="rgba(11,79,163,0.09)" stroke-width="9" stroke-dasharray="210 80" stroke-linecap="round"/>
-                    </svg>
                     <div class="ev-top-tabs">
                         <button type="button" class="ev-top-tab${!isEvalHist ? ' active' : ''}" onclick="Views.Planificacion.setEvalViewMode('form')">
                             <i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i>

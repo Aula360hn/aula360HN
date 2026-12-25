@@ -326,7 +326,7 @@
     <script src="normativas_sace.js"></script>
     <script src="auto_backup.js"></script>
     <script src="store.js?v=20261220160500"></script>
-    <script src="auth.js?v=20261221154500"></script>
+    <script src="auth.js?v=20261224205800"></script>
     <script src="google_sheets_sync.js?v=2026.08.23.01"></script>
     <script src="ui.js?v=20261222165600"></script>
     <script src="ai.js?v=2026.09.29.01"></script>
@@ -336,7 +336,7 @@
     <script src="app_greeting.js?v=20261222144800"></script>
     <script src="demo_copilot.js?v=20261217132500"></script>
     <script src="diagnosticas_catalog.js"></script>
-    <script src="app.js?v=20261222182200"></script>
+    <script src="app.js?v=20261224205800"></script>
     <script src="reportes.js?v=20261130296"></script>
     <script src="router.js?v=20261222151200"></script>
     <script src="cuadro_sace.js?v=20261130296"></script>
@@ -352,7 +352,7 @@
     <script src="pizarra360.js?v=20261202210300"></script>
     <script src="curriculo_hn.js?v=20261203120000"></script>
     <script src="jornalizacion.js?v=20261221182500"></script>
-    <script src="planificacion.js?v=20261221153800"></script>
+    <script src="planificacion.js?v=20261224205800"></script>
     <script src="comunicados_padres.js?v=20261221165500"></script>
     <script src="equipos_trabajo.js?v=20261220174600"></script>
     <script src="organizacion_grado.js?v=2026.10.31.08"></script>
@@ -376,7 +376,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261223002210';
+            window.__A360_BUILD_VERSION = 'aula360-20261225030529';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -398,7 +398,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261223002210') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261225030529') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {

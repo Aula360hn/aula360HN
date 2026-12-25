@@ -12065,8 +12065,21 @@ ${st.observaciones}`;
             const tituloDoc = pd.titulo || 'Docente de Educación Básica';
             const correoDoc = pd.correo || (authU && authU.email) || 'Agregar correo';
             const telDoc = pd.telefono || 'Agregar teléfono';
-            const driveDoc = pd.googleDriveUrl ? 'Carpeta vinculada' : 'Sin configurar';
-            const guiasCount = (Store.getMaestroGuias ? Store.getMaestroGuias() : []).length;
+            const driveRaw = String(pd.googleDriveUrl || '').trim();
+            const driveDoc = driveRaw
+                ? driveRaw.replace(/^https?:\/\//i, '').replace(/\/+$/, '')
+                : 'Sin configurar';
+            const guiasList = Store.getMaestroGuias ? Store.getMaestroGuias() : [];
+            const guiasSub = guiasList.length
+                ? guiasList.map(g => {
+                    const parts = [
+                        g.grado || '',
+                        g.seccion ? `Sec. ${g.seccion}` : '',
+                        g.jornada ? `(${g.jornada})` : ''
+                    ].filter(Boolean);
+                    return parts.join(' ');
+                }).filter(Boolean).join(' · ')
+                : 'Sin asignar';
             const centros = Store.data.centrosEducativos || [];
             const centrosSub = centros.length ? `${centros[0].nombre}${centros.length > 1 ? ` (+${centros.length - 1})` : ''}` : 'Sin centros registrados';
             const total = (cfg.dimensions || []).reduce((s, d) => s + Number(d.porcentaje || 0), 0);
@@ -12138,7 +12151,7 @@ ${st.observaciones}`;
                     ${Views.Config._renderChevronRow({ icon: 'mail', label: 'Correo electrónico', value: Views.Config._escCfg(correoDoc), onclick: "Views.Config.openPerfilFieldModal('correo')" })}
                     ${Views.Config._renderChevronRow({ icon: 'phone', label: 'Teléfono', value: Views.Config._escCfg(telDoc), onclick: "Views.Config.openPerfilFieldModal('telefono')" })}
                     ${Views.Config._renderChevronRow({ icon: 'cloud', label: 'Google Drive', value: Views.Config._escCfg(driveDoc), onclick: "Views.Config.openPerfilFieldModal('googleDriveUrl')" })}
-                    ${Views.Config._renderChevronRow({ icon: 'graduation-cap', label: 'Maestro(a) Guía', value: guiasCount ? `${guiasCount} grado${guiasCount > 1 ? 's' : ''} vinculado${guiasCount > 1 ? 's' : ''}` : 'Sin asignar', onclick: "Views.Config.openSectionModal('guias')", last: true })}
+                    ${Views.Config._renderChevronRow({ icon: 'graduation-cap', label: 'Maestro(a) Guía', value: Views.Config._escCfg(guiasSub), onclick: "Views.Config.openSectionModal('guias')", last: true })}
                 </div>
 
                 <!-- 2. Configuración Académica -->

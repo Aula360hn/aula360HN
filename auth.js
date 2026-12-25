@@ -23,6 +23,8 @@
             trialDays: 14,
             maxTrialCourses: 1,
             maxTrialCenters: 1,
+            ownerEmails: ['aula360.hn@gmail.com'],
+            testingModeUnlimited: true,
             // Pega aquí tu configuración de Firebase Web App (Plan Spark $0) para activar Auth + Firestore en la nube:
             firebaseConfig: {
                 apiKey: 'AIzaSyC2Luwj5sAdqCI8mwqyXY7pJ7gkwaYy-Hw',
@@ -228,6 +230,22 @@
 
         getLicenseStatus() {
             const u = this.getCurrentUser();
+            const owners = (this.CONFIG.ownerEmails || []).map(e => String(e || '').trim().toLowerCase());
+            const uEmail = String((u && u.email) || (global.Store && Store.data && Store.data.perfilDocente && Store.data.perfilDocente.correo) || '').trim().toLowerCase();
+            const isOwner = Boolean(uEmail && owners.includes(uEmail));
+            if (isOwner || this.CONFIG.testingModeUnlimited) {
+                return {
+                    authenticated: Boolean(u),
+                    plan: 'pro',
+                    isPro: true,
+                    isTrialActive: false,
+                    daysLeft: 9999,
+                    canExportClean: true,
+                    maxCourses: 999,
+                    maxCenters: 999,
+                    label: isOwner ? 'Plan Pro Vitalicio' : 'Plan Pro (Modo Pruebas)'
+                };
+            }
             if (!u) {
                 return {
                     authenticated: false,
