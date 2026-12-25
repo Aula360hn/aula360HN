@@ -4761,11 +4761,13 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     .e-table-students tr.student-row .e-td-chk { position: static !important; flex-shrink: 0 !important; display: flex !important; align-items: center !important; }
                     .e-table-students tr.student-row .e-td-name { flex: 1 1 auto !important; min-width: 0 !important; padding-right: 0 !important; margin-bottom: 0 !important; overflow: hidden !important; }
                     .e-table-students tr.student-row .e-td-name > div { gap: 9px !important; min-width: 0 !important; }
-                    .e-table-students tr.student-row .e-avatar { width: 36px !important; height: 36px !important; min-width: 36px !important; border-radius: 50% !important; }
-                    .e-table-students tr.student-row .e-row-name { font-size: 12.5px !important; font-weight: 800 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; margin-bottom: 3px !important; }
-                    .e-table-students tr.student-row .e-row-meta { gap: 4px !important; flex-wrap: nowrap !important; overflow: hidden !important; }
-                    .e-table-students tr.student-row .quick-status-pill { font-size: 10px !important; padding: 1px 5px !important; max-width: 86px !important; }
-                    .e-table-students tr.student-row .e-badge { font-size: 9px !important; padding: 1px 6px !important; }
+                    .e-table-students tr.student-row .e-td-name > div > div:not(.e-avatar) { min-width: 0 !important; flex: 1 1 auto !important; }
+                    .e-table-students tr.student-row .e-avatar { width: 38px !important; height: 38px !important; min-width: 38px !important; border-radius: 50% !important; }
+                    .e-table-students tr.student-row .e-row-name { font-size: 13px !important; font-weight: 800 !important; line-height: 1.25 !important; white-space: normal !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; text-overflow: ellipsis !important; margin-bottom: 4px !important; }
+                    .e-table-students tr.student-row .e-row-meta { display: flex !important; align-items: center !important; gap: 5px !important; flex-wrap: nowrap !important; overflow: visible !important; }
+                    .e-table-students tr.student-row .quick-status-pill { width: auto !important; height: 22px !important; min-height: 22px !important; line-height: 18px !important; font-size: 10.5px !important; padding: 0 6px !important; max-width: 88px !important; border-radius: 999px !important; flex-shrink: 0 !important; }
+                    .e-table-students tr.student-row .e-badge { font-size: 9.5px !important; padding: 2px 6px !important; flex-shrink: 0 !important; }
+                    .e-table-students tr.student-row .e-age-mobile { display: inline-flex !important; align-items: center !important; font-size: 10.5px !important; font-weight: 700 !important; color: #64748b !important; white-space: nowrap !important; flex-shrink: 0 !important; }
                     .e-table-students tr.student-row .e-td-id,
                     .e-table-students tr.student-row .e-td-birth,
                     .e-table-students tr.student-row .e-td-contact,
@@ -6546,6 +6548,19 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 };
                 const metaLabel = [pdfMeta.centro, pdfMeta.grado, pdfMeta.seccion ? ('Sec. ' + pdfMeta.seccion) : ''].filter(Boolean).join(' · ');
 
+                const minorWords = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e']);
+                const toTitleCaseName = (str) => String(str || '')
+                    .trim()
+                    .replace(/\s+/g, ' ')
+                    .split(' ')
+                    .map((word, i) => {
+                        if (!word) return '';
+                        const lower = word.toLocaleLowerCase('es-HN');
+                        if (i > 0 && minorWords.has(lower)) return lower;
+                        return lower.replace(/(^|[-'])(\p{L})/gu, (m, sep, ch) => sep + ch.toLocaleUpperCase('es-HN'));
+                    })
+                    .join(' ');
+
                 const extracted = [];
                 const seenDnis = new Set();
                 let idx = 0;
@@ -6588,7 +6603,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                                 .map(it => it.str);
 
                             const rawDni = cur.str.replace(/\D/g, '');
-                            const rawName = nameParts.join(' ').replace(/\s+/g, ' ').replace(/^[\d\s.\-]+/, '').trim();
+                            const rawName = toTitleCaseName(nameParts.join(' ').replace(/\s+/g, ' ').replace(/^[\d\s.\-]+/, '').trim());
                             const isoDate = parseSaceDate(dateParts.join(' '));
 
                             if (!rawName || rawName.length < 4) continue;
@@ -6616,7 +6631,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     let match;
                     while ((match = rowRegex.exec(fullText)) !== null) {
                         const rawDni = String(match[1] || '').replace(/\D/g, '');
-                        const rawName = String(match[2] || '').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').replace(/^[\d\s.\-]+/, '').trim();
+                        const rawName = toTitleCaseName(String(match[2] || '').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').replace(/^[\d\s.\-]+/, '').trim());
                         const isoDate = match[3]
                             ? `${match[5]}-${monthMap[String(match[3]).toUpperCase()] || '01'}-${String(match[4]).padStart(2, '0')}`
                             : `${match[8]}-${String(match[7]).padStart(2, '0')}-${String(match[6]).padStart(2, '0')}`;
