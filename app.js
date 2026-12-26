@@ -16527,25 +16527,29 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
                 '12-31': 'Fin de Año / Receso Navideño'
             };
             if (fixedHN[mmdd]) {
-                return { blocked: true, reason: fixedHN[mmdd], source: 'feriado_hn', removable: false };
+                return { blocked: true, label: fixedHN[mmdd], reason: fixedHN[mmdd], source: 'feriado_hn', removable: false };
             }
 
-            // 2. Días no lectivos configurados en Store (calendarioEscolar / diasNoLectivos)
+            // 2. Días no lectivos configurados explícitamente en Store (diasNoLectivos o calendarioEscolar marcado sin clases)
             const sd = (typeof Store !== 'undefined' && Store.data) ? Store.data : {};
-            const calLists = [
-                ...(Array.isArray(sd.calendarioEscolar) ? sd.calendarioEscolar : []),
-                ...(Array.isArray(sd.diasNoLectivos) ? sd.diasNoLectivos : [])
-            ];
+            const suspRx = /suspensi|feriado|asueto|sin clases|no lectivo|receso|vacaci/i;
+            const explicitNL = Array.isArray(sd.diasNoLectivos) ? sd.diasNoLectivos : [];
+            const calNL = (Array.isArray(sd.calendarioEscolar) ? sd.calendarioEscolar : []).filter(it =>
+                it && (it.noLectivo === true || it.sinClases === true || suspRx.test(String(it.tipo || '')))
+            );
+            const calLists = [...explicitNL, ...calNL];
             for (let i = 0; i < calLists.length; i++) {
                 const it = calLists[i];
                 if (!it) continue;
                 const f1 = String(it.fecha || it.fechaInicio || it.inicio || '').slice(0, 10);
                 const f2 = String(it.fechaFin || it.fin || f1).slice(0, 10);
                 if (f1 && clean >= f1 && clean <= (f2 || f1)) {
+                    const rsn = it.motivo || it.nombre || it.titulo || it.descripcion || 'Día no lectivo configurado';
                     return {
                         blocked: true,
-                        reason: it.motivo || it.nombre || it.titulo || it.descripcion || 'Día no lectivo configurado',
-                        source: 'calendario',
+                        label: rsn,
+                        reason: rsn,
+                        source: 'custom',
                         removable: true
                     };
                 }
@@ -16553,17 +16557,18 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
 
             // 3. Eventos de Agenda marcados como suspensión / feriado / sin clases
             const agendaList = (typeof Store !== 'undefined' && typeof Store.get === 'function' ? Store.get('agenda') : sd.agenda) || [];
-            const suspRx = /suspensi|feriado|asueto|sin clases|no lectivo|receso|vacaci/i;
             for (let i = 0; i < agendaList.length; i++) {
                 const ev = agendaList[i];
                 if (!ev) continue;
                 const evDate = String(ev.fecha || ev.date || '').slice(0, 10);
                 if (evDate === clean) {
-                    const txt = `${ev.tipo || ''} ${ev.categoria || ''} ${ev.titulo || ''} ${ev.title || ''} ${ev.descripcion || ''}`;
+                    const txt = `${ev.tipo || ''} ${ev.categoria || ''} ${ev.titulo || ''} ${ev.title || ''}`;
                     if (ev.sinClases || ev.noLectivo || suspRx.test(txt)) {
+                        const rsn = ev.titulo || ev.title || 'Suspensión programada en Agenda';
                         return {
                             blocked: true,
-                            reason: ev.titulo || ev.title || 'Suspensión programada en Agenda',
+                            label: rsn,
+                            reason: rsn,
                             source: 'agenda',
                             removable: false
                         };
@@ -16578,7 +16583,8 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
                 const special = att.find(a => a && a.cursoId === cId && a.fecha === clean && (a.estado === 'F' || a.estado === 'AS' || a.estado === 'SC'));
                 if (special) {
                     const lblMap = { F: 'Feriado', AS: 'Asueto', SC: 'Suspensión de Clases' };
-                    return { blocked: true, reason: lblMap[special.estado] || 'Día sin clases', source: 'asistencia', removable: true };
+                    const rsn = lblMap[special.estado] || 'Día sin clases';
+                    return { blocked: true, label: rsn, reason: rsn, source: 'custom', removable: true };
                 }
             }
 
