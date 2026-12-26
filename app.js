@@ -17256,7 +17256,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         <button type="button" onclick="Normativa0766.openModal('art15')" style="padding:2px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#ffffff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">Art. 15 Asistencia</button>
         <button type="button" onclick="Normativa0766.openModal('art36')" style="padding:2px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#ffffff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">Art. 36 (3 días)</button>
         <button type="button" onclick="Normativa0766.openModal('art20')" style="padding:2px 8px; border-radius:7px; border:1px solid #fde68a; background:#fffbeb; color:#92400e; font-size:10.5px; font-weight:800; cursor:pointer;">Art. 20 Tardanzas</button>
-        <button type="button" onclick="Views.Asistencia.openLegalHelpModal()" style="padding:2px 8px; border-radius:7px; border:1px solid #0b4fa3; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Guía Legal y Niveles</button>
+        <button type="button" onclick="Views.Asistencia.openLegalHelpModal('compendio')" style="padding:2px 8px; border-radius:7px; border:1px solid #0b4fa3; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Marco Legal</button>
       </div>
     </div>
     ${window.innerWidth <= 768 ? `
@@ -17875,39 +17875,66 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         _legalSnippets: [
             {
                 id: 'constitucion',
-                badge: 'Constitución de la República · Art. 151, 153 y 171',
+                pillar: 1,
+                badge: 'Constitución de la República · Art. 151, 152 y 171',
                 title: 'Derecho fundamental y obligatoriedad de la educación',
-                text: 'La Constitución de la República de Honduras (Artículos 151, 153 y 171) establece la educación como función esencial del Estado y derecho fundamental obligatorio en los niveles prebásico y básico, comprometiendo tanto al Estado como a los padres, madres o encargados a velar por la asistencia y permanencia de los menores en el sistema escolar.'
-            },
-            {
-                id: 'estatuto',
-                badge: 'Estatuto del Docente Hondureño · Art. 9 (Obligación Docente)',
-                title: 'Deber del docente de registrar asistencia y rendir informes',
-                text: 'Conforme al Artículo 9 del Estatuto del Docente Hondureño (Decreto No. 136-97) y su Reglamento General, es obligación profesional del docente llevar al día los registros escolares oficiales —incluyendo la toma diaria de asistencia—, analizar la regularidad escolar y rendir oportunamente los reportes e informes solicitados por la Dirección y la Secretaría de Educación.'
+                text: 'La Constitución de la República de Honduras (Artículos 151, 152 y 171) establece la educación como función esencial del Estado, el derecho preferente de los padres a elegirla y su carácter obligatorio en los niveles básicos, comprometiendo al Estado y a los padres a velar por la permanencia de los menores en el sistema escolar.'
             },
             {
                 id: 'lfe',
-                badge: 'Ley Fundamental de Educación · Decreto 262-2011',
-                title: 'Mínimo de 200 días lectivos y registro oficial SACE',
-                text: 'La Ley Fundamental de Educación de Honduras (Decreto No. 262-2011) garantiza el cumplimiento mínimo de doscientos (200) días de clase anuales y dispone el registro sistemático de asistencia en el Sistema de Administración de Centros Educativos (SACE) como requisito de control académico, permanencia y promoción.'
-            },
-            {
-                id: 'art36',
-                badge: 'Art. 36 num. 1 · Acuerdo 0766-SE-2019',
-                title: 'Plazo legal de 3 días para justificar inasistencias',
-                text: 'Conforme al Artículo 36 numeral 1 del Acuerdo Ministerial No. 0766-SE-2019 (Reglamento de Convivencia Escolar), el padre, madre o encargado dispone de un plazo máximo de tres (3) días posteriores a la inasistencia para presentar constancia médica o justificante por fuerza mayor ante el centro educativo.'
-            },
-            {
-                id: 'art15',
-                badge: 'Art. 15 lit. b y c · Acuerdo 0766-SE-2019',
-                title: 'Deber de asistencia diaria y puntualidad del estudiante',
-                text: 'De acuerdo con el Artículo 15 literales b) y c) del Acuerdo Ministerial No. 0766-SE-2019, es deber fundamental del estudiante asistir puntualmente a clases todos los días del calendario escolar y permanecer en el aula durante toda la jornada educativa.'
+                pillar: 1,
+                badge: 'Ley Fundamental de Educación · Decreto 262-2011 (Art. 8, 21, 22, 56 y 58)',
+                title: 'Obligatoriedad, deber parental (Art. 56) y vigilancia COMDE/CODDE (Art. 58)',
+                text: 'La Ley Fundamental de Educación (Decreto No. 262-2011) declara obligatoria la educación desde el nivel prebásico hasta el medio (Art. 8, 21 y 22), establece el deber fundamental de padres, madres o tutores de matricular y asegurar la asistencia regular y puntual (Art. 56), y faculta a los COMDE/CODDE para vigilar dicho cumplimiento (Art. 58).'
             },
             {
                 id: 'cna',
-                badge: 'Código de la Niñez y la Adolescencia · Art. 35–38',
-                title: 'Alerta temprana y citatorio preventivo por deserción',
-                text: 'En cumplimiento del deber de protección integral establecido en el Código de la Niñez y la Adolescencia de Honduras (Artículos 35 al 38) y los protocolos SART de la Secretaría de Educación, al acumular tres (3) inasistencias injustificadas consecutivas o cinco (5) alternas en el mes, se emite alerta temprana y citatorio formal al padre, madre o encargado para prevenir la deserción escolar.'
+                pillar: 1,
+                badge: 'Código de la Niñez y la Adolescencia · Decreto 73-96 (Art. 35–39)',
+                title: 'Prevención de deserción y deber de reporte ante DINAF/SENAF',
+                text: 'Conforme a los Artículos 35 al 39 del Código de la Niñez y la Adolescencia (Decreto No. 73-96), se garantiza el derecho a la educación y se obliga a las autoridades educativas a reportar los casos de inasistencia injustificada reiterada o deserción escolar ante las instancias competentes (DINAF/SENAF o Juzgados), al constituir vulneración de derechos por negligencia parental.'
+            },
+            {
+                id: 'art15_36',
+                pillar: 2,
+                badge: 'Acuerdo Ministerial 0766-SE-2019 · Art. 15, Art. 36 y No Exclusión',
+                title: 'Puntualidad, plazo de 3 días hábiles y prohibición de excluir del aula',
+                text: 'El Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019) establece el deber de asistencia diaria y puntualidad del estudiante (Art. 15), obliga a los padres a presentar justificante médico o de fuerza mayor en un plazo máximo de tres (3) días hábiles (Art. 36), y prohíbe medidas disciplinarias que vulneren el derecho a la educación como dejar fuera del aula o regresar a casa a un alumno por llegar tarde (debe registrarse como Tardanza).'
+            },
+            {
+                id: 'centros',
+                pillar: 2,
+                badge: 'Reglamento de Centros Educativos · Acuerdo Ejecutivo 1361-SE-2014',
+                title: 'Modalidad presencial y validación diaria de la jornada',
+                text: 'El Reglamento de Centros Educativos (Acuerdo Ejecutivo No. 1361-SE-2014) define la modalidad presencial como aquella en la que el educando concurre físicamente ante un docente dentro de los horarios sistemáticos aprobados, legitimando y exigiendo el registro diario por jornada u hora clase.'
+            },
+            {
+                id: 'estatuto',
+                pillar: 3,
+                badge: 'Estatuto del Docente Hondureño · Decreto 136-97 (Art. 9 num. 1)',
+                title: 'Obligación laboral del docente de llevar registros oficiales',
+                text: 'Conforme al Artículo 9 numeral 1 del Estatuto del Docente Hondureño (Decreto No. 136-97) y su Reglamento, es deber laboral inherente al cargo cumplir las leyes educativas, mantener el control disciplinario, respetar la jornada y llevar de forma fidedigna los libros o registros oficiales de asistencia.'
+            },
+            {
+                id: 'rglfe',
+                pillar: 3,
+                badge: 'Reglamento General LFE · Acuerdo Ejecutivo 1358-SE-2014 (Art. 93, 94, 131 y 132)',
+                title: 'Custodia administrativa y Supervisión Educativa',
+                text: 'El Reglamento General de la Ley Fundamental de Educación (Acuerdo Ejecutivo No. 1358-SE-2014) asigna al Centro Educativo la gestión y custodia de la información estadística y académica (Art. 93 y 94), y faculta a la Supervisión Educativa distrital y departamental a verificar los registros de asistencia docente y estudiantil (Art. 131 y 132).'
+            },
+            {
+                id: 'archivo_sace',
+                pillar: 3,
+                badge: 'Acuerdo 0583-SE-2018 (Art. 17) y Reglamento SACE',
+                title: 'Validez oficial de archivo escolar y reporte en plataforma SACE',
+                text: 'El Acuerdo Ministerial No. 0583-SE-2018 (Art. 17) reconoce los libros y registros de asistencia diaria como documentos oficiales de archivo escolar sujetos a control y auditoría. Asimismo, el Reglamento del SACE obliga a alimentar la plataforma oficial con datos verídicos de matrícula, retención, deserción y seguimiento estadístico.'
+            },
+            {
+                id: 'evaluacion',
+                pillar: 4,
+                badge: 'Normas Generales de Evaluación de los Aprendizajes',
+                title: 'Asistencia mínima, derecho a evaluación y respaldo de citatorios',
+                text: 'Las Normas Generales de Evaluación de los Aprendizajes vinculan la asistencia continua (mínimo 75% efectivo) con el derecho a la evaluación formativa y sumativa, exigiendo al docente activar alertas tempranas y documentar formalmente las convocatorias a los padres antes de aplicar cualquier medida académica por inasistencia.'
             }
         ],
 
@@ -17946,7 +17973,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         openLegalHelpModal(tab = 'niveles') {
             const c = Store.getActiveCourse();
             const detected = this._detectCourseLevel(c);
-            const isNiv = tab !== 'textos';
+            const curTab = (tab === 'compendio' || tab === 'textos') ? tab : 'niveles';
 
             const levels = [
                 {
@@ -17973,7 +18000,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         'Calendario oficial: mínimo 200 días lectivos anuales (Decreto 262-2011).',
                         'Límite normativo: máximo 25% de inasistencias injustificadas; mínimo 75% de asistencia efectiva.',
                         'Alerta temprana de deserción: 3 faltas consecutivas o 5 alternas al mes (citatorio formal).',
-                        'Justificación: presentar constancia dentro de los 3 días posteriores (Art. 36 Acuerdo 0766-SE-2019).'
+                        'Justificación: presentar constancia dentro de los 3 días hábiles posteriores (Art. 36 Acuerdo 0766-SE-2019).'
                     ]
                 },
                 {
@@ -17984,10 +18011,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     bg: '#fffbeb',
                     border: '#fde68a',
                     items: [
-                        'Registro estricto por asignatura y hora clase en SACE.',
+                        'Registro estricto por asignatura y hora clase en SACE (Acuerdo 1361-SE-2014).',
                         'Pérdida de derecho a examen o reprobación por inasistencia al superar el 25% de horas clase injustificadas en la materia.',
                         'Alerta temprana: 3 faltas consecutivas o 5 alternas en el mes con Acta / Citatorio al encargado.',
-                        'Plazo de justificación: 3 días con respaldo médico o fuerza mayor (Art. 36 Acuerdo 0766-SE-2019).'
+                        'Prohibición de exclusión: nunca dejar fuera del aula por llegar tarde; registrar como Tardanza (T).'
                     ]
                 }
             ];
@@ -18010,11 +18037,38 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 `;
             }).join('');
 
+            const pillars = [
+                { num: 1, title: '1. Obligatoriedad y Corresponsabilidad', color: '#0b4fa3', bg: '#eff6ff', border: '#bfdbfe' },
+                { num: 2, title: '2. Reglas Operativas en el Aula y Derechos', color: '#047857', bg: '#ecfdf5', border: '#a7f3d0' },
+                { num: 3, title: '3. Deberes del Docente y Validez Oficial', color: '#b45309', bg: '#fffbeb', border: '#fde68a' },
+                { num: 4, title: '4. Impacto Académico (Evaluación y Promoción)', color: '#6d28d9', bg: '#f5f3ff', border: '#ddd6fe' }
+            ];
+
+            const compendioHtml = pillars.map(pl => {
+                const list = this._legalSnippets.filter(s => s.pillar === pl.num);
+                return `
+                    <div style="border:1px solid ${pl.border};background:${pl.bg};border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:7px;">
+                        <div style="font-size:12px;font-weight:800;color:${pl.color};">${pl.title}</div>
+                        ${list.map(sn => {
+                            const realIdx = this._legalSnippets.indexOf(sn);
+                            return `
+                            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;">
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                    <span style="font-size:10.5px;font-weight:800;color:${pl.color};">${sn.badge}</span>
+                                    <button type="button" onclick="Views.Asistencia._copyLegalSnippet(${realIdx})" style="border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer;flex-shrink:0;">Copiar</button>
+                                </div>
+                                <div style="font-size:11.5px;color:#334155;line-height:1.42;">${sn.text}</div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `;
+            }).join('');
+
             const textosHtml = this._legalSnippets.map((sn, idx) => `
                 <div style="border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                         <span style="font-size:10.5px;font-weight:800;color:#0b4fa3;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:999px;">${sn.badge}</span>
-                        <button type="button" onclick="Views.Asistencia._copyLegalSnippet(${idx})" style="border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                        <button type="button" onclick="Views.Asistencia._copyLegalSnippet(${idx})" style="border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;">
                             <i data-lucide="copy" style="width:12px;height:12px;"></i>
                             <span>Copiar</span>
                         </button>
@@ -18024,16 +18078,22 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 </div>
             `).join('');
 
+            const tabBtn = (id, label) => {
+                const act = curTab === id;
+                return `<button type="button" onclick="Views.Asistencia.openLegalHelpModal('${id}')" style="height:34px;border:none;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;background:${act ? '#ffffff' : 'transparent'};color:${act ? '#0b4fa3' : '#64748b'};box-shadow:${act ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">${label}</button>`;
+            };
+
             const body = `
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f5f9;padding:4px;border-radius:11px;margin-bottom:12px;">
-                    <button type="button" onclick="Views.Asistencia.openLegalHelpModal('niveles')" style="height:34px;border:none;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;background:${isNiv ? '#ffffff' : 'transparent'};color:${isNiv ? '#0b4fa3' : '#64748b'};box-shadow:${isNiv ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">Parámetros por Nivel</button>
-                    <button type="button" onclick="Views.Asistencia.openLegalHelpModal('textos')" style="height:34px;border:none;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;background:${!isNiv ? '#ffffff' : 'transparent'};color:${!isNiv ? '#0b4fa3' : '#64748b'};box-shadow:${!isNiv ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">Textos para Copiar</button>
+                <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:4px;background:#f1f5f9;padding:4px;border-radius:11px;margin-bottom:12px;">
+                    ${tabBtn('compendio', 'Compendio Legal')}
+                    ${tabBtn('niveles', 'Por Nivel')}
+                    ${tabBtn('textos', 'Para Copiar')}
                 </div>
-                <div style="display:flex;flex-direction:column;gap:9px;max-height:62vh;overflow-y:auto;">
-                    ${isNiv ? nivelesHtml : textosHtml}
+                <div style="display:flex;flex-direction:column;gap:9px;max-height:64vh;overflow-y:auto;">
+                    ${curTab === 'compendio' ? compendioHtml : (curTab === 'textos' ? textosHtml : nivelesHtml)}
                 </div>
             `;
-            UI.modal('Guía Legal de Asistencia (Honduras)', body, '', { dialog: true, maxWidth: '500px', bodyPadding: '14px' });
+            UI.modal('Marco Legal Educativo (Honduras)', body, '', { dialog: true, maxWidth: '540px', bodyPadding: '14px' });
             if (window.lucide) window.lucide.createIcons();
         },
 

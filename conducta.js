@@ -807,7 +807,7 @@ const Views_Conducta = {
                         <i data-lucide="scale" style="width:14px; height:14px; color:#0b4fa3; flex-shrink:0;"></i>
                         <span>Base Legal</span>
                     </span>
-                    <button type="button" onclick="Views.Asistencia && Views.Asistencia.openLegalHelpModal && Views.Asistencia.openLegalHelpModal('textos')" style="padding:2px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">Marco Legal</button>
+                    <button type="button" onclick="Views.Asistencia && Views.Asistencia.openLegalHelpModal && Views.Asistencia.openLegalHelpModal('compendio')" style="padding:2px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">Marco Legal</button>
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:6px;">
                     <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art20')" style="padding:7px 4px; border-radius:10px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1.15;">
