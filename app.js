@@ -17841,8 +17841,15 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const takenSt = dayValidRecs.length;
 
             const selLabelTitle = selectedDate === todayStr
-                ? 'Presentes hoy'
-                : `Presentes · ${selDt.getDate()} ${monthShort[selDt.getMonth()] || ''}`;
+                ? 'Resumen de hoy'
+                : `Resumen · ${selDt.getDate()} ${monthShort[selDt.getMonth()] || ''}`;
+            const dayTotalRecs = cntP + cntA + cntT + cntJ;
+            const calcDayPct = (cnt) => dayTotalRecs > 0 ? Number(((cnt / dayTotalRecs) * 100).toFixed(1)) : 0;
+            const dPctA = calcDayPct(cntA);
+            const dPctT = calcDayPct(cntT);
+            const dPctJ = calcDayPct(cntJ);
+            const dPctP = dayTotalRecs > 0 ? Number(Math.max(0, 100 - dPctA - dPctT - dPctJ).toFixed(1)) : 0;
+            const fmtDayPct = (n) => `${Number(n.toFixed(1))}%`;
 
             const tabs = [
                 { id: 'hoy', label: 'Hoy' },
@@ -17880,27 +17887,33 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
                 const summaryCardHtml = `
                     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:16px 14px; box-shadow:0 2px 10px rgba(15,23,42,0.04);">
-                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-                            <span style="font-size:13.5px; font-weight:700; color:#334155;">${selLabelTitle}</span>
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                            <span style="font-size:13.5px; font-weight:800; color:#334155;">${selLabelTitle}</span>
                             <span style="font-size:11px; font-weight:800; color:#0e7490; background:#ecfeff; border:1px solid #cffafe; padding:3px 9px; border-radius:999px;">${takenSt}/${totalSt}</span>
                         </div>
                         <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; text-align:center;">
                             <div>
-                                <div style="font-size:21px; font-weight:800; color:#16a34a; line-height:1.15; font-variant-numeric:tabular-nums;">${cntP}</div>
-                                <div style="font-size:10.5px; font-weight:600; color:#64748b; margin-top:4px;">Presentes</div>
+                                <div style="font-size:17px; font-weight:800; color:#15803d; line-height:1.15; font-variant-numeric:tabular-nums;">${fmtDayPct(dPctP)}</div>
+                                <div style="font-size:10.5px; font-weight:800; color:#15803d; background:#f0fdf4; border-radius:6px; display:inline-block; padding:1px 8px; margin-top:4px;">P</div>
                             </div>
                             <div>
-                                <div style="font-size:21px; font-weight:800; color:#ea580c; line-height:1.15; font-variant-numeric:tabular-nums;">${cntT}</div>
-                                <div style="font-size:10.5px; font-weight:600; color:#64748b; margin-top:4px;">Tardanzas</div>
+                                <div style="font-size:17px; font-weight:800; color:#dc2626; line-height:1.15; font-variant-numeric:tabular-nums;">${fmtDayPct(dPctA)}</div>
+                                <div style="font-size:10.5px; font-weight:800; color:#dc2626; background:#fef2f2; border-radius:6px; display:inline-block; padding:1px 8px; margin-top:4px;">A</div>
                             </div>
                             <div>
-                                <div style="font-size:21px; font-weight:800; color:#dc2626; line-height:1.15; font-variant-numeric:tabular-nums;">${cntA}</div>
-                                <div style="font-size:10.5px; font-weight:600; color:#64748b; margin-top:4px;">Ausentes</div>
+                                <div style="font-size:17px; font-weight:800; color:#d97706; line-height:1.15; font-variant-numeric:tabular-nums;">${fmtDayPct(dPctT)}</div>
+                                <div style="font-size:10.5px; font-weight:800; color:#b45309; background:#fffbeb; border-radius:6px; display:inline-block; padding:1px 8px; margin-top:4px;">T</div>
                             </div>
                             <div>
-                                <div style="font-size:21px; font-weight:800; color:#ca8a04; line-height:1.15; font-variant-numeric:tabular-nums;">${cntJ}</div>
-                                <div style="font-size:10.5px; font-weight:600; color:#64748b; margin-top:4px;">Justificados</div>
+                                <div style="font-size:17px; font-weight:800; color:#0284c7; line-height:1.15; font-variant-numeric:tabular-nums;">${fmtDayPct(dPctJ)}</div>
+                                <div style="font-size:10.5px; font-weight:800; color:#0284c7; background:#f0f9ff; border-radius:6px; display:inline-block; padding:1px 8px; margin-top:4px;">J</div>
                             </div>
+                        </div>
+                        <div style="height:6px; border-radius:999px; overflow:hidden; display:flex; background:#f1f5f9; margin-top:12px;">
+                            ${dPctP > 0 ? `<div style="width:${dPctP}%; background:#16a34a;"></div>` : ''}
+                            ${dPctA > 0 ? `<div style="width:${dPctA}%; background:#dc2626;"></div>` : ''}
+                            ${dPctT > 0 ? `<div style="width:${dPctT}%; background:#f59e0b;"></div>` : ''}
+                            ${dPctJ > 0 ? `<div style="width:${dPctJ}%; background:#0284c7;"></div>` : ''}
                         </div>
                     </div>
                 `;
@@ -19284,8 +19297,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
         _setGroupAtt(btn, status) {
             const course = Store.getActiveCourse();
-            if (course && course.estado && course.estado !== 'ACTIVO') {
-                UI.toast(`Este curso está en estado ${course.estado}. Los registros históricos son de solo lectura.`, 'warning');
+            if (course && course.estado && String(course.estado).trim().toUpperCase() === 'ARCHIVADO') {
+                UI.toast(`Este curso está archivado. Los registros históricos son de solo lectura.`, 'warning');
                 return;
             }
             const row = btn.closest('.student-att-row');
