@@ -271,7 +271,7 @@
                         <div style="font-size:10.5px; color:#334155; font-weight:600; margin-top:2px;">${this.gaceta}</div>
                     </div>
                     ${tabsHtml}
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; max-height:340px; overflow-y:auto;">
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px;">
                         <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:4px;">${art.ref} · ${art.titulo}</div>
                         <div style="font-size:12px; color:#475569; margin-bottom:10px; line-height:1.45;">${art.texto}</div>
                         <div style="display:flex; flex-direction:column; gap:6px;">

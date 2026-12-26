@@ -14952,11 +14952,10 @@ h1, h2, h3, h4, h5, h6,
     font-size: 11.5px;
     font-weight: 800;
     color: #0f172a;
-    line-height: 1.2;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    line-height: 1.3;
+    white-space: normal;
+    overflow: visible;
+    word-break: break-word;
 }
 
 .cm2-card-meta {

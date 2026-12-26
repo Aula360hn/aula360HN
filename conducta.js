@@ -811,12 +811,6 @@ const Views_Conducta = {
                     <button type="button" class="a360-icon-btn is-warn" data-tip="Reporte de Conducta" aria-label="Reporte de Conducta" onclick="${isModal ? 'UI.closeModal();' : ''} Views.Reportes.openReportShortcut('reporte_conducta', 'conducta');">
                         <i data-lucide="award"></i>
                     </button>
-                    <button type="button" class="a360-icon-btn is-success" data-tip="Asistencia" aria-label="Asistencia" onclick="${isModal ? 'UI.closeModal();' : ''} Router.navigate('asistencia');">
-                        <i data-lucide="user-check"></i>
-                    </button>
-                    <button type="button" class="a360-icon-btn" data-tip="Cuadro de Notas" aria-label="Cuadro de Notas" onclick="${isModal ? 'UI.closeModal();' : ''} Router.navigate('cuadro');">
-                        <i data-lucide="sheet"></i>
-                    </button>
                     <button type="button" class="a360-icon-btn" data-tip="Seleccionar varios" aria-label="Seleccionar varios" onclick="Views.Conducta.toggleMultiSelectMode()">
                         <i data-lucide="check-square"></i>
                     </button>
@@ -838,12 +832,6 @@ const Views_Conducta = {
                     </button>
                     <button type="button" onclick="${isModal ? 'UI.closeModal();' : ''} Views.Reportes.openReportShortcut('reporte_conducta', 'conducta');" class="btn btn-sm" style="background:#fffbeb; color:#b45309; border:1.5px solid #fde68a; font-weight:800; font-size:11.5px; border-radius:10px; padding:7px 14px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 1px 3px rgba(217,119,6,0.1);" title="Ver Documento Oficial: Reporte de Conducta (PDF / Imprimir)">
                         <i data-lucide="award" style="width:14px; height:14px; color:#d97706;"></i> Reporte de Conducta
-                    </button>
-                    <button type="button" onclick="${isModal ? 'UI.closeModal();' : ''} Router.navigate('asistencia');" class="btn btn-sm" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; font-weight:800; font-size:11.5px; border-radius:10px; padding:7px 14px; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-                        <i data-lucide="user-check" style="width:14px; height:14px; color:#10b981;"></i> Asistencia
-                    </button>
-                    <button type="button" onclick="${isModal ? 'UI.closeModal();' : ''} Router.navigate('cuadro');" class="btn btn-sm" style="background:#ffffff; color:#334155; border:1px solid #e2e8f0; font-weight:800; font-size:11.5px; border-radius:10px; padding:7px 14px; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-                        <i data-lucide="sheet" style="width:14px; height:14px; color:#64748b;"></i> Cuadro de Notas
                     </button>
                 </div>
             </div>
@@ -882,18 +870,31 @@ const Views_Conducta = {
                 </div>
             </div>
 
-            <!-- Banner Base Legal Oficial SEDUC Honduras -->
-            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:9px 14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; width:100%; box-sizing:border-box;">
-                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                    <i data-lucide="scale" style="width:16px; height:16px; color:#0b4fa3; flex-shrink:0;"></i>
-                    <span style="font-size:12px; font-weight:700; color:#1e3a8a;">Base Legal: <strong>Acuerdo Ministerial No. 0766-SE-2019</strong> (Reglamento de Convivencia Escolar)</span>
+            <!-- Tarjeta Base Legal Oficial SEDUC Honduras (Fondo blanco, 3 categorías en 1 fila con punto de color + Debido Proceso ancho completo + Acordeón en línea) -->
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:11px 14px; margin-bottom:12px; box-shadow:0 2px 8px rgba(15,23,42,0.03); width:100%; box-sizing:border-box;">
+                <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;">
+                    <i data-lucide="scale" style="width:15px; height:15px; color:#0b4fa3; flex-shrink:0;"></i>
+                    <span style="font-size:12px; font-weight:700; color:#0f172a;">Base Legal: <strong>Acuerdo Ministerial No. 0766-SE-2019</strong></span>
                 </div>
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <button type="button" onclick="Normativa0766.openModal('art20')" style="padding:3px 8px; border-radius:7px; border:1px solid #fde68a; background:#fffbeb; color:#92400e; font-size:11px; font-weight:700; cursor:pointer;">Art. 20 Leves</button>
-                    <button type="button" onclick="Normativa0766.openModal('art21')" style="padding:3px 8px; border-radius:7px; border:1px solid #fed7aa; background:#fff7ed; color:#9a3412; font-size:11px; font-weight:700; cursor:pointer;">Art. 21 Graves</button>
-                    <button type="button" onclick="Normativa0766.openModal('art22')" style="padding:3px 8px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#991b1b; font-size:11px; font-weight:700; cursor:pointer;">Art. 22 Muy Graves</button>
-                    <button type="button" onclick="Normativa0766.openModal('art26')" style="padding:3px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#ffffff; color:#0b4fa3; font-size:11px; font-weight:700; cursor:pointer;">Art. 26-27 Debido Proceso</button>
+                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:6px;">
+                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art20')" style="height:34px; padding:0 6px; border-radius:9px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; overflow:hidden;">
+                        <span style="width:7px; height:7px; border-radius:50%; background:#eab308; flex-shrink:0;"></span>
+                        <span>Art. 20 Leves</span>
+                    </button>
+                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art21')" style="height:34px; padding:0 6px; border-radius:9px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; overflow:hidden;">
+                        <span style="width:7px; height:7px; border-radius:50%; background:#f97316; flex-shrink:0;"></span>
+                        <span>Art. 21 Graves</span>
+                    </button>
+                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art22')" style="height:34px; padding:0 6px; border-radius:9px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; overflow:hidden;">
+                        <span style="width:7px; height:7px; border-radius:50%; background:#dc2626; flex-shrink:0;"></span>
+                        <span>Art. 22 Muy Graves</span>
+                    </button>
                 </div>
+                <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art26')" style="width:100%; height:34px; padding:0 10px; border-radius:9px; border:1px solid #e2e8f0; background:#f8fafc; color:#334155; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                    <span style="width:7px; height:7px; border-radius:50%; background:#0b4fa3; flex-shrink:0;"></span>
+                    <span>Art. 26 y 27 · Debido Proceso y Principios</span>
+                </button>
+                <div id="cond-legal-accordion" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;"></div>
             </div>
 
             <!-- Subtítulo e Indicación -->
@@ -1165,14 +1166,12 @@ const Views_Conducta = {
                         onclick="Views.Conducta._switchTab('${student.id}', 'positiva')">
                     <span style="display:inline-flex; align-items:center;">${this.getPositiveIconSvg(14)}</span>
                     <span>Positiva</span>
-                    <span class="cm2-seg-cnt">${types.positivas.length}</span>
                 </button>
                 <button type="button"
                         class="cm2-seg-btn ${!isPositiva ? 'is-inc-active' : ''}"
                         onclick="Views.Conducta._switchTab('${student.id}', 'incidencia')">
                     <span style="display:inline-flex; align-items:center;">${this.getJudgeGavelImg(15)}</span>
                     <span>Incidencia</span>
-                    <span class="cm2-seg-cnt">${types.incidencias.length}</span>
                 </button>
             </div>
 
@@ -1403,6 +1402,37 @@ const Views_Conducta = {
         </div>`;
     },
 
+    _toggleLegalAccordion(artKey) {
+        const box = document.getElementById('cond-legal-accordion');
+        if (!box || typeof Normativa0766 === 'undefined') return;
+        if (this._openLegalKey === artKey && box.style.display !== 'none') {
+            box.style.display = 'none';
+            this._openLegalKey = null;
+            return;
+        }
+        const art = Normativa0766.articulos[artKey];
+        if (!art) return;
+        this._openLegalKey = artKey;
+        box.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                <div style="font-size:13px; font-weight:800; color:#0f172a;">${art.ref} · ${art.titulo}</div>
+                <button type="button" onclick="Views.Conducta._toggleLegalAccordion('${artKey}')" style="border:none; background:#f1f5f9; color:#475569; border-radius:7px; padding:3px 8px; font-size:11px; font-weight:700; cursor:pointer;">Ocultar ▴</button>
+            </div>
+            <div style="font-size:11.5px; color:#475569; margin-bottom:8px; line-height:1.45;">${art.texto}</div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+                ${art.incisos.map(inc => `<div style="font-size:11.5px; color:#1e293b; background:#f8fafc; border-left:3px solid #0b4fa3; padding:5px 9px; border-radius:6px; line-height:1.4;">${inc}</div>`).join('')}
+            </div>
+            ${art.medidas ? `
+            <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #cbd5e1;">
+                <div style="font-size:12px; font-weight:800; color:#065f46; margin-bottom:5px;">${art.medidasRef}</div>
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                    ${art.medidas.map(m => `<div style="font-size:11.5px; color:#064e3b; background:#ecfdf5; padding:5px 9px; border-radius:6px; line-height:1.4;">${m}</div>`).join('')}
+                </div>
+            </div>` : ''}
+        `;
+        box.style.display = 'block';
+    },
+
     _switchSeverity(studentId, sev) {
         this._incidenciaSeverity = (sev === 'grave' || sev === 'muy_grave') ? sev : 'leve';
         this._selectedType = null;
@@ -1425,6 +1455,8 @@ const Views_Conducta = {
         };
         const current = sevMeta[activeSev] || sevMeta.leve;
         const sid = studentId || this._currentStudentId || '';
+        const legalArt = (typeof Normativa0766 !== 'undefined' && Normativa0766.articulos) ? Normativa0766.articulos[current.artKey] : null;
+        const formatArtClean = (raw) => String(raw || '').replace(/\s*lit\.\s*([a-z])/i, ' ($1)');
 
         return `
             <div class="cm2-sev-bar" role="tablist" aria-label="Categoría de falta">
@@ -1439,14 +1471,23 @@ const Views_Conducta = {
                             onclick="Views.Conducta._switchSeverity('${sid}', '${key}')">
                         <span class="cm2-sev-dot" style="background:${m.dot};"></span>
                         <span>${m.label}</span>
-                        <span class="cm2-sev-cnt">${m.list.length}</span>
                     </button>`;
                 }).join('')}
             </div>
-            <div class="cm2-sev-hint" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <span>${current.hint}</span>
-                <button type="button" onclick="Normativa0766.openModal('${current.artKey}')" style="background:#eff6ff; color:#0b4fa3; border:1px solid #bfdbfe; border-radius:7px; padding:3px 8px; font-size:10.5px; font-weight:800; cursor:pointer; white-space:nowrap;">Ver ${current.artLabel}</button>
-            </div>
+            <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 10px; margin-bottom:10px;">
+                <summary style="list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; font-weight:700; color:#334155;">
+                    <span>${current.hint}</span>
+                    <span style="color:#0b4fa3; font-weight:800; white-space:nowrap; flex-shrink:0;">Ver ${current.artLabel} ▾</span>
+                </summary>
+                ${legalArt ? `
+                <div style="margin-top:8px; padding-top:8px; border-top:1px solid #e2e8f0; display:flex; flex-direction:column; gap:5px;">
+                    ${legalArt.incisos.map(inc => `<div style="font-size:11px; color:#1e293b; background:#ffffff; border-left:2.5px solid #0b4fa3; padding:4px 8px; border-radius:5px; line-height:1.35;">${inc}</div>`).join('')}
+                    ${legalArt.medidas ? `
+                    <div style="font-size:11px; font-weight:800; color:#065f46; margin-top:4px;">${legalArt.medidasRef}</div>
+                    ${legalArt.medidas.map(m => `<div style="font-size:11px; color:#064e3b; background:#ecfdf5; padding:4px 8px; border-radius:5px; line-height:1.35;">${m}</div>`).join('')}
+                    ` : ''}
+                </div>` : ''}
+            </details>
             ${current.list.length === 0 ? `
                 <div style="background:#ffffff; border:1.5px dashed #cbd5e1; border-radius:10px; padding:16px; text-align:center; color:#64748b; font-size:12px; font-weight:700; margin-bottom:12px;">
                     No hay faltas configuradas en la categoría ${current.label}.
@@ -1456,18 +1497,22 @@ const Views_Conducta = {
                     ${current.list.map(item => {
                         const isSelected = this._selectedType && this._selectedType.id === item.id;
                         const aspectsTxt = this._getAspectNamesText(item.aspectos);
+                        const artClean = formatArtClean(item.articulo);
                         return `
                         <div class="conducta-type-card cm2-card is-${activeSev} ${isSelected ? 'is-selected' : ''}"
                              data-type-id="${item.id}"
                              data-sev="${activeSev}"
+                             style="align-items:flex-start; text-align:left; justify-content:flex-start; padding:10px 10px 9px;"
                              onclick="Views.Conducta._selectType('${item.id}', 'incidencia')">
                             ${isSelected ? `<div class="cm2-card-check" style="background:${current.checkBg};">✓</div>` : ''}
-                            <div class="cm2-card-ico is-${activeSev}">
-                                <i data-lucide="${item.icono || 'alert-triangle'}" style="width:14px; height:14px; stroke-width:2.2;"></i>
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; margin-bottom:4px;">
+                                <div class="cm2-card-ico is-${activeSev}" style="width:22px; height:22px;">
+                                    <i data-lucide="${item.icono || 'alert-triangle'}" style="width:12px; height:12px; stroke-width:2.3;"></i>
+                                </div>
+                                ${artClean ? `<span style="font-size:10px; font-weight:800; color:#0b4fa3; background:#eff6ff; padding:1px 6px; border-radius:6px; margin-right:${isSelected ? '18px' : '0'};">${artClean}</span>` : ''}
                             </div>
-                            <div class="cm2-card-title">${item.nombre}</div>
-                            ${item.articulo ? `<div style="font-size:10px; font-weight:800; color:#0b4fa3; margin-top:2px;">${item.articulo}</div>` : ''}
-                            <div class="cm2-card-meta" title="${aspectsTxt}">${aspectsTxt}</div>
+                            <div class="cm2-card-title" style="width:100%;">${item.nombre}</div>
+                            <div class="cm2-card-meta" style="margin-top:3px;" title="${aspectsTxt}">${aspectsTxt}</div>
                         </div>`;
                     }).join('')}
                 </div>
