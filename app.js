@@ -18399,6 +18399,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             if (previewEl) previewEl.innerHTML = '';
             const inp = document.getElementById('just-file-input');
             if (inp) inp.value = '';
+            const cam = document.getElementById('just-camera-input');
+            if (cam) cam.value = '';
         },
 
         openJustificationModal(studentId, dateStr, td = null, onSaveCallback = null) {
@@ -18452,12 +18454,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     </div>
 
                     <div>
-                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Adjuntar constancia médica o excusa (Foto o PDF)</label>
-                        <label style="display:flex;align-items:center;justify-content:center;gap:7px;height:40px;border:1.5px dashed #94a3b8;border-radius:10px;background:#f8fafc;color:#0b4fa3;font-size:12px;font-weight:800;cursor:pointer;">
-                            <i data-lucide="paperclip" style="width:15px;height:15px;"></i>
-                            <span>Subir foto o documento PDF</span>
-                            <input type="file" id="just-file-input" accept="image/*,application/pdf" onchange="Views.Asistencia._handleJustFileChange(this)" style="display:none;">
-                        </label>
+                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:5px;">Adjuntar constancia médica o excusa</label>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <label style="display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border:1.5px solid #0b4fa3;border-radius:10px;background:#eff6ff;color:#0b4fa3;font-size:12px;font-weight:800;cursor:pointer;">
+                                <i data-lucide="camera" style="width:15px;height:15px;flex-shrink:0;"></i>
+                                <span>Tomar foto</span>
+                                <input type="file" id="just-camera-input" accept="image/*" capture="environment" onchange="Views.Asistencia._handleJustFileChange(this)" style="display:none;">
+                            </label>
+                            <label style="display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border:1.5px dashed #94a3b8;border-radius:10px;background:#f8fafc;color:#334155;font-size:12px;font-weight:800;cursor:pointer;">
+                                <i data-lucide="paperclip" style="width:15px;height:15px;flex-shrink:0;"></i>
+                                <span>Galería / PDF</span>
+                                <input type="file" id="just-file-input" accept="image/*,application/pdf" onchange="Views.Asistencia._handleJustFileChange(this)" style="display:none;">
+                            </label>
+                        </div>
                         <div id="just-file-preview">${this._renderJustAttachmentPreview(this._justTempAttachment)}</div>
                     </div>
 
