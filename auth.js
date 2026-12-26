@@ -24,7 +24,7 @@
             maxTrialCourses: 1,
             maxTrialCenters: 1,
             ownerEmails: ['aula360.hn@gmail.com'],
-            testingModeUnlimited: true,
+            testingModeUnlimited: false,
             // Pega aquí tu configuración de Firebase Web App (Plan Spark $0) para activar Auth + Firestore en la nube:
             firebaseConfig: {
                 apiKey: 'AIzaSyC2Luwj5sAdqCI8mwqyXY7pJ7gkwaYy-Hw',
@@ -38,7 +38,7 @@
             // URL de Google Apps Script (/exec) vinculada a aula360.hn@gmail.com para recibir avisos y guardar registros en Sheets
             leadWebhookUrl: 'https://script.google.com/macros/s/AKfycbw7Iq6NwAUysWDthGTn1H1HXkDaAwwfAJGt1KSqJzDMrCIpRPvy7Y8Tum6kxJtrwA/exec',
             // Si es true, toda instalación nueva (sin sesión ni cursos previos) arranca automáticamente en Registro
-            requireAuthOnFreshInstall: false,
+            requireAuthOnFreshInstall: true,
             // Planes mostrados en el módulo visible "Hazte Pro" (puedes ajustar precios y etiquetas aquí)
             plans: [
                 { id: 'mensual', name: 'Mensual', price: 'L 120', period: '/ mes', badge: '', note: 'Flexible mes a mes' },
