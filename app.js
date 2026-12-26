@@ -17578,7 +17578,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         },
 
         _mobileSetTab(tab) {
-            this._mobileTab = tab || 'hoy';
+            this._mobileTab = (tab && tab !== 'historial') ? tab : 'hoy';
             Router.navigate('asistencia');
         },
 
@@ -17587,12 +17587,132 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             Router.navigate('asistencia');
         },
 
+        _addSchoolDays(isoDate, n, courseId) {
+            const p = String(isoDate || '').split('-').map(Number);
+            if (p.length !== 3) return isoDate;
+            const dt = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+            let added = 0;
+            let guard = 0;
+            while (added < n && guard < 30) {
+                dt.setDate(dt.getDate() + 1);
+                guard++;
+                if (dt.getDay() === 0 || dt.getDay() === 6) continue;
+                const ds = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                if (this.getNonSchoolDayInfo(ds, courseId)) continue;
+                added++;
+            }
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        },
+
+        _countSchoolDaysBetween(isoFrom, isoTo, courseId) {
+            if (!isoFrom || !isoTo || isoTo <= isoFrom) return 0;
+            const p1 = String(isoFrom).split('-').map(Number);
+            const dt = new Date(p1[0], (p1[1] || 1) - 1, p1[2] || 1);
+            let count = 0;
+            let guard = 0;
+            while (guard < 40) {
+                dt.setDate(dt.getDate() + 1);
+                guard++;
+                const ds = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                if (ds > isoTo) break;
+                if (dt.getDay() === 0 || dt.getDay() === 6) continue;
+                if (this.getNonSchoolDayInfo(ds, courseId)) continue;
+                count++;
+            }
+            return count;
+        },
+
+        _getArt36PendingList(c, activeStudents) {
+            const todayStr = this._todayLocalStr();
+            const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
+            const stMap = new Map(activeStudents.map(s => [s.id, s]));
+            const recs = (Store.get('asistencia') || [])
+                .filter(a => a && a.cursoId === c.id && a.estado === 'A' && a.fecha && a.fecha.startsWith(monthPrefix) && stMap.has(a.estudianteId) && !this.getNonSchoolDayInfo(a.fecha, c.id))
+                .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+
+            return recs.map(r => {
+                const st = stMap.get(r.estudianteId);
+                const deadlineIso = this._addSchoolDays(r.fecha, 3, c.id);
+                const elapsed = this._countSchoolDaysBetween(r.fecha, todayStr, c.id);
+                const remaining = 3 - elapsed; // 2=día1, 1=vence mañana (día2), 0=vence hoy (día3), <0=vencido
+                let urgency = 'ok';
+                let statusLabel = `Quedan ${Math.max(0, remaining)} día(s) · Vence ${deadlineIso}`;
+                if (remaining === 1) {
+                    urgency = 'tomorrow';
+                    statusLabel = `Vence mañana (${deadlineIso}) · Enviar recordatorio`;
+                } else if (remaining === 0) {
+                    urgency = 'today';
+                    statusLabel = `Vence hoy (${deadlineIso}) · Último día Art. 36`;
+                } else if (remaining < 0) {
+                    urgency = 'expired';
+                    statusLabel = `Plazo de 3 días vencido (${deadlineIso})`;
+                }
+                return { rec: r, st, deadlineIso, elapsed, remaining, urgency, statusLabel };
+            });
+        },
+
+        sendArt36ReminderWhatsApp(studentId, absDateIso, deadlineIso) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
+            if (!st) return UI.toast('Estudiante no encontrado', 'warning');
+            const rawPhone = String(st.telefono || st.telefonoResponsable || st.contactoTelefono || '').replace(/[^0-9]/g, '');
+            const phone = rawPhone.length === 8 ? ('504' + rawPhone) : rawPhone;
+            const fmtD = (iso) => {
+                const p = String(iso || '').split('-');
+                return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+            };
+            const escuela = c.centroEducativo || 'Centro Educativo';
+            const encargado = st.contactoResponsable || st.datosPadre || 'Estimado(a) padre, madre o encargado(a)';
+            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
+
+            const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde *${escuela}* (${c.grado} "${c.seccion}" — ${c.asignatura}) para recordarle amablemente que el plazo legal de tres (3) días para presentar el justificante médico o excusa por la inasistencia de *${st.nombreCompleto}* del día *${fmtD(absDateIso)}* vence el *${fmtD(deadlineIso)}* (Acuerdo Ministerial No. 0766-SE-2019, Art. 36).\n\nAgradecemos enviarnos la constancia o fotografía del justificante para actualizar su registro de asistencia.\n\nAtentamente,\n${docente}`;
+            const url = phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        },
+
         _renderAlertsView(c, activeStudents) {
             const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
             const monthLabel = `${monthNames[this.currentMonth] || ''} ${this.currentYear}`;
             const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
             const allAtt = (Store.get('asistencia') || []).filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefix) && !this.getNonSchoolDayInfo(a.fecha, c.id));
 
+            // Bloque 1: Recordatorios automáticos Art. 36 (Plazo de 3 días)
+            const pendingArt36 = this._getArt36PendingList(c, activeStudents).filter(x => x.remaining >= 0);
+            const urgentArt36 = pendingArt36.sort((a, b) => a.remaining - b.remaining);
+
+            const art36Html = urgentArt36.length ? `
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; margin-bottom:12px;">
+                    <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#fffbeb; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <span style="font-size:13px; font-weight:800; color:#92400e;">Plazos por vencer · Art. 36 (3 días)</span>
+                        <span style="font-size:11px; font-weight:800; color:#b45309;">${urgentArt36.length} pendiente(s)</span>
+                    </div>
+                    ${urgentArt36.map(item => {
+                        const isHot = item.urgency === 'tomorrow' || item.urgency === 'today';
+                        const badgeBg = item.urgency === 'today' ? '#fef2f2' : (item.urgency === 'tomorrow' ? '#fffbeb' : '#f0f9ff');
+                        const badgeFg = item.urgency === 'today' ? '#dc2626' : (item.urgency === 'tomorrow' ? '#b45309' : '#0369a1');
+                        const badgeTxt = item.urgency === 'today' ? 'Vence hoy' : (item.urgency === 'tomorrow' ? 'Vence mañana' : `Día ${item.elapsed} de 3`);
+                        return `
+                        <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:7px;">
+                            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                                <div style="min-width:0; flex:1;">
+                                    <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${item.st.nombreCompleto}</div>
+                                    <div style="font-size:11.5px; color:#475569; margin-top:2px;">Falta del <strong>${item.rec.fecha}</strong> · ${item.statusLabel}</div>
+                                </div>
+                                <span style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:${badgeBg}; color:${badgeFg}; white-space:nowrap; flex-shrink:0;">${badgeTxt}</span>
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                                <button type="button" onclick="Views.Asistencia.sendArt36ReminderWhatsApp('${item.st.id}', '${item.rec.fecha}', '${item.deadlineIso}')" style="height:30px; padding:0 10px; border-radius:8px; border:${isHot ? 'none' : '1px solid #bbf7d0'}; background:${isHot ? '#16a34a' : '#f0fdf4'}; color:${isHot ? '#ffffff' : '#15803d'}; font-size:11px; font-weight:800; cursor:pointer;">Recordatorio WhatsApp</button>
+                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${item.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'))" style="height:30px; padding:0 10px; border-radius:8px; border:1px solid #0b4fa3; background:#eff6ff; color:#0b4fa3; font-size:11px; font-weight:800; cursor:pointer;">Justificar ahora</button>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            ` : '';
+
+            // Bloque 2: Alertas SART y Deserción Escolar
             const flagged = activeStudents.map(s => {
                 const risk = this._getStudentAbsenceRisk(s.id, c.id);
                 const tardies = allAtt.filter(a => a.estudianteId === s.id && a.estado === 'T').length;
@@ -17600,11 +17720,11 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return { s, risk, tardies, level };
             }).filter(x => x.level > 0).sort((a, b) => b.level - a.level || b.risk.totalMonthA - a.risk.totalMonthA);
 
-            if (flagged.length === 0) {
+            if (flagged.length === 0 && urgentArt36.length === 0) {
                 return `
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:24px 16px; text-align:center;">
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:24px 16px; text-align:center;">
                         <div style="font-size:14px; font-weight:800; color:#15803d;">Sin alertas activas en ${monthLabel}</div>
-                        <div style="font-size:12px; color:#64748b; margin-top:4px;">Ningún estudiante registra riesgo de ausentismo o deserción en este mes.</div>
+                        <div style="font-size:12px; color:#64748b; margin-top:4px;">No hay plazos Art. 36 por vencer ni estudiantes en riesgo de deserción en este mes.</div>
                     </div>
                 `;
             }
@@ -17638,15 +17758,17 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 `;
             }).join('');
 
-            return `
+            const sartHtml = flagged.length ? `
                 <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
                     <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                        <span style="font-size:13px; font-weight:800; color:#0f172a;">Alertas de Asistencia · ${monthLabel}</span>
+                        <span style="font-size:13px; font-weight:800; color:#0f172a;">Riesgo de Deserción y Seguimiento · ${monthLabel}</span>
                         <span style="font-size:11px; font-weight:800; color:#dc2626;">${flagged.length} ${flagged.length === 1 ? 'caso' : 'casos'}</span>
                     </div>
                     ${rows}
                 </div>
-            `;
+            ` : '';
+
+            return art36Html + sartHtml;
         },
 
         _renderExcusesView(c, activeStudents) {
@@ -17654,62 +17776,77 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const monthLabel = `${monthNames[this.currentMonth] || ''} ${this.currentYear}`;
             const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
             const stMap = new Map(activeStudents.map(s => [s.id, s]));
+            const pendingAbs = this._getArt36PendingList(c, activeStudents);
             const recs = (Store.get('asistencia') || [])
                 .filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefix) && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && stMap.has(a.estudianteId))
                 .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 
-            if (recs.length === 0) {
-                return `
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:24px 16px; text-align:center;">
-                        <div style="font-size:14px; font-weight:800; color:#0f172a;">Sin excusas registradas en ${monthLabel}</div>
-                        <div style="font-size:12px; color:#64748b; margin-top:4px;">Al justificar una inasistencia (J) y adjuntar foto o PDF, aparecerá archivada aquí para consulta y respaldo.</div>
+            const pendingHtml = pendingAbs.length ? `
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; margin-bottom:12px;">
+                    <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <span style="font-size:13px; font-weight:800; color:#0f172a;">Ausencias pendientes de justificar</span>
+                        <span style="font-size:11px; font-weight:800; color:#b45309;">${pendingAbs.length}</span>
                     </div>
-                `;
-            }
-
-            const rows = recs.map(r => {
-                const st = stMap.get(r.estudianteId);
-                const j = r.justificacion || {};
-                const hasAdj = !!(j.adjunto && j.adjunto.dataUrl);
-                const isPdf = hasAdj && (j.adjunto.type === 'application/pdf' || String(j.adjunto.dataUrl).startsWith('data:application/pdf'));
-                const plazoTag = j.fechaRecepcion
-                    ? (j.dentroPlazo3Dias !== false
-                        ? `<span style="font-size:10.5px; font-weight:800; color:#15803d;">En plazo (Art. 36)</span>`
-                        : `<span style="font-size:10.5px; font-weight:800; color:#b45309;">Fuera de plazo (${j.diasTranscurridos || '>3'} días)</span>`)
-                    : '';
-
-                return `
-                    <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
-                        <div style="display:flex; align-items:flex-start; gap:10px; min-width:0; flex:1;">
-                            ${hasAdj
-                                ? (isPdf
-                                    ? `<div onclick="Views.Asistencia.viewJustificationAttachment('${r.estudianteId}', '${r.fecha}')" style="width:40px; height:40px; border-radius:8px; background:#fee2e2; color:#b91c1c; display:grid; place-items:center; flex-shrink:0; font-size:10.5px; font-weight:900; cursor:pointer;">PDF</div>`
-                                    : `<img src="${j.adjunto.dataUrl}" alt="Constancia" onclick="Views.Asistencia.viewJustificationAttachment('${r.estudianteId}', '${r.fecha}')" style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; flex-shrink:0; cursor:pointer;">`)
-                                : `<div style="width:40px; height:40px; border-radius:8px; background:#f0f9ff; color:#0284c7; display:grid; place-items:center; flex-shrink:0; font-size:12px; font-weight:900;">J</div>`}
+                    ${pendingAbs.slice(0, 12).map(item => `
+                        <div style="padding:10px 14px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:8px;">
                             <div style="min-width:0; flex:1;">
-                                <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${st ? st.nombreCompleto : 'Estudiante'}</div>
-                                <div style="font-size:11.5px; color:#334155; margin-top:2px;">Falta: <strong>${r.fecha}</strong>${j.fechaRecepcion ? ` · Recibida: ${j.fechaRecepcion}` : ''}</div>
-                                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">${j.motivo || 'Inasistencia justificada'}${plazoTag ? ' · ' + plazoTag : ''}</div>
-                                ${j.observacion ? `<div style="font-size:11px; color:#64748b; margin-top:2px; font-style:italic;">"${j.observacion}"</div>` : ''}
+                                <div style="font-size:12.5px; font-weight:800; color:#0f172a; line-height:1.25;">${item.st.nombreCompleto}</div>
+                                <div style="font-size:11px; color:#64748b; margin-top:2px;">Falta: <strong>${item.rec.fecha}</strong> · ${item.statusLabel}</div>
                             </div>
+                            <button type="button" onclick="Views.Asistencia.openJustificationModal('${item.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'))" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer; flex-shrink:0;">Justificar</button>
                         </div>
-                        <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
-                            ${hasAdj ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${r.estudianteId}', '${r.fecha}')" style="height:28px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver excusa</button>` : ''}
-                            <button type="button" onclick="Views.Asistencia.openJustificationModal('${r.estudianteId}', '${r.fecha}', null, () => Router.navigate('asistencia'))" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:700; cursor:pointer;">Editar</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+                    `).join('')}
+                </div>
+            ` : '';
 
-            return `
+            const archiveHtml = recs.length === 0 ? `
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:22px 16px; text-align:center;">
+                    <div style="font-size:13.5px; font-weight:800; color:#0f172a;">Sin excusas archivadas en ${monthLabel}</div>
+                    <div style="font-size:12px; color:#64748b; margin-top:4px;">Al tocar <strong>Justificar</strong> y adjuntar foto o PDF, la constancia queda archivada aquí.</div>
+                </div>
+            ` : `
                 <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
                     <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                        <span style="font-size:13px; font-weight:800; color:#0f172a;">Excusas y Justificaciones · ${monthLabel}</span>
+                        <span style="font-size:13px; font-weight:800; color:#0f172a;">Archivo de Excusas · ${monthLabel}</span>
                         <span style="font-size:11px; font-weight:800; color:#0b4fa3;">${recs.length} ${recs.length === 1 ? 'registro' : 'registros'}</span>
                     </div>
-                    ${rows}
+                    ${recs.map(r => {
+                        const st = stMap.get(r.estudianteId);
+                        const j = r.justificacion || {};
+                        const hasAdj = !!(j.adjunto && j.adjunto.dataUrl);
+                        const isPdf = hasAdj && (j.adjunto.type === 'application/pdf' || String(j.adjunto.dataUrl).startsWith('data:application/pdf'));
+                        const plazoTag = j.fechaRecepcion
+                            ? (j.dentroPlazo3Dias !== false
+                                ? `<span style="font-size:10.5px; font-weight:800; color:#15803d;">En plazo (Art. 36)</span>`
+                                : `<span style="font-size:10.5px; font-weight:800; color:#b45309;">Fuera de plazo (${j.diasTranscurridos || '>3'} días)</span>`)
+                            : '';
+
+                        return `
+                            <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+                                <div style="display:flex; align-items:flex-start; gap:10px; min-width:0; flex:1;">
+                                    ${hasAdj
+                                        ? (isPdf
+                                            ? `<div onclick="Views.Asistencia.viewJustificationAttachment('${r.estudianteId}', '${r.fecha}')" style="width:40px; height:40px; border-radius:8px; background:#fee2e2; color:#b91c1c; display:grid; place-items:center; flex-shrink:0; font-size:10.5px; font-weight:900; cursor:pointer;">PDF</div>`
+                                            : `<img src="${j.adjunto.dataUrl}" alt="Constancia" onclick="Views.Asistencia.viewJustificationAttachment('${r.estudianteId}', '${r.fecha}')" style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; flex-shrink:0; cursor:pointer;">`)
+                                        : `<div style="width:40px; height:40px; border-radius:8px; background:#f0f9ff; color:#0284c7; display:grid; place-items:center; flex-shrink:0; font-size:12px; font-weight:900;">J</div>`}
+                                    <div style="min-width:0; flex:1;">
+                                        <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${st ? st.nombreCompleto : 'Estudiante'}</div>
+                                        <div style="font-size:11.5px; color:#334155; margin-top:2px;">Falta: <strong>${r.fecha}</strong>${j.fechaRecepcion ? ` · Recibida: ${j.fechaRecepcion}` : ''}</div>
+                                        <div style="font-size:11.5px; color:#64748b; margin-top:2px;">${j.motivo || 'Inasistencia justificada'}${plazoTag ? ' · ' + plazoTag : ''}</div>
+                                        ${j.observacion ? `<div style="font-size:11px; color:#64748b; margin-top:2px; font-style:italic;">"${j.observacion}"</div>` : ''}
+                                    </div>
+                                </div>
+                                <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
+                                    ${hasAdj ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${r.estudianteId}', '${r.fecha}')" style="height:28px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver excusa</button>` : ''}
+                                    <button type="button" onclick="Views.Asistencia.openJustificationModal('${r.estudianteId}', '${r.fecha}', null, () => Router.navigate('asistencia'))" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:700; cursor:pointer;">Editar</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
                 </div>
             `;
+
+            return pendingHtml + archiveHtml;
         },
 
         _setStatsScope(scope) {
@@ -18744,16 +18881,18 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             const monthPrefixMob = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
             const mobExcusasCount = attRecords.filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && activeIds.has(a.estudianteId)).length;
-            const mobAlertsCount = activeStudents.filter(s => {
+            const mobPendingArt36 = this._getArt36PendingList(c, activeStudents).filter(x => x.remaining >= 0).length;
+            const mobSartCount = activeStudents.filter(s => {
                 const r = this._getStudentAbsenceRisk(s.id, c.id);
                 const tCnt = attRecords.filter(a => a && a.cursoId === c.id && a.estudianteId === s.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && a.estado === 'T' && !this.getNonSchoolDayInfo(a.fecha, c.id)).length;
                 return r.triggered || r.totalMonthA >= 2 || tCnt >= 3;
             }).length;
+            const mobAlertsTotal = mobSartCount + mobPendingArt36;
 
+            const safeActiveTab = (activeTab === 'historial') ? 'hoy' : activeTab;
             const tabs = [
                 { id: 'hoy', label: 'Hoy' },
-                { id: 'historial', label: 'Historial' },
-                { id: 'alertas', label: mobAlertsCount > 0 ? `Alertas (${mobAlertsCount})` : 'Alertas' },
+                { id: 'alertas', label: mobAlertsTotal > 0 ? `Alertas (${mobAlertsTotal})` : 'Alertas' },
                 { id: 'excusas', label: mobExcusasCount > 0 ? `Excusas (${mobExcusasCount})` : 'Excusas' },
                 { id: 'estadisticas', label: 'Estadísticas' },
                 { id: 'legal', label: 'Base Legal' }
@@ -18761,7 +18900,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const tabsHtml = `
                 <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; display:flex; align-items:center; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;">
                     ${tabs.map(t => {
-                        const isAct = activeTab === t.id;
+                        const isAct = safeActiveTab === t.id;
                         return `
                         <button type="button" onclick="Views.Asistencia._mobileSetTab('${t.id}')"
                             style="height:34px; padding:0 11px; flex:0 0 auto; white-space:nowrap; border:none; border-radius:9px; font-size:12px; font-weight:${isAct ? '800' : '700'}; cursor:pointer; transition:all 0.16s ease; background:${isAct ? '#0b4fa3' : 'transparent'}; color:${isAct ? '#ffffff' : '#475569'};">
@@ -18773,7 +18912,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             let tabBodyHtml = '';
 
-            if (activeTab === 'hoy') {
+            if (safeActiveTab === 'hoy') {
                 const weekStripHtml = `
                     <div class="att-mob-week-circles">
                         ${weekDays.map(d => `
@@ -18862,37 +19001,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 `;
 
                 tabBodyHtml = weekStripHtml + summaryCardHtml + actionsHtml;
-            } else if (activeTab === 'historial') {
-                tabBodyHtml = `
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; box-shadow:0 2px 10px rgba(15,23,42,0.04);">
-                        <div style="display:flex; align-items:center; justify-content:space-between;">
-                            <div>
-                                <div style="font-size:14px; font-weight:800; color:#0f172a;">Historial de ${monthLabel} ${this.currentYear}</div>
-                                <div style="font-size:11.5px; font-weight:600; color:#64748b;">Consulta la tabla mensual o cambia de mes</div>
-                            </div>
-                        </div>
-                        <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('toggle_view')"
-                            style="width:100%; height:44px; border:none; border-radius:12px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;">
-                            <i data-lucide="table" style="width:17px; height:17px;"></i>
-                            <span>Abrir Tabla Mensual</span>
-                        </button>
-                        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
-                            <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('month')"
-                                style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:12px 8px; border-radius:13px; border:1.5px solid #bfdbfe; background:#eff6ff; color:#0e7490; cursor:pointer;">
-                                <i data-lucide="calendar" style="width:18px; height:18px;"></i>
-                                <span style="font-size:12px; font-weight:800;">Cambiar Mes</span>
-                                <span style="font-size:10.5px; font-weight:600; opacity:0.8;">${monthLabel} ${this.currentYear}</span>
-                            </button>
-                            <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('report')"
-                                style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:12px 8px; border-radius:13px; border:1.5px solid #bbf7d0; background:#f0fdf4; color:#166534; cursor:pointer;">
-                                <i data-lucide="file-text" style="width:18px; height:18px;"></i>
-                                <span style="font-size:12px; font-weight:800;">Reporte</span>
-                                <span style="font-size:10.5px; font-weight:600; opacity:0.8;">PDF / Word</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            } else if (activeTab === 'estadisticas') {
+            } else if (safeActiveTab === 'estadisticas') {
                 const scope = this._statsScope || 'mes';
                 const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
                 const yearPrefix = `${this.currentYear}-`;
@@ -19157,11 +19266,11 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         </div>
                     </div>
                 `;
-            } else if (activeTab === 'alertas') {
+            } else if (safeActiveTab === 'alertas') {
                 tabBodyHtml = this._renderAlertsView(c, activeStudents);
-            } else if (activeTab === 'excusas') {
+            } else if (safeActiveTab === 'excusas') {
                 tabBodyHtml = this._renderExcusesView(c, activeStudents);
-            } else if (activeTab === 'legal') {
+            } else if (safeActiveTab === 'legal') {
                 tabBodyHtml = window.BibliotecaLegalHN ? BibliotecaLegalHN.render('asistencia', this._detectCourseLevel(c)) : '';
             }
 
