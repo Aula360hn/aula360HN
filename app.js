@@ -17246,6 +17246,18 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
 
   <div class="inspector-table-section">
+    <!-- Respaldo Legal Oficial Acuerdo Ministerial 0766-SE-2019 -->
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:7px 12px; margin-bottom:8px;">
+      <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:#1e3a8a;">
+        <i data-lucide="scale" style="width:14px; height:14px; color:#0b4fa3; flex-shrink:0;"></i>
+        <span>Base Legal: <strong>Acuerdo 0766-SE-2019</strong></span>
+      </span>
+      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+        <button type="button" onclick="Normativa0766.openModal('art15')" style="padding:2px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#ffffff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">Art. 15 Asistencia</button>
+        <button type="button" onclick="Normativa0766.openModal('art36')" style="padding:2px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#ffffff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">Art. 36 (3 días)</button>
+        <button type="button" onclick="Normativa0766.openModal('art20')" style="padding:2px 8px; border-radius:7px; border:1px solid #fde68a; background:#fffbeb; color:#92400e; font-size:10.5px; font-weight:800; cursor:pointer;">Art. 20 Tardanzas</button>
+      </div>
+    </div>
     ${window.innerWidth <= 768 ? `
     <div style="display:flex; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:nowrap;">
       <div style="display:inline-flex; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:11px; padding:3px; gap:3px; flex-shrink:0;">
@@ -17596,7 +17608,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             if (absDates.length) detalle.push(`• *Inasistencias injustificadas (${absDates.length}):* ${absDates.map(fmtDate).join(', ')}`);
             if (tarDates.length) detalle.push(`• *Llegadas tarde (${tarDates.length}):* ${tarDates.map(fmtDate).join(', ')}`);
 
-            const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde *${escuela}* (${c.grado} "${c.seccion}" — ${c.asignatura}) para informarle sobre el registro de asistencia de *${st.nombreCompleto}*:\n\n${detalle.length ? detalle.join('\n') : '• Se solicita seguimiento de asistencia.'}\n\nAgradecemos nos informe el motivo o presente la justificación correspondiente conforme a la normativa de la Secretaría de Educación de Honduras.\n\nAtentamente,\n${(Store.data?.perfilDocente?.nombre || 'Docente Guía')}`;
+            const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde *${escuela}* (${c.grado} "${c.seccion}" — ${c.asignatura}) para informarle sobre el registro de asistencia de *${st.nombreCompleto}*:\n\n${detalle.length ? detalle.join('\n') : '• Se solicita seguimiento de asistencia.'}\n\nConforme al *Acuerdo Ministerial No. 0766-SE-2019* (Art. 15 lit. b–c y Art. 36 num. 1), agradecemos presentar comprobante médico o justificante por fuerza mayor a más tardar dentro de los tres (3) días posteriores a la inasistencia.\n\nAtentamente,\n${(Store.data?.perfilDocente?.nombre || 'Docente Guía')}`;
 
             const url = phone
                 ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
@@ -17681,7 +17693,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <button onclick="window.print()" style="background:#0b4fa3;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Guardar PDF</button>
                 </div>
                 <div class="hdr">
-                    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Secretaría de Educación de Honduras · Seguimiento SART</div>
+                    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Secretaría de Educación de Honduras · Acuerdo Ministerial No. 0766-SE-2019 (Art. 15, 20 y 36)</div>
                     <h2>${escuela}</h2>
                     <h3>Informe Individual de Asistencia e Inasistencias</h3>
                     <div style="font-size:11px;color:#475569;margin-top:2px;">Período: <strong>${monthLabel}</strong></div>
@@ -17775,6 +17787,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             const safeNm = String(studentName || '').replace(/'/g, "\\'");
             const body = `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;margin-bottom:10px;">
+                    <span style="font-size:11px;font-weight:700;color:#1e3a8a;">Respaldo: Acuerdo 0766-SE-2019</span>
+                    <button type="button" onclick="Normativa0766.openModal('art36')" style="border:1px solid #93c5fd;background:#ffffff;color:#0b4fa3;border-radius:7px;padding:2px 8px;font-size:10.5px;font-weight:800;cursor:pointer;">Ver Art. 15 y 36</button>
+                </div>
                 <div style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;">
                     ${rowsHtml}
                 </div>
@@ -18688,10 +18704,20 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             `;
             document.body.appendChild(popover);
             if (window.lucide) window.lucide.createIcons();
+            popover.style.minWidth = '230px';
+            popover.style.zIndex = '99999';
             const rect = th.getBoundingClientRect();
             const popRect = popover.getBoundingClientRect();
-            popover.style.top = (rect.bottom + 6) + 'px';
-            popover.style.left = (rect.left + rect.width / 2 - popRect.width / 2) + 'px';
+            let top = rect.top - popRect.height - 8;
+            if (top < 12) {
+                top = Math.min(rect.bottom + 6, Math.max(12, window.innerHeight - popRect.height - 12));
+            }
+            let left = rect.left + rect.width / 2 - popRect.width / 2;
+            if (left + popRect.width > window.innerWidth - 12) left = window.innerWidth - popRect.width - 12;
+            if (left < 12) left = 12;
+            popover.style.position = 'fixed';
+            popover.style.top = top + 'px';
+            popover.style.left = left + 'px';
             setTimeout(() => document.addEventListener('mousedown', Views.Asistencia._outsideClick), 50);
         },
 
@@ -31637,36 +31663,33 @@ Agenda: {
 
         const detailBodyHtml = `
             <div style="background:#ffffff; overflow:hidden; display:flex; flex-direction:column; width:100%;">
-                <!-- Header Homologado Aula 360 HN -->
-                <div style="background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 52%, #00b49c 100%); color:#fff; padding:14px 18px 18px; position:relative; overflow:hidden;">
-                    <svg viewBox="0 0 180 180" fill="none" aria-hidden="true" style="position:absolute; top:-32px; right:-24px; width:140px; height:140px; pointer-events:none; opacity:0.85;">
-                        <circle cx="112" cy="86" r="64" stroke="rgba(255,255,255,0.14)" stroke-width="14" stroke-dasharray="280 110" stroke-linecap="round"/>
-                    </svg>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; position:relative; z-index:2;">
-                        <span style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:#e0f2fe;">${typeLabel}</span>
-                        <button type="button" class="modal-close on-brand" onclick="UI.closeModal()" title="Cerrar (Esc)" aria-label="Cerrar" style="position:static;">✕</button>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:12px; position:relative; z-index:1;">
-                        <div style="width:42px; height:42px; border-radius:12px; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.28); color:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                            <i data-lucide="${iconName}" style="width:20px; height:20px;"></i>
+                <!-- Encabezado limpio y homologado (sin franja azul pesada) -->
+                <div style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:16px 18px 14px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                        <div style="width:40px; height:40px; border-radius:12px; background:${softBg}; border:1px solid ${mainColor}33; color:${mainColor}; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i data-lucide="${iconName}" style="width:19px; height:19px;"></i>
                         </div>
-                        <div style="font-size:18px; font-weight:800; color:#ffffff; line-height:1.22; letter-spacing:-0.015em; word-break:break-word;">${e.title}</div>
+                        <div style="min-width:0; flex:1;">
+                            <span style="display:inline-block; font-size:11px; font-weight:700; color:${mainColor}; background:${softBg}; padding:2px 8px; border-radius:999px; margin-bottom:4px;">${typeLabel}</span>
+                            <div style="font-size:16.5px; font-weight:800; color:#0f172a; line-height:1.25; word-break:break-word;">${e.title}</div>
+                        </div>
                     </div>
+                    <button type="button" class="modal-close" onclick="UI.closeModal()" title="Cerrar (Esc)" aria-label="Cerrar" style="position:static; flex-shrink:0;">✕</button>
                 </div>
 
                 <div style="padding:16px 18px; display:flex; flex-direction:column; gap:12px;">
                 <!-- Fecha y Horario en 2 tarjetas limpias -->
                 <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
-                    <div style="background:#f8fafc; padding:12px 14px; border-radius:14px; border:1px solid #eef2f6;">
-                        <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#94a3b8; margin-bottom:5px;">Fecha Programada</div>
-                        <div style="display:flex; align-items:center; gap:7px; font-size:13.5px; font-weight:700; color:#0f172a;">
+                    <div style="background:#f8fafc; padding:11px 13px; border-radius:12px; border:1px solid #e2e8f0;">
+                        <div style="font-size:11px; font-weight:700; color:#64748b; margin-bottom:4px;">Fecha programada</div>
+                        <div style="display:flex; align-items:center; gap:7px; font-size:13px; font-weight:700; color:#0f172a;">
                             <i data-lucide="calendar" style="width:15px; height:15px; color:${mainColor}; flex-shrink:0;"></i>
                             <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${e.data?.originalDateText || Utils.formatDate(e.start)}</span>
                         </div>
                     </div>
-                    <div style="background:#f8fafc; padding:12px 14px; border-radius:14px; border:1px solid #eef2f6;">
-                        <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#94a3b8; margin-bottom:5px;">Horario</div>
-                        <div style="display:flex; align-items:center; gap:7px; font-size:13.5px; font-weight:700; color:#0f172a;">
+                    <div style="background:#f8fafc; padding:11px 13px; border-radius:12px; border:1px solid #e2e8f0;">
+                        <div style="font-size:11px; font-weight:700; color:#64748b; margin-bottom:4px;">Horario</div>
+                        <div style="display:flex; align-items:center; gap:7px; font-size:13px; font-weight:700; color:#0f172a;">
                             <i data-lucide="clock" style="width:15px; height:15px; color:${mainColor}; flex-shrink:0;"></i>
                             <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${e.timeStart || e.data?.hora || e.data?.timeStart || 'Todo el día'}</span>
                         </div>
@@ -31746,94 +31769,125 @@ Agenda: {
             </div>
         `;
 
+        const canEditOrDelete = isManual || (Array.isArray(Store.data.agendaEventos) && Store.data.agendaEventos.some(x => x.id === e.id));
         const detailFooterHtml = isExtemporanea ? `
             <div style="display:flex; flex-direction:column; gap:8px; width:100%;">
                 <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:10px; width:100%;">
-                    <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:42px; font-size:13px; font-weight:700; border-radius:12px;">Cerrar</button>
-                    <button type="button" class="btn btn-primary" onclick="UI.closeModal(); if (typeof Views !== 'undefined' && Views.Cuadro && typeof Views.Cuadro.openExtemporaneousGradingModal === 'function') { Views.Cuadro.openExtemporaneousGradingModal('${e.id}'); }" style="height:42px; font-size:13px; font-weight:700; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:6px;">
+                    <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:40px; font-size:13px; font-weight:700; border-radius:10px;">Cerrar</button>
+                    <button type="button" class="btn btn-primary" onclick="UI.closeModal(); if (typeof Views !== 'undefined' && Views.Cuadro && typeof Views.Cuadro.openExtemporaneousGradingModal === 'function') { Views.Cuadro.openExtemporaneousGradingModal('${e.id}'); }" style="height:40px; font-size:13px; font-weight:700; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:6px;">
                         <i data-lucide="edit-3" style="width:15px; height:15px;"></i> Calificar ahora
                     </button>
                 </div>
-                <button type="button" onclick="Views.Agenda.deleteManualEvent('${e.id}')" style="background:transparent; border:none; color:#94a3b8; font-size:12px; font-weight:600; padding:5px 10px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; margin:0 auto;">
+                <button type="button" onclick="Views.Agenda.deleteManualEvent('${e.id}')" style="background:transparent; border:none; color:#dc2626; font-size:12px; font-weight:700; padding:5px 10px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; margin:0 auto;">
                     <i data-lucide="trash-2" style="width:13px; height:13px;"></i> Eliminar evento
                 </button>
             </div>
-        ` : (isManual ? `
-            <div style="display:grid; grid-template-columns:1fr 1.25fr; gap:10px; width:100%;">
-                <button type="button" class="btn btn-danger" onclick="Views.Agenda.deleteManualEvent('${e.id}')" style="height:42px; font-size:13px; font-weight:700; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:6px;">
-                    <i data-lucide="trash-2" style="width:15px; height:15px;"></i> Eliminar
+        ` : (canEditOrDelete ? `
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; width:100%;">
+                <button type="button" onclick="Views.Agenda.deleteManualEvent('${e.id}')" style="height:40px; font-size:12.5px; font-weight:700; border-radius:10px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
+                    <i data-lucide="trash-2" style="width:14px; height:14px;"></i> Eliminar
                 </button>
-                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:42px; font-size:13px; font-weight:700; border-radius:12px;">Cerrar</button>
+                <button type="button" onclick="UI.closeModal(); Views.Agenda.editManualEvent('${e.id}');" style="height:40px; font-size:12.5px; font-weight:700; border-radius:10px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
+                    <i data-lucide="edit-3" style="width:14px; height:14px;"></i> Editar
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:40px; font-size:12.5px; font-weight:700; border-radius:10px;">Cerrar</button>
             </div>
         ` : (isEval ? `
             <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:10px; width:100%;">
-                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:42px; font-size:13px; font-weight:700; border-radius:12px;">Cerrar</button>
-                <button type="button" class="btn btn-primary" onclick="UI.closeModal(); Store.setActiveCourse('${e.courseId}'); Router.navigate('evaluacion')" style="height:42px; font-size:13px; font-weight:700; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:6px;">
+                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:40px; font-size:13px; font-weight:700; border-radius:10px;">Cerrar</button>
+                <button type="button" class="btn btn-primary" onclick="UI.closeModal(); Store.setActiveCourse('${e.courseId}'); Router.navigate('evaluacion')" style="height:40px; font-size:13px; font-weight:700; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:6px;">
                     <span>Ir a Evaluación</span> <i data-lucide="arrow-right" style="width:15px; height:15px;"></i>
                 </button>
             </div>
         ` : `
             <div style="display:flex; width:100%;">
-                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="width:100%; height:42px; font-size:13px; font-weight:700; border-radius:12px;">Cerrar</button>
+                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="width:100%; height:40px; font-size:13px; font-weight:700; border-radius:10px;">Cerrar</button>
             </div>
         `));
 
-        UI.modal('', detailBodyHtml, detailFooterHtml, { dialog: true, maxWidth: '450px', bodyPadding: '0', noTopBar: true });
+        UI.modal('', detailBodyHtml, detailFooterHtml, { dialog: true, maxWidth: '440px', bodyPadding: '0', noTopBar: true });
 
         setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 80);
     },
 
-    createManualEvent(defaultDate) {
+    editManualEvent(id) {
+        const ev = (Store.data.agendaEventos || []).find(x => x.id === id);
+        if (!ev) {
+            UI.toast('Este evento del calendario oficial no es editable', 'info');
+            return;
+        }
+        this.createManualEvent(ev.start, ev.id);
+    },
+
+    createManualEvent(defaultDate, editId = null) {
         const now = new Date();
         const fallbackDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        const dateVal = defaultDate || fallbackDate;
+        const existing = editId ? (Store.data.agendaEventos || []).find(x => x.id === editId) : null;
+        const dateVal = (existing && existing.start) || defaultDate || fallbackDate;
+        const titleVal = existing ? (existing.title || '') : '';
+        const timeVal = existing ? (existing.timeStart || existing.data?.timeStart || '') : '';
+        const catVal = existing ? (existing.type || 'manual') : 'manual';
+        const colorVal = existing ? (existing.color || '#0b4fa3') : '#0b4fa3';
+        const descVal = existing ? (existing.description || existing.data?.notes || '') : '';
 
         const formHtml = `
             <div style="display:flex; flex-direction:column; gap:12px;">
                 <div>
-                    <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:4px;">Título del evento *</label>
-                    <input type="text" id="agenda-ev-title" placeholder="Ej: Reunión de padres, Entrega de tareas..."
-                        style="width:100%; height:40px; padding:0 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13px; font-weight:600; color:#0f172a; box-sizing:border-box;">
+                    <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:5px;">Título del evento *</label>
+                    <input type="text" id="agenda-ev-title" value="${titleVal.replace(/"/g, '&quot;')}" placeholder="Ej: Reunión de padres, Entrega de tareas..."
+                        style="width:100%; height:40px; padding:0 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13.5px; font-weight:600; color:#0f172a; box-sizing:border-box;">
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
                     <div>
-                        <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:4px;">Fecha *</label>
+                        <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:5px;">Fecha *</label>
                         <input type="date" id="agenda-ev-date" value="${dateVal}"
-                            style="width:100%; height:40px; padding:0 10px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:12.5px; font-weight:700; color:#0f172a; box-sizing:border-box;">
+                            style="width:100%; height:40px; padding:0 10px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13px; font-weight:600; color:#0f172a; box-sizing:border-box;">
                     </div>
                     <div>
-                        <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:4px;">Hora (opcional)</label>
-                        <input type="time" id="agenda-ev-time"
-                            style="width:100%; height:40px; padding:0 10px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:12.5px; font-weight:700; color:#0f172a; box-sizing:border-box;">
+                        <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:5px;">Hora (opcional)</label>
+                        <input type="time" id="agenda-ev-time" value="${timeVal}"
+                            style="width:100%; height:40px; padding:0 10px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13px; font-weight:600; color:#0f172a; box-sizing:border-box;">
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:5px;">Categoría</label>
+                        <select id="agenda-ev-cat" style="width:100%; height:40px; padding:0 10px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13px; font-weight:600; color:#0f172a; background:#fff; box-sizing:border-box;">
+                            <option value="manual" ${catVal === 'manual' ? 'selected' : ''}>Personal / Manual</option>
+                            <option value="valor" ${catVal === 'valor' ? 'selected' : ''}>Valores</option>
+                            <option value="civico" ${catVal === 'civico' ? 'selected' : ''}>Cívico</option>
+                            <option value="ecologico" ${catVal === 'ecologico' ? 'selected' : ''}>Ecológico</option>
+                            <option value="institucional" ${catVal === 'institucional' ? 'selected' : ''}>Institucional</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:5px;">Color</label>
+                        <select id="agenda-ev-color" style="width:100%; height:40px; padding:0 10px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13px; font-weight:600; color:#0f172a; background:#fff; box-sizing:border-box;">
+                            <option value="#0b4fa3" ${colorVal === '#0b4fa3' || colorVal === '#2563eb' ? 'selected' : ''}>Azul</option>
+                            <option value="#10B981" ${colorVal === '#10B981' ? 'selected' : ''}>Verde</option>
+                            <option value="#9333ea" ${colorVal === '#9333ea' ? 'selected' : ''}>Morado</option>
+                            <option value="#f59e0b" ${colorVal === '#f59e0b' ? 'selected' : ''}>Ámbar</option>
+                            <option value="#ef4444" ${colorVal === '#ef4444' ? 'selected' : ''}>Rojo</option>
+                        </select>
                     </div>
                 </div>
                 <div>
-                    <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:6px;">Etiqueta de color</label>
-                    <select id="agenda-ev-color" style="width:100%; height:40px; padding:0 10px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13px; font-weight:700; color:#0f172a; background:#fff; box-sizing:border-box;">
-                        <option value="#10B981">Verde (General / Escolar)</option>
-                        <option value="#2563eb">Azul (Reunión / Cívico)</option>
-                        <option value="#9333ea">Morado (Institucional)</option>
-                        <option value="#f59e0b">Ámbar (Recordatorio)</option>
-                        <option value="#ef4444">Rojo (Urgente / Importante)</option>
-                    </select>
-                </div>
-                <div>
-                    <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:4px;">Notas o descripción</label>
-                    <textarea id="agenda-ev-desc" rows="4" placeholder="Detalles adicionales..."
-                        oninput="this.style.height='auto';this.style.height=Math.max(100,this.scrollHeight)+'px';"
-                        style="width:100%; min-height:100px; padding:10px 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13px; line-height:1.45; color:#0f172a; box-sizing:border-box; resize:none; overflow-y:hidden;"></textarea>
+                    <label style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:5px;">Notas o descripción</label>
+                    <textarea id="agenda-ev-desc" rows="3" placeholder="Detalles adicionales..."
+                        oninput="this.style.height='auto';this.style.height=Math.max(88,this.scrollHeight)+'px';"
+                        style="width:100%; min-height:88px; padding:10px 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-size:13px; line-height:1.45; color:#0f172a; box-sizing:border-box; resize:none; overflow-y:hidden;">${descVal}</textarea>
                 </div>
             </div>
         `;
 
         const footerHtml = `
             <div style="display:grid; grid-template-columns:1fr 1.35fr; gap:10px; width:100%;">
-                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:42px; font-size:13px; font-weight:700; border-radius:12px;">Cancelar</button>
-                <button type="button" class="btn btn-primary" onclick="Views.Agenda._saveManualEvent()" style="height:42px; font-size:13px; font-weight:700; border-radius:12px;">Guardar Evento</button>
+                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:40px; font-size:13px; font-weight:700; border-radius:10px;">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="Views.Agenda._saveManualEvent(${editId ? `'${editId}'` : 'null'})" style="height:40px; font-size:13px; font-weight:700; border-radius:10px;">${editId ? 'Guardar cambios' : 'Guardar evento'}</button>
             </div>
         `;
 
-        UI.modal('Nuevo Evento en Agenda', formHtml, footerHtml, { dialog: true, maxWidth: '460px', bodyPadding: '16px' });
+        UI.modal(editId ? 'Editar evento en Agenda' : 'Nuevo evento en Agenda', formHtml, footerHtml, { dialog: true, maxWidth: '460px', bodyPadding: '16px' });
         setTimeout(() => {
             const input = document.getElementById('agenda-ev-title');
             if (input) input.focus();
@@ -31841,11 +31895,12 @@ Agenda: {
         }, 60);
     },
 
-    _saveManualEvent() {
+    _saveManualEvent(editId = null) {
         const title = (document.getElementById('agenda-ev-title')?.value || '').trim();
         const date = (document.getElementById('agenda-ev-date')?.value || '').trim();
         const time = (document.getElementById('agenda-ev-time')?.value || '').trim();
-        const color = document.getElementById('agenda-ev-color')?.value || '#10B981';
+        const cat = document.getElementById('agenda-ev-cat')?.value || 'manual';
+        const color = document.getElementById('agenda-ev-color')?.value || '#0b4fa3';
         const description = (document.getElementById('agenda-ev-desc')?.value || '').trim();
 
         if (!title) {
@@ -31860,23 +31915,40 @@ Agenda: {
         if (!Array.isArray(Store.data.agendaEventos)) Store.data.agendaEventos = [];
         const activeCourse = typeof Store.getActiveCourse === 'function' ? Store.getActiveCourse() : null;
 
-        Store.data.agendaEventos.push({
-            id: 'ev_' + Date.now(),
-            title,
-            start: date,
-            end: date,
-            timeStart: time,
-            type: 'manual',
-            courseId: activeCourse ? activeCourse.id : null,
-            courseName: activeCourse ? `${activeCourse.grado} "${activeCourse.seccion}"` : 'General',
-            color,
-            description,
-            locked: false,
-            data: { notes: description, timeStart: time }
-        });
+        if (editId) {
+            const idx = Store.data.agendaEventos.findIndex(x => x.id === editId);
+            if (idx > -1) {
+                Store.data.agendaEventos[idx] = {
+                    ...Store.data.agendaEventos[idx],
+                    title,
+                    start: date,
+                    end: date,
+                    timeStart: time,
+                    type: cat,
+                    color,
+                    description,
+                    data: { ...(Store.data.agendaEventos[idx].data || {}), notes: description, timeStart: time }
+                };
+            }
+        } else {
+            Store.data.agendaEventos.push({
+                id: 'ev_' + Date.now(),
+                title,
+                start: date,
+                end: date,
+                timeStart: time,
+                type: cat,
+                courseId: activeCourse ? activeCourse.id : null,
+                courseName: activeCourse ? `${activeCourse.grado} "${activeCourse.seccion}"` : 'General',
+                color,
+                description,
+                locked: false,
+                data: { notes: description, timeStart: time }
+            });
+        }
         Store.save();
         UI.closeModal();
-        UI.toast('Evento guardado en la agenda', 'success');
+        UI.toast(editId ? 'Evento actualizado en la agenda' : 'Evento guardado en la agenda', 'success');
         Router.navigate('agenda');
     },
 

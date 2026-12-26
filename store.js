@@ -1681,39 +1681,35 @@ const Store = {
                 { id: 'pos_13', nombre: 'Excelente orden, aseo y presentación personal', icono: 'check-circle', categoria: 'positiva', puntos: 1, aspectos: ['orden_presentacion'] }
             ],
             incidencias: [
-                // LEVE (8 tipos) - Olvidos y conductas que no impiden la clase
-                { id: 'inc_l1', nombre: 'No entrega los trabajos', icono: 'file-x', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['puntualidad', 'espiritu_trabajo'] },
-                { id: 'inc_l2', nombre: 'No hace los deberes', icono: 'pencil-off', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['espiritu_trabajo', 'orden_presentacion'] },
-                { id: 'inc_l3', nombre: 'No se presenta a un examen', icono: 'calendar-x', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['puntualidad', 'espiritu_trabajo'] },
-                { id: 'inc_l4', nombre: 'No trabaja en clase', icono: 'moon', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['espiritu_trabajo'] },
-                { id: 'inc_l5', nombre: 'No trae el material a clase', icono: 'package-x', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['orden_presentacion', 'espiritu_trabajo'] },
-                { id: 'inc_l6', nombre: 'Come en clase', icono: 'cup-soda', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['orden_presentacion'] },
-                { id: 'inc_l7', nombre: 'Llega tarde a clase sin justificación', icono: 'clock', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['puntualidad'] },
-                { id: 'inc_l8', nombre: 'Descuido en el orden, cuaderno o presentación personal', icono: 'shirt', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['orden_presentacion'] },
+                // FALTAS LEVES — Acuerdo Ministerial No. 0766-SE-2019, Art. 20 (literales a–j)
+                { id: 'inc_l1', nombre: 'Llegar tarde a clase', articulo: 'Art. 20 lit. a', artKey: 'art20', icono: 'clock', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['puntualidad'] },
+                { id: 'inc_l2', nombre: 'No presentar tareas', articulo: 'Art. 20 lit. b', artKey: 'art20', icono: 'file-x', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['espiritu_trabajo', 'puntualidad'] },
+                { id: 'inc_l3', nombre: 'No prestar atención en clase', articulo: 'Art. 20 lit. c', artKey: 'art20', icono: 'moon', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['espiritu_trabajo'] },
+                { id: 'inc_l4', nombre: 'Actuar irrespetuosamente', articulo: 'Art. 20 lit. d', artKey: 'art20', icono: 'frown', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['sociabilidad', 'moralidad'] },
+                { id: 'inc_l5', nombre: 'Alterar la presentación del uniforme establecido', articulo: 'Art. 20 lit. e', artKey: 'art20', icono: 'shirt', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['orden_presentacion'] },
+                { id: 'inc_l6', nombre: 'Usar maquillaje o adornos estrafalarios', articulo: 'Art. 20 lit. f', artKey: 'art20', icono: 'sparkles', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['orden_presentacion'] },
+                { id: 'inc_l7', nombre: 'Salir del aula sin autorización del profesor', articulo: 'Art. 20 lit. g', artKey: 'art20', icono: 'door-open', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['orden_presentacion', 'moralidad'] },
+                { id: 'inc_l8', nombre: 'Arrojar papeles y desperdicios al piso', articulo: 'Art. 20 lit. h', artKey: 'art20', icono: 'trash-2', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['orden_presentacion'] },
+                { id: 'inc_l9', nombre: 'Permanecer en el centro fuera de horario sin docente', articulo: 'Art. 20 lit. i', artKey: 'art20', icono: 'timer-off', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['orden_presentacion', 'puntualidad'] },
+                { id: 'inc_l10', nombre: 'Interrumpir clases para celebraciones sin autorización', articulo: 'Art. 20 lit. j', artKey: 'art20', icono: 'bell-off', categoria: 'leve', nivel: 1, puntos: -1, aspectos: ['orden_presentacion', 'sociabilidad'] },
 
-                // GRAVE (15 tipos) - Interrumpe la clase o falta al respeto
-                { id: 'inc_g1', nombre: 'Abandona la clase sin permiso', icono: 'door-open', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['puntualidad', 'moralidad'] },
-                { id: 'inc_g2', nombre: 'Coge materiales que no son suyos', icono: 'hand', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['moralidad', 'sociabilidad'] },
-                { id: 'inc_g3', nombre: 'Distrae a los compañeros', icono: 'megaphone', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['sociabilidad', 'espiritu_trabajo'] },
-                { id: 'inc_g4', nombre: 'Falta el respeto a los compañeros', icono: 'frown', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['sociabilidad', 'moralidad'] },
-                { id: 'inc_g5', nombre: 'Falta el respeto al profesor', icono: 'user-x', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['moralidad', 'sociabilidad'] },
-                { id: 'inc_g6', nombre: 'Habla, molesta e interrumpe', icono: 'message-circle-x', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['sociabilidad', 'orden_presentacion'] },
-                { id: 'inc_g7', nombre: 'Incita a no cumplir las normas', icono: 'users', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['sociabilidad', 'moralidad'] },
-                { id: 'inc_g8', nombre: 'Maltrata el material del aula', icono: 'trash-2', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['orden_presentacion', 'moralidad'] },
-                { id: 'inc_g9', nombre: 'Molesta durante un examen', icono: 'file-warning', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['moralidad', 'sociabilidad'] },
-                { id: 'inc_g10', nombre: 'No comunica la información del centro a la familia, de forma intencionada', icono: 'mail-x', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['moralidad'] },
-                { id: 'inc_g11', nombre: 'No cumple las normas del centro', icono: 'alert-triangle', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['moralidad', 'orden_presentacion'] },
-                { id: 'inc_g12', nombre: 'Se niega a cumplir las medidas correctoras propuestas', icono: 'ban', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['moralidad', 'sociabilidad'] },
-                { id: 'inc_g13', nombre: 'Utiliza el móvil y/o aparatos electrónicos cuando no corresponde', icono: 'smartphone', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['orden_presentacion', 'espiritu_trabajo'] },
-                { id: 'inc_g14', nombre: 'Utiliza inadecuadamente las TIC', icono: 'monitor-x', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['orden_presentacion', 'moralidad'] },
-                { id: 'inc_g15', nombre: 'Copia en un examen', icono: 'copy', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['moralidad'] },
+                // FALTAS GRAVES — Acuerdo Ministerial No. 0766-SE-2019, Art. 21 (literales a–j)
+                { id: 'inc_g1', nombre: 'Usar aparatos electrónicos en clase, asambleas o actos cívicos', articulo: 'Art. 21 lit. a', artKey: 'art21', icono: 'smartphone', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['orden_presentacion', 'espiritu_trabajo'] },
+                { id: 'inc_g2', nombre: 'Uso de modas extravagantes que agravien el uniforme', articulo: 'Art. 21 lit. b', artKey: 'art21', icono: 'shirt', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['orden_presentacion'] },
+                { id: 'inc_g3', nombre: 'Insinuar formas directas de acoso sexual', articulo: 'Art. 21 lit. c', artKey: 'art21', icono: 'shield-alert', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['moralidad', 'sociabilidad'] },
+                { id: 'inc_g4', nombre: 'Emplear lenguaje oral o escrito como medio ofensivo', articulo: 'Art. 21 lit. d', artKey: 'art21', icono: 'message-circle-x', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['sociabilidad', 'moralidad'] },
+                { id: 'inc_g5', nombre: 'Causar daños al edificio, equipo, mobiliario o enseres', articulo: 'Art. 21 lit. e', artKey: 'art21', icono: 'hammer', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['orden_presentacion', 'moralidad'] },
+                { id: 'inc_g6', nombre: 'Interrumpir el desarrollo de la labor educativa en el aula', articulo: 'Art. 21 lit. f', artKey: 'art21', icono: 'megaphone', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['sociabilidad', 'espiritu_trabajo'] },
+                { id: 'inc_g7', nombre: 'Irrespetar a miembros de la comunidad educativa', articulo: 'Art. 21 lit. g', artKey: 'art21', icono: 'user-x', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['moralidad', 'sociabilidad'] },
+                { id: 'inc_g8', nombre: 'Negarse a asistir puntualmente a actividades programadas', articulo: 'Art. 21 lit. h', artKey: 'art21', icono: 'calendar-x', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['puntualidad', 'espiritu_trabajo'] },
+                { id: 'inc_g9', nombre: 'Reincidencia en la comisión de faltas leves', articulo: 'Art. 21 lit. i', artKey: 'art21', icono: 'repeat', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['moralidad', 'orden_presentacion'] },
+                { id: 'inc_g10', nombre: 'Salir del establecimiento educativo sin autorización', articulo: 'Art. 21 lit. j', artKey: 'art21', icono: 'log-out', categoria: 'grave', nivel: 2, puntos: -2, aspectos: ['puntualidad', 'moralidad'] },
 
-                // MUY GRAVE (5 tipos) - Agresiones, daños o situaciones serias
-                { id: 'inc_mg1', nombre: 'Altera y/o modifica las informaciones del centro', icono: 'alert-octagon', categoria: 'muy_grave', nivel: 3, puntos: -3, aspectos: ['moralidad'] },
-                { id: 'inc_mg2', nombre: 'Daña el mobiliario y/o material del centro', icono: 'hammer', categoria: 'muy_grave', nivel: 3, puntos: -3, aspectos: ['orden_presentacion', 'moralidad'] },
-                { id: 'inc_mg3', nombre: 'Introduce sustancias perjudiciales para la salud', icono: 'shield-alert', categoria: 'muy_grave', nivel: 3, puntos: -3, aspectos: ['moralidad'] },
-                { id: 'inc_mg4', nombre: 'Suplanta la personalidad de un compañero', icono: 'user-check', categoria: 'muy_grave', nivel: 3, puntos: -3, aspectos: ['moralidad'] },
-                { id: 'inc_mg5', nombre: 'Agresión o pelea', icono: 'shield-x', categoria: 'muy_grave', nivel: 3, puntos: -3, aspectos: ['sociabilidad', 'moralidad'] }
+                // FALTAS MUY GRAVES — Acuerdo Ministerial No. 0766-SE-2019, Art. 22 (literales a–d)
+                { id: 'inc_mg1', nombre: 'Impedir la entrada de docentes y educandos al centro', articulo: 'Art. 22 lit. a', artKey: 'art22', icono: 'ban', categoria: 'muy_grave', nivel: 3, puntos: -3, aspectos: ['moralidad', 'sociabilidad'] },
+                { id: 'inc_mg2', nombre: 'Portación de armas', articulo: 'Art. 22 lit. b', artKey: 'art22', icono: 'shield-x', categoria: 'muy_grave', nivel: 3, puntos: -3, aspectos: ['moralidad'] },
+                { id: 'inc_mg3', nombre: 'Agresión con armas causando lesiones graves', articulo: 'Art. 22 lit. c', artKey: 'art22', icono: 'alert-octagon', categoria: 'muy_grave', nivel: 3, puntos: -3, aspectos: ['moralidad', 'sociabilidad'] },
+                { id: 'inc_mg4', nombre: 'Lesiones, robos, amenazas, drogas, abuso o agresión física/psicológica', articulo: 'Art. 22 lit. d', artKey: 'art22', icono: 'siren', categoria: 'muy_grave', nivel: 3, puntos: -3, aspectos: ['moralidad', 'sociabilidad'] }
             ]
         };
     },
@@ -1722,10 +1718,18 @@ const Store = {
         const defaults = this.getConductDefaultTypes();
         if (!this.data.conducta_tipos || !Array.isArray(this.data.conducta_tipos.positivas) || !Array.isArray(this.data.conducta_tipos.incidencias)) {
             this.data.conducta_tipos = defaults;
+            this.data.conducta_tipos_normativa = '0766-SE-2019';
             this.save();
             return this.data.conducta_tipos;
         }
         let changed = false;
+        // Migrar catálogo de incidencias por defecto al Acuerdo Ministerial No. 0766-SE-2019 conservando faltas personalizadas
+        if (this.data.conducta_tipos_normativa !== '0766-SE-2019') {
+            const customInc = (this.data.conducta_tipos.incidencias || []).filter(i => i && !/^inc_(l|g|mg)\d+$/.test(String(i.id || '')));
+            this.data.conducta_tipos.incidencias = [...defaults.incidencias, ...customInc];
+            this.data.conducta_tipos_normativa = '0766-SE-2019';
+            changed = true;
+        }
         const defaultPosMap = new Map(defaults.positivas.map(p => [p.id, p]));
         const defaultIncMap = new Map(defaults.incidencias.map(i => [i.id, i]));
 

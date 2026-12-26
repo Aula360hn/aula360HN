@@ -882,6 +882,20 @@ const Views_Conducta = {
                 </div>
             </div>
 
+            <!-- Banner Base Legal Oficial SEDUC Honduras -->
+            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:9px 14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; width:100%; box-sizing:border-box;">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                    <i data-lucide="scale" style="width:16px; height:16px; color:#0b4fa3; flex-shrink:0;"></i>
+                    <span style="font-size:12px; font-weight:700; color:#1e3a8a;">Base Legal: <strong>Acuerdo Ministerial No. 0766-SE-2019</strong> (Reglamento de Convivencia Escolar)</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <button type="button" onclick="Normativa0766.openModal('art20')" style="padding:3px 8px; border-radius:7px; border:1px solid #fde68a; background:#fffbeb; color:#92400e; font-size:11px; font-weight:700; cursor:pointer;">Art. 20 Leves</button>
+                    <button type="button" onclick="Normativa0766.openModal('art21')" style="padding:3px 8px; border-radius:7px; border:1px solid #fed7aa; background:#fff7ed; color:#9a3412; font-size:11px; font-weight:700; cursor:pointer;">Art. 21 Graves</button>
+                    <button type="button" onclick="Normativa0766.openModal('art22')" style="padding:3px 8px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#991b1b; font-size:11px; font-weight:700; cursor:pointer;">Art. 22 Muy Graves</button>
+                    <button type="button" onclick="Normativa0766.openModal('art26')" style="padding:3px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#ffffff; color:#0b4fa3; font-size:11px; font-weight:700; cursor:pointer;">Art. 26-27 Debido Proceso</button>
+                </div>
+            </div>
+
             <!-- Subtítulo e Indicación -->
             <div class="cond-scale-bar" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; padding:0 4px; width:100%; box-sizing:border-box; flex-wrap:wrap; gap:8px;">
                 <div class="cond-hint-long" style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.04em;">
@@ -1405,9 +1419,9 @@ const Views_Conducta = {
 
         const activeSev = this._incidenciaSeverity || 'leve';
         const sevMeta = {
-            leve:      { label: 'Leve',      dot: '#eab308', checkBg: '#ca8a04', list: leves,     hint: 'Olvidos y conductas que no impiden el desarrollo de la clase.' },
-            grave:     { label: 'Grave',     dot: '#f97316', checkBg: '#ea580c', list: graves,    hint: 'Interrupciones reiteradas o faltas de respeto en el aula.' },
-            muy_grave: { label: 'Muy Grave', dot: '#dc2626', checkBg: '#dc2626', list: muyGraves, hint: 'Agresiones, daños materiales o situaciones disciplinarias serias.' }
+            leve:      { label: 'Leve',      dot: '#eab308', checkBg: '#ca8a04', list: leves,     artKey: 'art20', artLabel: 'Art. 20 y Medidas Art. 23', hint: 'Acuerdo 0766-SE-2019 (Art. 19-A y 20): Actitudes que alteran la convivencia sin daño físico o psicológico.' },
+            grave:     { label: 'Grave',     dot: '#f97316', checkBg: '#ea580c', list: graves,    artKey: 'art21', artLabel: 'Art. 21 y Medidas Art. 24', hint: 'Acuerdo 0766-SE-2019 (Art. 19-B y 21): Conductas contra el bien común, respeto o labor educativa.' },
+            muy_grave: { label: 'Muy Grave', dot: '#dc2626', checkBg: '#dc2626', list: muyGraves, artKey: 'art22', artLabel: 'Art. 22 y Medidas Art. 25', hint: 'Acuerdo 0766-SE-2019 (Art. 19-C y 22): Violencia reiterada, armas, daños graves o delitos.' }
         };
         const current = sevMeta[activeSev] || sevMeta.leve;
         const sid = studentId || this._currentStudentId || '';
@@ -1429,7 +1443,10 @@ const Views_Conducta = {
                     </button>`;
                 }).join('')}
             </div>
-            <div class="cm2-sev-hint">${current.hint}</div>
+            <div class="cm2-sev-hint" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <span>${current.hint}</span>
+                <button type="button" onclick="Normativa0766.openModal('${current.artKey}')" style="background:#eff6ff; color:#0b4fa3; border:1px solid #bfdbfe; border-radius:7px; padding:3px 8px; font-size:10.5px; font-weight:800; cursor:pointer; white-space:nowrap;">Ver ${current.artLabel}</button>
+            </div>
             ${current.list.length === 0 ? `
                 <div style="background:#ffffff; border:1.5px dashed #cbd5e1; border-radius:10px; padding:16px; text-align:center; color:#64748b; font-size:12px; font-weight:700; margin-bottom:12px;">
                     No hay faltas configuradas en la categoría ${current.label}.
@@ -1449,6 +1466,7 @@ const Views_Conducta = {
                                 <i data-lucide="${item.icono || 'alert-triangle'}" style="width:14px; height:14px; stroke-width:2.2;"></i>
                             </div>
                             <div class="cm2-card-title">${item.nombre}</div>
+                            ${item.articulo ? `<div style="font-size:10px; font-weight:800; color:#0b4fa3; margin-top:2px;">${item.articulo} · 0766-SE-2019</div>` : ''}
                             <div class="cm2-card-meta" title="${aspectsTxt}">${aspectsTxt}</div>
                         </div>`;
                     }).join('')}
