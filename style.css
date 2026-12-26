@@ -15707,14 +15707,17 @@ h1, h2, h3, h4, h5, h6,
         padding: 0 2px !important;
     }
     .gdhn-header .a360-header-module-wrap #page-title {
-        font-size: 14.5px !important;
+        font-size: 14px !important;
         font-weight: 800 !important;
         color: #ffffff !important;
         letter-spacing: -0.01em !important;
-        line-height: 1.2 !important;
-        white-space: nowrap !important;
+        line-height: 1.18 !important;
+        white-space: normal !important;
         overflow: hidden !important;
-        text-overflow: ellipsis !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        word-break: break-word !important;
     }
     .gdhn-header .header-actions {
         display: contents !important;

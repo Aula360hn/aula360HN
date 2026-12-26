@@ -16990,7 +16990,7 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
 
                     const att = attendance.find(a => a.estudianteId === s.id && a.fecha === ds);
                     const st = att ? att.estado : null;
-                    const clip = (st === 'T' && att.tardanza) ? `<i data-lucide="paperclip" style="width:10px;height:10px;margin-left:1px;display:inline-block;"></i>` : '';
+                    const clip = ((st === 'T' && att.tardanza) || (st === 'J' && att.justificacion)) ? `<i data-lucide="paperclip" style="width:10px;height:10px;margin-left:1px;display:inline-block;"></i>` : '';
                     const chip = st ? `<span class="att-chip att-${st}" style="display:flex;align-items:center;justify-content:center;">${st}${clip}</span>` : `<span class="att-empty-clean"></span>`;
                     const isSat = dayName === 'S';
                     const isToday = ds === todayStr;
@@ -17159,7 +17159,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             <button type="button" class="a360-icon-btn is-accent" data-tip="Completar Mes (${monthNames[month]})" aria-label="Completar Mes" onclick="Views.Asistencia.openMassMonthAttendance()">
                 <i data-lucide="calendar-check-2"></i>
             </button>
-            <button type="button" class="a360-icon-btn is-success" data-tip="Reporte de Asistencia" aria-label="Reporte de Asistencia" onclick="Views.Reportes.openReportShortcut('asistencia_mensual', 'asistencia')">
+            <button type="button" class="a360-icon-btn is-success" data-tip="Estado de asistencia" aria-label="Estado de asistencia" onclick="Views.Reportes.openReportShortcut('asistencia_mensual', 'asistencia')">
                 <i data-lucide="file-text"></i>
             </button>
         </div>
@@ -17248,14 +17248,15 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
   <div class="inspector-table-section">
     <!-- Respaldo Legal Oficial Acuerdo Ministerial 0766-SE-2019 -->
     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:7px 12px; margin-bottom:8px;">
-      <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:#1e3a8a;">
+      <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; color:#1e3a8a;">
         <i data-lucide="scale" style="width:14px; height:14px; color:#0b4fa3; flex-shrink:0;"></i>
-        <span>Base Legal: <strong>Acuerdo 0766-SE-2019</strong></span>
+        <span>Base Legal</span>
       </span>
       <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
         <button type="button" onclick="Normativa0766.openModal('art15')" style="padding:2px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#ffffff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">Art. 15 Asistencia</button>
         <button type="button" onclick="Normativa0766.openModal('art36')" style="padding:2px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#ffffff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">Art. 36 (3 días)</button>
         <button type="button" onclick="Normativa0766.openModal('art20')" style="padding:2px 8px; border-radius:7px; border:1px solid #fde68a; background:#fffbeb; color:#92400e; font-size:10.5px; font-weight:800; cursor:pointer;">Art. 20 Tardanzas</button>
+        <button type="button" onclick="Views.Asistencia.openLegalHelpModal()" style="padding:2px 8px; border-radius:7px; border:1px solid #0b4fa3; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Guía Legal y Niveles</button>
       </div>
     </div>
     ${window.innerWidth <= 768 ? `
@@ -17479,7 +17480,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 { id: 'rule', label: 'Reglas', icon: 'sliders', bg: '#f8fafc', fg: '#475569', border: '#cbd5e1' },
                 { id: 'mass', label: 'Completar Mes', icon: 'calendar-check-2', bg: '#ecfdf5', fg: '#059669', border: '#a7f3d0' },
                 { id: 'month', label: 'Cambiar Mes', icon: 'calendar', bg: '#eff6ff', fg: '#2563eb', border: '#bfdbfe' },
-                { id: 'report', label: 'Reporte', icon: 'file-text', bg: '#f0fdf4', fg: '#15803d', border: '#bbf7d0' },
+                { id: 'report', label: 'Estado de asistencia', icon: 'file-text', bg: '#f0fdf4', fg: '#15803d', border: '#bbf7d0' },
                 { id: 'metrics', label: 'Métricas', icon: 'bar-chart-2', bg: '#f5f3ff', fg: '#7c3aed', border: '#ddd6fe' }
             ];
             const cardsHtml = items.map(it => `
@@ -17528,23 +17529,41 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         _mobileToggleStatus(studentId, dateStr, status) {
             const c = Store.getActiveCourse();
             if (!c) return;
+            const _nsMob = this.getNonSchoolDayInfo(dateStr, c.id);
+            if (_nsMob) {
+                UI.toast(`Bloqueado: ${dateStr} es día no lectivo (${_nsMob.label}).`, 'warning');
+                return;
+            }
             const currentAtt = Store.get('asistencia') || [];
             const existingIdx = currentAtt.findIndex(a => a.cursoId === c.id && a.fecha === dateStr && a.estudianteId === studentId);
             if (existingIdx !== -1 && currentAtt[existingIdx].estado === status) {
                 currentAtt.splice(existingIdx, 1);
                 Store.save();
                 if (typeof Logic !== 'undefined' && Logic.syncAttendance) Logic.syncAttendance(studentId, dateStr, null, c.id);
-            } else {
-                if (existingIdx !== -1) {
-                    currentAtt[existingIdx].estado = status;
-                } else {
-                    Store.add('asistencia', { cursoId: c.id, estudianteId: studentId, fecha: dateStr, estado: status }, true);
-                }
-                Store.save();
-                if (typeof Logic !== 'undefined' && Logic.syncAttendance) Logic.syncAttendance(studentId, dateStr, status, c.id);
+                try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+                Router.navigate('asistencia');
+                return;
             }
+            if (status === 'J') {
+                this.openJustificationModal(studentId, dateStr, null, () => {
+                    Router.navigate('asistencia');
+                });
+                return;
+            }
+            if (existingIdx !== -1) {
+                currentAtt[existingIdx].estado = status;
+                if (status !== 'T') delete currentAtt[existingIdx].tardanza;
+                if (status !== 'J') delete currentAtt[existingIdx].justificacion;
+            } else {
+                Store.add('asistencia', { cursoId: c.id, estudianteId: studentId, fecha: dateStr, estado: status }, true);
+            }
+            Store.save();
+            if (typeof Logic !== 'undefined' && Logic.syncAttendance) Logic.syncAttendance(studentId, dateStr, status, c.id);
             try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
             Router.navigate('asistencia');
+            if (status === 'A') {
+                setTimeout(() => this._checkEarlyDropoutAlert(studentId, c.id), 180);
+            }
         },
 
         _mobileMarkAllP(dateStr) {
@@ -17695,7 +17714,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 <div class="hdr">
                     <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Secretaría de Educación de Honduras · Acuerdo Ministerial No. 0766-SE-2019 (Art. 15, 20 y 36)</div>
                     <h2>${escuela}</h2>
-                    <h3>Informe Individual de Asistencia e Inasistencias</h3>
+                    <h3>Estado Individual de Asistencia e Inasistencias</h3>
                     <div style="font-size:11px;color:#475569;margin-top:2px;">Período: <strong>${monthLabel}</strong></div>
                 </div>
                 <div class="meta">
@@ -17721,7 +17740,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             <td style="text-align:center;">${i + 1}</td>
                             <td>${r.fecha}</td>
                             <td><strong>${stLbl[r.estado] || r.estado}</strong></td>
-                            <td>${r.tardanza?.motivo || r.observacion || '—'}</td>
+                            <td>${r.tardanza?.motivo || (r.justificacion ? (r.justificacion.motivo + (r.justificacion.fechaRecepcion ? ' · Recibida: ' + r.justificacion.fechaRecepcion : '')) : '') || r.observacion || '—'}</td>
                         </tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:#64748b;">Sin inasistencias ni tardanzas en este período.</td></tr>`}
                     </tbody>
                 </table>
@@ -17761,6 +17780,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 })
                 .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 
+            const risk = this._getStudentAbsenceRisk(studentId, c.id);
             const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
             const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
             const fmtD = (iso) => {
@@ -17775,26 +17795,57 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 PM: { lbl: 'Permiso', bg: '#e0f2fe', fg: '#0369a1' },
                 E: { lbl: 'Excusa', bg: '#e0f2fe', fg: '#0369a1' }
             };
+            const safeNm = String(studentName || '').replace(/'/g, "\\'");
             const rowsHtml = recs.length
                 ? recs.map(r => {
                     const m = stMeta[r.estado] || { lbl: r.estado, bg: '#f1f5f9', fg: '#334155' };
-                    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;">
-                        <span style="font-weight:700;color:#0f172a;">${fmtD(r.fecha)}</span>
-                        <span style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:${m.bg};color:${m.fg};">${m.lbl}</span>
+                    const hasAdj = !!(r.justificacion && r.justificacion.adjunto && r.justificacion.adjunto.dataUrl);
+                    const subMeta = r.justificacion
+                        ? `<div style="font-size:10.5px;color:#475569;margin-top:2px;">${r.justificacion.motivo || 'Justificada'}${r.justificacion.fechaRecepcion ? ` · Recibida ${r.justificacion.fechaRecepcion}` : ''}</div>`
+                        : '';
+                    const actionMini = r.estado === 'A'
+                        ? `<button type="button" onclick="Views.Asistencia.openJustificationModal('${studentId}', '${r.fecha}', null, () => Views.Asistencia.openAlertStudentDetail('${studentId}', '${safeNm}'))" style="border:1px solid #7dd3fc;background:#f0f9ff;color:#0369a1;border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:800;cursor:pointer;">Justificar</button>`
+                        : (hasAdj
+                            ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${studentId}', '${r.fecha}')" style="border:1px solid #cbd5e1;background:#ffffff;color:#0b4fa3;border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:800;cursor:pointer;">Ver excusa</button>`
+                            : '');
+                    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;">
+                        <div style="min-width:0;flex:1;">
+                            <div style="font-weight:700;color:#0f172a;">${fmtD(r.fecha)}</div>
+                            ${subMeta}
+                        </div>
+                        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                            ${actionMini}
+                            <span style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:${m.bg};color:${m.fg};">${m.lbl}</span>
+                        </div>
                     </div>`;
                 }).join('')
                 : `<div style="font-size:12.5px;color:#64748b;text-align:center;padding:12px;">Sin incidencias registradas en este período.</div>`;
 
-            const safeNm = String(studentName || '').replace(/'/g, "\\'");
+            const dropoutBanner = risk.triggered ? `
+                <div style="padding:9px 11px;border-radius:10px;background:#fef2f2;border:1.5px solid #fca5a5;margin-bottom:10px;display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#991b1b;">
+                        <i data-lucide="alert-octagon" style="width:15px;height:15px;flex-shrink:0;"></i>
+                        <span>Alerta Temprana de Deserción Escolar</span>
+                    </div>
+                    <div style="font-size:11px;color:#7f1d1d;line-height:1.35;">${risk.reasonText}. Se recomienda emitir el Acta / Citatorio oficial al encargado (Código de la Niñez y Acuerdo 0766-SE-2019).</div>
+                </div>
+            ` : '';
+
             const body = `
+                ${dropoutBanner}
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;margin-bottom:10px;">
                     <span style="font-size:11px;font-weight:700;color:#1e3a8a;">Respaldo: Acuerdo 0766-SE-2019</span>
                     <button type="button" onclick="Normativa0766.openModal('art36')" style="border:1px solid #93c5fd;background:#ffffff;color:#0b4fa3;border-radius:7px;padding:2px 8px;font-size:10.5px;font-weight:800;cursor:pointer;">Ver Art. 15 y 36</button>
                 </div>
-                <div style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;">
+                <div style="display:flex;flex-direction:column;gap:8px;max-height:230px;overflow-y:auto;">
                     ${rowsHtml}
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+                    <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('${studentId}');"
+                        style="grid-column:1 / -1;height:40px;padding:0 12px;border-radius:10px;border:${risk.triggered ? 'none' : '1px solid #fecaca'};background:${risk.triggered ? '#dc2626' : '#fff5f5'};color:${risk.triggered ? '#ffffff' : '#b91c1c'};font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+                        <i data-lucide="file-warning" style="width:15px;height:15px;"></i>
+                        <span>Generar Acta / Citatorio al Encargado</span>
+                    </button>
                     <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${studentId}');"
                         style="height:38px;padding:0 10px;border-radius:10px;border:1px solid #bbf7d0;background:#f0fdf4;color:#15803d;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
                         <i data-lucide="message-circle" style="width:14px;height:14px;"></i>
@@ -17808,7 +17859,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <button type="button" onclick="Views.Asistencia.openQuickAbsenceReport('${studentId}');"
                         style="height:38px;padding:0 10px;border-radius:10px;border:none;background:#0b4fa3;color:#ffffff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
                         <i data-lucide="file-text" style="width:14px;height:14px;"></i>
-                        <span>Informe Rápido</span>
+                        <span>Estado de asistencia</span>
                     </button>
                     <button type="button" onclick="UI.closeModal(); Views.Asistencia._openAbsenceNoticeForStudent('${safeNm}');"
                         style="height:38px;padding:0 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
@@ -17817,8 +17868,629 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     </button>
                 </div>
             `;
-            UI.modal(studentName || 'Detalle de asistencia', body, '', { dialog: true, maxWidth: '410px', bodyPadding: '14px' });
+            UI.modal(studentName || 'Detalle de asistencia', body, '', { dialog: true, maxWidth: '430px', bodyPadding: '14px' });
             if (window.lucide) window.lucide.createIcons();
+        },
+
+        _legalSnippets: [
+            {
+                id: 'constitucion',
+                badge: 'Constitución de la República · Art. 151, 153 y 171',
+                title: 'Derecho fundamental y obligatoriedad de la educación',
+                text: 'La Constitución de la República de Honduras (Artículos 151, 153 y 171) establece la educación como función esencial del Estado y derecho fundamental obligatorio en los niveles prebásico y básico, comprometiendo tanto al Estado como a los padres, madres o encargados a velar por la asistencia y permanencia de los menores en el sistema escolar.'
+            },
+            {
+                id: 'estatuto',
+                badge: 'Estatuto del Docente Hondureño · Art. 9 (Obligación Docente)',
+                title: 'Deber del docente de registrar asistencia y rendir informes',
+                text: 'Conforme al Artículo 9 del Estatuto del Docente Hondureño (Decreto No. 136-97) y su Reglamento General, es obligación profesional del docente llevar al día los registros escolares oficiales —incluyendo la toma diaria de asistencia—, analizar la regularidad escolar y rendir oportunamente los reportes e informes solicitados por la Dirección y la Secretaría de Educación.'
+            },
+            {
+                id: 'lfe',
+                badge: 'Ley Fundamental de Educación · Decreto 262-2011',
+                title: 'Mínimo de 200 días lectivos y registro oficial SACE',
+                text: 'La Ley Fundamental de Educación de Honduras (Decreto No. 262-2011) garantiza el cumplimiento mínimo de doscientos (200) días de clase anuales y dispone el registro sistemático de asistencia en el Sistema de Administración de Centros Educativos (SACE) como requisito de control académico, permanencia y promoción.'
+            },
+            {
+                id: 'art36',
+                badge: 'Art. 36 num. 1 · Acuerdo 0766-SE-2019',
+                title: 'Plazo legal de 3 días para justificar inasistencias',
+                text: 'Conforme al Artículo 36 numeral 1 del Acuerdo Ministerial No. 0766-SE-2019 (Reglamento de Convivencia Escolar), el padre, madre o encargado dispone de un plazo máximo de tres (3) días posteriores a la inasistencia para presentar constancia médica o justificante por fuerza mayor ante el centro educativo.'
+            },
+            {
+                id: 'art15',
+                badge: 'Art. 15 lit. b y c · Acuerdo 0766-SE-2019',
+                title: 'Deber de asistencia diaria y puntualidad del estudiante',
+                text: 'De acuerdo con el Artículo 15 literales b) y c) del Acuerdo Ministerial No. 0766-SE-2019, es deber fundamental del estudiante asistir puntualmente a clases todos los días del calendario escolar y permanecer en el aula durante toda la jornada educativa.'
+            },
+            {
+                id: 'cna',
+                badge: 'Código de la Niñez y la Adolescencia · Art. 35–38',
+                title: 'Alerta temprana y citatorio preventivo por deserción',
+                text: 'En cumplimiento del deber de protección integral establecido en el Código de la Niñez y la Adolescencia de Honduras (Artículos 35 al 38) y los protocolos SART de la Secretaría de Educación, al acumular tres (3) inasistencias injustificadas consecutivas o cinco (5) alternas en el mes, se emite alerta temprana y citatorio formal al padre, madre o encargado para prevenir la deserción escolar.'
+            }
+        ],
+
+        _detectCourseLevel(course) {
+            const raw = String((course && (course.nivel || course.grado || course.nombre)) || '').toLowerCase();
+            if (/preb[aá]sica|k[ií]nder|preparatoria|prek/.test(raw)) return 'prebasica';
+            if (/10|11|12|d[eé]cimo|und[eé]cimo|duod[eé]cimo|bachiller|btp|bch|media/.test(raw)) return 'media';
+            return 'basica';
+        },
+
+        _copyLegalSnippet(idx) {
+            const item = this._legalSnippets[idx];
+            if (!item) return;
+            const doToast = () => UI.toast('Texto legal copiado al portapapeles', 'success');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(item.text).then(doToast).catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = item.text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                    doToast();
+                });
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = item.text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                doToast();
+            }
+        },
+
+        openLegalHelpModal(tab = 'niveles') {
+            const c = Store.getActiveCourse();
+            const detected = this._detectCourseLevel(c);
+            const isNiv = tab !== 'textos';
+
+            const levels = [
+                {
+                    id: 'prebasica',
+                    title: 'Educación Prebásica',
+                    tag: 'Enfoque formativo',
+                    color: '#0284c7',
+                    bg: '#f0f9ff',
+                    border: '#bae6fd',
+                    items: [
+                        'No aplica reprobación por inasistencia, pero el control diario es obligatorio.',
+                        'Alerta temprana SART: 3 faltas consecutivas o 5 alternas en el mes.',
+                        'Acción obligatoria: contacto familiar inmediato, citatorio y seguimiento de bienestar.'
+                    ]
+                },
+                {
+                    id: 'basica',
+                    title: 'Educación Básica (1.º a 9.º grado)',
+                    tag: 'Mínimo 75% asistencia',
+                    color: '#0b4fa3',
+                    bg: '#eff6ff',
+                    border: '#bfdbfe',
+                    items: [
+                        'Calendario oficial: mínimo 200 días lectivos anuales (Decreto 262-2011).',
+                        'Límite normativo: máximo 25% de inasistencias injustificadas; mínimo 75% de asistencia efectiva.',
+                        'Alerta temprana de deserción: 3 faltas consecutivas o 5 alternas al mes (citatorio formal).',
+                        'Justificación: presentar constancia dentro de los 3 días posteriores (Art. 36 Acuerdo 0766-SE-2019).'
+                    ]
+                },
+                {
+                    id: 'media',
+                    title: 'Educación Media (10.º a 12.º / Bachillerato)',
+                    tag: 'Control por hora clase',
+                    color: '#b45309',
+                    bg: '#fffbeb',
+                    border: '#fde68a',
+                    items: [
+                        'Registro estricto por asignatura y hora clase en SACE.',
+                        'Pérdida de derecho a examen o reprobación por inasistencia al superar el 25% de horas clase injustificadas en la materia.',
+                        'Alerta temprana: 3 faltas consecutivas o 5 alternas en el mes con Acta / Citatorio al encargado.',
+                        'Plazo de justificación: 3 días con respaldo médico o fuerza mayor (Art. 36 Acuerdo 0766-SE-2019).'
+                    ]
+                }
+            ];
+
+            const nivelesHtml = levels.map(lv => {
+                const isMine = lv.id === detected;
+                return `
+                    <div style="border:${isMine ? '2px solid ' + lv.color : '1px solid #e2e8f0'}; background:${isMine ? lv.bg : '#ffffff'}; border-radius:12px; padding:11px 12px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+                            <span style="font-size:13px;font-weight:800;color:#0f172a;">${lv.title}</span>
+                            <div style="display:flex;align-items:center;gap:4px;">
+                                ${isMine ? `<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:${lv.color};color:#ffffff;">Curso activo</span>` : ''}
+                                <span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#ffffff;border:1px solid ${lv.border};color:${lv.color};">${lv.tag}</span>
+                            </div>
+                        </div>
+                        <ul style="margin:0;padding-left:16px;font-size:11.5px;color:#334155;line-height:1.45;display:flex;flex-direction:column;gap:3px;">
+                            ${lv.items.map(it => `<li>${it}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }).join('');
+
+            const textosHtml = this._legalSnippets.map((sn, idx) => `
+                <div style="border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <span style="font-size:10.5px;font-weight:800;color:#0b4fa3;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:999px;">${sn.badge}</span>
+                        <button type="button" onclick="Views.Asistencia._copyLegalSnippet(${idx})" style="border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                            <i data-lucide="copy" style="width:12px;height:12px;"></i>
+                            <span>Copiar</span>
+                        </button>
+                    </div>
+                    <div style="font-size:12.5px;font-weight:800;color:#0f172a;">${sn.title}</div>
+                    <div style="font-size:11.5px;color:#334155;line-height:1.45;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;">${sn.text}</div>
+                </div>
+            `).join('');
+
+            const body = `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f5f9;padding:4px;border-radius:11px;margin-bottom:12px;">
+                    <button type="button" onclick="Views.Asistencia.openLegalHelpModal('niveles')" style="height:34px;border:none;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;background:${isNiv ? '#ffffff' : 'transparent'};color:${isNiv ? '#0b4fa3' : '#64748b'};box-shadow:${isNiv ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">Parámetros por Nivel</button>
+                    <button type="button" onclick="Views.Asistencia.openLegalHelpModal('textos')" style="height:34px;border:none;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;background:${!isNiv ? '#ffffff' : 'transparent'};color:${!isNiv ? '#0b4fa3' : '#64748b'};box-shadow:${!isNiv ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">Textos para Copiar</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:9px;max-height:62vh;overflow-y:auto;">
+                    ${isNiv ? nivelesHtml : textosHtml}
+                </div>
+            `;
+            UI.modal('Guía Legal de Asistencia (Honduras)', body, '', { dialog: true, maxWidth: '500px', bodyPadding: '14px' });
+            if (window.lucide) window.lucide.createIcons();
+        },
+
+        _getStudentAbsenceRisk(studentId, courseId) {
+            const year = this.currentYear;
+            const month = this.currentMonth;
+            const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+            const allAtt = (typeof Store !== 'undefined' ? Store.get('asistencia') : []) || [];
+            const recMap = {};
+            allAtt.forEach(a => {
+                if (a && a.cursoId === courseId && a.estudianteId === studentId && a.fecha && a.fecha.startsWith(monthPrefix)) {
+                    recMap[a.fecha] = a;
+                }
+            });
+
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let curStreak = 0;
+            let maxConsecutiveA = 0;
+            const absDates = [];
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dt = new Date(year, month, d);
+                if (dt.getDay() === 0) continue; // skip Sundays
+                const ds = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                if (this.getNonSchoolDayInfo(ds, courseId)) continue; // skip non-school days
+                const rec = recMap[ds];
+                if (rec && rec.estado === 'A') {
+                    curStreak++;
+                    if (curStreak > maxConsecutiveA) maxConsecutiveA = curStreak;
+                    absDates.push(ds);
+                } else if (rec && rec.estado) {
+                    curStreak = 0;
+                } else {
+                    curStreak = 0;
+                }
+            }
+
+            const totalMonthA = absDates.length;
+            const triggered = maxConsecutiveA >= 3 || totalMonthA >= 5;
+            const reasons = [];
+            if (maxConsecutiveA >= 3) reasons.push(`${maxConsecutiveA} inasistencias injustificadas consecutivas`);
+            if (totalMonthA >= 5) reasons.push(`${totalMonthA} inasistencias injustificadas acumuladas en el mes`);
+            return {
+                maxConsecutiveA,
+                totalMonthA,
+                absDates,
+                triggered,
+                reasonText: reasons.join(' y ')
+            };
+        },
+
+        _checkEarlyDropoutAlert(studentId, courseId) {
+            const risk = this._getStudentAbsenceRisk(studentId, courseId);
+            if (!risk.triggered) return;
+            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
+            if (!st) return;
+            const fmtD = (iso) => {
+                const p = String(iso).split('-');
+                return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+            };
+            const body = `
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:12px;display:flex;gap:10px;align-items:flex-start;">
+                        <div style="width:36px;height:36px;border-radius:10px;background:#dc2626;color:#ffffff;display:grid;place-items:center;flex-shrink:0;">
+                            <i data-lucide="alert-octagon" style="width:20px;height:20px;"></i>
+                        </div>
+                        <div style="min-width:0;flex:1;">
+                            <div style="font-size:13.5px;font-weight:800;color:#991b1b;">${st.nombreCompleto}</div>
+                            <div style="font-size:12px;color:#7f1d1d;margin-top:2px;line-height:1.4;">Registra <strong>${risk.reasonText}</strong>.</div>
+                        </div>
+                    </div>
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:12px;color:#334155;">
+                        <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">Fechas de inasistencia injustificada:</div>
+                        <div>${risk.absDates.map(fmtD).join(', ')}</div>
+                    </div>
+                    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:9px 11px;font-size:11.5px;color:#1e3a8a;line-height:1.4;">
+                        <strong>Respaldo Legal:</strong> Conforme al <strong>Código de la Niñez y la Adolescencia</strong> y el <strong>Acuerdo Ministerial No. 0766-SE-2019 (Art. 15 y 36)</strong>, emite el citatorio formal para respaldar tu gestión preventiva ante Dirección y la familia.
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                        <button type="button" onclick="UI.closeModal(); Views.Asistencia.openCitatorioDesercion('${studentId}');"
+                            style="height:42px;border:none;border-radius:10px;background:#dc2626;color:#ffffff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;">
+                            <i data-lucide="file-warning" style="width:16px;height:16px;"></i>
+                            <span>Generar Acta / Citatorio Oficial</span>
+                        </button>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${studentId}');"
+                                style="height:38px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;color:#15803d;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+                                <i data-lucide="message-circle" style="width:15px;height:15px;"></i>
+                                <span>Avisar por WhatsApp</span>
+                            </button>
+                            <button type="button" onclick="UI.closeModal();"
+                                style="height:38px;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;">
+                                Más tarde
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            UI.modal('Alerta Temprana de Deserción Escolar', body, '', { dialog: true, maxWidth: '440px', bodyPadding: '14px' });
+            if (window.lucide) window.lucide.createIcons();
+        },
+
+        openCitatorioDesercion(studentId) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
+            if (!st) return UI.toast('Estudiante no encontrado', 'warning');
+
+            const risk = this._getStudentAbsenceRisk(studentId, c.id);
+            const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+            const monthLabel = `${monthNames[this.currentMonth] || ''} ${this.currentYear}`;
+            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
+            const director = c.director || Store.data?.configCentro?.director || 'Director(a) del Centro Educativo';
+            const escuela = c.centroEducativo || 'Centro Educativo';
+            const encargado = st.contactoResponsable || st.datosPadre || 'Padre, Madre o Encargado(a)';
+            const nivelMap = { prebasica: 'Educación Prebásica', basica: 'Educación Básica', media: 'Educación Media' };
+            const nivelLbl = nivelMap[this._detectCourseLevel(c)] || 'Educación Básica';
+            const fmtD = (iso) => {
+                const p = String(iso).split('-');
+                return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+            };
+            const fechasStr = risk.absDates.length ? risk.absDates.map(fmtD).join(', ') : 'Sin fechas injustificadas en el mes actual';
+            const motivoAlerta = risk.reasonText || `${risk.totalMonthA} inasistencia(s) injustificada(s) en ${monthLabel}`;
+
+            const printHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Acta y Citatorio — ${st.nombreCompleto}</title>
+            <style>
+                @page { size: letter portrait; margin: 14mm; }
+                body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 16px; font-size: 12px; line-height: 1.5; }
+                .hdr { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
+                .hdr .top { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #334155; }
+                .hdr h2 { margin: 3px 0; font-size: 15px; text-transform: uppercase; }
+                .hdr h3 { margin: 4px 0 0; font-size: 13px; color: #b91c1c; text-transform: uppercase; }
+                .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: #f8fafc; }
+                .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+                .legal { border: 1px solid #93c5fd; background: #eff6ff; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 11.5px; }
+                .lines { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; min-height: 76px; margin-bottom: 12px; }
+                .signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 46px; text-align: center; }
+                .sline { border-top: 1px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 700; }
+                .no-print { margin-bottom: 14px; text-align: right; }
+                @media print { .no-print { display: none; } body { padding: 0; } }
+            </style></head><body>
+                <div class="no-print">
+                    <button onclick="window.print()" style="background:#b91c1c;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Guardar PDF</button>
+                </div>
+                <div class="hdr">
+                    <div class="top">Secretaría de Educación de Honduras · Sistema de Alerta y Respuesta Temprana (SART)</div>
+                    <h2>${escuela}</h2>
+                    <h3>Acta de Alerta Temprana de Deserción y Citatorio Oficial</h3>
+                    <div style="font-size:11px;color:#475569;margin-top:2px;">Período: <strong>${monthLabel}</strong> · Fecha de emisión: <strong>${new Date().toLocaleDateString('es-HN')}</strong></div>
+                </div>
+
+                <div class="box grid2">
+                    <div><strong>Estudiante:</strong> ${st.nombreCompleto}</div>
+                    <div><strong>Nivel Educativo:</strong> ${nivelLbl}</div>
+                    <div><strong>Grado / Sección:</strong> ${c.grado} "${c.seccion}"</div>
+                    <div><strong>Asignatura:</strong> ${c.asignatura}</div>
+                    <div><strong>Padre / Madre / Encargado:</strong> ${encargado}</div>
+                    <div><strong>Teléfono registrado:</strong> ${st.telefono || '—'}</div>
+                </div>
+
+                <p style="margin:0 0 10px;">
+                    Por medio de la presente, se deja constancia oficial y se <strong>CITA con carácter urgente</strong> al padre, madre o encargado(a) del estudiante arriba mencionado, debido a que se ha activado la <strong>Alerta Temprana de Riesgo de Deserción Escolar</strong> al registrar: <strong>${motivoAlerta}</strong>.
+                </p>
+
+                <div class="box">
+                    <div><strong>Fechas de inasistencias injustificadas registradas (${risk.totalMonthA}):</strong></div>
+                    <div style="margin-top:4px;color:#991b1b;font-weight:700;">${fechasStr}</div>
+                </div>
+
+                <div class="legal">
+                    <strong>Fundamento Legal (República de Honduras):</strong><br>
+                    • <strong>Código de la Niñez y la Adolescencia:</strong> Deber de los padres, madres o encargados de garantizar la permanencia y asistencia regular del menor al centro educativo, y deber institucional de notificación y protección preventiva.<br>
+                    • <strong>Acuerdo Ministerial No. 0766-SE-2019 (Art. 15 lit. b–c y Art. 36 num. 1):</strong> Obligación de asistencia diaria y plazo máximo de tres (3) días para presentar constancia médica o justificante por fuerza mayor.<br>
+                    • <strong>Ley Fundamental de Educación (Decreto 262-2011):</strong> Cumplimiento de asistencia efectiva mínima (75%) para la continuidad y promoción escolar.
+                </div>
+
+                <div class="box grid2">
+                    <div><strong>Fecha de comparecencia:</strong> _____ / _____ / ${this.currentYear}</div>
+                    <div><strong>Hora:</strong> _____ : _____ a.m. / p.m.</div>
+                    <div style="grid-column:1 / -1;"><strong>Lugar:</strong> Dirección / Aula de ${c.grado} "${c.seccion}" — ${escuela}</div>
+                </div>
+
+                <div class="lines">
+                    <strong>Acuerdos, compromisos de la familia y medidas de acompañamiento pedagógico:</strong>
+                </div>
+
+                <div class="signs">
+                    <div><div class="sline">${docente}<br><span style="font-weight:400;color:#475569;">Docente Guía</span></div></div>
+                    <div><div class="sline">${encargado}<br><span style="font-weight:400;color:#475569;">Padre / Madre / Encargado</span></div></div>
+                    <div><div class="sline">${director}<br><span style="font-weight:400;color:#475569;">Vo. Bo. Dirección</span></div></div>
+                </div>
+            </body></html>`;
+
+            const win = window.open('', '_blank', 'width=860,height=800');
+            if (win) {
+                win.document.open();
+                win.document.write(printHtml);
+                win.document.close();
+            } else {
+                UI.toast('Permite ventanas emergentes para abrir el citatorio imprimible', 'warning');
+            }
+        },
+
+        _justTempAttachment: null,
+        _justOnSaveCb: null,
+        _justTargetTd: null,
+
+        _calcDaysDiff(isoFrom, isoTo) {
+            if (!isoFrom || !isoTo) return 0;
+            const p1 = String(isoFrom).split('-').map(Number);
+            const p2 = String(isoTo).split('-').map(Number);
+            const d1 = new Date(p1[0], (p1[1] || 1) - 1, p1[2] || 1);
+            const d2 = new Date(p2[0], (p2[1] || 1) - 1, p2[2] || 1);
+            return Math.round((d2 - d1) / 86400000);
+        },
+
+        _updateJustDeadlineBadge(absDateStr) {
+            const inp = document.getElementById('just-fecha-recepcion');
+            const badge = document.getElementById('just-deadline-badge');
+            if (!inp || !badge) return;
+            const diff = this._calcDaysDiff(absDateStr, inp.value);
+            if (diff <= 3) {
+                badge.style.background = '#f0fdf4';
+                badge.style.borderColor = '#86efac';
+                badge.style.color = '#166534';
+                badge.innerHTML = `<strong>Dentro del plazo legal (Art. 36):</strong> Recibida ${diff <= 0 ? 'el mismo día' : `a los ${diff} día(s)`} de la ausencia (límite 3 días).`;
+            } else {
+                badge.style.background = '#fffbeb';
+                badge.style.borderColor = '#fcd34d';
+                badge.style.color = '#92400e';
+                badge.innerHTML = `<strong>Fuera del plazo de 3 días (Art. 36):</strong> Recibida ${diff} días después de la ausencia. Puedes guardarla bajo criterio docente.`;
+            }
+        },
+
+        _handleJustFileChange(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            const previewEl = document.getElementById('just-file-preview');
+            if (file.type === 'application/pdf') {
+                if (file.size > 1.5 * 1024 * 1024) {
+                    UI.toast('El PDF supera el límite de 1.5 MB para almacenamiento local.', 'warning');
+                    input.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    this._justTempAttachment = { name: file.name, type: 'application/pdf', dataUrl: reader.result };
+                    if (previewEl) {
+                        previewEl.innerHTML = this._renderJustAttachmentPreview(this._justTempAttachment);
+                        if (window.lucide) window.lucide.createIcons();
+                    }
+                };
+                reader.readAsDataURL(file);
+            } else if (file.type && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxW = 1000;
+                        const scale = img.width > maxW ? (maxW / img.width) : 1;
+                        const w = Math.round(img.width * scale);
+                        const h = Math.round(img.height * scale);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const compressed = canvas.toDataURL('image/jpeg', 0.72);
+                        this._justTempAttachment = { name: file.name, type: 'image/jpeg', dataUrl: compressed };
+                        if (previewEl) {
+                            previewEl.innerHTML = this._renderJustAttachmentPreview(this._justTempAttachment);
+                            if (window.lucide) window.lucide.createIcons();
+                        }
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                UI.toast('Solo se permiten imágenes (foto) o archivos PDF.', 'warning');
+                input.value = '';
+            }
+        },
+
+        _renderJustAttachmentPreview(adj) {
+            if (!adj || !adj.dataUrl) return '';
+            const isPdf = adj.type === 'application/pdf' || String(adj.dataUrl).startsWith('data:application/pdf');
+            return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;margin-top:8px;">
+                    <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                        ${isPdf
+                            ? `<div style="width:36px;height:36px;border-radius:8px;background:#fee2e2;color:#b91c1c;display:grid;place-items:center;flex-shrink:0;font-size:10px;font-weight:900;">PDF</div>`
+                            : `<img src="${adj.dataUrl}" alt="Excusa" style="width:38px;height:38px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;flex-shrink:0;">`}
+                        <span style="font-size:11.5px;font-weight:700;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${adj.name || 'Constancia adjunta'}</span>
+                    </div>
+                    <button type="button" onclick="Views.Asistencia._clearJustAttachment()" style="border:1px solid #fecaca;background:#fff5f5;color:#dc2626;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;">Quitar</button>
+                </div>
+            `;
+        },
+
+        _clearJustAttachment() {
+            this._justTempAttachment = null;
+            const previewEl = document.getElementById('just-file-preview');
+            if (previewEl) previewEl.innerHTML = '';
+            const inp = document.getElementById('just-file-input');
+            if (inp) inp.value = '';
+        },
+
+        openJustificationModal(studentId, dateStr, td = null, onSaveCallback = null) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
+            if (!st) return UI.toast('Estudiante no encontrado', 'warning');
+
+            const existing = (Store.get('asistencia') || []).find(a => a.cursoId === c.id && a.fecha === dateStr && a.estudianteId === studentId);
+            const j = (existing && existing.justificacion) ? existing.justificacion : {};
+            const todayStr = this._todayLocalStr();
+            const fechaRec = j.fechaRecepcion || todayStr;
+            const motivo = j.motivo || 'Constancia / comprobante médico';
+            const obs = j.observacion || '';
+
+            this._justTempAttachment = j.adjunto ? { ...j.adjunto } : null;
+            this._justOnSaveCb = typeof onSaveCallback === 'function' ? onSaveCallback : null;
+            this._justTargetTd = td || null;
+
+            const motivos = [
+                'Constancia / comprobante médico',
+                'Fuerza mayor o calamidad familiar',
+                'Permiso autorizado por Dirección',
+                'Representación institucional / actividad escolar',
+                'Otro motivo justificado'
+            ];
+
+            const body = `
+                <div style="display:flex;flex-direction:column;gap:11px;">
+                    <div style="padding:9px 11px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:13px;font-weight:800;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${st.nombreCompleto}</div>
+                            <div style="font-size:11.5px;color:#64748b;">Fecha de ausencia: <strong>${dateStr}</strong></div>
+                        </div>
+                        <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#e0f2fe;color:#0369a1;flex-shrink:0;">A → J</span>
+                    </div>
+
+                    <div id="just-deadline-badge" style="padding:8px 10px;border-radius:9px;border:1px solid #86efac;background:#f0fdf4;color:#166534;font-size:11.5px;line-height:1.4;"></div>
+
+                    <div>
+                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Motivo de justificación</label>
+                        <select id="just-motivo" style="width:100%;height:38px;border:1px solid #cbd5e1;border-radius:9px;padding:0 10px;font-size:12.5px;color:#0f172a;background:#ffffff;box-sizing:border-box;">
+                            ${motivos.map(m => `<option value="${m}" ${m === motivo ? 'selected' : ''}>${m}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Fecha de recepción de la excusa</label>
+                        <input type="date" id="just-fecha-recepcion" value="${fechaRec}" onchange="Views.Asistencia._updateJustDeadlineBadge('${dateStr}')"
+                            style="width:100%;height:38px;border:1px solid #cbd5e1;border-radius:9px;padding:0 10px;font-size:12.5px;color:#0f172a;background:#ffffff;box-sizing:border-box;">
+                    </div>
+
+                    <div>
+                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Adjuntar constancia médica o excusa (Foto o PDF)</label>
+                        <label style="display:flex;align-items:center;justify-content:center;gap:7px;height:40px;border:1.5px dashed #94a3b8;border-radius:10px;background:#f8fafc;color:#0b4fa3;font-size:12px;font-weight:800;cursor:pointer;">
+                            <i data-lucide="paperclip" style="width:15px;height:15px;"></i>
+                            <span>Subir foto o documento PDF</span>
+                            <input type="file" id="just-file-input" accept="image/*,application/pdf" onchange="Views.Asistencia._handleJustFileChange(this)" style="display:none;">
+                        </label>
+                        <div id="just-file-preview">${this._renderJustAttachmentPreview(this._justTempAttachment)}</div>
+                    </div>
+
+                    <div>
+                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Observaciones (opcional)</label>
+                        <textarea id="just-observacion" rows="2" placeholder="Ej. Entregada por la madre de familia..." style="width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:12.5px;color:#0f172a;font-family:inherit;resize:vertical;box-sizing:border-box;">${obs}</textarea>
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-top:4px;">
+                        <button type="button" onclick="UI.closeModal();" style="flex:1;height:40px;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;color:#475569;font-size:12.5px;font-weight:700;cursor:pointer;">Cancelar</button>
+                        <button type="button" onclick="Views.Asistencia._saveJustificationForm('${studentId}', '${dateStr}')" style="flex:1.5;height:40px;border:none;border-radius:10px;background:#0b4fa3;color:#ffffff;font-size:12.5px;font-weight:800;cursor:pointer;">Guardar justificación</button>
+                    </div>
+                </div>
+            `;
+
+            UI.modal('Justificar Inasistencia (Art. 36)', body, '', { dialog: true, maxWidth: '430px', bodyPadding: '14px' });
+            this._updateJustDeadlineBadge(dateStr);
+            if (window.lucide) window.lucide.createIcons();
+        },
+
+        _saveJustificationForm(studentId, dateStr) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const motivo = (document.getElementById('just-motivo') || {}).value || 'Constancia / comprobante médico';
+            const fechaRecepcion = (document.getElementById('just-fecha-recepcion') || {}).value || this._todayLocalStr();
+            const observacion = ((document.getElementById('just-observacion') || {}).value || '').trim();
+            const diasTranscurridos = this._calcDaysDiff(dateStr, fechaRecepcion);
+            const payload = {
+                motivo,
+                fechaRecepcion,
+                diasTranscurridos,
+                dentroPlazo3Dias: diasTranscurridos <= 3,
+                observacion,
+                adjunto: this._justTempAttachment || null
+            };
+
+            const collection = Store.get('asistencia');
+            let record = collection.find(a => a.cursoId === c.id && a.fecha === dateStr && a.estudianteId === studentId);
+            if (record) {
+                record.estado = 'J';
+                record.justificacion = payload;
+                delete record.tardanza;
+                Store.save();
+            } else {
+                Store.add('asistencia', { cursoId: c.id, estudianteId: studentId, fecha: dateStr, estado: 'J', justificacion: payload });
+            }
+
+            if (typeof Logic !== 'undefined' && Logic.syncAttendance) {
+                Logic.syncAttendance(studentId, dateStr, 'J', c.id);
+            }
+
+            const cb = this._justOnSaveCb;
+            const td = this._justTargetTd;
+            this._justOnSaveCb = null;
+            this._justTargetTd = null;
+            this._justTempAttachment = null;
+
+            UI.closeModal();
+            UI.toast('Inasistencia justificada y registrada (Art. 36)', 'success');
+
+            if (cb) {
+                cb(payload);
+            } else {
+                this.updateSingleRecord(studentId, dateStr, 'J', td, true);
+                Router.navigate('asistencia');
+            }
+        },
+
+        viewJustificationAttachment(studentId, dateStr) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const rec = (Store.get('asistencia') || []).find(a => a.cursoId === c.id && a.fecha === dateStr && a.estudianteId === studentId);
+            const adj = rec && rec.justificacion && rec.justificacion.adjunto;
+            if (!adj || !adj.dataUrl) {
+                UI.toast('No hay archivo adjunto en esta justificación', 'info');
+                return;
+            }
+            const isPdf = adj.type === 'application/pdf' || String(adj.dataUrl).startsWith('data:application/pdf');
+            const body = `
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div style="font-size:12px;color:#475569;">
+                        <strong>Motivo:</strong> ${rec.justificacion.motivo || '—'} · <strong>Recibida:</strong> ${rec.justificacion.fechaRecepcion || '—'}
+                    </div>
+                    ${isPdf
+                        ? `<iframe src="${adj.dataUrl}" style="width:100%;height:380px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>`
+                        : `<img src="${adj.dataUrl}" alt="Constancia adjunta" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc;">`}
+                    <div style="display:flex;gap:8px;justify-content:flex-end;">
+                        <a href="${adj.dataUrl}" download="${adj.name || 'constancia_' + dateStr}" style="height:36px;padding:0 14px;border-radius:9px;background:#0b4fa3;color:#ffffff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">Descargar</a>
+                        <button type="button" onclick="UI.closeModal();" style="height:36px;padding:0 14px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;">Cerrar</button>
+                    </div>
+                </div>
+            `;
+            UI.modal(`Constancia adjunta (${dateStr})`, body, '', { dialog: true, maxWidth: '520px', bodyPadding: '14px' });
         },
 
         _renderMobileList(c, activeStudents, todayStr) {
@@ -18261,7 +18933,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('report')"
                                 style="height:38px; border-radius:11px; border:1.5px solid #bbf7d0; background:#f0fdf4; color:#166534; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
                                 <i data-lucide="file-text" style="width:15px; height:15px;"></i>
-                                <span>Exportar reporte</span>
+                                <span>Estado de asistencia</span>
                             </button>
                             <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('rule')"
                                 style="height:38px; border-radius:11px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
@@ -18483,11 +19155,17 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const popover = document.createElement('div');
             popover.id = 'att-cell-popover';
 
+            const existingRecPop = _cPop ? (Store.get('asistencia') || []).find(a => a.cursoId === _cPop.id && a.fecha === date && a.estudianteId === sid) : null;
+            const jLabel = (existingRecPop && existingRecPop.estado === 'J' && existingRecPop.justificacion)
+                ? 'Ver / Editar justificación'
+                : (existingRecPop && existingRecPop.estado === 'A' ? 'Justificar falta (Art. 36)' : 'Justificado (Art. 36)');
+            const hasJustAdj = !!(existingRecPop && existingRecPop.estado === 'J' && existingRecPop.justificacion && existingRecPop.justificacion.adjunto && existingRecPop.justificacion.adjunto.dataUrl);
+
             const options = [
                 { id: 'P', label: 'Presente', icon: 'check-circle-2', color: '#10B981' },
                 { id: 'A', label: 'Ausente', icon: 'x-circle', color: '#ef4444' },
                 { id: 'T', label: 'Tarde / Ver Ficha', icon: 'paperclip', color: '#f59e0b' },
-                { id: 'J', label: 'Justificado', icon: 'file-text', color: '#06b6d4' }
+                { id: 'J', label: jLabel, icon: 'file-text', color: '#06b6d4' }
             ];
 
             popover.innerHTML = `
@@ -18499,7 +19177,12 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 <i data-lucide="${opt.icon}" style="color: ${opt.color}; width: 16px; height: 16px;"></i>
                 <span>${opt.label}</span>
             </button>
-    `).join('') + `
+    `).join('') + (hasJustAdj ? `
+        <button class="att-menu-item" onclick="Views.Asistencia._closeAllPopovers(); Views.Asistencia.viewJustificationAttachment('${sid}', '${date}')">
+            <i data-lucide="paperclip" style="color: #0b4fa3; width: 16px; height: 16px;"></i>
+            <span style="color: #0b4fa3;">Ver constancia adjunta</span>
+        </button>
+    ` : '') + `
     <div class="att-menu-sep"></div>
         <button class="att-menu-item danger" onclick="Views.Asistencia.updateSingleRecord('${sid}', '${date}', null, this.closest('#att-cell-popover')._targetTd)">
             <i data-lucide="trash-2" style="color: #DC2626; width: 16px; height: 16px;"></i>
@@ -18557,6 +19240,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return;
             }
 
+            if (newState === 'J' && !isSilent) {
+                const popover = document.getElementById('att-cell-popover');
+                if (popover) popover.remove();
+                this.openJustificationModal(sid, date, td);
+                return;
+            }
+
             const c = Store.getActiveCourse();
             const collection = Store.get('asistencia');
             const existing = collection.find(a => a.cursoId === c.id && a.fecha === date && a.estudianteId === sid);
@@ -18566,6 +19256,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 else {
                     existing.estado = newState;
                     if (newState !== 'T') delete existing.tardanza;
+                    if (newState !== 'J') delete existing.justificacion;
                     Store.save();
                 }
             } else if (newState) {
@@ -18583,14 +19274,18 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 const contentDiv = targetTd.querySelector('.att-cell-content');
                 if (contentDiv) {
                     const finalRec = Store.get('asistencia').find(a => a.cursoId === c.id && a.fecha === date && a.estudianteId === sid);
-                    const clip = (finalRec && finalRec.tardanza && finalRec.estado === 'T') ? `<i data-lucide="paperclip" style="width:10px;height:10px;margin-left:1px;display:inline-block;"></i>` : '';
+                    const clip = (finalRec && ((finalRec.tardanza && finalRec.estado === 'T') || (finalRec.justificacion && finalRec.estado === 'J'))) ? `<i data-lucide="paperclip" style="width:10px;height:10px;margin-left:1px;display:inline-block;"></i>` : '';
                     contentDiv.innerHTML = newState ? `<span class="att-chip att-${newState}" style="display:flex;align-items:center;justify-content:center;">${newState}${clip}</span>` : '<span class="att-empty-clean"></span>';
+                    if (window.lucide && clip) window.lucide.createIcons();
                 }
             }
 
             if (!isSilent) {
                 const popover = document.getElementById('att-cell-popover');
                 if (popover) popover.remove();
+                if (newState === 'A' && c) {
+                    setTimeout(() => this._checkEarlyDropoutAlert(sid, c.id), 150);
+                }
             }
         },
 
@@ -19457,7 +20152,17 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return;
             }
 
+            if (status === 'J') {
+                Views.Asistencia.openJustificationModal(sId, dateStr, null, () => {
+                    updateDOM('J');
+                });
+                return;
+            }
+
             applyState(status);
+            if (status === 'A') {
+                setTimeout(() => this._checkEarlyDropoutAlert(sId, courseId), 200);
+            }
         },
 
         saveDailyAttendance() {

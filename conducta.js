@@ -802,9 +802,12 @@ const Views_Conducta = {
 
             <!-- Tarjeta Base Legal Oficial SEDUC Honduras (2 líneas limpias: Art. arriba / categoría en letra más pequeña abajo) -->
             <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:11px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); width:100%; box-sizing:border-box;">
-                <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;">
-                    <i data-lucide="scale" style="width:14px; height:14px; color:#0b4fa3; flex-shrink:0;"></i>
-                    <span style="font-size:11.5px; font-weight:700; color:#334155;">Base Legal: <strong style="color:#0f172a;">Acuerdo 0766-SE-2019</strong></span>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:7px; margin-bottom:8px;">
+                    <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; color:#0f172a;">
+                        <i data-lucide="scale" style="width:14px; height:14px; color:#0b4fa3; flex-shrink:0;"></i>
+                        <span>Base Legal</span>
+                    </span>
+                    <button type="button" onclick="Views.Asistencia && Views.Asistencia.openLegalHelpModal && Views.Asistencia.openLegalHelpModal('textos')" style="padding:2px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">Marco Legal</button>
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:6px;">
                     <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art20')" style="padding:7px 4px; border-radius:10px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1.15;">
@@ -1002,19 +1005,19 @@ const Views_Conducta = {
                 </button>` : ''}
             </div>
 
-            <!-- Selector Segmentado Limpio: Positiva / Incidencia -->
+            <!-- Selector Segmentado Limpio: Méritos / Faltas -->
             <div class="cm2-seg">
                 <button type="button"
                         class="cm2-seg-btn ${isPositiva ? 'is-pos-active' : ''}"
                         onclick="Views.Conducta._switchTab('${student.id}', 'positiva')">
                     <span style="display:inline-flex; align-items:center;">${this.getPositiveIconSvg(14)}</span>
-                    <span>Positiva</span>
+                    <span>Méritos</span>
                 </button>
                 <button type="button"
                         class="cm2-seg-btn ${!isPositiva ? 'is-inc-active' : ''}"
                         onclick="Views.Conducta._switchTab('${student.id}', 'incidencia')">
                     <span style="display:inline-flex; align-items:center;">${this.getJudgeGavelImg(15)}</span>
-                    <span>Incidencia</span>
+                    <span>Faltas</span>
                 </button>
             </div>
 
@@ -1227,28 +1230,32 @@ const Views_Conducta = {
 
         return `
         <div id="cond-inline-workspace" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:14px; box-shadow:0 2px 10px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:12px;">
-            <!-- Selector de Estudiante + Puntuación SACE -->
+            <!-- Selector de Estudiante (Nombre 100% visible, número separado y chevrons compactos) -->
             <div style="display:flex; flex-direction:column; gap:8px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                    <span style="font-size:11.5px; font-weight:700; color:#64748b;">Estudiante (${curIdx + 1} de ${activeStudents.length})</span>
+                    <span style="font-size:11px; font-weight:800; color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:999px; padding:2px 9px;">N° ${curIdx + 1} de ${activeStudents.length}</span>
                     ${evalPers ? `
-                    <button type="button" onclick="Views.Conducta.openStudentPersonalityAuditModal('${student.id}', '${course.id}', ${pNum})" style="padding:3px 9px; border-radius:999px; border:1px solid ${evalPers.overallBorder}; background:${evalPers.overallBg}; color:${evalPers.overallColor}; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                    <button type="button" onclick="Views.Conducta.openStudentPersonalityAuditModal('${student.id}', '${course.id}', ${pNum})" style="padding:2px 9px; border-radius:999px; border:1px solid ${evalPers.overallBorder}; background:${evalPers.overallBg}; color:${evalPers.overallColor}; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
                         <span>${evalPers.avgScore} · ${evalPers.overallLabel}</span>
                     </button>` : ''}
                 </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <button type="button" onclick="Views.Conducta._selectInlineStudent('${prevId}')" title="Anterior" style="width:38px; height:40px; flex-shrink:0; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; display:grid; place-items:center; cursor:pointer;">
-                        <i data-lucide="chevron-left" style="width:17px; height:17px;"></i>
+                <div style="display:flex; align-items:center; gap:6px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:7px 8px;">
+                    <button type="button" onclick="Views.Conducta._selectInlineStudent('${prevId}')" title="Estudiante anterior" aria-label="Estudiante anterior" style="width:28px; height:28px; flex-shrink:0; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; display:grid; place-items:center; cursor:pointer; padding:0;">
+                        <i data-lucide="chevron-left" style="width:15px; height:15px;"></i>
                     </button>
-                    <select id="cond-inline-student-sel" onchange="Views.Conducta._selectInlineStudent(this.value)" style="flex:1; min-width:0; height:40px; padding:0 10px; border-radius:10px; border:1.5px solid #0b4fa3; background:#ffffff; color:#0f172a; font-size:13px; font-weight:800; outline:none;">
-                        ${activeStudents.map((st, idx) => {
-                            const sSum = Store.getConductSummary(course ? course.id : null, st.id);
-                            const tag = sSum.total > 0 ? ` (${sSum.positivasCount ? '+' + sSum.positivasCount : ''}${sSum.positivasCount && sSum.incidenciasCount ? ' / ' : ''}${sSum.incidenciasCount ? '-' + sSum.incidenciasCount : ''})` : '';
-                            return `<option value="${st.id}" ${st.id === student.id ? 'selected' : ''}>${idx + 1}. ${st.nombreCompleto}${tag}</option>`;
-                        }).join('')}
-                    </select>
-                    <button type="button" onclick="Views.Conducta._selectInlineStudent('${nextId}')" title="Siguiente" style="width:38px; height:40px; flex-shrink:0; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; display:grid; place-items:center; cursor:pointer;">
-                        <i data-lucide="chevron-right" style="width:17px; height:17px;"></i>
+                    <div style="flex:1; min-width:0; text-align:center; position:relative; cursor:pointer;">
+                        <div style="font-size:14px; font-weight:800; color:#0f172a; line-height:1.25; white-space:normal; word-break:break-word;">${student.nombreCompleto}</div>
+                        <div style="font-size:10.5px; font-weight:700; color:#0b4fa3; margin-top:2px;">Tocar para elegir otro estudiante ▾</div>
+                        <select id="cond-inline-student-sel" aria-label="Seleccionar estudiante" onchange="Views.Conducta._selectInlineStudent(this.value)" style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer;">
+                            ${activeStudents.map((st) => {
+                                const sSum = Store.getConductSummary(course ? course.id : null, st.id);
+                                const tag = sSum.total > 0 ? ` (${sSum.positivasCount ? '+' + sSum.positivasCount : ''}${sSum.positivasCount && sSum.incidenciasCount ? ' / ' : ''}${sSum.incidenciasCount ? '-' + sSum.incidenciasCount : ''})` : '';
+                                return `<option value="${st.id}" ${st.id === student.id ? 'selected' : ''}>${st.nombreCompleto}${tag}</option>`;
+                            }).join('')}
+                        </select>
+                    </div>
+                    <button type="button" onclick="Views.Conducta._selectInlineStudent('${nextId}')" title="Estudiante siguiente" aria-label="Estudiante siguiente" style="width:28px; height:28px; flex-shrink:0; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; display:grid; place-items:center; cursor:pointer; padding:0;">
+                        <i data-lucide="chevron-right" style="width:15px; height:15px;"></i>
                     </button>
                 </div>
             </div>
@@ -1265,15 +1272,15 @@ const Views_Conducta = {
                 </label>
             </div>
 
-            <!-- Selector Segmentado Limpio: Positiva / Incidencia -->
+            <!-- Selector Segmentado Limpio: Méritos / Faltas -->
             <div class="cm2-seg" style="margin-bottom:0;">
                 <button type="button" class="cm2-seg-btn ${isPositiva ? 'is-pos-active' : ''}" onclick="Views.Conducta._switchTab('${student.id}', 'positiva')">
                     <span style="display:inline-flex; align-items:center;">${this.getPositiveIconSvg(14)}</span>
-                    <span>Positiva</span>
+                    <span>Méritos</span>
                 </button>
                 <button type="button" class="cm2-seg-btn ${!isPositiva ? 'is-inc-active' : ''}" onclick="Views.Conducta._switchTab('${student.id}', 'incidencia')">
                     <span style="display:inline-flex; align-items:center;">${this.getJudgeGavelImg(15)}</span>
-                    <span>Incidencia</span>
+                    <span>Faltas</span>
                 </button>
             </div>
 
@@ -1446,20 +1453,6 @@ const Views_Conducta = {
                     </button>`;
                 }).join('')}
             </div>
-            <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 10px; margin-bottom:10px;">
-                <summary style="list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; font-weight:700; color:#334155;">
-                    <span>${current.hint}</span>
-                    <span style="color:#0b4fa3; font-weight:800; white-space:nowrap; flex-shrink:0;">Ver ${current.artLabel} ▾</span>
-                </summary>
-                ${legalArt ? `
-                <div style="margin-top:8px; padding-top:8px; border-top:1px solid #e2e8f0; display:flex; flex-direction:column; gap:5px;">
-                    ${legalArt.incisos.map(inc => `<div style="font-size:11px; color:#1e293b; background:#ffffff; border-left:2.5px solid #0b4fa3; padding:4px 8px; border-radius:5px; line-height:1.35;">${inc}</div>`).join('')}
-                    ${legalArt.medidas ? `
-                    <div style="font-size:11px; font-weight:800; color:#065f46; margin-top:4px;">${legalArt.medidasRef}</div>
-                    ${legalArt.medidas.map(m => `<div style="font-size:11px; color:#064e3b; background:#ecfdf5; padding:4px 8px; border-radius:5px; line-height:1.35;">${m}</div>`).join('')}
-                    ` : ''}
-                </div>` : ''}
-            </details>
             ${current.list.length === 0 ? `
                 <div style="background:#ffffff; border:1.5px dashed #cbd5e1; border-radius:10px; padding:16px; text-align:center; color:#64748b; font-size:12px; font-weight:700; margin-bottom:12px;">
                     No hay faltas configuradas en la categoría ${current.label}.
