@@ -777,201 +777,58 @@ const Views_Conducta = {
             }
         </style>
         <div class="conducta-grid-container" data-fullscreen="${isModal ? 'true' : 'false'}" style="padding:${isModal ? '12px 14px 80px' : '4px 4px 24px'}; width:100% !important; max-width:100% !important; margin:0 !important; box-sizing:border-box !important; min-height:${isModal ? '100vh' : 'auto'}; background:${isModal ? '#f8fafc' : 'transparent'};">
-            <!-- Cabecera Superior Armonizada -->
-            <div class="cond-hdr-card" style="background:#ffffff; color:#0f172a; border:1px solid #e2e8f0; border-left:4px solid #10b981; border-radius:${isModal ? '16px' : '18px'}; padding:14px 20px; margin-bottom:14px; box-shadow:0 6px 24px -4px rgba(15,23,42,0.05), 0 2px 6px -1px rgba(15,23,42,0.03); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; width:100%; box-sizing:border-box;">
-                <div class="cond-hdr-top" style="display:flex; align-items:center; gap:12px;">
-                    <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                        ${isModal ? `
-                        <button type="button" onclick="UI.closeModal()" title="Cerrar modal (Esc)" class="modal-close">✕</button>
-                        ` : ''}
-                        <div style="min-width:0;">
-                            <div class="cond-badge-pill" style="display:inline-flex; align-items:center; gap:6px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:#059669; background:#ecfdf5; border:1px solid #d1fae5; padding:2px 9px; border-radius:999px; margin-bottom:4px;">
-                                <span style="width:6px; height:6px; border-radius:50%; background:#10b981;"></span>
-                                Módulo de Personalidad SACE &bull; Parcial ${activeParcial.romano || pNum}
-                            </div>
-                            <h2 class="cond-hdr-title" style="font-size:17.5px; font-weight:900; color:#0f172a; margin:0; line-height:1.2; display:flex; align-items:center; gap:10px;">
-                                ${this.getStarGavelSvg(22)}
-                                <span>Conducta y Personalidad<span class="cond-course-dup"> &middot; <span style="color:#475569; font-weight:700;">${courseTitle}</span></span></span>
-                            </h2>
-                        </div>
-                    </div>
-                    <select class="cond-mob-parcial-sel" onchange="Views.Conducta.changeParcialFilter(this.value, ${isModal})" aria-label="Seleccionar parcial">
+            <!-- Barra Compacta de Controles (Sin título duplicado: el título oficial vive en la barra superior) -->
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; width:100%; box-sizing:border-box;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    ${isModal ? `<button type="button" onclick="UI.closeModal()" title="Cerrar modal (Esc)" class="modal-close" style="position:static;">✕</button>` : ''}
+                    <select onchange="Views.Conducta.changeParcialFilter(this.value, ${isModal})" aria-label="Seleccionar parcial" style="height:36px; background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; font-weight:800; font-size:12px; border-radius:10px; padding:0 10px; cursor:pointer; outline:none;">
                         <option value="1" ${pNum === 1 ? 'selected' : ''}>I Parcial</option>
                         <option value="2" ${pNum === 2 ? 'selected' : ''}>II Parcial</option>
                         <option value="3" ${pNum === 3 ? 'selected' : ''}>III Parcial</option>
                         <option value="4" ${pNum === 4 ? 'selected' : ''}>IV Parcial</option>
                     </select>
                 </div>
-
-                <!-- Dock compacto de íconos en Teléfono (<= 640px) con doble toque -->
-                <div class="a360-icon-dock cond-mob-dock-wrap">
-                    <button type="button" class="a360-icon-btn is-accent" data-tip="Personalidad" aria-label="Personalidad" onclick="Views.Conducta.openSacePersonalityReportModal('${course ? course.id : ''}', ${pNum})">
-                        <i data-lucide="file-spreadsheet"></i>
-                    </button>
-                    <button type="button" class="a360-icon-btn is-warn" data-tip="Reporte de Conducta" aria-label="Reporte de Conducta" onclick="${isModal ? 'UI.closeModal();' : ''} Views.Reportes.openReportShortcut('reporte_conducta', 'conducta');">
-                        <i data-lucide="award"></i>
-                    </button>
-                </div>
-
-                <!-- Atajos directos en Tablet / Laptop (> 640px) -->
-                <div class="cond-desktop-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <select onchange="Views.Conducta.changeParcialFilter(this.value, ${isModal})" style="background:#f8fafc; color:#0f172a; border:1px solid #e2e8f0; font-weight:800; font-size:11.5px; border-radius:10px; padding:6px 12px; cursor:pointer; outline:none;">
-                        <option value="1" ${pNum === 1 ? 'selected' : ''} style="color:#0f172a;">I Parcial</option>
-                        <option value="2" ${pNum === 2 ? 'selected' : ''} style="color:#0f172a;">II Parcial</option>
-                        <option value="3" ${pNum === 3 ? 'selected' : ''} style="color:#0f172a;">III Parcial</option>
-                        <option value="4" ${pNum === 4 ? 'selected' : ''} style="color:#0f172a;">IV Parcial</option>
-                    </select>
-                    <button type="button" onclick="Views.Conducta.openSacePersonalityReportModal('${course ? course.id : ''}', ${pNum})" class="btn btn-sm" style="background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; font-weight:800; font-size:11.5px; border-radius:10px; padding:7px 14px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 2px 6px rgba(139,92,246,0.08);">
-                        <i data-lucide="file-spreadsheet" style="width:14px; height:14px; color:#8b5cf6;"></i> Personalidad
-                    </button>
-                    <button type="button" onclick="${isModal ? 'UI.closeModal();' : ''} Views.Reportes.openReportShortcut('reporte_conducta', 'conducta');" class="btn btn-sm" style="background:#fffbeb; color:#b45309; border:1.5px solid #fde68a; font-weight:800; font-size:11.5px; border-radius:10px; padding:7px 14px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 1px 3px rgba(217,119,6,0.1);" title="Ver Documento Oficial: Reporte de Conducta (PDF / Imprimir)">
-                        <i data-lucide="award" style="width:14px; height:14px; color:#d97706;"></i> Reporte de Conducta
-                    </button>
-                </div>
-            </div>
-
-            <!-- Fila de Configuración: Interruptor "Mostrar en tabla de notas" + Botones Desktop -->
-            <div class="cond-toggle-card" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:12px 18px; margin-bottom:16px; box-shadow:0 4px 16px -2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.02); display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; width:100%; box-sizing:border-box;">
-                <div class="cond-toggle-inner" style="flex:1; min-width:240px; display:flex; align-items:center; justify-content:space-between; gap:14px;">
-                    <div>
-                        <div class="cond-toggle-title" style="font-size:13.5px; font-weight:800; color:#0f172a;">Mostrar la conducta en la tabla de notas</div>
-                        <div class="cond-toggle-sub" style="font-size:11.5px; color:#64748b; line-height:1.3; margin-top:2px;">
-                            El botón y los contadores junto a cada nombre. Apágalo si proyectas la tabla en clase.
-                        </div>
-                    </div>
-                    <!-- Switch Toggle -->
-                    <button type="button" role="switch" aria-checked="${showInTable ? 'true' : 'false'}" onclick="Views.Conducta.toggleConductInTable()" style="position:relative; display:inline-block; width:46px; height:26px; flex-shrink:0; cursor:pointer; border:none; background:transparent; padding:0; outline:none;" title="Activar o desactivar visualización de conducta en la tabla de notas">
-                        <input type="checkbox" id="conducta-table-toggle" ${showInTable ? 'checked' : ''} style="opacity:0; width:0; height:0; position:absolute; pointer-events:none;">
-                        <span id="conducta-toggle-track" style="position:absolute; cursor:pointer; inset:0; background:${showInTable ? '#008ca8' : '#cbd5e1'}; transition:background 0.25s ease; border-radius:26px; display:block;">
-                            <span id="conducta-toggle-thumb" style="position:absolute; height:20px; width:20px; left:${showInTable ? '22px' : '3px'}; bottom:3px; background:#fff; transition:left 0.25s cubic-bezier(0.4, 0, 0.2, 1); border-radius:50%; box-shadow:0 1px 3px rgba(0,0,0,0.25); display:block;"></span>
-                        </span>
-                    </button>
-                </div>
-
-                <div class="cond-desktop-sub-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <button type="button" onclick="Views.Conducta.openSacePersonalityReportModal('${course ? course.id : ''}', ${pNum})" style="background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; font-weight:800; font-size:12px; border-radius:10px; padding:7px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;" title="Ver cuadro de Personalidad por Parcial">
-                        <i data-lucide="award" style="width:15px; height:15px; color:#10b981;"></i>
+                <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                    <button type="button" onclick="Views.Conducta.openSacePersonalityReportModal('${course ? course.id : ''}', ${pNum})" style="height:36px; background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; font-weight:800; font-size:11.5px; border-radius:10px; padding:0 11px; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                        <i data-lucide="file-spreadsheet" style="width:14px; height:14px; color:#7c3aed;"></i>
                         <span>Personalidad</span>
                     </button>
+                    <button type="button" onclick="${isModal ? 'UI.closeModal();' : ''} Views.Reportes.openReportShortcut('reporte_conducta', 'conducta');" style="height:36px; background:#fffbeb; color:#b45309; border:1px solid #fde68a; font-weight:800; font-size:11.5px; border-radius:10px; padding:0 11px; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                        <i data-lucide="award" style="width:14px; height:14px; color:#d97706;"></i>
+                        <span>Reporte</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Tarjeta Base Legal Oficial SEDUC Honduras (Fondo blanco, 3 categorías en 1 fila con punto de color + Debido Proceso ancho completo + Acordeón en línea) -->
-            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:11px 14px; margin-bottom:12px; box-shadow:0 2px 8px rgba(15,23,42,0.03); width:100%; box-sizing:border-box;">
+            <!-- Tarjeta Base Legal Oficial SEDUC Honduras (2 líneas limpias: Art. arriba / categoría en letra más pequeña abajo) -->
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:11px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); width:100%; box-sizing:border-box;">
                 <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;">
-                    <i data-lucide="scale" style="width:15px; height:15px; color:#0b4fa3; flex-shrink:0;"></i>
-                    <span style="font-size:12px; font-weight:700; color:#0f172a;">Base Legal: <strong>Acuerdo Ministerial No. 0766-SE-2019</strong></span>
+                    <i data-lucide="scale" style="width:14px; height:14px; color:#0b4fa3; flex-shrink:0;"></i>
+                    <span style="font-size:11.5px; font-weight:700; color:#334155;">Base Legal: <strong style="color:#0f172a;">Acuerdo 0766-SE-2019</strong></span>
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:6px;">
-                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art20')" style="height:34px; padding:0 6px; border-radius:9px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; overflow:hidden;">
-                        <span style="width:7px; height:7px; border-radius:50%; background:#eab308; flex-shrink:0;"></span>
-                        <span>Art. 20 Leves</span>
+                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art20')" style="padding:7px 4px; border-radius:10px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1.15;">
+                        <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:#0f172a;"><span style="width:7px; height:7px; border-radius:50%; background:#eab308; flex-shrink:0;"></span>Art. 20</span>
+                        <span style="font-size:10px; font-weight:600; color:#64748b;">Leves</span>
                     </button>
-                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art21')" style="height:34px; padding:0 6px; border-radius:9px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; overflow:hidden;">
-                        <span style="width:7px; height:7px; border-radius:50%; background:#f97316; flex-shrink:0;"></span>
-                        <span>Art. 21 Graves</span>
+                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art21')" style="padding:7px 4px; border-radius:10px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1.15;">
+                        <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:#0f172a;"><span style="width:7px; height:7px; border-radius:50%; background:#f97316; flex-shrink:0;"></span>Art. 21</span>
+                        <span style="font-size:10px; font-weight:600; color:#64748b;">Graves</span>
                     </button>
-                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art22')" style="height:34px; padding:0 6px; border-radius:9px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; overflow:hidden;">
-                        <span style="width:7px; height:7px; border-radius:50%; background:#dc2626; flex-shrink:0;"></span>
-                        <span>Art. 22 Muy Graves</span>
+                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art22')" style="padding:7px 4px; border-radius:10px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1.15;">
+                        <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:#0f172a;"><span style="width:7px; height:7px; border-radius:50%; background:#dc2626; flex-shrink:0;"></span>Art. 22</span>
+                        <span style="font-size:10px; font-weight:600; color:#64748b;">Muy Graves</span>
                     </button>
                 </div>
-                <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art26')" style="width:100%; height:34px; padding:0 10px; border-radius:9px; border:1px solid #e2e8f0; background:#f8fafc; color:#334155; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art26')" style="width:100%; height:34px; padding:0 10px; border-radius:10px; border:1px solid #e2e8f0; background:#f8fafc; color:#334155; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
                     <span style="width:7px; height:7px; border-radius:50%; background:#0b4fa3; flex-shrink:0;"></span>
-                    <span>Art. 26 y 27 · Debido Proceso y Principios</span>
+                    <span>Art. 26 y 27 · Debido Proceso</span>
                 </button>
                 <div id="cond-legal-accordion" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;"></div>
             </div>
 
-            <!-- Subtítulo e Indicación -->
-            <div class="cond-scale-bar" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; padding:0 4px; width:100%; box-sizing:border-box; flex-wrap:wrap; gap:8px;">
-                <div class="cond-hint-long" style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.04em;">
-                    Toca un alumno para anotar conducta o auditar sus 5 aspectos de Personalidad SACE
-                </div>
-                <div class="cond-scale-txt" style="font-size:11.5px; color:#64748b; font-weight:700;">
-                    Escala SACE: <span style="color:#15803d; font-weight:800;">4 Sobresaliente</span> &middot; <span style="color:#0369a1; font-weight:800;">3 Muy Bueno</span> &middot; <span style="color:#b45309; font-weight:800;">2 Bueno</span>
-                </div>
-            </div>
-
-            <!-- Cuadrícula 100% Pantalla de Alumnos (Sin límites de ancho) -->
-            <div id="conducta-students-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:14px; width:100%; box-sizing:border-box;">
-                ${students.length === 0 ? `
-                    <div style="grid-column:1/-1; text-align:center; padding:30px; background:#fff; border-radius:12px; color:#94a3b8;">
-                        No hay estudiantes matriculados en este curso.
-                    </div>
-                ` : students.map(s => {
-                    const isInactive = s.estadoMatricula === 'Desertor' || s.estadoMatricula === 'Traslado' || s.estadoMatricula === 'Inactivo';
-                    const sum = isInactive ? { total: 0, balance: 0, positiveCount: 0, negativeCount: 0 } : Store.getConductSummary(course ? course.id : null, s.id);
-                    const evalPers = (!isInactive && course) ? this.evaluateStudentPersonality(course.id, s.id, pNum) : null;
-                    const initials = (typeof Utils !== 'undefined' && Utils.getInitials) ? Utils.getInitials(s.nombreCompleto) : (s.nombreCompleto || 'SS').substring(0, 2).toUpperCase();
-                    const avatarHtml = (typeof StudentAvatars !== 'undefined' && StudentAvatars.getAvatarHtml)
-                        ? StudentAvatars.getAvatarHtml(s, 46)
-                        : initials;
-                    const stBadge = isInactive ? `<span class="badge" style="font-size:9.5px; font-weight:800; background:${s.estadoMatricula === 'Desertor' ? '#fee2e2' : '#fef3c7'}; color:${s.estadoMatricula === 'Desertor' ? '#b91c1c' : '#b45309'}; border:1px solid currentColor; border-radius:6px; padding:1px 6px; margin-bottom:4px; display:inline-block;">${s.estadoMatricula}</span>` : '';
-
-                    return `
-                    <div class="conducta-student-card" 
-                         data-student-id="${s.id}"
-                         onclick="${isInactive ? `UI.toast('El estudiante está en condición de ${s.estadoMatricula || 'Inactivo'}. No acepta registros de conducta o personalidad.', 'warning');` : `Views.Conducta.handleStudentCardClick('${s.id}')`}"
-                         style="background:${isInactive ? '#f8fafc' : '#ffffff'}; border:1px solid #e2e8f0; border-radius:16px; padding:16px 12px 14px; text-align:center; cursor:${isInactive ? 'not-allowed' : 'pointer'}; opacity:${isInactive ? '0.65' : '1'}; transition:all 0.22s cubic-bezier(0.16,1,0.3,1); position:relative; display:flex; flex-direction:column; align-items:center; box-shadow:0 4px 16px -2px rgba(15,23,42,0.04), 0 2px 4px -1px rgba(15,23,42,0.02);"
-                         onmouseover="${isInactive ? '' : `this.style.borderColor='#a7f3d0'; this.style.transform='translateY(-3px)'; this.style.boxShadow='0 12px 24px -4px rgba(16,185,129,0.12), 0 4px 8px -2px rgba(15,23,42,0.04)';`}"
-                         onmouseout="${isInactive ? '' : `this.style.borderColor='#e2e8f0'; this.style.transform='none'; this.style.boxShadow='0 4px 16px -2px rgba(15,23,42,0.04), 0 2px 4px -1px rgba(15,23,42,0.02)';`}">
-                        
-                        <!-- Checkbox para modo multiselección -->
-                        <div class="conducta-card-checkbox" style="display:none; position:absolute; top:6px; left:6px; z-index:5;">
-                            ${!isInactive ? `<input type="checkbox" data-student-id="${s.id}" onclick="event.stopPropagation(); Views.Conducta.toggleStudentSelection('${s.id}')" style="width:18px; height:18px; cursor:pointer; accent-color:#047857;">` : ''}
-                        </div>
-
-                        <!-- Botón directo a desglose SACE en esquina superior derecha -->
-                        ${evalPers ? `
-                        <button type="button" onclick="event.stopPropagation(); Views.Conducta.openStudentPersonalityAuditModal('${s.id}', '${course.id}', ${pNum})" title="Ver ponderación de Personalidad SACE (${evalPers.avgScore} - ${evalPers.overallShort})" style="position:absolute; top:6px; right:6px; background:${evalPers.overallBg}; color:${evalPers.overallColor}; border:1px solid ${evalPers.overallBorder}; border-radius:999px; font-size:9.5px; font-weight:900; padding:2px 6px; cursor:pointer; line-height:1.1; z-index:4;">
-                            ${evalPers.avgScore} &bull; ${evalPers.overallRounded}
-                        </button>
-                        ` : ''}
-
-                        <!-- Círculo de Avatar -->
-                        <div style="width:50px; height:50px; border-radius:50%; background:#ffffff; color:#ffffff; display:grid; place-items:center; font-weight:900; font-size:16px; margin-bottom:8px; box-shadow:0 2px 6px rgba(15,23,42,0.10); flex-shrink:0; overflow:hidden; ${isInactive ? 'filter:grayscale(100%);' : ''}">
-                            ${avatarHtml}
-                        </div>
-
-                        <!-- Nombre del Estudiante -->
-                        <div style="font-size:12.5px; font-weight:800; color:${isInactive ? '#64748b' : '#0f172a'}; ${isInactive ? 'text-decoration:line-through;' : ''} line-height:1.25; max-height:32px; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; margin-bottom:4px; width:100%;">
-                            ${s.nombreCompleto || 'Estudiante'}
-                        </div>
-                        ${stBadge}
-
-                        <!-- Píldora de Calificación SACE Personalidad -->
-                        ${evalPers ? `
-                        <div style="font-size:9.5px; font-weight:800; background:${evalPers.overallBg}; color:${evalPers.overallColor}; border:1px solid ${evalPers.overallBorder}; border-radius:6px; padding:2px 7px; margin-bottom:6px; letter-spacing:0.02em;">
-                            ${evalPers.overallLabel}
-                        </div>
-                        ` : ''}
-
-                        <!-- Resumen / Indicador de Conducta (Círculos perfectos formales: Verde Positiva con Estrella / Rojo Negativa) -->
-                        <div style="margin-top:auto; font-size:11px; font-weight:800; color:#64748b;">
-                            ${sum.total > 0 ? `
-                                <div style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
-                                    ${sum.positivasCount > 0 ? `<span style="width:28px; height:28px; min-width:28px; min-height:28px; max-width:28px; max-height:28px; aspect-ratio:1/1; border-radius:50%; background:#dcfce7; color:#15803d; border:1.5px solid #22c55e; font-size:9.5px; font-weight:800; letter-spacing:-0.3px; line-height:1; display:inline-flex; align-items:center; justify-content:center; gap:1px; box-sizing:border-box; box-shadow:0 1px 2px rgba(22,163,74,0.14);" title="${sum.positivasCount} conducta(s) positiva(s)">${this.getFormalStarSvg(9, '#15803d')}<span>+${sum.positivasCount}</span></span>` : ''}
-                                    ${sum.incidenciasCount > 0 ? `<span style="width:28px; height:28px; min-width:28px; min-height:28px; max-width:28px; max-height:28px; aspect-ratio:1/1; border-radius:50%; background:#fee2e2; color:#b91c1c; border:1.5px solid #ef4444; font-size:10px; font-weight:800; letter-spacing:-0.3px; line-height:1; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; box-shadow:0 1px 2px rgba(220,38,38,0.14);" title="${sum.incidenciasCount} incidencia(s) disciplinaria(s)">-${sum.incidenciasCount}</span>` : ''}
-                                </div>
-                            ` : `<span style="opacity:0.4;">&mdash;</span>`}
-                        </div>
-                    </div>`;
-                }).join('')}
-            </div>
-
-            <!-- Barra flotante de acciones para Selección Múltiple -->
-            <div id="conducta-batch-bar" style="display:none; position:sticky; bottom:16px; background:#047857; color:#fff; border-radius:14px; padding:10px 18px; margin-top:16px; box-shadow:0 10px 25px rgba(4,120,87,0.3); align-items:center; justify-content:space-between; gap:12px; z-index:20;">
-                <div style="font-size:13px; font-weight:800;">
-                    <span id="conducta-batch-count">0</span> alumnos seleccionados
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <button type="button" onclick="Views.Conducta.selectAllStudents(true)" style="background:rgba(255,255,255,0.2); border:none; color:#fff; font-size:11px; font-weight:800; padding:6px 12px; border-radius:8px; cursor:pointer;">Seleccionar Todos</button>
-                    <button type="button" onclick="Views.Conducta.openBatchRecordModal()" style="background:#ffffff; color:#047857; border:none; font-size:12px; font-weight:900; padding:7px 16px; border-radius:8px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
-                        Anotar Conducta &rarr;
-                    </button>
-                </div>
-            </div>
+            <!-- Formulario Directo con Selector de Estudiante (sin abrir modales por cada alumno) -->
+            ${this._renderInlineWorkspace(course, students, pNum, showInTable)}
         </div>
         `;
     },
@@ -1343,19 +1200,158 @@ const Views_Conducta = {
         if (window.lucide) window.lucide.createIcons();
     },
 
+    _renderInlineWorkspace(course, allStudents, pNum, showInTable) {
+        const activeStudents = (allStudents || []).filter(s => s.estadoMatricula !== 'Desertor' && s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Inactivo');
+        if (activeStudents.length === 0) {
+            return `<div style="text-align:center; padding:30px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; color:#64748b; font-size:13px; font-weight:600;">No hay estudiantes activos en este curso.</div>`;
+        }
+        let student = activeStudents.find(s => s.id === this._currentStudentId);
+        if (!student) {
+            student = activeStudents[0];
+            this._currentStudentId = student.id;
+        }
+        const curIdx = activeStudents.findIndex(s => s.id === student.id);
+        const prevId = curIdx > 0 ? activeStudents[curIdx - 1].id : activeStudents[activeStudents.length - 1].id;
+        const nextId = curIdx < activeStudents.length - 1 ? activeStudents[curIdx + 1].id : activeStudents[0].id;
+
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        if (!this._selectedDate) this._selectedDate = todayStr;
+        if (!this._selectedTime) this._selectedTime = timeStr;
+
+        const types = Store.getConductTypes();
+        const isPositiva = this._activeTab === 'positiva';
+        const evalPers = course ? this.evaluateStudentPersonality(course.id, student.id, pNum) : null;
+        const dateRecords = Store.getConductRecords(course ? course.id : null, student.id, this._selectedDate);
+
+        return `
+        <div id="cond-inline-workspace" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:14px; box-shadow:0 2px 10px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:12px;">
+            <!-- Selector de Estudiante + Puntuación SACE -->
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span style="font-size:11.5px; font-weight:700; color:#64748b;">Estudiante (${curIdx + 1} de ${activeStudents.length})</span>
+                    ${evalPers ? `
+                    <button type="button" onclick="Views.Conducta.openStudentPersonalityAuditModal('${student.id}', '${course.id}', ${pNum})" style="padding:3px 9px; border-radius:999px; border:1px solid ${evalPers.overallBorder}; background:${evalPers.overallBg}; color:${evalPers.overallColor}; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                        <span>${evalPers.avgScore} · ${evalPers.overallLabel}</span>
+                    </button>` : ''}
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <button type="button" onclick="Views.Conducta._selectInlineStudent('${prevId}')" title="Anterior" style="width:38px; height:40px; flex-shrink:0; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; display:grid; place-items:center; cursor:pointer;">
+                        <i data-lucide="chevron-left" style="width:17px; height:17px;"></i>
+                    </button>
+                    <select id="cond-inline-student-sel" onchange="Views.Conducta._selectInlineStudent(this.value)" style="flex:1; min-width:0; height:40px; padding:0 10px; border-radius:10px; border:1.5px solid #0b4fa3; background:#ffffff; color:#0f172a; font-size:13px; font-weight:800; outline:none;">
+                        ${activeStudents.map((st, idx) => {
+                            const sSum = Store.getConductSummary(course ? course.id : null, st.id);
+                            const tag = sSum.total > 0 ? ` (${sSum.positivasCount ? '+' + sSum.positivasCount : ''}${sSum.positivasCount && sSum.incidenciasCount ? ' / ' : ''}${sSum.incidenciasCount ? '-' + sSum.incidenciasCount : ''})` : '';
+                            return `<option value="${st.id}" ${st.id === student.id ? 'selected' : ''}>${idx + 1}. ${st.nombreCompleto}${tag}</option>`;
+                        }).join('')}
+                    </select>
+                    <button type="button" onclick="Views.Conducta._selectInlineStudent('${nextId}')" title="Siguiente" style="width:38px; height:40px; flex-shrink:0; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; display:grid; place-items:center; cursor:pointer;">
+                        <i data-lucide="chevron-right" style="width:17px; height:17px;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Fecha y Hora -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <label style="display:flex; flex-direction:column; gap:3px;">
+                    <span style="font-size:11px; font-weight:700; color:#64748b;">Fecha</span>
+                    <input type="date" value="${this._selectedDate}" onchange="Views.Conducta._onDateChange('${student.id}', this.value)" style="height:36px; padding:0 10px; border-radius:9px; border:1px solid #cbd5e1; font-size:12.5px; font-weight:700; color:#0f172a; background:#f8fafc;">
+                </label>
+                <label style="display:flex; flex-direction:column; gap:3px;">
+                    <span style="font-size:11px; font-weight:700; color:#64748b;">Hora</span>
+                    <input type="time" value="${this._selectedTime}" onchange="Views.Conducta._selectedTime = this.value" style="height:36px; padding:0 10px; border-radius:9px; border:1px solid #cbd5e1; font-size:12.5px; font-weight:700; color:#0f172a; background:#f8fafc;">
+                </label>
+            </div>
+
+            <!-- Selector Segmentado Limpio: Positiva / Incidencia -->
+            <div class="cm2-seg" style="margin-bottom:0;">
+                <button type="button" class="cm2-seg-btn ${isPositiva ? 'is-pos-active' : ''}" onclick="Views.Conducta._switchTab('${student.id}', 'positiva')">
+                    <span style="display:inline-flex; align-items:center;">${this.getPositiveIconSvg(14)}</span>
+                    <span>Positiva</span>
+                </button>
+                <button type="button" class="cm2-seg-btn ${!isPositiva ? 'is-inc-active' : ''}" onclick="Views.Conducta._switchTab('${student.id}', 'incidencia')">
+                    <span style="display:inline-flex; align-items:center;">${this.getJudgeGavelImg(15)}</span>
+                    <span>Incidencia</span>
+                </button>
+            </div>
+
+            <!-- Cuadrícula de Opciones -->
+            <div id="conducta-options-container">
+                ${isPositiva ? this._renderPositivasCards(types.positivas) : this._renderIncidenciasCards(types.incidencias, student.id)}
+            </div>
+
+            <!-- Comentario y Botón Guardar -->
+            <div class="cm2-comment-box">
+                <i data-lucide="message-square" style="width:14px; height:14px; color:#64748b; flex-shrink:0;"></i>
+                <input type="text" id="conducta-comentario-input" placeholder="Comentario opcional (acuerdos, aviso al encargado...)">
+            </div>
+            <button type="button" onclick="Views.Conducta._saveRecord('${student.id}')" style="width:100%; height:44px; border:none; border-radius:12px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; box-shadow:0 4px 12px rgba(0,140,168,0.22);">
+                <i data-lucide="check" style="width:16px; height:16px;"></i>
+                <span>Guardar anotación</span>
+            </button>
+
+            <!-- Historial del día del estudiante seleccionado -->
+            ${dateRecords.length > 0 ? `
+            <div style="border-top:1px solid #f1f5f9; padding-top:10px; display:flex; flex-direction:column; gap:6px;">
+                <div style="font-size:11.5px; font-weight:800; color:#475569;">Registros de esta fecha (${dateRecords.length})</div>
+                ${dateRecords.map(r => {
+                    const isP = r.tipo === 'positiva';
+                    return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0;">
+                        <div style="display:flex; align-items:flex-start; gap:8px; min-width:0; flex:1;">
+                            <span style="width:8px; height:8px; border-radius:50%; background:${isP ? '#16a34a' : '#dc2626'}; margin-top:5px; flex-shrink:0;"></span>
+                            <div style="min-width:0;">
+                                <div style="font-size:12px; font-weight:800; color:#0f172a;">${r.nombre}</div>
+                                <div style="font-size:10.5px; color:#64748b; font-weight:600;">${r.hora || ''}${r.comentario ? ' · ' + r.comentario : ''}</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="Views.Conducta._deleteRecord('${r.id}', '${student.id}')" title="Eliminar registro" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:7px; width:26px; height:26px; display:grid; place-items:center; cursor:pointer; font-size:14px; font-weight:900; flex-shrink:0;">&times;</button>
+                    </div>`;
+                }).join('')}
+            </div>` : ''}
+
+            <!-- Opción discreta para tabla de notas -->
+            <div style="border-top:1px solid #f1f5f9; padding-top:10px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span style="font-size:11.5px; font-weight:700; color:#64748b;">Mostrar conducta en tabla de notas</span>
+                <button type="button" role="switch" aria-checked="${showInTable ? 'true' : 'false'}" onclick="Views.Conducta.toggleConductInTable()" style="position:relative; display:inline-block; width:42px; height:24px; flex-shrink:0; cursor:pointer; border:none; background:transparent; padding:0;">
+                    <input type="checkbox" id="conducta-table-toggle" ${showInTable ? 'checked' : ''} style="opacity:0; width:0; height:0; position:absolute; pointer-events:none;">
+                    <span id="conducta-toggle-track" style="position:absolute; inset:0; background:${showInTable ? '#008ca8' : '#cbd5e1'}; transition:background 0.2s; border-radius:24px; display:block;">
+                        <span id="conducta-toggle-thumb" style="position:absolute; height:18px; width:18px; left:${showInTable ? '21px' : '3px'}; bottom:3px; background:#fff; transition:left 0.2s; border-radius:50%; box-shadow:0 1px 3px rgba(0,0,0,0.25); display:block;"></span>
+                    </span>
+                </button>
+            </div>
+        </div>`;
+    },
+
+    _selectInlineStudent(studentId) {
+        this._currentStudentId = studentId;
+        this._selectedType = null;
+        if (typeof Router !== 'undefined' && Router.current === 'conducta') {
+            Router.navigate('conducta');
+        }
+    },
+
+    _refreshActiveConductaUI(studentId) {
+        const isModalOpen = document.querySelector('#modal-overlay.open .cm2-shell');
+        if (isModalOpen) {
+            const student = this._getStudent(studentId);
+            const course = this._getCourse();
+            if (student) this._renderStudentModalContent(student, course);
+        } else if (typeof Router !== 'undefined' && Router.current === 'conducta') {
+            Router.navigate('conducta');
+        }
+    },
+
     _switchTab(studentId, tabName) {
         this._activeTab = tabName;
         this._selectedType = null;
-        const student = this._getStudent(studentId);
-        const course = this._getCourse();
-        if (student) this._renderStudentModalContent(student, course);
+        this._refreshActiveConductaUI(studentId);
     },
 
     _onDateChange(studentId, newDate) {
         this._selectedDate = newDate;
-        const student = this._getStudent(studentId);
-        const course = this._getCourse();
-        if (student) this._renderStudentModalContent(student, course);
+        this._refreshActiveConductaUI(studentId);
     },
 
     // Renderizado minimalista de tarjetas de conductas positivas
@@ -1414,9 +1410,7 @@ const Views_Conducta = {
     _switchSeverity(studentId, sev) {
         this._incidenciaSeverity = (sev === 'grave' || sev === 'muy_grave') ? sev : 'leve';
         this._selectedType = null;
-        const student = this._getStudent(studentId);
-        const course = this._getCourse();
-        if (student) this._renderStudentModalContent(student, course);
+        this._refreshActiveConductaUI(studentId);
     },
 
     // Renderizado por categoría con botones (Amarillo Leve, Naranja Grave, Rojo Muy Grave)
@@ -1556,10 +1550,9 @@ const Views_Conducta = {
 
         UI.toast(record.tipo === 'positiva' ? 'Conducta positiva registrada y ponderada' : 'Incidencia disciplinaria registrada y ponderada', 'success');
 
-        // Refrescar el modal del estudiante para ver la nueva anotación y ponderación SACE en tiempo real
-        const student = this._getStudent(studentId);
+        // Refrescar la vista activa (inline o modal) en tiempo real
         this._selectedType = null;
-        if (student) this._renderStudentModalContent(student, course);
+        this._refreshActiveConductaUI(studentId);
 
         // Si el Cuadro Controlador está abierto en el fondo, refrescar badges
         const tableWrap = document.querySelector('.cuadro-scroll-outer');
@@ -1572,9 +1565,7 @@ const Views_Conducta = {
     _deleteRecord(recordId, studentId) {
         Store.deleteConductRecord(recordId);
         UI.toast('Anotación eliminada', 'info');
-        const student = this._getStudent(studentId);
-        const course = this._getCourse();
-        if (student) this._renderStudentModalContent(student, course);
+        this._refreshActiveConductaUI(studentId);
     },
 
     // =========================================================================

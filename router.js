@@ -391,7 +391,7 @@ const Router = {
                     cursos: 'Mis Cursos',
                     estudiantes: 'Matrícula',
                     asistencia: 'Asistencia',
-                    conducta: 'Conducta',
+                    conducta: 'Conducta y Personalidad',
                     'reporte-conducta': 'Reporte Conducta',
                     config: 'Ajustes Generales',
                     'periodos-academicos': 'Períodos Académicos',
