@@ -17289,6 +17289,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         ${pctMonthTNum > 0 ? `<div style="width:${pctMonthTNum}%; background:#f59e0b;"></div>` : ''}
         ${pctMonthJNum > 0 ? `<div style="width:${pctMonthJNum}%; background:#0284c7;"></div>` : ''}
       </div>
+      ${hasAlerts ? `
+      <details style="border-top:1px solid #f1f5f9; padding-top:6px;">
+        <summary style="list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 6px; border-radius:8px; background:#fff5f5; border:1px solid #fecaca;">
+          <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; color:#dc2626;">
+            <i data-lucide="bell-ring" style="width:14px; height:14px;"></i>
+            <span>${alertCount} ${alertCount === 1 ? 'alerta SART este mes' : 'alertas SART este mes'}</span>
+          </span>
+          <span style="font-size:10.5px; font-weight:800; color:#b91c1c;">Ver ▾</span>
+        </summary>
+        <div style="margin-top:6px; border:1px solid #f1f5f9; border-radius:10px; overflow:hidden; background:#ffffff; max-height:220px; overflow-y:auto;">
+          ${alertsListHTML}
+        </div>
+      </details>` : ''}
     </div>` : ''}
     <!-- Selector de Semanas con Lógica Inteligente (Rojo / Amarillo / Verde) -->
     <div class="att-week-tabs-bar" style="gap:8px;">
@@ -18592,8 +18605,25 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         attendanceMode: 'grupal',
         studentIndex: 0,
 
+        openAgendaForDate(dateStr) {
+            this._closeAllPopovers();
+            if (window.Views && Views.Agenda) {
+                try {
+                    const p = String(dateStr || '').split('-').map(Number);
+                    if (p[0] && p[1]) {
+                        Views.Agenda.currentYear = p[0];
+                        Views.Agenda.currentMonth = p[1] - 1;
+                    }
+                    Views.Agenda.selectedDate = dateStr;
+                } catch (_) {}
+            }
+            if (typeof Router !== 'undefined') Router.navigate('agenda');
+        },
+
         setControlDay(date, label, th) {
             this._closeAllPopovers();
+            const c = Store.getActiveCourse();
+            const nlInfo = this.getNonSchoolDayInfo(date, c ? c.id : null);
             const popover = document.createElement('div');
             popover.id = 'att-col-popover';
             popover.innerHTML = `
@@ -18601,6 +18631,21 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <i data-lucide="calendar" style="width:13px; height:13px; color:var(--primary);"></i>
                     <span>${label}</span>
                 </div>
+                ${nlInfo ? `
+                <div style="margin:4px 8px 6px; padding:6px 8px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; font-size:11px; font-weight:700; color:#92400e; line-height:1.3;">
+                    No lectivo: ${nlInfo.label || nlInfo.reason}
+                </div>` : ''}
+                <button class="att-menu-item" onclick="Views.Asistencia.openAgendaForDate('${date}')">
+                    <i data-lucide="calendar-days" style="color:#0b4fa3; width:16px; height:16px;"></i>
+                    <span style="color:#0b4fa3; font-weight:700;">Ver en Agenda</span>
+                </button>
+                ${nlInfo && nlInfo.removable ? `
+                <button class="att-menu-item" onclick="Views.Asistencia._closeAllPopovers(); Views.Asistencia.unmarkDayNoClasses('${date}');">
+                    <i data-lucide="unlock" style="color:#059669; width:16px; height:16px;"></i>
+                    <span style="color:#059669; font-weight:700;">Habilitar clases este día</span>
+                </button>` : ''}
+                <div class="att-menu-sep"></div>
+                ${!nlInfo ? `
                 <button class="att-menu-item" onclick="Views.Asistencia.executeFill('${date}', 'P')">
                     <i data-lucide="zap" style="color:#10B981; width:16px; height:16px;"></i>
                     <span>Todos Presentes</span>
@@ -18622,7 +18667,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <i data-lucide="cloud-off" style="color:#8B5CF6; width:16px; height:16px;"></i>
                     <span>Suspensión de Clases</span>
                 </button>
-                <div class="att-menu-sep"></div>
+                <div class="att-menu-sep"></div>` : ''}
                 <button class="att-menu-item danger" onclick="Views.Asistencia.executeFill('${date}', null)">
                     <i data-lucide="trash-2" style="color:#DC2626; width:16px; height:16px;"></i>
                     <span style="color:#DC2626;">Limpiar día completo</span>

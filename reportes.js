@@ -1542,6 +1542,12 @@ const ReportesModule = {
                     if (!slot) {
                         return `<td style="${bdr} width:21px; height:20px; background:#F8FAFC; padding:2px 1px;"></td>`;
                     }
+                    const isNL = (typeof Views !== 'undefined' && Views.Asistencia && typeof Views.Asistencia.getNonSchoolDayInfo === 'function')
+                        ? Views.Asistencia.getNonSchoolDayInfo(slot.ds, c.id)
+                        : null;
+                    if (isNL) {
+                        return `<td style="${bdr} width:21px; height:20px; text-align:center; font-size:8px; font-weight:700; color:#92400E; background:#FFFBEB; padding:2px 1px;" title="${isNL.label || isNL.reason || 'No lectivo'}">NL</td>`;
+                    }
                     const att = attendance.find(a => a.estudianteId === s.id && a.fecha === slot.ds);
                     const rawSt = att ? String(att.estado || '').toUpperCase() : '';
                     let disp = rawSt;
