@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>FullScreen</key>
+            <true/>
+            <key>IgnoreManifestScope</key>
+            <false/>
+            <key>IsRemovable</key>
+            <true/>
+            <key>Label</key>
+            <string>Aula 360 HN</string>
+            <key>PayloadDescription</key>
+            <string>Instala el acceso directo a pantalla completa de Aula 360 HN en tu iPhone o iPad.</string>
+            <key>PayloadDisplayName</key>
+            <string>Aula 360 HN</string>
+            <key>PayloadIdentifier</key>
+            <string>hn.aula360.webclip.app</string>
+            <key>PayloadType</key>
+            <string>com.apple.webClip.managed</string>
+            <key>PayloadUUID</key>
+            <string>9B6C1D42-7E21-4F90-8A35-3600AULA3601</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>Precomposed</key>
+            <true/>
+            <key>URL</key>
+            <string>https://aula360hn.github.io/aula360HN/aula360.html</string>
+        </dict>
+    </array>
+    <key>PayloadDescription</key>
+    <string>Instalador oficial de Aula 360 HN para iPhone y iPad (pantalla completa con actualizaciones automáticas).</string>
+    <key>PayloadDisplayName</key>
+    <string>Aula 360 HN · Instalador iOS</string>
+    <key>PayloadIdentifier</key>
+    <string>hn.aula360.profile.ios</string>
+    <key>PayloadOrganization</key>
+    <string>Aula 360 HN</string>
+    <key>PayloadRemovalDisallowed</key>
+    <false/>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>5E4F2A10-8C33-4B71-9D20-3600AULA3600</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+</dict>
+</plist>

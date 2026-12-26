@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Admin 360">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="logo-192.png">
+    <title>Panel de Licencias · Aula 360 HN</title>
+    <style>
+        :root {
+            --brand: #0b4fa3;
+            --brand2: #008ca8;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+        .topbar {
+            background: linear-gradient(135deg, var(--brand) 0%, var(--brand2) 100%);
+            color: #fff;
+            padding: 16px 18px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            box-shadow: 0 4px 16px rgba(11, 79, 163, 0.18);
+        }
+        .topbar-inner {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand-row { display: flex; align-items: center; gap: 10px; }
+        .brand-logo {
+            width: 38px; height: 38px; border-radius: 10px; background: #fff; padding: 3px;
+            object-fit: contain; box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+        }
+        .brand-title { font-size: 16px; font-weight: 800; line-height: 1.15; }
+        .brand-sub { font-size: 11.5px; opacity: 0.9; }
+        .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .btn-top {
+            background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+            padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-top:hover { background: rgba(255,255,255,0.24); }
+        .wrap { max-width: 980px; margin: 0 auto; padding: 16px 14px 48px; }
+        .card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 14px;
+        }
+        .kpis {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px; margin-bottom: 14px;
+        }
+        .kpi {
+            background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+        }
+        .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+        .kpi-val { font-size: 24px; font-weight: 900; margin-top: 3px; color: var(--text); }
+        .toolbar {
+            display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;
+        }
+        .search-input {
+            flex: 1; min-width: 200px; height: 40px; border-radius: 10px;
+            border: 1.5px solid #cbd5e1; padding: 0 12px; font-size: 13.5px; background: #fff;
+        }
+        .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+        .pill {
+            border: 1px solid #cbd5e1; background: #fff; color: #334155;
+            padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .pill.active {
+            background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; border-color: transparent;
+        }
+        .teacher-list { display: flex; flex-direction: column; gap: 10px; }
+        .teacher-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .teacher-head {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        }
+        .t-name { font-size: 15px; font-weight: 800; color: var(--text); }
+        .t-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+        .badge {
+            display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+            font-size: 11.5px; font-weight: 800; white-space: nowrap;
+        }
+        .b-pro { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .b-trial { background: #eff6ff; color: #0b4fa3; border: 1px solid #bfdbfe; }
+        .b-exp { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .b-susp { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .actions-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn {
+            border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b;
+            padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { background: #eef2f7; }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; border: none;
+        }
+        .btn-green { background: #059669; color: #fff; border: none; }
+        .btn-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .note-box {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px;
+            font-size: 12px; color: #334155;
+        }
+        .auth-box {
+            max-width: 410px; margin: 48px auto; background: #fff; border: 1px solid var(--border);
+            border-radius: 20px; padding: 24px 20px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+            text-align: center;
+        }
+        .field { width: 100%; height: 42px; border-radius: 10px; border: 1.5px solid #cbd5e1; padding: 0 12px; font-size: 14px; margin-bottom: 10px; }
+        .toast {
+            position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+            background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 12px;
+            font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+            z-index: 9999; display: none; max-width: 92vw; text-align: center;
+        }
+        .alert-warn {
+            background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+            border-radius: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; margin-bottom: 14px;
+        }
+        .modal-bg {
+            position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none;
+            align-items: center; justify-content: center; padding: 16px; z-index: 9000;
+        }
+        .modal-card {
+            background: #fff; border-radius: 18px; max-width: 440px; width: 100%; padding: 18px;
+            box-shadow: 0 20px 50px rgba(15,23,42,0.28);
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand-row">
+                <img src="logo-192.png" alt="Aula 360 HN" class="brand-logo">
+                <div>
+                    <div class="brand-title">Panel Privado de Licencias</div>
+                    <div class="brand-sub" id="admin-user-sub">Aula 360 HN · Acceso exclusivo propietario</div>
+                </div>
+            </div>
+            <div class="top-actions" id="top-actions" style="display:none;">
+                <button class="btn-top" type="button" onclick="AdminApp.openSheetsUrl()">📊 Mi Google Sheets</button>
+                <button class="btn-top" type="button" onclick="AdminApp.exportCsv()">⬇️ Exportar CSV</button>
+                <a class="btn-top" href="instalar.html" target="_blank">📲 Enlace Instalador</a>
+                <button class="btn-top" type="button" onclick="AdminApp.logout()">Salir</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <!-- LOGIN GATE -->
+        <section id="auth-gate" class="auth-box">
+            <img src="logo-192.png" alt="Aula 360 HN" style="width:54px;height:54px;border-radius:14px;border:1px solid #e2e8f0;padding:4px;margin-bottom:10px;">
+            <h2 style="margin:0 0 6px;font-size:19px;font-weight:900;">Control de Activaciones</h2>
+            <p style="margin:0 0 16px;font-size:13px;color:#64748b;line-height:1.45;">
+                Inicia sesión únicamente con tu cuenta de propietario (<strong>aula360.hn@gmail.com</strong>).
+            </p>
+            <div id="auth-error" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:10px;font-size:12.5px;font-weight:700;margin-bottom:12px;text-align:left;"></div>
+            <button type="button" onclick="AdminApp.loginGoogle()" class="btn btn-primary" style="width:100%;height:44px;font-size:14px;border-radius:12px;margin-bottom:12px;">
+                Continuar con Google
+            </button>
+            <div style="font-size:11.5px;color:#94a3b8;font-weight:700;margin-bottom:12px;">— o con correo y contraseña —</div>
+            <form onsubmit="AdminApp.loginEmail(event)">
+                <input id="adm-email" type="email" class="field" placeholder="aula360.hn@gmail.com" value="aula360.hn@gmail.com" required>
+                <input id="adm-pwd" type="password" class="field" placeholder="Contraseña" required>
+                <button type="submit" class="btn" style="width:100%;height:42px;border-radius:11px;font-weight:800;">Entrar</button>
+            </form>
+        </section>
+
+        <!-- DASHBOARD -->
+        <section id="admin-dashboard" style="display:none;">
+            <div id="rules-warning" class="alert-warn" style="display:none;"></div>
+
+            <div class="kpis">
+                <div class="kpi"><div class="kpi-lbl">Total Docentes</div><div class="kpi-val" id="kpi-total">0</div></div>
+                <div class="kpi"><div class="kpi-lbl">Plan Pro Activo</div><div class="kpi-val" style="color:#047857;" id="kpi-pro">0</div></div>
+                <div class="kpi"><div class="kpi-lbl">En Prueba</div><div class="kpi-val" style="color:#0b4fa3;" id="kpi-trial">0</div></div>
+                <div class="kpi"><div class="kpi-lbl">Por Vencer (≤7d)</div><div class="kpi-val" style="color:#b45309;" id="kpi-soon">0</div></div>
+                <div class="kpi"><div class="kpi-lbl">Suspendidos</div><div class="kpi-val" style="color:#b91c1c;" id="kpi-susp">0</div></div>
+            </div>
+
+            <div class="card">
+                <div class="toolbar">
+                    <input id="search-q" type="search" class="search-input" placeholder="Buscar por nombre, correo o centro educativo..." oninput="AdminApp.renderList()">
+                    <button type="button" class="btn btn-primary" onclick="AdminApp.openAddModal()">+ Registrar / Activar</button>
+                    <button type="button" class="btn" onclick="AdminApp.loadTeachers()">↻ Actualizar</button>
+                </div>
+                <div class="pills" id="filter-pills">
+                    <button type="button" class="pill active" data-filter="all" onclick="AdminApp.setFilter('all', this)">Todos</button>
+                    <button type="button" class="pill" data-filter="pro" onclick="AdminApp.setFilter('pro', this)">Pro Activos</button>
+                    <button type="button" class="pill" data-filter="trial" onclick="AdminApp.setFilter('trial', this)">En Prueba</button>
+                    <button type="button" class="pill" data-filter="soon" onclick="AdminApp.setFilter('soon', this)">Por Vencer</button>
+                    <button type="button" class="pill" data-filter="suspended" onclick="AdminApp.setFilter('suspended', this)">Suspendidos</button>
+                </div>
+                <div id="teacher-list" class="teacher-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL AGREGAR / PRE-ACTIVAR -->
+    <div id="add-modal" class="modal-bg" onclick="if(event.target===this)AdminApp.closeAddModal()">
+        <div class="modal-card">
+            <h3 style="margin:0 0 10px;font-size:16px;font-weight:900;">Registrar o Pre-activar Docente</h3>
+            <form onsubmit="AdminApp.saveNewTeacher(event)">
+                <input id="new-name" class="field" placeholder="Nombre completo del docente" required>
+                <input id="new-email" type="email" class="field" placeholder="Correo electrónico" required>
+                <input id="new-phone" type="tel" class="field" placeholder="WhatsApp (ej. 50499998888)">
+                <input id="new-centro" class="field" placeholder="Centro educativo (opcional)">
+                <select id="new-plan" class="field">
+                    <option value="pro_30">Plan Pro · Mensual (30 días)</option>
+                    <option value="pro_90">Plan Pro · Trimestral (90 días)</option>
+                    <option value="pro_365" selected>Plan Pro · Anual (365 días)</option>
+                    <option value="pro_life">Plan Pro · Vitalicio</option>
+                    <option value="trial_14">Prueba Gratuita (14 días)</option>
+                </select>
+                <input id="new-note" class="field" placeholder="Nota de pago / transferencia (opcional)">
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+                    <button type="button" class="btn" onclick="AdminApp.closeAddModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar y sincronizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+        const AdminApp = {
+            OWNER_EMAILS: ['aula360.hn@gmail.com'],
+            SHEETS_WEBHOOK: 'https://script.google.com/macros/s/AKfycbw7Iq6NwAUysWDthGTn1H1HXkDaAwwfAJGt1KSqJzDMrCIpRPvy7Y8Tum6kxJtrwA/exec',
+            FIREBASE_CONFIG: {
+                apiKey: 'AIzaSyC2Luwj5sAdqCI8mwqyXY7pJ7gkwaYy-Hw',
+                authDomain: 'aula-360-hn-fa572.firebaseapp.com',
+                projectId: 'aula-360-hn-fa572',
+                storageBucket: 'aula-360-hn-fa572.firebasestorage.app',
+                messagingSenderId: '146827021171',
+                appId: '1:146827021171:web:58e1f8793a63552be41306',
+                measurementId: 'G-W4JR42EKRH'
+            },
+            teachers: [],
+            filter: 'all',
+
+            init() {
+                if (!firebase.apps.length) firebase.initializeApp(this.FIREBASE_CONFIG);
+                firebase.auth().onAuthStateChanged(user => this.onAuthChange(user));
+            },
+
+            toast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.style.display = 'block';
+                clearTimeout(this._t);
+                this._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+            },
+
+            showAuthError(msg) {
+                const box = document.getElementById('auth-error');
+                box.textContent = msg || '';
+                box.style.display = msg ? 'block' : 'none';
+            },
+
+            async loginGoogle() {
+                this.showAuthError('');
+                try {
+                    const provider = new firebase.auth.GoogleAuthProvider();
+                    await firebase.auth().signInWithPopup(provider);
+                } catch (e) {
+                    this.showAuthError(e.message || 'No se pudo iniciar sesión con Google.');
+                }
+            },
+
+            async loginEmail(e) {
+                e.preventDefault();
+                this.showAuthError('');
+                try {
+                    const email = document.getElementById('adm-email').value.trim();
+                    const pwd = document.getElementById('adm-pwd').value;
+                    await firebase.auth().signInWithEmailAndPassword(email, pwd);
+                } catch (err) {
+                    this.showAuthError('Correo o contraseña incorrectos.');
+                }
+            },
+
+            async logout() {
+                await firebase.auth().signOut();
+            },
+
+            onAuthChange(user) {
+                const gate = document.getElementById('auth-gate');
+                const dash = document.getElementById('admin-dashboard');
+                const actions = document.getElementById('top-actions');
+                const sub = document.getElementById('admin-user-sub');
+
+                if (!user) {
+                    gate.style.display = 'block';
+                    dash.style.display = 'none';
+                    actions.style.display = 'none';
+                    sub.textContent = 'Aula 360 HN · Acceso exclusivo propietario';
+                    return;
+                }
+                const email = (user.email || '').trim().toLowerCase();
+                if (!this.OWNER_EMAILS.includes(email)) {
+                    this.showAuthError(`Acceso restringido: ${email} no es cuenta de administrador.`);
+                    firebase.auth().signOut();
+                    return;
+                }
+                gate.style.display = 'none';
+                dash.style.display = 'block';
+                actions.style.display = 'flex';
+                sub.textContent = `Conectado como ${email}`;
+                this.loadTeachers();
+            },
+
+            async loadTeachers() {
+                const listEl = document.getElementById('teacher-list');
+                const warnEl = document.getElementById('rules-warning');
+                warnEl.style.display = 'none';
+                listEl.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;font-size:13px;">Cargando docentes desde Firebase…</div>';
+                try {
+                    const snap = await firebase.firestore().collection('teachers').get();
+                    this.teachers = snap.docs.map(d => ({ uid: d.id, ...d.data() }))
+                        .sort((a, b) => String(b.updatedAt || b.trialStartedAt || '').localeCompare(String(a.updatedAt || a.trialStartedAt || '')));
+                    this.updateKpis();
+                    this.renderList();
+                } catch (err) {
+                    listEl.innerHTML = '';
+                    warnEl.style.display = 'block';
+                    warnEl.innerHTML = `<strong>No se pudo leer la colección <code>teachers</code> en Firestore:</strong> ${this.esc(err.message || err)}<br>Asegúrate de permitir lectura/escritura en Firestore para <code>request.auth.token.email == 'aula360.hn@gmail.com'</code>.`;
+                }
+            },
+
+            classify(t) {
+                if (t.plan === 'suspended') return { key: 'suspended', label: 'Suspendido', cls: 'b-susp', days: 0 };
+                const now = Date.now();
+                if (t.plan === 'pro') {
+                    if (!t.proExpiresAt) return { key: 'pro', label: 'Pro Vitalicio', cls: 'b-pro', days: 9999 };
+                    const days = Math.ceil((new Date(t.proExpiresAt).getTime() - now) / 86400000);
+                    if (days > 7) return { key: 'pro', label: `Pro (${days}d)`, cls: 'b-pro', days };
+                    if (days > 0) return { key: 'soon', label: `Pro vence en ${days}d`, cls: 'b-exp', days };
+                    return { key: 'soon', label: 'Pro vencido', cls: 'b-exp', days: 0 };
+                }
+                const endMs = t.trialEndsAt ? new Date(t.trialEndsAt).getTime() : 0;
+                const days = endMs ? Math.ceil((endMs - now) / 86400000) : 14;
+                if (days > 0) return { key: 'trial', label: `Prueba (${days}d)`, cls: 'b-trial', days };
+                return { key: 'soon', label: 'Prueba vencida', cls: 'b-exp', days: 0 };
+            },
+
+            updateKpis() {
+                let pro = 0, trial = 0, soon = 0, susp = 0;
+                this.teachers.forEach(t => {
+                    const c = this.classify(t);
+                    if (c.key === 'pro') pro++;
+                    else if (c.key === 'trial') trial++;
+                    else if (c.key === 'soon') soon++;
+                    else if (c.key === 'suspended') susp++;
+                });
+                document.getElementById('kpi-total').textContent = this.teachers.length;
+                document.getElementById('kpi-pro').textContent = pro;
+                document.getElementById('kpi-trial').textContent = trial;
+                document.getElementById('kpi-soon').textContent = soon;
+                document.getElementById('kpi-susp').textContent = susp;
+            },
+
+            setFilter(f, btn) {
+                this.filter = f;
+                document.querySelectorAll('#filter-pills .pill').forEach(p => p.classList.remove('active'));
+                if (btn) btn.classList.add('active');
+                this.renderList();
+            },
+
+            renderList() {
+                const q = (document.getElementById('search-q')?.value || '').trim().toLowerCase();
+                const listEl = document.getElementById('teacher-list');
+                const filtered = this.teachers.filter(t => {
+                    const c = this.classify(t);
+                    if (this.filter !== 'all' && c.key !== this.filter) return false;
+                    if (!q) return true;
+                    const hay = `${t.name || ''} ${t.email || ''} ${t.centroNombre || ''} ${t.paymentNote || ''}`.toLowerCase();
+                    return hay.includes(q);
+                });
+                if (!filtered.length) {
+                    listEl.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;font-size:13px;">No hay docentes en esta vista.</div>';
+                    return;
+                }
+                listEl.innerHTML = filtered.map(t => {
+                    const c = this.classify(t);
+                    const expTxt = t.proExpiresAt ? `Vence: ${t.proExpiresAt.slice(0, 10)}` : (t.plan === 'pro' ? 'Sin vencimiento' : (t.trialEndsAt ? `Prueba hasta: ${t.trialEndsAt.slice(0, 10)}` : ''));
+                    const safeUid = this.esc(t.uid);
+                    return `
+                        <div class="teacher-card">
+                            <div class="teacher-head">
+                                <div>
+                                    <div class="t-name">${this.esc(t.name || 'Docente sin nombre')}</div>
+                                    <div class="t-meta">${this.esc(t.email || t.uid)}${t.centroNombre ? ' · ' + this.esc(t.centroNombre) : ''}${expTxt ? ' · ' + this.esc(expTxt) : ''}</div>
+                                </div>
+                                <span class="badge ${c.cls}">${this.esc(c.label)}</span>
+                            </div>
+                            ${t.paymentNote ? `<div class="note-box">💳 <strong>Nota:</strong> ${this.esc(t.paymentNote)}</div>` : ''}
+                            <div class="actions-row">
+                                <button type="button" class="btn btn-primary" onclick="AdminApp.setPlan('${safeUid}', 'pro', 30)">+1 Mes</button>
+                                <button type="button" class="btn btn-primary" onclick="AdminApp.setPlan('${safeUid}', 'pro', 90)">+3 Meses</button>
+                                <button type="button" class="btn btn-primary" onclick="AdminApp.setPlan('${safeUid}', 'pro', 365)">+1 Año</button>
+                                <button type="button" class="btn btn-green" onclick="AdminApp.setPlan('${safeUid}', 'pro', null)">Vitalicio</button>
+                                <button type="button" class="btn" onclick="AdminApp.setPlan('${safeUid}', 'trial', 14)">Prueba 14d</button>
+                                <button type="button" class="btn" onclick="AdminApp.editNote('${safeUid}')">📝 Nota</button>
+                                <button type="button" class="btn" onclick="AdminApp.openWhatsApp('${safeUid}')">💬 WhatsApp</button>
+                                <button type="button" class="btn btn-danger" onclick="AdminApp.setPlan('${safeUid}', 'suspended', 0)">Suspender</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            addDaysIso(days) {
+                const d = new Date();
+                d.setDate(d.getDate() + Number(days));
+                return d.toISOString();
+            },
+
+            syncToSheets(t, eventName) {
+                if (!this.SHEETS_WEBHOOK) return;
+                fetch(this.SHEETS_WEBHOOK, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        supportEmail: 'aula360.hn@gmail.com',
+                        timestamp: new Date().toISOString(),
+                        uid: t.uid,
+                        name: t.name || '',
+                        email: t.email || '',
+                        provider: t.provider || 'admin',
+                        plan: t.plan || '',
+                        proExpiresAt: t.proExpiresAt || '',
+                        centroNombre: t.centroNombre || '',
+                        paymentNote: t.paymentNote || '',
+                        event: eventName || 'admin_license_updated'
+                    })
+                }).catch(() => {});
+            },
+
+            async setPlan(uid, plan, days) {
+                const t = this.teachers.find(x => x.uid === uid);
+                if (!t) return;
+                const update = {
+                    plan,
+                    updatedAt: new Date().toISOString()
+                };
+                if (plan === 'pro') {
+                    update.proExpiresAt = days ? this.addDaysIso(days) : null;
+                } else if (plan === 'trial') {
+                    update.trialStartedAt = new Date().toISOString();
+                    update.trialEndsAt = this.addDaysIso(days || 14);
+                    update.proExpiresAt = null;
+                } else if (plan === 'suspended') {
+                    update.proExpiresAt = null;
+                }
+                try {
+                    await firebase.firestore().collection('teachers').doc(uid).set(update, { merge: true });
+                    Object.assign(t, update);
+                    this.syncToSheets(t, `admin_set_${plan}`);
+                    this.updateKpis();
+                    this.renderList();
+                    this.toast(`Licencia actualizada (${t.name || t.email}) y sincronizada con Google Sheets`);
+                } catch (e) {
+                    this.toast('Error al guardar en Firebase: ' + (e.message || e));
+                }
+            },
+
+            async editNote(uid) {
+                const t = this.teachers.find(x => x.uid === uid);
+                if (!t) return;
+                const note = prompt('Nota de pago / comprobante / WhatsApp:', t.paymentNote || '');
+                if (note === null) return;
+                try {
+                    const update = { paymentNote: note.trim(), updatedAt: new Date().toISOString() };
+                    await firebase.firestore().collection('teachers').doc(uid).set(update, { merge: true });
+                    Object.assign(t, update);
+                    this.syncToSheets(t, 'admin_note_updated');
+                    this.renderList();
+                    this.toast('Nota guardada y enviada a Google Sheets');
+                } catch (e) {
+                    this.toast('Error al guardar nota: ' + (e.message || e));
+                }
+            },
+
+            openWhatsApp(uid) {
+                const t = this.teachers.find(x => x.uid === uid);
+                if (!t) return;
+                const phoneRaw = (t.phone || '').replace(/\D/g, '');
+                const phone = phoneRaw || (prompt('Número de WhatsApp del docente (con código de país, ej. 50499998888):', '504') || '').replace(/\D/g, '');
+                if (!phone) return;
+                const c = this.classify(t);
+                const msg = `Hola ${t.name || 'colega'}, tu licencia de Aula 360 HN (${c.label}) ya está activa para el correo ${t.email || ''}. Abre la app y toca "Verificar licencia" en Cuenta y Licencia.`;
+                window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+            },
+
+            openAddModal() { document.getElementById('add-modal').style.display = 'flex'; },
+            closeAddModal() { document.getElementById('add-modal').style.display = 'none'; },
+
+            async saveNewTeacher(e) {
+                e.preventDefault();
+                const name = document.getElementById('new-name').value.trim();
+                const email = document.getElementById('new-email').value.trim().toLowerCase();
+                const phone = document.getElementById('new-phone').value.trim();
+                const centroNombre = document.getElementById('new-centro').value.trim();
+                const sel = document.getElementById('new-plan').value;
+                const paymentNote = document.getElementById('new-note').value.trim();
+                const existing = this.teachers.find(x => (x.email || '').toLowerCase() === email);
+                const uid = existing ? existing.uid : ('pre_' + email.replace(/[^a-z0-9]/g, '_'));
+                const nowIso = new Date().toISOString();
+                const doc = {
+                    uid, name, email, phone, centroNombre, paymentNote,
+                    provider: existing ? (existing.provider || 'admin') : 'admin_manual',
+                    updatedAt: nowIso
+                };
+                if (sel === 'trial_14') {
+                    doc.plan = 'trial';
+                    doc.trialStartedAt = nowIso;
+                    doc.trialEndsAt = this.addDaysIso(14);
+                    doc.proExpiresAt = null;
+                } else {
+                    doc.plan = 'pro';
+                    const d = sel === 'pro_30' ? 30 : (sel === 'pro_90' ? 90 : (sel === 'pro_365' ? 365 : null));
+                    doc.proExpiresAt = d ? this.addDaysIso(d) : null;
+                }
+                try {
+                    await firebase.firestore().collection('teachers').doc(uid).set(doc, { merge: true });
+                    this.syncToSheets(doc, 'admin_manual_register');
+                    this.closeAddModal();
+                    this.toast('Docente guardado y sincronizado con Google Sheets');
+                    this.loadTeachers();
+                } catch (err) {
+                    this.toast('Error al guardar: ' + (err.message || err));
+                }
+            },
+
+            openSheetsUrl() {
+                let url = localStorage.getItem('a360_admin_sheets_url') || '';
+                if (!url) {
+                    url = prompt('Pega aquí el enlace de tu hoja de Google Sheets de licencias (se guardará en este navegador):', 'https://docs.google.com/spreadsheets/');
+                    if (!url) return;
+                    localStorage.setItem('a360_admin_sheets_url', url.trim());
+                }
+                window.open(url, '_blank');
+            },
+
+            exportCsv() {
+                const cols = ['Nombre', 'Correo', 'Centro', 'Plan', 'VencePro', 'VencePrueba', 'NotaPago', 'Actualizado'];
+                const rows = [cols.join(',')].concat(this.teachers.map(t => [
+                    t.name || '', t.email || '', t.centroNombre || '', t.plan || '',
+                    (t.proExpiresAt || '').slice(0, 10), (t.trialEndsAt || '').slice(0, 10),
+                    t.paymentNote || '', (t.updatedAt || '').slice(0, 10)
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')));
+                const blob = new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `aula360_licencias_${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+            },
+
+            esc(s) {
+                return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+        };
+
+        AdminApp.init();
+    </script>
+</body>
+</html>

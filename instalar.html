@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Aula 360 HN">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="logo-192.png">
+    <title>Instalar Aula 360 HN</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 55%, #ecfeff 100%);
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .card {
+            width: 100%;
+            max-width: 430px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 22px;
+            padding: 24px 20px;
+            box-shadow: 0 18px 44px rgba(11, 79, 163, 0.12);
+            text-align: center;
+        }
+        .logo {
+            width: 72px; height: 72px; border-radius: 18px;
+            background: #fff; border: 1px solid #e2e8f0; padding: 6px;
+            box-shadow: 0 6px 18px rgba(11, 79, 163, 0.14);
+            margin-bottom: 12px;
+        }
+        h1 { margin: 0 0 6px; font-size: 22px; font-weight: 900; color: #0f172a; }
+        .sub { margin: 0 0 18px; font-size: 13.5px; color: #64748b; line-height: 1.45; }
+        .btn-main {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; min-height: 48px; padding: 12px 16px; border-radius: 13px;
+            background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%);
+            color: #fff; font-size: 15px; font-weight: 800; text-decoration: none;
+            border: none; cursor: pointer; box-shadow: 0 6px 18px rgba(11, 79, 163, 0.25);
+            margin-bottom: 10px;
+        }
+        .btn-sec {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px;
+            background: #f8fafc; color: #0b4fa3; font-size: 13.5px; font-weight: 700;
+            text-decoration: none; border: 1.5px solid #bfdbfe; cursor: pointer;
+            margin-bottom: 14px;
+        }
+        .steps {
+            text-align: left; background: #f8fafc; border: 1px solid #e2e8f0;
+            border-radius: 14px; padding: 14px; font-size: 12.5px; color: #334155;
+            line-height: 1.55; margin-bottom: 14px;
+        }
+        .steps strong { color: #0f172a; }
+        .steps ol { margin: 6px 0 0; padding-left: 18px; }
+        .badge {
+            display: inline-block; background: #eff6ff; color: #0b4fa3; border: 1px solid #bfdbfe;
+            font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+        }
+        .foot { font-size: 11.5px; color: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <img src="logo-192.png" alt="Aula 360 HN" class="logo">
+        <div class="badge" id="device-badge">Instalador Aula 360 HN</div>
+        <h1>Aula 360 HN</h1>
+        <p class="sub">Cuaderno docente inteligente para Honduras. Instala la aplicación en tu dispositivo con actualizaciones automáticas.</p>
+
+        <!-- BLOQUE iPHONE / iPAD -->
+        <div id="ios-block" style="display:none;">
+            <a class="btn-main" href="Instalar-Aula360HN-iPhone.mobileconfig">
+                📲 Descargar Instalador para iPhone / iPad
+            </a>
+            <div class="steps">
+                <strong>Cómo completar la instalación en iPhone (2 pasos):</strong>
+                <ol>
+                    <li>Toca el botón azul arriba y pulsa <strong>Permitir</strong> para descargar el perfil.</li>
+                    <li>Abre <strong>Ajustes → Perfil descargado</strong> (o <em>General → VPN y gestión de dispositivos</em>) → toca <strong>Instalar</strong>.</li>
+                </ol>
+            </div>
+            <a class="btn-sec" href="aula360.html">
+                O abrir directo en Safari (sin perfil) →
+            </a>
+        </div>
+
+        <!-- BLOQUE ANDROID / ESCRITORIO -->
+        <div id="other-block" style="display:none;">
+            <a class="btn-main" href="aula360.html">
+                🚀 Abrir e Instalar Aula 360 HN
+            </a>
+            <div class="steps">
+                <strong>Instalación rápida en Android / PC:</strong>
+                <ol>
+                    <li>Toca el botón azul para abrir <strong>Aula 360 HN</strong>.</li>
+                    <li>En el menú del navegador toca <strong>Instalar aplicación</strong> o <strong>Agregar a pantalla principal</strong>.</li>
+                </ol>
+            </div>
+            <a class="btn-sec" href="Instalar-Aula360HN-iPhone.mobileconfig">
+                ¿Usas iPhone o iPad? Descargar instalador iOS
+            </a>
+        </div>
+
+        <div class="foot">Soporte y activación de licencias: <strong>aula360.hn@gmail.com</strong></div>
+    </div>
+
+    <script>
+        (function () {
+            var ua = navigator.userAgent || '';
+            var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            document.getElementById('ios-block').style.display = isIOS ? 'block' : 'none';
+            document.getElementById('other-block').style.display = isIOS ? 'none' : 'block';
+            document.getElementById('device-badge').textContent = isIOS ? 'Instalador para iPhone y iPad' : 'Instalador Android y Escritorio';
+        })();
+    </script>
+</body>
+</html>

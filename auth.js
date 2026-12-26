@@ -260,6 +260,20 @@
                 };
             }
             const now = Date.now();
+            if (u.plan === 'suspended') {
+                return {
+                    authenticated: true,
+                    plan: 'suspended',
+                    isPro: false,
+                    isTrialActive: false,
+                    isSuspended: true,
+                    daysLeft: 0,
+                    canExportClean: false,
+                    maxCourses: 0,
+                    maxCenters: 0,
+                    label: 'Cuenta Suspendida'
+                };
+            }
             if (u.plan === 'pro') {
                 const expMs = u.proExpiresAt ? new Date(u.proExpiresAt).getTime() : null;
                 const active = !expMs || expMs > now;
