@@ -61,6 +61,7 @@
                 docs: [
                     { id: 'riesgo_academico', label: 'Alerta de riesgo académico y plan de apoyo', scope: 'individual', allowCita: true },
                     { id: 'ausentismo', label: 'Alerta de ausentismo o tardanzas', scope: 'individual', usesAttendance: true, allowCita: true },
+                    { id: 'visita_domiciliaria', label: 'Ficha / Acta de Visita Domiciliaria', scope: 'individual', usesAttendance: true, needsLogistics: true, hasSignatureSlip: true },
                     { id: 'progreso', label: 'Informe de progreso académico', scope: 'individual', allowCita: true },
                     { id: 'evaluaciones', label: 'Planificación de evaluaciones y exámenes', scope: 'grupal', needsDate: true }
                 ]
@@ -1356,6 +1357,7 @@
                     incidente_salud: 'School Incident / Health Notice',
                     riesgo_academico: 'Academic Risk Alert & Support Plan',
                     ausentismo: 'Attendance & Tardiness Alert',
+                    visita_domiciliaria: 'Home Visit Record & Attendance Follow-up',
                     progreso: 'Academic Progress Report',
                     evaluaciones: 'Assessment & Exam Schedule Notice',
                     autorizacion: 'Field Trip / Activity Authorization Request',
@@ -1390,6 +1392,7 @@
                 incidente_salud: 'Reporte de incidente o atención de salud escolar',
                 riesgo_academico: 'Alerta de riesgo académico y plan de apoyo',
                 ausentismo: 'Alerta de ausentismo y seguimiento de asistencia',
+                visita_domiciliaria: 'Acta y Ficha de Visita Domiciliaria',
                 progreso: 'Informe de progreso académico',
                 evaluaciones: 'Planificación de evaluaciones y exámenes',
                 autorizacion: 'Solicitud de autorización para actividad escolar',
@@ -1405,13 +1408,15 @@
 
             const saludo = f.tipo === 'acta_reunion'
                 ? `En las instalaciones de ${centroFull}${fechaHum ? ', el día ' + fechaHum : ''}${horaHum ? ' a las ' + horaHum : ''}, reunidos los padres de familia${gradoTxt} junto al docente guía, se hace constar lo siguiente:`
-                : (isIndividual
+                : (f.tipo === 'visita_domiciliaria'
+                    ? `ACTA DE VISITA DOMICILIARIA (SEGUIMIENTO DE ASISTENCIA / SART)\nCentro Educativo: ${centroFull}${gradoTxt ? ' · Grado/Sección: ' + f.grado : ''}\nFecha de visita: ${fechaHum || '____________________'}${horaHum ? ' · Hora: ' + horaHum : ''}\nLugar / Dirección visitada: ${lugarVal || 'Domicilio del estudiante'}`
+                    : (isIndividual
                     ? (isClose
                         ? 'Estimado padre o madre de familia,\n\nEspero que usted y su familia se encuentren muy bien.'
                         : 'Estimado padre, madre o encargado de familia,\n\nReciba un cordial y respetuoso saludo.')
                     : (isClose
                         ? 'Estimados padres de familia,\n\nEspero que se encuentren muy bien.'
-                        : 'Estimados padres de familia,\n\nReciban un cordial y respetuoso saludo.'));
+                        : 'Estimados padres de familia,\n\nReciban un cordial y respetuoso saludo.')));
 
             const rawDetalle = String(f.detalle || '').trim();
             const detalleInline = rawDetalle
@@ -1450,6 +1455,7 @@
                 incidente_salud: `Me dirijo a usted de manera oportuna para informarle que${fechaHum ? ' el día ' + fechaHum : ' hoy'}${horaHum ? ' aproximadamente a las ' + horaHum : ''} se registró una situación de salud o incidente escolar con ${stuPorEs}${gradoTxt}, habiéndose brindado la atención inmediata correspondiente.`,
                 riesgo_academico: `Me dirijo a usted con el propósito de emitir una alerta preventiva sobre el rendimiento académico ${stuDelEs}${gradoTxt}, con el objetivo de implementar a tiempo un plan de apoyo que permita recuperar los aprendizajes esperados.`,
                 ausentismo: `Me dirijo a usted para manifestar mi preocupación por las ausencias o tardanzas acumuladas ${stuDelEs}${gradoTxt}, las cuales inciden directamente en la continuidad de su proceso de aprendizaje.`,
+                visita_domiciliaria: `Por medio de la presente acta se deja constancia de la Visita Domiciliaria realizada al hogar ${stuDelEs}${gradoTxt}, con el propósito de conocer las causas de inasistencia escolar, dialogar con el padre, madre o encargado(a) y establecer acuerdos de acompañamiento para garantizar su permanencia educativa.\n\n1. Motivo(s) identificado(s) durante la visita:\n[ ] Salud   [ ] Transporte   [ ] Situación económica   [ ] Situación familiar   [ ] Otro: ________________________\n\n2. Observaciones de la entrevista en el hogar:\n_____________________________________________________________________________\n\n3. Acuerdos y compromisos asumidos por el padre, madre o encargado(a):\n_____________________________________________________________________________\nFecha acordada de retorno / seguimiento: ________________________`,
                 progreso: `Me dirijo a usted con el propósito de informarle sobre el progreso y rendimiento académico ${stuDelEs}${gradoTxt}, a fin de coordinar oportunamente el acompañamiento desde el hogar.`,
                 evaluaciones: `Me dirijo a ustedes para compartir la planificación de evaluaciones y exámenes${gradoTxt}${fechaHum ? ' programada a partir del ' + fechaHum : ''}, con el fin de apoyar el repaso y la preparación en casa.`,
                 autorizacion: `Me dirijo a ${isIndividual ? 'usted' : 'ustedes'} con el propósito de solicitar su autorización formal para la participación ${isIndividual ? stuDelEs : 'de su hijo(a)'}${gradoTxt} en la actividad educativa organizada por el centro.`,
@@ -1478,6 +1484,7 @@
                 reunion: 'Su presencia es fundamental para acompañar oportunamente el aprendizaje de cada estudiante. Si no le es posible asistir, le agradeceré avisarme con anticipación.',
                 citatorio: 'Agradezco de antemano su puntual asistencia y disposición para trabajar en equipo por el bienestar de ' + suHijoEs + '.',
                 acta_reunion: 'Leída la presente acta y estando conformes los asistentes, se cierra la sesión para constancia y seguimiento.',
+                visita_domiciliaria: 'Leída la presente Acta de Visita Domiciliaria y estando conformes ambas partes, se firma para constancia en el expediente del estudiante y seguimiento ante Dirección / SART.\n\nFirma Docente Guía: ______________________   Firma Padre/Encargado: ______________________\nV.° B.° Dirección: ______________________',
                 autorizacion: 'Le agradeceré devolver el talonario inferior debidamente firmado o confirmar su autorización por este mismo medio.',
                 uso_imagen: 'La participación es totalmente voluntaria; le agradeceré indicar su decisión en el talonario inferior.',
                 suspension: 'Agradezco su comprensión y estar atento a cualquier nueva indicación oficial del centro educativo.',

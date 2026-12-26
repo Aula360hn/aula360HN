@@ -68,11 +68,9 @@ const ReportesModule = {
     },
 
     render() {
-        const allCourses = (Store.get('cursos') || []).filter(cr => cr.estado !== 'FINALIZADO' && cr.estado !== 'ARCHIVADO');
+        const rawCourses = Store.get('cursos') || [];
         let c = Store.getActiveCourse();
-        if (c && (c.estado === 'FINALIZADO' || c.estado === 'ARCHIVADO')) {
-            c = null;
-        }
+        const allCourses = rawCourses.filter(cr => (cr.estado !== 'FINALIZADO' && cr.estado !== 'ARCHIVADO') || (c && cr.id === c.id));
         if (!c && allCourses.length > 0) {
             c = allCourses[0];
             Store.data.activeCourseId = c.id;
@@ -834,6 +832,18 @@ const ReportesModule = {
         if (!reportId) return;
         this._state.selectedReport = reportId;
         this._state.previewVisible = true;
+        const activeC = Store.getActiveCourse();
+        this._state.lastConfig = this._state.lastConfig || {};
+        if (activeC) {
+            this._state.lastConfig.cursoId = activeC.id;
+        }
+        delete this._state.lastConfig.parcialId;
+        delete this._state.lastConfig.asisParcialId;
+        delete this._state.lastConfig.estudianteId;
+        if (reportId === 'asistencia_mensual' && typeof Views !== 'undefined' && Views.Asistencia) {
+            if (typeof Views.Asistencia.currentMonth === 'number') this._state.lastConfig.mes = Views.Asistencia.currentMonth;
+            if (typeof Views.Asistencia.currentYear === 'number') this._state.lastConfig.anio = Views.Asistencia.currentYear;
+        }
         if (category) {
             this._state.categoryFilter = category;
         } else {
@@ -1100,7 +1110,7 @@ const ReportesModule = {
         const defaultStudentId = students.length > 0 ? students[0].id : '';
 
         return {
-            cursoId: curso ? curso.value : (last.cursoId || (c ? c.id : null)),
+            cursoId: curso ? curso.value : (c ? c.id : (last.cursoId || null)),
             mes: curMonthVal,
             mesPF: mesPF ? mesPF.value : (last.mesPF || 'Febrero/Marzo'),
             anio: curYearVal,
@@ -1522,56 +1532,64 @@ const ReportesModule = {
         ).join('');
 
         const rows = students.map((s, idx) => {
+            let countP = 0;
+            let countA = 0;
             let countJ = 0;
-            let countI = 0;
+            let countT = 0;
 
             const cells = weeks.map(wk =>
                 wk.map(slot => {
                     if (!slot) {
-                        return `<td style="${bdr} width:22px; height:20px; background:#F8FAFC; padding:2px 1px;"></td>`;
+                        return `<td style="${bdr} width:21px; height:20px; background:#F8FAFC; padding:2px 1px;"></td>`;
                     }
                     const att = attendance.find(a => a.estudianteId === s.id && a.fecha === slot.ds);
                     const rawSt = att ? String(att.estado || '').toUpperCase() : '';
                     let disp = rawSt;
                     let color = '#0F172A';
                     if (rawSt === 'A') {
-                        countI++;
+                        countA++;
                         color = '#DC2626';
                     } else if (rawSt === 'J' || rawSt === 'E' || rawSt === 'PM') {
                         countJ++;
                         disp = 'J';
                         color = '#008ca8';
                     } else if (rawSt === 'P') {
+                        countP++;
                         color = '#15803D';
                     } else if (rawSt === 'T') {
+                        countT++;
                         color = '#D97706';
                     }
-                    return `<td style="${bdr} width:22px; height:20px; text-align:center; font-size:9.5px; font-weight:700; color:${color}; padding:2px 1px;">${disp}</td>`;
+                    return `<td style="${bdr} width:21px; height:20px; text-align:center; font-size:9.5px; font-weight:700; color:${color}; padding:2px 1px;">${disp}</td>`;
                 }).join('')
             ).join('');
 
             return `<tr>
-                <td style="${bdr} text-align:center; width:28px; font-weight:700; padding:3px 2px;">${idx + 1}</td>
-                <td style="${bdr} text-align:left; padding:3px 8px; font-weight:600; white-space:nowrap;">${s.nombreCompleto}</td>
+                <td style="${bdr} text-align:center; width:24px; font-weight:700; padding:3px 2px;">${idx + 1}</td>
+                <td style="${bdr} text-align:left; padding:3px 6px; font-weight:600; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.nombreCompleto}</td>
                 ${cells}
-                <td style="${bdr} text-align:center; width:26px; font-weight:700; color:${countJ > 0 ? '#008ca8' : '#64748B'}; padding:3px 2px;">${countJ || ''}</td>
-                <td style="${bdr} text-align:center; width:26px; font-weight:800; color:${countI > 0 ? '#DC2626' : '#64748B'}; padding:3px 2px;">${countI || ''}</td>
+                <td style="${bdr} text-align:center; width:24px; font-weight:700; color:${countP > 0 ? '#15803D' : '#64748B'}; padding:3px 2px;">${countP || ''}</td>
+                <td style="${bdr} text-align:center; width:24px; font-weight:800; color:${countA > 0 ? '#DC2626' : '#64748B'}; padding:3px 2px;">${countA || ''}</td>
+                <td style="${bdr} text-align:center; width:24px; font-weight:700; color:${countJ > 0 ? '#008ca8' : '#64748B'}; padding:3px 2px;">${countJ || ''}</td>
+                <td style="${bdr} text-align:center; width:24px; font-weight:800; color:${countT > 0 ? '#D97706' : '#64748B'}; padding:3px 2px;">${countT || ''}</td>
             </tr>`;
         }).join('');
 
         return `${this._docHeader(c, 'Registro de Asistencia', `Mes de ${monthNames[month]} ${year}`)}
-        <table class="doc-table" style="width:100%; border-collapse:collapse; font-family:Arial, sans-serif; font-size:10.5px; color:#0F172A; margin-top:8px;">
+        <table class="doc-table" style="width:100%; border-collapse:collapse; font-family:Arial, sans-serif; font-size:10px; color:#0F172A; margin-top:8px;">
             <thead>
                 <tr>
-                    <th rowspan="2" style="${bdr} width:28px; background:#F8FAFC; color:#0F172A; text-align:center; vertical-align:middle; font-weight:800; padding:4px 2px;">N.L.</th>
-                    <th rowspan="2" style="${bdr} min-width:180px; background:#F8FAFC; color:#0F172A; text-align:center; vertical-align:middle; font-weight:800; padding:4px 8px;">Alumno/a</th>
+                    <th rowspan="2" style="${bdr} width:24px; background:#F8FAFC; color:#0F172A; text-align:center; vertical-align:middle; font-weight:800; padding:4px 2px;">N°</th>
+                    <th rowspan="2" style="${bdr} width:145px; max-width:150px; background:#F8FAFC; color:#0F172A; text-align:center; vertical-align:middle; font-weight:800; padding:4px 6px;">Estudiante</th>
                     ${weekGroupHeaders}
-                    <th colspan="2" style="${bdr} text-align:center; background:#FDA4AF; color:#0F172A; font-size:10.5px; font-weight:800; padding:5px 2px;">Faltas</th>
+                    <th colspan="4" style="${bdr} text-align:center; background:#E0F2FE; color:#0F172A; font-size:10px; font-weight:800; padding:5px 2px;">Resumen</th>
                 </tr>
                 <tr>
                     ${daySubHeaders}
-                    <th style="${bdr} width:26px; text-align:center; background:#F8FAFC; color:#0F172A; padding:3px 2px; font-size:9.5px; font-weight:800;" title="Justificadas">J</th>
-                    <th style="${bdr} width:26px; text-align:center; background:#F8FAFC; color:#0F172A; padding:3px 2px; font-size:9.5px; font-weight:800;" title="Injustificadas">I</th>
+                    <th style="${bdr} width:24px; text-align:center; background:#F0FDF4; color:#15803D; padding:3px 2px; font-size:9px; font-weight:800;" title="Presentes">P</th>
+                    <th style="${bdr} width:24px; text-align:center; background:#FEF2F2; color:#DC2626; padding:3px 2px; font-size:9px; font-weight:800;" title="Ausentes">A</th>
+                    <th style="${bdr} width:24px; text-align:center; background:#F0F9FF; color:#0284C7; padding:3px 2px; font-size:9px; font-weight:800;" title="Justificadas">J</th>
+                    <th style="${bdr} width:24px; text-align:center; background:#FFFBEB; color:#B45309; padding:3px 2px; font-size:9px; font-weight:800;" title="Tardanzas">T</th>
                 </tr>
             </thead>
             <tbody>${rows}</tbody>

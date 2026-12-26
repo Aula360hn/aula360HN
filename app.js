@@ -8526,8 +8526,8 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 return '<span style="color:#d32f2f; font-weight:900;">I</span>';
             };
 
-            // Months: FEB - NOV (Standard Honduras)
-            const months = ['FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV'];
+            // Months: ENE - DIC (full year so Jan/Dec records are never dropped)
+            const months = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 
             // General safe student details (photo, identity, etc. from active course enrollment)
             const safeStudent = {
@@ -8569,14 +8569,15 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 );
                 const pos = Store.getStudentsByCourse(c_e.id).findIndex(x => x.id === studentRealId || matchingStudentIds.has(x.id)) + 1;
 
-                const monthlyStats = Array(10).fill(null).map(() => ({ justified: 0, unjustified: 0, late: 0 }));
+                const monthlyStats = Array(12).fill(null).map(() => ({ justified: 0, unjustified: 0, late: 0, present: 0 }));
                 attendance.forEach(a => {
                     const [y, m, d] = (a.fecha || '').split('-').map(Number);
-                    const idx = m - 2; // Feb(2) -> 0
-                    if (idx >= 0 && idx < 10) {
-                        if (a.estado === 'A' || a.estado === 'E') monthlyStats[idx].unjustified++;
-                        if (a.estado === 'T' || a.estado === 'PM') monthlyStats[idx].late++;
-                        if (a.estado === 'J') monthlyStats[idx].justified++;
+                    const idx = m - 1; // Ene(1) -> 0 .. Dic(12) -> 11
+                    if (idx >= 0 && idx < 12) {
+                        if (a.estado === 'P') monthlyStats[idx].present++;
+                        else if (a.estado === 'A') monthlyStats[idx].unjustified++;
+                        else if (a.estado === 'T') monthlyStats[idx].late++;
+                        else if (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') monthlyStats[idx].justified++;
                     }
                 });
 
@@ -8651,6 +8652,12 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 : null;
             const totalAbsences = tabs.reduce((acc, t) => {
                 return acc + (t.monthlyStats ? t.monthlyStats.reduce((s, m) => s + (m.unjustified || 0), 0) : 0);
+            }, 0);
+            const totalTardies = tabs.reduce((acc, t) => {
+                return acc + (t.monthlyStats ? t.monthlyStats.reduce((s, m) => s + (m.late || 0), 0) : 0);
+            }, 0);
+            const totalJustified = tabs.reduce((acc, t) => {
+                return acc + (t.monthlyStats ? t.monthlyStats.reduce((s, m) => s + (m.justified || 0), 0) : 0);
             }, 0);
 
             const fichaId = 'ficha-screen';
@@ -9174,10 +9181,23 @@ var Views = window.Views = Object.assign(window.Views || {}, {
           </div>
           <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:6px 14px; display:inline-flex; align-items:center; gap:8px;">
             <span style="font-size:11px; font-weight:700; color:#64748b;">Inasistencias</span>
-            <span style="font-size:13.5px; font-weight:900; color:${totalAbsences > 5 ? '#dc2626' : '#059669'};">
+            <span style="font-size:13.5px; font-weight:900; color:${totalAbsences > 0 ? '#dc2626' : '#059669'};">
               ${totalAbsences} ${totalAbsences === 1 ? 'falta' : 'faltas'}
             </span>
           </div>
+          <div style="background:#fff; border:1px solid ${totalTardies > 0 ? '#fde68a' : '#e2e8f0'}; border-radius:12px; padding:6px 14px; display:inline-flex; align-items:center; gap:8px;">
+            <span style="font-size:11px; font-weight:700; color:#64748b;">Tardanzas</span>
+            <span style="font-size:13.5px; font-weight:900; color:${totalTardies >= 3 ? '#d97706' : (totalTardies > 0 ? '#b45309' : '#64748b')};">
+              ${totalTardies}
+            </span>
+          </div>
+          ${totalJustified > 0 ? `
+          <div style="background:#fff; border:1px solid #bae6fd; border-radius:12px; padding:6px 14px; display:inline-flex; align-items:center; gap:8px;">
+            <span style="font-size:11px; font-weight:700; color:#64748b;">Justificadas</span>
+            <span style="font-size:13.5px; font-weight:900; color:#0284c7;">
+              ${totalJustified}
+            </span>
+          </div>` : ''}
           <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:6px 14px; display:inline-flex; align-items:center; gap:8px;">
             <span style="font-size:11px; font-weight:700; color:#64748b;">Cursos</span>
             <span style="font-size:13.5px; font-weight:900; color:#008ca8;">
@@ -9277,6 +9297,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                   ${months.map((m, idx) => {
                     const stat = t.monthlyStats[idx];
                     const hasData = stat.unjustified > 0 || stat.late > 0 || stat.justified > 0;
+                    if ((idx === 0 || idx === 11) && !hasData) return '';
                     return `<tr style="${!hasData ? 'opacity:0.35' : ''}">
                       <td class="asist-month-name">${m}</td>
                       <td style="color:${stat.unjustified>0?'var(--danger)':'var(--text-main)'}; font-weight:${stat.unjustified>0?800:500}">${stat.unjustified||0}</td>
@@ -16486,6 +16507,126 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         },
 
+        // Detector oficial de días no lectivos: feriados HN, calendario escolar, eventos de Agenda y suspensiones manuales
+        getNonSchoolDayInfo(dateStr, courseId = null) {
+            if (!dateStr || typeof dateStr !== 'string') return null;
+            const clean = dateStr.slice(0, 10);
+            const mmdd = clean.slice(5, 10);
+
+            // 1. Feriados nacionales fijos de Honduras (SEDUC)
+            const fixedHN = {
+                '01-01': 'Año Nuevo (Feriado Nacional)',
+                '04-14': 'Día de las Américas',
+                '05-01': 'Día Internacional del Trabajador',
+                '09-15': 'Día de la Independencia de Honduras',
+                '10-03': 'Semana Morazánica / Día del Soldado',
+                '10-12': 'Día de la Raza',
+                '10-21': 'Día de las Fuerzas Armadas',
+                '12-24': 'Nochebuena / Receso Navideño',
+                '12-25': 'Navidad (Feriado Nacional)',
+                '12-31': 'Fin de Año / Receso Navideño'
+            };
+            if (fixedHN[mmdd]) {
+                return { blocked: true, reason: fixedHN[mmdd], source: 'feriado_hn', removable: false };
+            }
+
+            // 2. Días no lectivos configurados en Store (calendarioEscolar / diasNoLectivos)
+            const sd = (typeof Store !== 'undefined' && Store.data) ? Store.data : {};
+            const calLists = [
+                ...(Array.isArray(sd.calendarioEscolar) ? sd.calendarioEscolar : []),
+                ...(Array.isArray(sd.diasNoLectivos) ? sd.diasNoLectivos : [])
+            ];
+            for (let i = 0; i < calLists.length; i++) {
+                const it = calLists[i];
+                if (!it) continue;
+                const f1 = String(it.fecha || it.fechaInicio || it.inicio || '').slice(0, 10);
+                const f2 = String(it.fechaFin || it.fin || f1).slice(0, 10);
+                if (f1 && clean >= f1 && clean <= (f2 || f1)) {
+                    return {
+                        blocked: true,
+                        reason: it.motivo || it.nombre || it.titulo || it.descripcion || 'Día no lectivo configurado',
+                        source: 'calendario',
+                        removable: true
+                    };
+                }
+            }
+
+            // 3. Eventos de Agenda marcados como suspensión / feriado / sin clases
+            const agendaList = (typeof Store !== 'undefined' && typeof Store.get === 'function' ? Store.get('agenda') : sd.agenda) || [];
+            const suspRx = /suspensi|feriado|asueto|sin clases|no lectivo|receso|vacaci/i;
+            for (let i = 0; i < agendaList.length; i++) {
+                const ev = agendaList[i];
+                if (!ev) continue;
+                const evDate = String(ev.fecha || ev.date || '').slice(0, 10);
+                if (evDate === clean) {
+                    const txt = `${ev.tipo || ''} ${ev.categoria || ''} ${ev.titulo || ''} ${ev.title || ''} ${ev.descripcion || ''}`;
+                    if (ev.sinClases || ev.noLectivo || suspRx.test(txt)) {
+                        return {
+                            blocked: true,
+                            reason: ev.titulo || ev.title || 'Suspensión programada en Agenda',
+                            source: 'agenda',
+                            removable: false
+                        };
+                    }
+                }
+            }
+
+            // 4. Día marcado previamente como F / AS / SC en el curso
+            const cId = courseId || (typeof Store !== 'undefined' && Store.getActiveCourse ? (Store.getActiveCourse() || {}).id : null);
+            if (cId && typeof Store !== 'undefined' && typeof Store.get === 'function') {
+                const att = Store.get('asistencia') || [];
+                const special = att.find(a => a && a.cursoId === cId && a.fecha === clean && (a.estado === 'F' || a.estado === 'AS' || a.estado === 'SC'));
+                if (special) {
+                    const lblMap = { F: 'Feriado', AS: 'Asueto', SC: 'Suspensión de Clases' };
+                    return { blocked: true, reason: lblMap[special.estado] || 'Día sin clases', source: 'asistencia', removable: true };
+                }
+            }
+
+            return null;
+        },
+
+        markDayNoClasses(dateStr) {
+            const clean = String(dateStr || this._mobileDate || this._todayLocalStr()).slice(0, 10);
+            const motivo = prompt(`Motivo de suspensión de clases para el ${clean}:`, 'Suspensión de clases / Actividad institucional');
+            if (!motivo || !motivo.trim()) return;
+            if (!Array.isArray(Store.data.diasNoLectivos)) Store.data.diasNoLectivos = [];
+            const exists = Store.data.diasNoLectivos.some(d => d && String(d.fecha || '').slice(0, 10) === clean);
+            if (!exists) {
+                Store.data.diasNoLectivos.push({
+                    id: 'nl_' + Date.now(),
+                    fecha: clean,
+                    motivo: motivo.trim(),
+                    tipo: 'suspension'
+                });
+            }
+            // Limpiar registros de asistencia P/A/T/J si había en ese día del curso activo
+            const c = Store.getActiveCourse();
+            if (c && Array.isArray(Store.data.asistencia)) {
+                Store.data.asistencia = Store.data.asistencia.filter(a => !(a && a.cursoId === c.id && a.fecha === clean));
+            }
+            Store.save();
+            UI.toast(`Día ${clean} marcado como no lectivo (${motivo.trim()})`, 'success');
+            if (typeof Router !== 'undefined' && Router.current === 'asistencia') Router.navigate('asistencia');
+        },
+
+        unmarkDayNoClasses(dateStr) {
+            const clean = String(dateStr || '').slice(0, 10);
+            if (!clean) return;
+            if (Array.isArray(Store.data.diasNoLectivos)) {
+                Store.data.diasNoLectivos = Store.data.diasNoLectivos.filter(d => String(d && (d.fecha || d.fechaInicio) || '').slice(0, 10) !== clean);
+            }
+            if (Array.isArray(Store.data.calendarioEscolar)) {
+                Store.data.calendarioEscolar = Store.data.calendarioEscolar.filter(d => String(d && (d.fecha || d.fechaInicio) || '').slice(0, 10) !== clean);
+            }
+            const c = Store.getActiveCourse();
+            if (c && Array.isArray(Store.data.asistencia)) {
+                Store.data.asistencia = Store.data.asistencia.filter(a => !(a && a.cursoId === c.id && a.fecha === clean && (a.estado === 'F' || a.estado === 'AS' || a.estado === 'SC')));
+            }
+            Store.save();
+            UI.toast(`Se quitó la suspensión del ${clean}`, 'info');
+            if (typeof Router !== 'undefined' && Router.current === 'asistencia') Router.navigate('asistencia');
+        },
+
         _isActiveStudent(s) {
             return s && s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Desertor' && s.estadoMatricula !== 'Inactivo';
         },
@@ -16516,13 +16657,18 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
 
         executeAutoAttendanceForCourse(courseId, dateStr) {
             if (!courseId) return;
+            const date = dateStr || this._todayLocalStr();
+            const nonSchool = this.getNonSchoolDayInfo(date, courseId);
+            if (nonSchool) {
+                if (typeof UI !== 'undefined' && UI.toast) UI.toast(`Día no lectivo (${nonSchool.reason}): no se registra asistencia`, 'warning');
+                return;
+            }
             const courses = (typeof Store !== 'undefined' ? Store.get('cursos') : []) || [];
             const course = courses.find(c => c.id === courseId);
             if (!course) return;
             const students = this._getActiveStudents(courseId);
             if (!students || students.length === 0) return;
             const currentAtt = (typeof Store !== 'undefined' ? Store.get('asistencia') : []) || [];
-            const date = dateStr || this._todayLocalStr();
 
             let count = 0;
             students.forEach(s => {
@@ -16605,18 +16751,19 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
 
             const monthPfx = `${year}-${String(month+1).padStart(2,'0')}`;
 
-            // Per-student stats
+            // Per-student stats (excluyendo días no lectivos; tardanzas y justificaciones contabilizadas por separado sin sumar como ausencia)
             const studentStats = students.map(s => {
-                const monthAtt = attendance.filter(a => a.estudianteId === s.id && a.fecha.startsWith(monthPfx));
+                const monthAtt = attendance.filter(a => a.estudianteId === s.id && a.fecha.startsWith(monthPfx) && !this.getNonSchoolDayInfo(a.fecha, c.id));
                 const counts = { P:0, A:0, T:0, J:0, PM:0, E:0 };
                 monthAtt.forEach(a => { if (counts[a.estado] !== undefined) counts[a.estado]++; });
+                const justTotal = counts.J + counts.PM + counts.E;
                 const todayRec = attendance.find(a => a.estudianteId === s.id && a.fecha === todayStr);
-                const totalReg = counts.P + counts.A + counts.T + counts.J + counts.PM + counts.E;
-                const pct = totalReg > 0 ? Math.round(((counts.P + counts.J) / totalReg) * 100) : null;
+                const totalReg = counts.P + counts.A + counts.T + justTotal;
+                const pct = totalReg > 0 ? Math.round(((counts.P + counts.T + justTotal) / totalReg) * 100) : null;
                 let risk = 'low';
                 if (counts.A >= 3) risk = 'high';
-                else if (counts.A >= 2 || counts.T >= 2) risk = 'mid';
-                return { s, counts, todayRec, totalReg, pct, risk };
+                else if (counts.A >= 2 || counts.T >= 3) risk = 'mid';
+                return { s, counts, justTotal, todayRec, totalReg, pct, risk };
             });
 
             // Today metrics
@@ -16624,7 +16771,7 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
             const todayP = todayRecs.filter(a => a.estado === 'P').length;
             const todayA = todayRecs.filter(a => a.estado === 'A').length;
             const todayT = todayRecs.filter(a => a.estado === 'T').length;
-            const todayJ = todayRecs.filter(a => a.estado === 'J').length;
+            const todayJ = todayRecs.filter(a => a.estado === 'J' || a.estado === 'PM' || a.estado === 'E').length;
             const covPct = activeStudents.length > 0 ? Math.round((new Set(todayRecs.map(a => a.estudianteId)).size / activeStudents.length) * 100) : 0;
             const riskCount = studentStats.filter(x => x.risk !== 'low').length;
 
@@ -16635,12 +16782,19 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
             const worstSt = withData.length > 0 ? withData.reduce((w,x) => x.counts.A > w.counts.A ? x : w, withData[0]) : null;
             const totalMonthRecs = attendance.filter(a => a.fecha.startsWith(monthPfx)).length;
 
-            // Alerts
+            // Alerts (3 niveles SART/SEDUC: accionables con 1 toque)
             const alerts = [];
-            studentStats.forEach(({ s, counts }) => {
-                if (counts.A >= 3) alerts.push({ type:'danger', icon:'alert-triangle', txt: s.nombreCompleto.split(' ')[0] + '  ' + counts.A + ' ausencias', sub: 'Requiere seguimiento prioritario' });
-                else if (counts.T >= 2) alerts.push({ type:'warn', icon:'clock', txt: s.nombreCompleto.split(' ')[0] + '  ' + counts.T + ' tardanzas', sub: 'Patrón de puntualidad' });
-                else if (counts.A === 2) alerts.push({ type:'warn', icon:'user-x', txt: s.nombreCompleto.split(' ')[0] + '  2 ausencias', sub: 'Monitorear asistencia' });
+            studentStats.forEach(({ s, counts, totalReg }) => {
+                const absPct = totalReg > 0 ? Math.round((counts.A / totalReg) * 100) : 0;
+                if (counts.A >= 5 || (totalReg >= 5 && absPct >= 15)) {
+                    alerts.push({ id: s.id, nombre: s.nombreCompleto, type:'danger', icon:'alert-triangle', txt: s.nombreCompleto.split(' ')[0] + ' · ' + counts.A + ' ausencias (' + absPct + '%)', sub: 'Nivel 3 SART · Requiere Visita Domiciliaria e Informe' });
+                } else if (counts.A >= 3) {
+                    alerts.push({ id: s.id, nombre: s.nombreCompleto, type:'danger', icon:'alert-triangle', txt: s.nombreCompleto.split(' ')[0] + ' · ' + counts.A + ' ausencias', sub: 'Nivel 2 · Seguimiento y Visita Domiciliaria' });
+                } else if (counts.T >= 3) {
+                    alerts.push({ id: s.id, nombre: s.nombreCompleto, type:'warn', icon:'clock', txt: s.nombreCompleto.split(' ')[0] + ' · ' + counts.T + ' tardanzas', sub: 'Patrón de puntualidad · Avisar al encargado' });
+                } else if (counts.A >= 1) {
+                    alerts.push({ id: s.id, nombre: s.nombreCompleto, type:'warn', icon:'user-x', txt: s.nombreCompleto.split(' ')[0] + ' · ' + counts.A + (counts.A === 1 ? ' ausencia' : ' ausencias'), sub: 'Nivel 1 · Notificar por WhatsApp al encargado' });
+                }
             });
             if (alerts.length === 0) alerts.push({ type:'success', icon:'check-circle', txt: 'Sin alertas este mes', sub: 'El grupo mantiene buena asistencia' });
 
@@ -16666,7 +16820,7 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
                     return { status: 'red', label: 'Sin lista', title: 'Sin registros de asistencia (0%)' };
                 }
 
-                const pastOrTodayCols = targetCols.filter(c => c.ds <= todayStr);
+                const pastOrTodayCols = targetCols.filter(c => c.ds <= todayStr && !this.getNonSchoolDayInfo(c.ds));
                 if (pastOrTodayCols.length === 0) {
                     const isFull = weekRecs.length >= targetCols.length * studentCount;
                     return {
@@ -16753,7 +16907,7 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
             // Find next class day in this month's columns
             const nextCol = cols.find(c => c.ds > todayStr);
 
-            // Table headers with status indicators (Red: No attendance in past, Yellow: Next class, Green: Today)
+            // Table headers with status indicators (Red: No attendance in past, Yellow: Next class, Green: Today, Slate: Non-school day)
             let tHeaders = visibleCols.map(({ d, ds, dayName, isOtherMonth, monthLabel }) => {
                 let dotHtml = '';
                 const isToday = ds === todayStr;
@@ -16761,8 +16915,11 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
                 const hasAttendance = attendance.some(a => a.fecha === ds);
                 const isPast = ds < todayStr;
                 const isSat = dayName === 'S';
+                const nlInfo = this.getNonSchoolDayInfo(ds, c.id);
 
-                if (isToday) {
+                if (nlInfo) {
+                    dotHtml = `<span style="display:inline-block; font-size:7px; font-weight:900; color:#b45309; background:#fef3c7; border-radius:4px; padding:0 3px; margin-top:2px; line-height:1.3;" title="No lectivo: ${nlInfo.reason}">NL</span>`;
+                } else if (isToday) {
                     dotHtml = `<span style="display:inline-block; width:${isWeeklyMode ? '7px' : '5px'}; height:${isWeeklyMode ? '7px' : '5px'}; border-radius:50%; background:#10b981; margin-top:2px; box-shadow:0 0 0 2px rgba(16,185,129,0.3);" title="Día actual (Hoy)"></span>`;
                 } else if (isNext) {
                     dotHtml = `<span style="display:inline-block; width:${isWeeklyMode ? '6px' : '4px'}; height:${isWeeklyMode ? '6px' : '4px'}; border-radius:50%; background:#f59e0b; margin-top:2px;" title="Día siguiente"></span>`;
@@ -16774,7 +16931,7 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
 
                 const displayMonthLabel = isOtherMonth ? `<span style="font-size:7.5px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.04em;line-height:1;margin-top:1px;">${monthLabel}</span>` : '';
 
-                return `<th class="th-day${isSat ? ' col-sat' : ''}${isOtherMonth ? ' col-other-month' : ''}${isToday ? ' is-today' : ''}" data-att-ds="${ds}" onclick="Views.Asistencia.setControlDay('${ds}','${d} ${monthLabel || monthNames[month]}',this)" title="${d} ${monthLabel || monthNames[month]}${isToday ? ' (Hoy)' : ''}">
+                return `<th class="th-day${isSat ? ' col-sat' : ''}${isOtherMonth ? ' col-other-month' : ''}${isToday ? ' is-today' : ''}" data-att-ds="${ds}" style="${nlInfo ? 'background:#fffbeb !important;' : ''}" onclick="Views.Asistencia.setControlDay('${ds}','${d} ${monthLabel || monthNames[month]}',this)" title="${d} ${monthLabel || monthNames[month]}${nlInfo ? ' · No lectivo: ' + nlInfo.reason : (isToday ? ' (Hoy)' : '')}">
                     <div style="font-size:${isWeeklyMode ? '10px' : '8px'};font-weight:700;opacity:0.5;text-transform:uppercase;line-height:1;">${dayName}</div>
                     <div class="${isToday ? 'today-num' : ''}" style="font-size:${isWeeklyMode ? '13px' : '11px'};font-weight:900;color:${isToday ? '#10B981' : (isOtherMonth ? '#64748B' : '#0F172A')}; display:flex; flex-direction:column; align-items:center; justify-content:center;line-height:1.1;">
                         ${d}
@@ -16790,11 +16947,17 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
                 ? studentStats
                 : studentStats.filter(({ s }) => s.estadoMatricula !== 'Desertor' && s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Inactivo');
             window._gdhnNavList = visibleStudentStats.map(({ s }) => s.id);
-            let tRows = visibleStudentStats.map(({ s, counts, risk }, rowIdx) => {
+            let tRows = visibleStudentStats.map(({ s, counts, justTotal, risk }, rowIdx) => {
                 const isInactive = s.estadoMatricula === 'Desertor' || s.estadoMatricula === 'Traslado' || s.estadoMatricula === 'Inactivo';
                 const rDot = isInactive ? '' : `<span class="risk-dot risk-${risk}" title="${risk==='high'?'Atención prioritaria':risk==='mid'?'Seguimiento':'Sin riesgo'}"></span>`;
                 
                 const cells = visibleCols.map(({ ds, dayName, isOtherMonth }, ci) => {
+                    const nlInfo = this.getNonSchoolDayInfo(ds, c.id);
+                    if (nlInfo) {
+                        return `<td class="att-nav-cell${dayName === 'S' ? ' col-sat' : ''}${isOtherMonth ? ' col-other-month' : ''}" style="text-align:center; vertical-align:middle; background:#fffbeb; cursor:not-allowed;" title="Día no lectivo (${nlInfo.reason}): asistencia bloqueada" onclick="UI.toast('Día no lectivo: ${String(nlInfo.reason).replace(/'/g, '')}', 'warning')">
+                            <div class="att-cell-content" style="display:flex;align-items:center;justify-content:center;height:${isWeeklyMode ? '28px' : '24px'}; color:#d97706; font-weight:800; font-size:9.5px; opacity:0.8;">—</div>
+                        </td>`;
+                    }
                     if (isInactive) {
                         return `<td class="att-nav-cell${dayName === 'S' ? ' col-sat' : ''}${isOtherMonth ? ' col-other-month' : ''}" style="text-align:center; vertical-align:middle; background:#f8fafc; cursor:not-allowed;" title="Estudiante ${s.estadoMatricula || 'Inactivo'}: No acepta registros de asistencia">
                             <div class="att-cell-content" style="display:flex;align-items:center;justify-content:center;height:${isWeeklyMode ? '28px' : '24px'}; color:#94a3b8; font-weight:700; font-size:11px;">—</div>
@@ -16822,7 +16985,7 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
                 const sp = isInactive ? '<span style="color:#94a3b8;font-weight:700;">—</span>' : (counts.P > 0 ? `<span style="color:#15803D;font-weight:900;">${counts.P}</span>` : `<span style="color:#CBD5E1;"></span>`);
                 const sa = isInactive ? '<span style="color:#94a3b8;font-weight:700;">—</span>' : (counts.A > 0 ? `<span style="color:#B91C1C;font-weight:900;">${counts.A}</span>` : `<span style="color:#CBD5E1;"></span>`);
                 const trd = isInactive ? '<span style="color:#94a3b8;font-weight:700;">—</span>' : (counts.T > 0 ? `<span style="color:#92400E;font-weight:900;">${counts.T}</span>` : `<span style="color:#CBD5E1;"></span>`);
-                const sj = isInactive ? '<span style="color:#94a3b8;font-weight:700;">—</span>' : (counts.J > 0 ? `<span style="color:#008ca8;font-weight:900;">${counts.J}</span>` : `<span style="color:#CBD5E1;"></span>`);
+                const sj = isInactive ? '<span style="color:#94a3b8;font-weight:700;">—</span>' : (justTotal > 0 ? `<span style="color:#008ca8;font-weight:900;">${justTotal}</span>` : `<span style="color:#CBD5E1;"></span>`);
 
                 return `<tr style="${isInactive ? 'opacity:0.75;' : ''}">
                     <td class="td-student" title="${s.nombreCompleto}" onclick="Views.Estudiantes.showFicha('${s.id}', window._gdhnNavList)">
@@ -16837,17 +17000,19 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
             const hasAlerts = alertCount > 0;
 
             const alertsListHTML = alerts.map(al => {
-                const iconMap = { danger: 'alert-triangle', warn: 'clock', info: 'info', success: 'check-circle' };
                 const colorMap = { danger: '#DC2626', warn: '#D97706', info: '#2563EB', success: '#16A34A' };
                 const bgMap   = { danger: '#FFF5F5', warn: '#FFFBEB', info: '#EFF6FF', success: '#F0FDF4' };
-                return `<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #F1F5F9;">
+                const safeNm = al.nombre ? String(al.nombre).replace(/'/g, "\\'") : '';
+                const clickAttr = al.id ? `onclick="Views.Asistencia.openAlertStudentDetail('${al.id}', '${safeNm}')" style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #F1F5F9;cursor:pointer;"` : `style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #F1F5F9;"`;
+                return `<div ${clickAttr}>
                     <div style="width:26px;height:26px;border-radius:50%;background:${bgMap[al.type]};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                         <i data-lucide="${al.icon}" style="width:14px;height:14px;color:${colorMap[al.type]};"></i>
                     </div>
                     <div style="flex:1;min-width:0;">
-                        <div style="font-size:11px;font-weight:700;color:#1E293B;">${al.txt}</div>
-                        <div style="font-size:10px;color:#94A3B8;margin-top:1px;">${al.sub}</div>
+                        <div style="font-size:11.5px;font-weight:700;color:#1E293B;">${al.txt}</div>
+                        <div style="font-size:10px;color:#64748B;margin-top:1px;">${al.sub}</div>
                     </div>
+                    ${al.id ? `<span style="font-size:10.5px;font-weight:700;color:#0b4fa3;white-space:nowrap;">Gestionar →</span>` : ''}
                 </div>`;
             }).join('');
 
@@ -16898,11 +17063,14 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
     .att-header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .att-mob-week-btn { width:100%; height:36px; padding:0 11px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:6px; cursor:pointer; box-shadow:0 1px 2px rgba(15,23,42,0.04); transition:border-color 0.15s, background 0.15s; }
     .att-mob-week-btn:active { background:#eff6ff; border-color:#008ca8; }
-    .att-pro-table { border-collapse: collapse !important; }
+    .att-pro-table { border-collapse: separate !important; border-spacing: 0 !important; }
     .att-pro-table th,
     .att-pro-table td { border-right: 1px solid #e2e8f0 !important; border-bottom: 1px solid #e2e8f0 !important; }
     .att-pro-table th:last-child,
     .att-pro-table td:last-child { border-right: none !important; }
+    .att-pro-table .th-student { position: sticky !important; left: 0 !important; z-index: 6 !important; background: #f8fafc !important; box-shadow: 2px 0 6px rgba(15,23,42,0.06); }
+    .att-pro-table .td-student { position: sticky !important; left: 0 !important; z-index: 4 !important; background: #ffffff !important; box-shadow: 2px 0 6px rgba(15,23,42,0.05); }
+    .att-pro-table tr:hover .td-student { background: #f8fafc !important; }
     .att-mob-day-strip { display:none; }
     .att-col-focused { background:rgba(0, 140, 168, 0.08) !important; }
     th.att-col-focused { background:rgba(0, 140, 168, 0.14) !important; box-shadow:inset 0 -2px 0 #008ca8; }
@@ -17358,6 +17526,166 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             Router.navigate('enlace-familiar');
         },
 
+        sendAbsenceWhatsApp(studentId) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
+            if (!st) return UI.toast('Estudiante no encontrado', 'warning');
+            const rawPhone = String(st.telefono || st.telefonoResponsable || st.contactoTelefono || '').replace(/[^0-9]/g, '');
+            const phone = rawPhone.length === 8 ? ('504' + rawPhone) : rawPhone;
+
+            const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
+            const allAtt = (Store.get('asistencia') || []).filter(a => a && a.cursoId === c.id && a.estudianteId === studentId && a.fecha && a.fecha.startsWith(monthPrefix) && !this.getNonSchoolDayInfo(a.fecha, c.id));
+            const absDates = allAtt.filter(a => a.estado === 'A').map(a => a.fecha).sort();
+            const tarDates = allAtt.filter(a => a.estado === 'T').map(a => a.fecha).sort();
+
+            const fmtDate = (iso) => {
+                const pts = String(iso).split('-');
+                return pts.length === 3 ? `${pts[2]}/${pts[1]}/${pts[0]}` : iso;
+            };
+            const escuela = c.centroEducativo || 'Centro Educativo';
+            const encargado = st.contactoResponsable || st.datosPadre || 'Estimado(a) padre, madre o encargado(a)';
+            const detalle = [];
+            if (absDates.length) detalle.push(`• *Inasistencias injustificadas (${absDates.length}):* ${absDates.map(fmtDate).join(', ')}`);
+            if (tarDates.length) detalle.push(`• *Llegadas tarde (${tarDates.length}):* ${tarDates.map(fmtDate).join(', ')}`);
+
+            const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde *${escuela}* (${c.grado} "${c.seccion}" — ${c.asignatura}) para informarle sobre el registro de asistencia de *${st.nombreCompleto}*:\n\n${detalle.length ? detalle.join('\n') : '• Se solicita seguimiento de asistencia.'}\n\nAgradecemos nos informe el motivo o presente la justificación correspondiente conforme a la normativa de la Secretaría de Educación de Honduras.\n\nAtentamente,\n${(Store.data?.perfilDocente?.nombre || 'Docente Guía')}`;
+
+            const url = phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        },
+
+        _openVisitaDomiciliariaForStudent(studentId, studentName) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
+            const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
+            const allAtt = (Store.get('asistencia') || []).filter(a => a && a.cursoId === c.id && a.estudianteId === studentId && a.fecha && a.fecha.startsWith(monthPrefix) && !this.getNonSchoolDayInfo(a.fecha, c.id));
+            const absDates = allAtt.filter(a => a.estado === 'A').map(a => a.fecha).sort();
+            const tarDates = allAtt.filter(a => a.estado === 'T').map(a => a.fecha).sort();
+            const justCnt = allAtt.filter(a => a.estado === 'J' || a.estado === 'PM' || a.estado === 'E').length;
+
+            if (window.Views && Views.ComunicadosPadres) {
+                const cp = Views.ComunicadosPadres;
+                cp._ensureForm();
+                cp.viewMode = 'create';
+                cp.step = 'form';
+                cp.selectedCategory = 'academico';
+                cp.form.tipo = 'visita_domiciliaria';
+                cp.form.centro = c.centroEducativo || cp.form.centro;
+                const g = String(c.grado || c.nombre || '').trim();
+                const sec = String(c.seccion || '').trim();
+                cp.form.grado = sec ? `${g} · Sec. ${sec}` : g;
+                cp.form.estudiante = (st && st.nombreCompleto) || studentName || '';
+                cp.form.detalles = `Seguimiento SART por inasistencia/puntualidad en ${c.asignatura}. Resumen del mes: ${absDates.length} ausencia(s) injustificada(s)${absDates.length ? ' (' + absDates.join(', ') + ')' : ''}, ${tarDates.length} tardanza(s), ${justCnt} justificada(s).${st && st.direccion ? ' Domicilio: ' + st.direccion + '.' : ''}${st && st.contactoResponsable ? ' Encargado(a): ' + st.contactoResponsable + '.' : ''}`;
+                cp.result = null;
+            }
+            Router.navigate('enlace-familiar');
+        },
+
+        openQuickAbsenceReport(studentId) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
+            if (!st) return UI.toast('Estudiante no encontrado', 'warning');
+
+            const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+            const monthLabel = `${monthNames[this.currentMonth] || ''} ${this.currentYear}`;
+            const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
+            const recs = (Store.get('asistencia') || [])
+                .filter(a => a && a.cursoId === c.id && a.estudianteId === studentId && a.fecha && a.fecha.startsWith(monthPrefix) && !this.getNonSchoolDayInfo(a.fecha, c.id))
+                .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+
+            const cntP = recs.filter(r => r.estado === 'P').length;
+            const cntA = recs.filter(r => r.estado === 'A').length;
+            const cntT = recs.filter(r => r.estado === 'T').length;
+            const cntJ = recs.filter(r => r.estado === 'J' || r.estado === 'PM' || r.estado === 'E').length;
+            const tot = cntP + cntA + cntT + cntJ;
+            const attPct = tot > 0 ? Math.round(((cntP + cntT + cntJ) / tot) * 100) : 100;
+            const incidencias = recs.filter(r => r.estado !== 'P');
+            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
+            const director = c.director || Store.data?.configCentro?.director || 'Director(a)';
+            const escuela = c.centroEducativo || 'Centro Educativo';
+            const stLbl = { A: 'Ausencia Injustificada', T: 'Tardanza', J: 'Justificada', PM: 'Permiso', E: 'Excusa' };
+
+            const printHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe de Inasistencia — ${st.nombreCompleto}</title>
+            <style>
+                @page { size: letter portrait; margin: 14mm; }
+                body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 16px; font-size: 12px; line-height: 1.45; }
+                .hdr { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
+                .hdr h2 { margin: 2px 0; font-size: 15px; text-transform: uppercase; }
+                .hdr h3 { margin: 4px 0 0; font-size: 13px; color: #0b4fa3; text-transform: uppercase; }
+                .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+                .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; text-align: center; }
+                .kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 4px; }
+                .kpi .v { font-size: 18px; font-weight: 800; }
+                .kpi .l { font-size: 10px; color: #475569; text-transform: uppercase; font-weight: 700; }
+                table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; font-size: 11.5px; }
+                th { background: #f1f5f9; font-weight: 800; }
+                .signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; text-align: center; }
+                .sline { border-top: 1px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 700; }
+                .no-print { margin-bottom: 14px; text-align: right; }
+                @media print { .no-print { display: none; } body { padding: 0; } }
+            </style></head><body>
+                <div class="no-print">
+                    <button onclick="window.print()" style="background:#0b4fa3;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Guardar PDF</button>
+                </div>
+                <div class="hdr">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Secretaría de Educación de Honduras · Seguimiento SART</div>
+                    <h2>${escuela}</h2>
+                    <h3>Informe Individual de Asistencia e Inasistencias</h3>
+                    <div style="font-size:11px;color:#475569;margin-top:2px;">Período: <strong>${monthLabel}</strong></div>
+                </div>
+                <div class="meta">
+                    <div><strong>Estudiante:</strong> ${st.nombreCompleto}</div>
+                    <div><strong>Grado / Sección:</strong> ${c.grado} "${c.seccion}"</div>
+                    <div><strong>Asignatura:</strong> ${c.asignatura}</div>
+                    <div><strong>Encargado(a):</strong> ${st.contactoResponsable || st.datosPadre || 'No registrado'}</div>
+                    <div><strong>Teléfono:</strong> ${st.telefono || '—'}</div>
+                    <div><strong>Fecha de emisión:</strong> ${new Date().toLocaleDateString('es-HN')}</div>
+                </div>
+                <div class="kpis">
+                    <div class="kpi"><div class="v" style="color:#15803d;">${cntP}</div><div class="l">Presentes</div></div>
+                    <div class="kpi"><div class="v" style="color:#dc2626;">${cntA}</div><div class="l">Ausencias</div></div>
+                    <div class="kpi"><div class="v" style="color:#d97706;">${cntT}</div><div class="l">Tardanzas</div></div>
+                    <div class="kpi"><div class="v" style="color:#0284c7;">${cntJ}</div><div class="l">Justificadas</div></div>
+                    <div class="kpi"><div class="v" style="color:#0b4fa3;">${attPct}%</div><div class="l">Asistencia</div></div>
+                </div>
+                <h4 style="margin:0 0 6px;font-size:12px;text-transform:uppercase;">Detalle de Incidencias Registradas (${incidencias.length})</h4>
+                <table>
+                    <thead><tr><th style="width:40px;text-align:center;">#</th><th style="width:120px;">Fecha</th><th>Estado</th><th>Observación</th></tr></thead>
+                    <tbody>
+                        ${incidencias.length ? incidencias.map((r, i) => `<tr>
+                            <td style="text-align:center;">${i + 1}</td>
+                            <td>${r.fecha}</td>
+                            <td><strong>${stLbl[r.estado] || r.estado}</strong></td>
+                            <td>${r.tardanza?.motivo || r.observacion || '—'}</td>
+                        </tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:#64748b;">Sin inasistencias ni tardanzas en este período.</td></tr>`}
+                    </tbody>
+                </table>
+                <div style="margin-top:16px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;min-height:54px;">
+                    <strong>Observaciones y acuerdos de seguimiento (Dirección / Orientación / Familia):</strong>
+                </div>
+                <div class="signs">
+                    <div><div class="sline">${docente}<br><span style="font-weight:400;color:#475569;">Docente Guía</span></div></div>
+                    <div><div class="sline">${st.contactoResponsable || st.datosPadre || 'Padre / Madre / Encargado'}<br><span style="font-weight:400;color:#475569;">Firma de Recibido</span></div></div>
+                    <div><div class="sline">${director}<br><span style="font-weight:400;color:#475569;">Vo. Bo. Dirección</span></div></div>
+                </div>
+            </body></html>`;
+
+            const win = window.open('', '_blank', 'width=860,height=780');
+            if (win) {
+                win.document.open();
+                win.document.write(printHtml);
+                win.document.close();
+            } else {
+                UI.toast('Permite ventanas emergentes para abrir el informe imprimible', 'warning');
+            }
+        },
+
         openAlertStudentDetail(studentId, studentName) {
             const c = Store.getActiveCourse();
             if (!c) return;
@@ -17366,7 +17694,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const yearPrefix = `${this.currentYear}-`;
             const allAtt = (typeof Store !== 'undefined' ? Store.get('asistencia') : []) || [];
             const recs = allAtt
-                .filter(a => a && a.cursoId === c.id && a.estudianteId === studentId && a.fecha && (a.estado === 'A' || a.estado === 'T' || a.estado === 'J' || a.estado === 'PM' || a.estado === 'E'))
+                .filter(a => a && a.cursoId === c.id && a.estudianteId === studentId && a.fecha && !this.getNonSchoolDayInfo(a.fecha, c.id) && (a.estado === 'A' || a.estado === 'T' || a.estado === 'J' || a.estado === 'PM' || a.estado === 'E'))
                 .filter(a => {
                     if (scope === 'anio') return a.fecha.startsWith(yearPrefix);
                     if (scope === 'mes') return a.fecha.startsWith(monthPrefix);
@@ -17400,18 +17728,33 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             const safeNm = String(studentName || '').replace(/'/g, "\\'");
             const body = `
-                <div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;">
+                <div style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;">
                     ${rowsHtml}
                 </div>
-                <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+                    <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${studentId}');"
+                        style="height:38px;padding:0 10px;border-radius:10px;border:1px solid #bbf7d0;background:#f0fdf4;color:#15803d;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+                        <i data-lucide="message-circle" style="width:14px;height:14px;"></i>
+                        <span>WhatsApp</span>
+                    </button>
+                    <button type="button" onclick="UI.closeModal(); Views.Asistencia._openVisitaDomiciliariaForStudent('${studentId}', '${safeNm}');"
+                        style="height:38px;padding:0 10px;border-radius:10px;border:1px solid #fde68a;background:#fffbeb;color:#b45309;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+                        <i data-lucide="home" style="width:14px;height:14px;"></i>
+                        <span>Visita Domiciliaria</span>
+                    </button>
+                    <button type="button" onclick="Views.Asistencia.openQuickAbsenceReport('${studentId}');"
+                        style="height:38px;padding:0 10px;border-radius:10px;border:none;background:#0b4fa3;color:#ffffff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+                        <i data-lucide="file-text" style="width:14px;height:14px;"></i>
+                        <span>Informe Rápido</span>
+                    </button>
                     <button type="button" onclick="UI.closeModal(); Views.Asistencia._openAbsenceNoticeForStudent('${safeNm}');"
-                        style="height:36px;padding:0 14px;border-radius:10px;border:none;background:#0b4fa3;color:#ffffff;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                        style="height:38px;padding:0 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
                         <i data-lucide="send" style="width:14px;height:14px;"></i>
-                        <span>Enviar comunicado</span>
+                        <span>Comunicado</span>
                     </button>
                 </div>
             `;
-            UI.modal(studentName || 'Detalle de asistencia', body, '', { dialog: true, maxWidth: '380px', bodyPadding: '14px' });
+            UI.modal(studentName || 'Detalle de asistencia', body, '', { dialog: true, maxWidth: '410px', bodyPadding: '14px' });
             if (window.lucide) window.lucide.createIcons();
         },
 
@@ -17515,22 +17858,43 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     </div>
                 `;
 
-                const actionsHtml = `
+                const nonSchoolSel = this.getNonSchoolDayInfo(selectedDate, c.id);
+                const actionsHtml = nonSchoolSel ? `
+                    <div style="background:#fffbeb; border:1.5px solid #fde68a; border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; align-items:center; gap:8px; color:#92400e; font-size:13px; font-weight:800;">
+                            <i data-lucide="calendar-off" style="width:17px; height:17px; flex-shrink:0;"></i>
+                            <span>Día no lectivo: ${nonSchoolSel.label}</span>
+                        </div>
+                        <div style="font-size:11.5px; color:#78350f; line-height:1.35;">
+                            La toma de asistencia está bloqueada para esta fecha y no afecta promedios ni alertas.
+                        </div>
+                        ${nonSchoolSel.source === 'custom' ? `
+                        <button type="button" onclick="Views.Asistencia.unmarkDayNoClasses('${selectedDate}')"
+                            style="align-self:flex-start; height:32px; padding:0 12px; border-radius:9px; border:1px solid #f59e0b; background:#ffffff; color:#b45309; font-size:11.5px; font-weight:800; cursor:pointer;">
+                            Habilitar clases este día
+                        </button>` : ''}
+                    </div>
+                ` : `
                     <button type="button" onclick="Views.Asistencia.openDailyAttendance('${selectedDate}')"
                         style="width:100%; height:44px; border:none; border-radius:13px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; box-shadow:0 4px 12px rgba(0, 140, 168,0.24);">
                         <i data-lucide="clipboard-check" style="width:18px; height:18px;"></i>
                         <span>Pasar Lista (${takenSt}/${totalSt})</span>
                     </button>
-                    <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+                    <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">
                         <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('mass')"
-                            style="display:flex; align-items:center; justify-content:center; gap:7px; height:40px; border-radius:12px; border:1.5px solid #a7f3d0; background:#ecfdf5; color:#065f46; font-size:12px; font-weight:800; cursor:pointer;">
-                            <i data-lucide="calendar-check-2" style="width:16px; height:16px;"></i>
-                            <span>Completar Mes</span>
+                            style="display:flex; align-items:center; justify-content:center; gap:5px; height:38px; border-radius:11px; border:1.5px solid #a7f3d0; background:#ecfdf5; color:#065f46; font-size:11px; font-weight:800; cursor:pointer; padding:0 6px;">
+                            <i data-lucide="calendar-check-2" style="width:14px; height:14px; flex-shrink:0;"></i>
+                            <span>Mes</span>
+                        </button>
+                        <button type="button" onclick="Views.Asistencia.markDayNoClasses('${selectedDate}')"
+                            style="display:flex; align-items:center; justify-content:center; gap:5px; height:38px; border-radius:11px; border:1.5px solid #fde68a; background:#fffbeb; color:#92400e; font-size:11px; font-weight:800; cursor:pointer; padding:0 6px;">
+                            <i data-lucide="calendar-off" style="width:14px; height:14px; flex-shrink:0;"></i>
+                            <span>Sin clases</span>
                         </button>
                         <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('rule')"
-                            style="display:flex; align-items:center; justify-content:center; gap:7px; height:40px; border-radius:12px; border:1.5px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; font-weight:800; cursor:pointer;">
-                            <i data-lucide="sliders" style="width:16px; height:16px;"></i>
-                            <span>${isAuto ? 'Regla: Auto' : 'Regla: Manual'}</span>
+                            style="display:flex; align-items:center; justify-content:center; gap:5px; height:38px; border-radius:11px; border:1.5px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:800; cursor:pointer; padding:0 6px;">
+                            <i data-lucide="sliders" style="width:14px; height:14px; flex-shrink:0;"></i>
+                            <span>${isAuto ? 'Auto' : 'Manual'}</span>
                         </button>
                     </div>
                 `;
@@ -17596,6 +17960,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
                 const scopedRecs = attRecords.filter(a => {
                     if (!a || a.cursoId !== c.id || !a.fecha || !activeIds.has(a.estudianteId)) return false;
+                    if (this.getNonSchoolDayInfo(a.fecha, c.id)) return false;
                     if (scope === 'anio') return a.fecha.startsWith(yearPrefix);
                     if (scope === 'parcial' && parcialRange) return a.fecha >= parcialRange.start && a.fecha <= parcialRange.end;
                     return a.fecha.startsWith(monthPrefix);
@@ -17632,18 +17997,27 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     });
                     const stName = st.nombreCompleto || st.nombre || 'Estudiante';
                     if (totalAbs > 0) topAbsList.push({ id: st.id, nombre: stName, totalAbs });
-                    if (maxStreak >= 3 || totalAbs >= 3 || totalTar >= 4) {
+                    if (maxStreak >= 3 || totalAbs >= 1 || totalTar >= 3) {
                         const reasons = [];
-                        if (maxStreak >= 3) reasons.push(`Racha: ${maxStreak} seguidas`);
-                        else if (totalAbs >= 3) reasons.push(`${totalAbs} ausencias`);
-                        if (totalTar >= 4) reasons.push(`${totalTar} tardanzas`);
+                        let level = 1;
+                        if (maxStreak >= 3 || totalAbs >= 5) {
+                            level = 3;
+                            reasons.push(maxStreak >= 3 ? `Nivel 3 · Racha ${maxStreak} seguidas` : `Nivel 3 · ${totalAbs} ausencias`);
+                        } else if (totalAbs >= 3 || totalTar >= 3) {
+                            level = 2;
+                            if (totalAbs >= 3) reasons.push(`Nivel 2 · ${totalAbs} ausencias (Visita Domiciliaria)`);
+                            if (totalTar >= 3) reasons.push(`Nivel 2 · ${totalTar} tardanzas`);
+                        } else {
+                            reasons.push(`Nivel 1 · ${totalAbs} ausencia (Notificar WhatsApp)`);
+                        }
                         alertList.push({
                             id: st.id,
                             nombre: stName,
+                            level,
                             maxStreak,
                             totalAbs,
                             totalTar,
-                            isStreak: maxStreak >= 3,
+                            isStreak: level === 3,
                             reasonText: reasons.join(' · ')
                         });
                     }
@@ -18023,6 +18397,12 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             this._closeAllPopovers();
             const sid = td.dataset.attSid;
             const date = td.dataset.attDate;
+            const _cPop = Store.getActiveCourse();
+            const _nsPop = this.getNonSchoolDayInfo(date, _cPop ? _cPop.id : null);
+            if (_nsPop) {
+                UI.toast(`Día no lectivo (${_nsPop.label}). No se registra asistencia.`, 'warning');
+                return;
+            }
 
             const popover = document.createElement('div');
             popover.id = 'att-cell-popover';
@@ -18078,6 +18458,14 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         },
 
         updateSingleRecord(sid, date, newState, td, isSilent = false) {
+            const _cUpd = Store.getActiveCourse();
+            if (newState && _cUpd) {
+                const _nsUpd = this.getNonSchoolDayInfo(date, _cUpd.id);
+                if (_nsUpd) {
+                    UI.toast(`Bloqueado: ${date} es día no lectivo (${_nsUpd.label}).`, 'warning');
+                    return;
+                }
+            }
             if (newState === 'T' && !isSilent) {
                 const existingRec = Store.get('asistencia').find(a => a.cursoId === Store.getActiveCourse().id && a.fecha === date && a.estudianteId === sid);
                 this.openTardanzaFicha(sid, date, existingRec?.tardanza, (payload) => {
@@ -18235,6 +18623,28 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             }
             const students = this._getActiveStudents(c.id);
             if (students.length === 0) return UI.toast('No hay estudiantes matriculados en este curso', 'warning');
+
+            const _nsDaily = this.getNonSchoolDayInfo(dateStr, c.id);
+            if (_nsDaily) {
+                const nsBody = `
+                    <div style="display:flex;flex-direction:column;gap:12px;text-align:center;padding:8px 4px;">
+                        <div style="width:48px;height:48px;border-radius:14px;background:#fffbeb;border:1.5px solid #fde68a;color:#b45309;display:grid;place-items:center;margin:0 auto;">
+                            <i data-lucide="calendar-off" style="width:24px;height:24px;"></i>
+                        </div>
+                        <div style="font-size:15px;font-weight:800;color:#0f172a;">${_nsDaily.label}</div>
+                        <div style="font-size:12.5px;color:#475569;line-height:1.45;">
+                            La fecha <strong>${dateStr}</strong> corresponde a un día no lectivo. La toma de asistencia está bloqueada para evitar errores en tus promedios y alertas.
+                        </div>
+                        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
+                            ${_nsDaily.source === 'custom' ? `<button type="button" onclick="UI.closeModal(); Views.Asistencia.unmarkDayNoClasses('${dateStr}');" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #f59e0b;background:#fffbeb;color:#b45309;font-size:12px;font-weight:800;cursor:pointer;">Habilitar clases este día</button>` : ''}
+                            <button type="button" onclick="UI.closeModal();" style="height:36px;padding:0 18px;border-radius:10px;border:none;background:#0b4fa3;color:#ffffff;font-size:12px;font-weight:800;cursor:pointer;">Entendido</button>
+                        </div>
+                    </div>
+                `;
+                UI.modal('Día no lectivo', nsBody, '', { dialog: true, maxWidth: '380px', bodyPadding: '16px' });
+                if (window.lucide) window.lucide.createIcons();
+                return;
+            }
 
             this.studentIndex = 0;
 
@@ -18517,9 +18927,16 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             }
 
             const dateStr = document.getElementById('daily-att-date').value;
-            const students = Store.getStudentsByCourse(Store.getActiveCourse().id).filter(s => s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Desertor' && s.estadoMatricula !== 'Inactivo');
-            const currentAtt = Store.get('asistencia');
             const cId = Store.getActiveCourse().id;
+            if (status !== null) {
+                const _nsBulk = this.getNonSchoolDayInfo(dateStr, cId);
+                if (_nsBulk) {
+                    UI.toast(`Bloqueado: ${dateStr} es día no lectivo (${_nsBulk.label}).`, 'warning');
+                    return;
+                }
+            }
+            const students = Store.getStudentsByCourse(cId).filter(s => s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Desertor' && s.estadoMatricula !== 'Inactivo');
+            const currentAtt = Store.get('asistencia');
 
             students.forEach(s => {
                 const existingIndex = currentAtt.findIndex(a => a.cursoId === cId && a.fecha === dateStr && a.estudianteId === s.id);
@@ -18797,6 +19214,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const sId = row.dataset.sid;
             const dateStr = document.getElementById('daily-att-date').value;
             const courseId = course.id;
+            if (status) {
+                const _nsGrp = this.getNonSchoolDayInfo(dateStr, courseId);
+                if (_nsGrp) {
+                    UI.toast(`Bloqueado: ${dateStr} es día no lectivo (${_nsGrp.label}).`, 'warning');
+                    return;
+                }
+            }
 
             const updateDOM = (newStatus) => {
                 if (row) {
@@ -19304,6 +19728,20 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         executeFill(dateStr, status) {
             const c = Store.getActiveCourse();
             if (!c) return;
+            if (status === 'F' || status === 'AS' || status === 'SC') {
+                const lblMap = { F: 'Feriado', AS: 'Asueto', SC: 'Suspensión de Clases' };
+                this.markDayNoClasses(dateStr, lblMap[status]);
+                this._closeAllPopovers();
+                return;
+            }
+            if (status) {
+                const _nsFill = this.getNonSchoolDayInfo(dateStr, c.id);
+                if (_nsFill) {
+                    UI.toast(`Bloqueado: ${dateStr} es día no lectivo (${_nsFill.label}).`, 'warning');
+                    this._closeAllPopovers();
+                    return;
+                }
+            }
             const students = this._getActiveStudents(c.id);
             const currentAtt = Store.get('asistencia');
 
@@ -19421,7 +19859,9 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             for (let d = 1; d <= daysInMonth; d++) {
                 const dt = new Date(year, month, d);
                 if (dt.getDay() === 0) continue; // Skip Sunday
-                cols.push(`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+                const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                if (action !== 'clear' && this.getNonSchoolDayInfo(ds, c.id)) continue; // Skip non-school days
+                cols.push(ds);
             }
 
             const attendance = Store.get('asistencia');
