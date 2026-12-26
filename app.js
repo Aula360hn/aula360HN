@@ -16766,7 +16766,7 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
                 return { s, counts, justTotal, todayRec, totalReg, pct, risk };
             });
 
-            // Today metrics
+            // Today metrics (for smart button & daily coverage)
             const todayRecs = attendance.filter(a => a.fecha === todayStr);
             const todayP = todayRecs.filter(a => a.estado === 'P').length;
             const todayA = todayRecs.filter(a => a.estado === 'A').length;
@@ -16774,6 +16774,24 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
             const todayJ = todayRecs.filter(a => a.estado === 'J' || a.estado === 'PM' || a.estado === 'E').length;
             const covPct = activeStudents.length > 0 ? Math.round((new Set(todayRecs.map(a => a.estudianteId)).size / activeStudents.length) * 100) : 0;
             const riskCount = studentStats.filter(x => x.risk !== 'low').length;
+
+            // Monthly 100% percentage distribution (excluding non-school days)
+            const monthValidAtt = attendance.filter(a => a.fecha && a.fecha.startsWith(monthPfx) && !this.getNonSchoolDayInfo(a.fecha, c.id));
+            const monthP = monthValidAtt.filter(a => a.estado === 'P').length;
+            const monthA = monthValidAtt.filter(a => a.estado === 'A').length;
+            const monthT = monthValidAtt.filter(a => a.estado === 'T').length;
+            const monthJ = monthValidAtt.filter(a => a.estado === 'J' || a.estado === 'PM' || a.estado === 'E').length;
+            const monthTotalRecs = monthP + monthA + monthT + monthJ;
+            const calcPctNum = (cnt) => monthTotalRecs > 0 ? Number(((cnt / monthTotalRecs) * 100).toFixed(1)) : 0;
+            const pctMonthTNum = calcPctNum(monthT);
+            const pctMonthANum = calcPctNum(monthA);
+            const pctMonthJNum = calcPctNum(monthJ);
+            const pctMonthPNum = monthTotalRecs > 0 ? Number(Math.max(0, 100 - pctMonthTNum - pctMonthANum - pctMonthJNum).toFixed(1)) : 0;
+            const fmtPctLbl = (n) => `${Number(n.toFixed(1))}%`;
+            const pctMonthP = fmtPctLbl(pctMonthPNum);
+            const pctMonthA = fmtPctLbl(pctMonthANum);
+            const pctMonthT = fmtPctLbl(pctMonthTNum);
+            const pctMonthJ = fmtPctLbl(pctMonthJNum);
 
             // Month summary
             const withData = studentStats.filter(x => x.pct !== null);
@@ -17068,9 +17086,10 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
     .att-pro-table td { border-right: 1px solid #e2e8f0 !important; border-bottom: 1px solid #e2e8f0 !important; }
     .att-pro-table th:last-child,
     .att-pro-table td:last-child { border-right: none !important; }
-    .att-pro-table .th-student { position: sticky !important; left: 0 !important; z-index: 6 !important; background: #f8fafc !important; box-shadow: 2px 0 6px rgba(15,23,42,0.06); }
-    .att-pro-table .td-student { position: sticky !important; left: 0 !important; z-index: 4 !important; background: #ffffff !important; box-shadow: 2px 0 6px rgba(15,23,42,0.05); }
-    .att-pro-table tr:hover .td-student { background: #f8fafc !important; }
+    .att-pro-table .th-student { position: sticky !important; top: 0 !important; left: 0 !important; z-index: 45 !important; background: #f8fafc !important; transform: translateZ(0); box-shadow: 2px 0 6px rgba(15,23,42,0.08); }
+    .att-pro-table .td-student { position: sticky !important; left: 0 !important; z-index: 15 !important; background: #ffffff !important; transform: translateZ(0); box-shadow: 2px 0 6px rgba(15,23,42,0.05); }
+    .att-pro-table tr:nth-child(even) .td-student { background: #fafbfd !important; }
+    .att-pro-table tr:hover .td-student { background: #f0fdfa !important; }
     .att-mob-day-strip { display:none; }
     .att-col-focused { background:rgba(0, 140, 168, 0.08) !important; }
     th.att-col-focused { background:rgba(0, 140, 168, 0.14) !important; box-shadow:inset 0 -2px 0 #008ca8; }
@@ -17151,28 +17170,28 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             <div class="metric-icon-insp"><i data-lucide="user-check"></i></div>
             <span class="aula360-dot dot-present"></span>
           </div>
-          <div><div class="metric-num-insp">${todayP}</div><div class="metric-lbl-insp">Presentes</div></div>
+          <div><div class="metric-num-insp">${pctMonthP}</div><div class="metric-lbl-insp">Presentes</div></div>
         </div>
         <div class="metric-card-insp mc-absent" onclick="Views.Asistencia.openDailyAttendance()">
           <div class="metric-header-row">
             <div class="metric-icon-insp"><i data-lucide="user-x"></i></div>
             <span class="aula360-dot dot-absent"></span>
           </div>
-          <div><div class="metric-num-insp">${todayA}</div><div class="metric-lbl-insp">Ausentes</div></div>
+          <div><div class="metric-num-insp">${pctMonthA}</div><div class="metric-lbl-insp">Ausentes</div></div>
         </div>
         <div class="metric-card-insp mc-late" onclick="Views.Asistencia.openDailyAttendance()">
           <div class="metric-header-row">
             <div class="metric-icon-insp"><i data-lucide="clock"></i></div>
             <span class="aula360-dot dot-late"></span>
           </div>
-          <div><div class="metric-num-insp">${todayT}</div><div class="metric-lbl-insp">Tardanzas</div></div>
+          <div><div class="metric-num-insp">${pctMonthT}</div><div class="metric-lbl-insp">Tardanzas</div></div>
         </div>
         <div class="metric-card-insp mc-just" onclick="Views.Asistencia.openDailyAttendance()">
           <div class="metric-header-row">
             <div class="metric-icon-insp"><i data-lucide="file-text"></i></div>
             <span class="aula360-dot dot-justified"></span>
           </div>
-          <div><div class="metric-num-insp">${todayJ}</div><div class="metric-lbl-insp">Justificados</div></div>
+          <div><div class="metric-num-insp">${pctMonthJ}</div><div class="metric-lbl-insp">Justificados</div></div>
         </div>
         <div class="metric-card-insp mc-cover" onclick="Views.Asistencia.openDailyAttendance()">
           <div class="metric-header-row">
@@ -17244,17 +17263,26 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
     </div>` : ''}
     ${(window.innerWidth <= 768 && this._mobileViewMode !== 'table') ? this._renderMobileList(c, activeStudents, todayStr) : `
     ${window.innerWidth <= 768 ? `
-    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); display:flex; align-items:center; justify-content:space-between; gap:8px;">
-      <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; flex:1; text-align:center;">
-        <div><div style="font-size:15px; font-weight:800; color:#15803d; line-height:1.1;">${todayP}</div><div style="font-size:9.5px; font-weight:700; color:#64748b;">Pres.</div></div>
-        <div><div style="font-size:15px; font-weight:800; color:#d97706; line-height:1.1;">${todayT}</div><div style="font-size:9.5px; font-weight:700; color:#64748b;">Tard.</div></div>
-        <div><div style="font-size:15px; font-weight:800; color:#dc2626; line-height:1.1;">${todayA}</div><div style="font-size:9.5px; font-weight:700; color:#64748b;">Aus.</div></div>
-        <div><div style="font-size:15px; font-weight:800; color:#0284c7; line-height:1.1;">${todayJ}</div><div style="font-size:9.5px; font-weight:700; color:#64748b;">Just.</div></div>
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); display:flex; flex-direction:column; gap:8px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span style="font-size:11.5px; font-weight:800; color:#334155;">Resumen de ${monthNames[month]}</span>
+        <button type="button" onclick="Views.Asistencia.openDailyAttendance()" style="height:30px; padding:0 10px; border-radius:9px; border:1px solid ${smartBorder}; background:${smartBg}; color:#ffffff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; flex-shrink:0;">
+          <i data-lucide="${smartIcon}" style="width:13px; height:13px;"></i>
+          <span>Pasar lista</span>
+        </button>
       </div>
-      <button type="button" onclick="Views.Asistencia.openDailyAttendance()" style="height:34px; padding:0 11px; border-radius:10px; border:1px solid ${smartBorder}; background:${smartBg}; color:#ffffff; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; flex-shrink:0;">
-        <i data-lucide="${smartIcon}" style="width:14px; height:14px;"></i>
-        <span>Pasar lista</span>
-      </button>
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; text-align:center;">
+        <div><div style="font-size:14px; font-weight:800; color:#15803d; line-height:1.15;">${pctMonthP}</div><div style="font-size:10.5px; font-weight:800; color:#15803d; background:#f0fdf4; border-radius:6px; display:inline-block; padding:1px 7px; margin-top:2px;">P</div></div>
+        <div><div style="font-size:14px; font-weight:800; color:#dc2626; line-height:1.15;">${pctMonthA}</div><div style="font-size:10.5px; font-weight:800; color:#dc2626; background:#fef2f2; border-radius:6px; display:inline-block; padding:1px 7px; margin-top:2px;">A</div></div>
+        <div><div style="font-size:14px; font-weight:800; color:#d97706; line-height:1.15;">${pctMonthT}</div><div style="font-size:10.5px; font-weight:800; color:#b45309; background:#fffbeb; border-radius:6px; display:inline-block; padding:1px 7px; margin-top:2px;">T</div></div>
+        <div><div style="font-size:14px; font-weight:800; color:#0284c7; line-height:1.15;">${pctMonthJ}</div><div style="font-size:10.5px; font-weight:800; color:#0284c7; background:#f0f9ff; border-radius:6px; display:inline-block; padding:1px 7px; margin-top:2px;">J</div></div>
+      </div>
+      <div style="height:6px; border-radius:999px; overflow:hidden; display:flex; background:#f1f5f9;">
+        ${pctMonthPNum > 0 ? `<div style="width:${pctMonthPNum}%; background:#16a34a;"></div>` : ''}
+        ${pctMonthANum > 0 ? `<div style="width:${pctMonthANum}%; background:#dc2626;"></div>` : ''}
+        ${pctMonthTNum > 0 ? `<div style="width:${pctMonthTNum}%; background:#f59e0b;"></div>` : ''}
+        ${pctMonthJNum > 0 ? `<div style="width:${pctMonthJNum}%; background:#0284c7;"></div>` : ''}
+      </div>
     </div>` : ''}
     <!-- Selector de Semanas con Lógica Inteligente (Rojo / Amarillo / Verde) -->
     <div class="att-week-tabs-bar" style="gap:8px;">
@@ -17305,7 +17333,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
     ${mobileDayPillsHTML}
     <div class="inspector-table-wrap">
       <table class="att-pro-table att-nav-table ${isWeeklyMode ? 'is-weekly' : ''}"><thead><tr>
-        <th class="th-student">Estudiante</th>${tHeaders}
+        <th class="th-student">Estudiantes</th>${tHeaders}
         <th class="th-sum" style="color:#15803D;" title="Presentes">P</th>
         <th class="th-sum" style="color:#B91C1C;" title="Ausentes">A</th>
         <th class="th-sum" style="color:#92400E;" title="Tardanzas">T</th>

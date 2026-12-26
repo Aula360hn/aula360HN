@@ -1580,7 +1580,7 @@ const ReportesModule = {
             <thead>
                 <tr>
                     <th rowspan="2" style="${bdr} width:24px; background:#F8FAFC; color:#0F172A; text-align:center; vertical-align:middle; font-weight:800; padding:4px 2px;">N°</th>
-                    <th rowspan="2" style="${bdr} width:145px; max-width:150px; background:#F8FAFC; color:#0F172A; text-align:center; vertical-align:middle; font-weight:800; padding:4px 6px;">Estudiante</th>
+                    <th rowspan="2" style="${bdr} width:145px; max-width:150px; background:#F8FAFC; color:#0F172A; text-align:center; vertical-align:middle; font-weight:800; padding:4px 6px;">Estudiantes</th>
                     ${weekGroupHeaders}
                     <th colspan="4" style="${bdr} text-align:center; background:#E0F2FE; color:#0F172A; font-size:10px; font-weight:800; padding:5px 2px;">Resumen</th>
                 </tr>
