@@ -295,4 +295,208 @@
         }
     };
     root.Normativa0766 = Normativa0766;
+
+    // Biblioteca Legal Oficial de Honduras (Textos literales, diseño plano editorial sin tarjetas anidadas)
+    const BibliotecaLegalHN = {
+        asistencia: [
+            {
+                ley: 'Constitución de la República de Honduras',
+                articulos: [
+                    {
+                        ref: 'Artículo 151',
+                        texto: 'La educación es función esencial del Estado para la conservación, el fomento y difusión de la cultura, la cual deberá proyectar sus beneficios a la sociedad sin discriminación de ninguna naturaleza. La educación nacional será laica y se fundamentará en los principios esenciales de la democracia, inculcará y fomentará en los educandos profundos sentimientos hondureñistas y deberá vincularse directamente con el proceso de desarrollo económico y social del país.'
+                    },
+                    {
+                        ref: 'Artículo 152',
+                        texto: 'Los padres tendrán derecho preferente a escoger el tipo de educación que habrán de darle a sus hijos.'
+                    },
+                    {
+                        ref: 'Artículo 171',
+                        texto: 'La educación impartida oficialmente será gratuita y la básica será además, obligatoria y totalmente costeada por el Estado. El Estado establecerá los mecanismos de compulsión para hacer efectiva esta disposición.'
+                    }
+                ]
+            },
+            {
+                ley: 'Ley Fundamental de Educación (Decreto No. 262-2011)',
+                articulos: [
+                    {
+                        ref: 'Artículo 10',
+                        texto: 'Es obligación de los padres, madres o tutores, hacer que sus hijos, hijas o pupilos en edad escolar cursen, al menos un (1) año de educación pre-básica, la educación básica y la educación media. Los Consejos de Desarrollo Educativo serán los organismos encargados de vigilar que los padres de familia o tutores de los niños(as) cumplan con la obligatoriedad de enviarlos a los centros educativos correspondientes. El incumplimiento a lo dispuesto en este Artículo, será sancionado con arreglo al Reglamento General de la presente Ley.'
+                    }
+                ]
+            },
+            {
+                ley: 'Código de la Niñez y la Adolescencia (Decreto No. 73-96)',
+                articulos: [
+                    {
+                        ref: 'Artículo 35',
+                        texto: 'Los niños tienen derecho a la educación, la cual será organizada por el Estado como un proceso integral y coordinado en sus diversos niveles. La educación, en todos sus niveles, tenderá al logro del desarrollo de la persona humana y a prepararla para el ejercicio pleno y responsable de sus derechos y deberes. Se impartirá de manera que asegure la igualdad de oportunidades para acceder y permanecer en el sistema educativo.'
+                    },
+                    {
+                        ref: 'Artículo 38',
+                        texto: 'El padre y la madre, así como los representantes legales de los niños y sus maestros, son responsables de su educación.'
+                    },
+                    {
+                        ref: 'Artículo 39',
+                        texto: 'Las autoridades escolares, los padres o representantes legales de los niños y los maestros velarán porque el ambiente y tratamiento escolar constituyan un incentivo para evitar la deserción, la repitencia y el ausentismo. La Secretaría de Estado en el Despacho de Educación Pública adoptará las medidas que sean necesarias para que se cumpla el principio de la educación obligatoria.'
+                    }
+                ]
+            },
+            {
+                ley: 'Estatuto del Docente Hondureño (Decreto No. 136-97)',
+                articulos: [
+                    {
+                        ref: 'Artículo 9 — Obligaciones del personal docente',
+                        texto: 'Son obligaciones del personal regulado por el presente Estatuto:',
+                        incisos: [
+                            '1) Cumplir y hacer cumplir la Constitución de la República, las leyes y reglamentos que rigen el Sistema Educativo Nacional y otras leyes relacionadas con el servicio;',
+                            '2) Prestar con calidad y eficiencia los servicios educativos bajo su responsabilidad;',
+                            '4) Cumplir las instrucciones de sus superiores jerárquicos, relativas al desempeño de su puesto;',
+                            '6) Cumplir el tiempo efectivo de trabajo establecido para el año lectivo y dedicar la totalidad del mismo a las funciones propias del puesto;',
+                            '7) Conservar y utilizar correctamente los documentos y bienes de la institución donde presta sus servicios y que estén directamente bajo su responsabilidad;',
+                            '13) Realizar las labores directa y personalmente y con alto grado de responsabilidad.'
+                        ]
+                    }
+                ]
+            },
+            {
+                ley: 'Reglamento General del Estatuto del Docente Hondureño',
+                articulos: [
+                    {
+                        ref: 'Artículo 135 — Faltas leves del personal docente',
+                        texto: 'Son faltas leves:',
+                        incisos: [
+                            '1. Ausentarse de su lugar de trabajo en horas hábiles sin el permiso correspondiente;',
+                            '2. Demorar intencionalmente el cumplimiento de las órdenes que emanen de una autoridad superior;',
+                            '3. La falta de pulcritud en su persona y vestirse en forma incorrecta;',
+                            '4. Presentarse con visible retraso al cumplimiento de sus obligaciones;',
+                            '5. Entretenerse, en horas hábiles, en tertulias que entorpezcan la labor;',
+                            '6. La falta de cuidado en el inmueble, los materiales y equipos asignados al centro educativo;',
+                            '7. Cometer errores premeditados en el desempeño de su trabajo que perjudiquen el prestigio profesional y/o institucional;',
+                            '8. Las demás que establezca el reglamento interno de cada centro educativo.'
+                        ]
+                    }
+                ]
+            },
+            {
+                ley: 'Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019 · La Gaceta No. 35,016)',
+                articulos: [
+                    {
+                        ref: 'Artículo 15 — Deberes de los educandos',
+                        texto: 'Son deberes de los educandos:',
+                        incisos: [
+                            'b) Asistir con puntualidad a sus clases diariamente y durante toda la jornada educativa;',
+                            'c) Permanecer en el salón de clases durante la jornada educativa.'
+                        ]
+                    },
+                    {
+                        ref: 'Artículo 17 — Calendario escolar',
+                        texto: 'Se establece la obligatoriedad de la asistencia y permanencia en los centros educativos de acuerdo al calendario escolar establecido por la Secretaría de Estado en el Despacho de Educación.'
+                    },
+                    {
+                        ref: 'Artículo 36 — Responsabilidades de madres, padres o tutores',
+                        texto: 'Son responsabilidades de los padres, madres, tutores o encargados:',
+                        incisos: [
+                            '1. Garantizar la asistencia y puntualidad de sus hijos, hijas o pupilos; en caso de inasistencia, presentar comprobante médico o justificante por fuerza mayor a más tardar dentro de los tres (3) días posteriores a la falta;',
+                            '2. Presentarse al centro educativo cuando sean citados por el docente guía, orientación o dirección para el seguimiento académico, de asistencia o disciplinario.'
+                        ]
+                    }
+                ]
+            },
+            {
+                ley: 'Reglamento para el Archivo Institucional por Nomenclatura (Acuerdo Ministerial No. 0583-SE-2018)',
+                articulos: [
+                    {
+                        ref: 'Artículo 17 — Estructura de nomenclatura del archivo escolar',
+                        texto: 'Establece la estructura obligatoria de nomenclatura para el control y archivo oficial de la documentación escolar de los centros educativos públicos y privados, integrada sucesivamente por: Serie Documental (incluidos libros de asistencia, matrícula, actas y conducta), número correlativo, código SACE del centro educativo, año actual, unidades dependientes y jornada de trabajo.'
+                    }
+                ]
+            }
+        ],
+
+        render(moduleKey = 'asistencia', detectedLevel = 'basica') {
+            const isConducta = moduleKey === 'conducta';
+
+            let sections = [];
+            if (isConducta) {
+                const n = Normativa0766.articulos;
+                sections = [
+                    {
+                        ley: 'Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019 · La Gaceta No. 35,016)',
+                        articulos: [
+                            { ref: `${n.art15.ref} — ${n.art15.titulo}`, texto: n.art15.texto, incisos: n.art15.incisos },
+                            { ref: `${n.art20.ref} — ${n.art20.titulo}`, texto: n.art20.texto, incisos: n.art20.incisos, extraRef: n.art20.medidasRef, extraItems: n.art20.medidas },
+                            { ref: `${n.art21.ref} — ${n.art21.titulo}`, texto: n.art21.texto, incisos: n.art21.incisos, extraRef: n.art21.medidasRef, extraItems: n.art21.medidas },
+                            { ref: `${n.art22.ref} — ${n.art22.titulo}`, texto: n.art22.texto, incisos: n.art22.incisos, extraRef: n.art22.medidasRef, extraItems: n.art22.medidas },
+                            { ref: `${n.art26.ref} — ${n.art26.titulo}`, texto: n.art26.texto, incisos: n.art26.incisos },
+                            { ref: `${n.art36.ref} — ${n.art36.titulo}`, texto: n.art36.texto, incisos: n.art36.incisos }
+                        ]
+                    },
+                    this.asistencia[0],
+                    this.asistencia[2],
+                    this.asistencia[3]
+                ];
+            } else {
+                sections = this.asistencia;
+            }
+
+            const levelsHtml = !isConducta ? `
+                <div style="border-bottom:1px solid #e2e8f0; padding:14px 16px;">
+                    <div style="font-size:13.5px; font-weight:800; color:#0f172a;">Parámetros de Asistencia por Nivel Educativo</div>
+                    <div style="font-size:11.5px; color:#64748b; margin-top:2px; margin-bottom:10px;">Normas Generales de Evaluación de los Aprendizajes y protocolo SART (SEDUC Honduras)</div>
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        ${[
+                            { id: 'prebasica', name: 'Educación Prebásica', detail: 'Enfoque formativo; sin reprobación por inasistencia. Control diario obligatorio. Alerta temprana SART a las 3 faltas consecutivas o 5 alternas al mes con citatorio familiar.' },
+                            { id: 'basica', name: 'Educación Básica (1.º a 9.º grado)', detail: 'Mínimo 200 días lectivos anuales. Mínimo 75% de asistencia efectiva (límite 25% inasistencias injustificadas). Alerta temprana a 3 faltas consecutivas o 5 alternas/mes. Plazo de 3 días para justificar (Art. 36).' },
+                            { id: 'media', name: 'Educación Media (10.º a 12.º / Bachillerato)', detail: 'Control estricto por hora clase y asignatura en SACE. Pérdida de derecho a evaluación al superar 25% de inasistencias injustificadas. Alerta temprana a 3 consecutivas o 5 alternas/mes. Prohibido excluir del aula por tardanza.' }
+                        ].map(lv => {
+                            const active = lv.id === detectedLevel;
+                            return `
+                            <div style="border-left:3px solid ${active ? '#0b4fa3' : '#cbd5e1'}; padding-left:10px;">
+                                <div style="font-size:12.5px; font-weight:800; color:${active ? '#0b4fa3' : '#0f172a'};">${lv.name}${active ? ' · Curso activo' : ''}</div>
+                                <div style="font-size:12px; color:#334155; line-height:1.5; margin-top:2px;">${lv.detail}</div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            const lawsHtml = sections.map((sec, sIdx) => `
+                <div style="${sIdx < sections.length - 1 ? 'border-bottom:1px solid #e2e8f0;' : ''} padding:14px 16px;">
+                    <div style="font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.3;">${sec.ley}</div>
+                    <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+                        ${sec.articulos.map(art => `
+                            <div>
+                                <div style="font-size:12px; font-weight:800; color:#0b4fa3;">${art.ref}</div>
+                                <div style="font-size:12.5px; color:#334155; line-height:1.55; margin-top:4px;">${art.texto}</div>
+                                ${art.incisos && art.incisos.length ? `
+                                    <div style="display:flex; flex-direction:column; gap:4px; margin-top:6px; padding-left:10px; border-left:2px solid #cbd5e1;">
+                                        ${art.incisos.map(inc => `<div style="font-size:12px; color:#1e293b; line-height:1.48;">${inc}</div>`).join('')}
+                                    </div>
+                                ` : ''}
+                                ${art.extraItems && art.extraItems.length ? `
+                                    <div style="margin-top:8px; padding-left:10px; border-left:2px solid #10b981;">
+                                        <div style="font-size:11.5px; font-weight:800; color:#065f46; margin-bottom:3px;">${art.extraRef}</div>
+                                        ${art.extraItems.map(m => `<div style="font-size:12px; color:#064e3b; line-height:1.45; margin-top:2px;">${m}</div>`).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
+                    <div style="padding:12px 16px; border-bottom:1px solid #e2e8f0; background:#f8fafc;">
+                        <div style="font-size:14px; font-weight:800; color:#0f172a;">Biblioteca Legal · ${isConducta ? 'Convivencia y Conducta' : 'Asistencia Escolar'}</div>
+                        <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Articulado oficial vigente de la República de Honduras</div>
+                    </div>
+                    ${levelsHtml}
+                    ${lawsHtml}
+                </div>
+            `;
+        }
+    };
+    root.BibliotecaLegalHN = BibliotecaLegalHN;
 }(typeof self !== 'undefined' ? self : this));

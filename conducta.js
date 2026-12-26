@@ -800,40 +800,31 @@ const Views_Conducta = {
                 </div>
             </div>
 
-            <!-- Tarjeta Base Legal Oficial SEDUC Honduras (2 líneas limpias: Art. arriba / categoría en letra más pequeña abajo) -->
-            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:11px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); width:100%; box-sizing:border-box;">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:7px; margin-bottom:8px;">
-                    <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; color:#0f172a;">
-                        <i data-lucide="scale" style="width:14px; height:14px; color:#0b4fa3; flex-shrink:0;"></i>
-                        <span>Base Legal</span>
-                    </span>
-                    <button type="button" onclick="Views.Asistencia && Views.Asistencia.openLegalHelpModal && Views.Asistencia.openLegalHelpModal('compendio')" style="padding:2px 8px; border-radius:7px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">Marco Legal</button>
-                </div>
-                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:6px;">
-                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art20')" style="padding:7px 4px; border-radius:10px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1.15;">
-                        <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:#0f172a;"><span style="width:7px; height:7px; border-radius:50%; background:#eab308; flex-shrink:0;"></span>Art. 20</span>
-                        <span style="font-size:10px; font-weight:600; color:#64748b;">Leves</span>
-                    </button>
-                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art21')" style="padding:7px 4px; border-radius:10px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1.15;">
-                        <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:#0f172a;"><span style="width:7px; height:7px; border-radius:50%; background:#f97316; flex-shrink:0;"></span>Art. 21</span>
-                        <span style="font-size:10px; font-weight:600; color:#64748b;">Graves</span>
-                    </button>
-                    <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art22')" style="padding:7px 4px; border-radius:10px; border:1px solid #e2e8f0; background:#ffffff; color:#0f172a; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1.15;">
-                        <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:#0f172a;"><span style="width:7px; height:7px; border-radius:50%; background:#dc2626; flex-shrink:0;"></span>Art. 22</span>
-                        <span style="font-size:10px; font-weight:600; color:#64748b;">Muy Graves</span>
-                    </button>
-                </div>
-                <button type="button" onclick="Views.Conducta._toggleLegalAccordion('art26')" style="width:100%; height:34px; padding:0 10px; border-radius:10px; border:1px solid #e2e8f0; background:#f8fafc; color:#334155; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
-                    <span style="width:7px; height:7px; border-radius:50%; background:#0b4fa3; flex-shrink:0;"></span>
-                    <span>Art. 26 y 27 · Debido Proceso</span>
-                </button>
-                <div id="cond-legal-accordion" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;"></div>
+            <!-- Pestañas limpias del módulo: Registro / Base Legal -->
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:4px; width:100%; box-sizing:border-box;">
+                <button type="button" onclick="Views.Conducta._setViewTab('registro', ${isModal})" style="height:36px; border:none; border-radius:9px; font-size:12.5px; font-weight:${this._viewTab !== 'legal' ? '800' : '700'}; cursor:pointer; background:${this._viewTab !== 'legal' ? '#0b4fa3' : 'transparent'}; color:${this._viewTab !== 'legal' ? '#ffffff' : '#475569'};">Registro</button>
+                <button type="button" onclick="Views.Conducta._setViewTab('legal', ${isModal})" style="height:36px; border:none; border-radius:9px; font-size:12.5px; font-weight:${this._viewTab === 'legal' ? '800' : '700'}; cursor:pointer; background:${this._viewTab === 'legal' ? '#0b4fa3' : 'transparent'}; color:${this._viewTab === 'legal' ? '#ffffff' : '#475569'};">Base Legal</button>
             </div>
 
-            <!-- Formulario Directo con Selector de Estudiante (sin abrir modales por cada alumno) -->
-            ${this._renderInlineWorkspace(course, students, pNum, showInTable)}
+            ${this._viewTab === 'legal'
+                ? (window.BibliotecaLegalHN ? BibliotecaLegalHN.render('conducta') : '')
+                : this._renderInlineWorkspace(course, students, pNum, showInTable)}
         </div>
         `;
+    },
+
+    _setViewTab(tab, isModal = false) {
+        this._viewTab = tab === 'legal' ? 'legal' : 'registro';
+        const c = this._getCourse();
+        if (isModal && c) {
+            this.openGridModal(c.id);
+        } else {
+            const cont = document.getElementById('content');
+            if (cont && c) {
+                cont.innerHTML = this._getGridHtml(c, false);
+                if (window.lucide) window.lucide.createIcons();
+            }
+        }
     },
 
     changeParcialFilter(newParcialNum, isModal = false) {
