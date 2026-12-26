@@ -158,6 +158,7 @@
 
         _bindFirebaseAuthListener() {
             if (!global.firebase || !global.firebase.auth) return;
+            global.firebase.auth().getRedirectResult().catch(() => {});
             global.firebase.auth().onAuthStateChanged(async (fbUser) => {
                 if (!fbUser) return;
                 const existing = this._state.user || {};
@@ -492,7 +493,23 @@
             if (this._state.firebaseReady && global.firebase && global.firebase.auth) {
                 try {
                     const provider = new global.firebase.auth.GoogleAuthProvider();
-                    const cred = await global.firebase.auth().signInWithPopup(provider);
+                    provider.setCustomParameters({ prompt: 'select_account' });
+                    const isStandaloneIOS = Boolean(global.navigator && global.navigator.standalone === true);
+                    if (isStandaloneIOS) {
+                        await global.firebase.auth().signInWithRedirect(provider);
+                        return { ok: true, redirecting: true };
+                    }
+                    let cred;
+                    try {
+                        cred = await global.firebase.auth().signInWithPopup(provider);
+                    } catch (popupErr) {
+                        const pCode = (popupErr && popupErr.code) || '';
+                        if (pCode === 'auth/popup-blocked' || pCode === 'auth/operation-not-supported-in-this-environment' || pCode === 'auth/cancelled-popup-request') {
+                            await global.firebase.auth().signInWithRedirect(provider);
+                            return { ok: true, redirecting: true };
+                        }
+                        throw popupErr;
+                    }
                     const fbUser = cred.user;
                     const prev = (this._state.user && this._state.user.uid === fbUser.uid) ? this._state.user : null;
                     const userObj = {
@@ -904,6 +921,7 @@
             this._setBtnBusy(btn, true, 'Conectando con Google...');
             const res = await this.loginWithGoogle();
             this._setBtnBusy(btn, false);
+            if (res && res.redirecting) return;
             if (!res.ok) {
                 this._setFeedback(res.error, true);
                 return;

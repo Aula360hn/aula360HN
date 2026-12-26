@@ -264,7 +264,27 @@
 
             init() {
                 if (!firebase.apps.length) firebase.initializeApp(this.FIREBASE_CONFIG);
+                firebase.auth().getRedirectResult().catch(e => {
+                    if (e) this.showAuthError(this.mapAuthError(e));
+                });
                 firebase.auth().onAuthStateChanged(user => this.onAuthChange(user));
+            },
+
+            mapAuthError(e) {
+                const code = (e && e.code) || '';
+                if (code === 'auth/unauthorized-domain') {
+                    return `Dominio no autorizado en Firebase (${window.location.hostname}). Agrégalo en Firebase Console → Authentication → Settings → Authorized domains.`;
+                }
+                if (code === 'auth/popup-blocked') {
+                    return 'El navegador bloqueó la ventana de Google. Redirigiendo automáticamente…';
+                }
+                if (code === 'auth/popup-closed-by-user') {
+                    return 'Cerraste la ventana de Google antes de terminar. Intenta nuevamente o usa correo y contraseña.';
+                }
+                if (code === 'auth/operation-not-allowed') {
+                    return 'El acceso con Google no está activado en Firebase Console (Authentication → Sign-in method → Google).';
+                }
+                return (e && e.message) || 'No se pudo iniciar sesión con Google.';
             },
 
             toast(msg) {
@@ -283,11 +303,31 @@
 
             async loginGoogle() {
                 this.showAuthError('');
+                const provider = new firebase.auth.GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const isStandaloneIOS = Boolean(window.navigator && window.navigator.standalone === true);
+                if (isStandaloneIOS) {
+                    try {
+                        await firebase.auth().signInWithRedirect(provider);
+                    } catch (e) {
+                        this.showAuthError(this.mapAuthError(e));
+                    }
+                    return;
+                }
                 try {
-                    const provider = new firebase.auth.GoogleAuthProvider();
                     await firebase.auth().signInWithPopup(provider);
                 } catch (e) {
-                    this.showAuthError(e.message || 'No se pudo iniciar sesión con Google.');
+                    const code = (e && e.code) || '';
+                    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request') {
+                        try {
+                            await firebase.auth().signInWithRedirect(provider);
+                            return;
+                        } catch (e2) {
+                            this.showAuthError(this.mapAuthError(e2));
+                            return;
+                        }
+                    }
+                    this.showAuthError(this.mapAuthError(e));
                 }
             },
 
