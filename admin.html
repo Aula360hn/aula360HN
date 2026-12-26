@@ -159,8 +159,7 @@
             </div>
             <div class="top-actions" id="top-actions" style="display:none;">
                 <button class="btn-top" type="button" onclick="AdminApp.openSheetsUrl()">📊 Mi Google Sheets</button>
-                <button class="btn-top" type="button" onclick="AdminApp.exportCsv()">⬇️ Exportar CSV</button>
-                <a class="btn-top" href="instalar.html" target="_blank">📲 Enlace Instalador</a>
+                <button class="btn-top" type="button" onclick="AdminApp.exportCsv()">⬇️ CSV</button>
                 <button class="btn-top" type="button" onclick="AdminApp.logout()">Salir</button>
             </div>
         </div>
@@ -190,6 +189,17 @@
         <section id="admin-dashboard" style="display:none;">
             <div id="rules-warning" class="alert-warn" style="display:none;"></div>
 
+            <!-- PESTAÑAS PRINCIPALES -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e2e8f0;padding:4px;border-radius:13px;margin-bottom:14px;">
+                <button type="button" id="main-tab-lic" onclick="AdminApp.switchMainTab('licencias')" style="height:38px;border:none;border-radius:10px;background:#ffffff;color:#0b4fa3;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);">
+                    👥 Licencias y Docentes
+                </button>
+                <button type="button" id="main-tab-dist" onclick="AdminApp.switchMainTab('distribucion')" style="height:38px;border:none;border-radius:10px;background:transparent;color:#475569;font-size:13px;font-weight:800;cursor:pointer;">
+                    📦 Distribución y Actividad
+                </button>
+            </div>
+
+            <div id="view-licencias">
             <div class="kpis">
                 <div class="kpi"><div class="kpi-lbl">Total Docentes</div><div class="kpi-val" id="kpi-total">0</div></div>
                 <div class="kpi"><div class="kpi-lbl">Plan Pro Activo</div><div class="kpi-val" style="color:#047857;" id="kpi-pro">0</div></div>
@@ -212,6 +222,54 @@
                     <button type="button" class="pill" data-filter="suspended" onclick="AdminApp.setFilter('suspended', this)">Suspendidos</button>
                 </div>
                 <div id="teacher-list" class="teacher-list"></div>
+            </div>
+            </div>
+
+            <div id="view-distribucion" style="display:none;">
+                <div class="card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                        <div>
+                            <div style="font-size:15px;font-weight:900;color:#0f172a;">Instaladores en GitHub Releases</div>
+                            <div style="font-size:12px;color:#64748b;">Comparte descargas directas a tus docentes desde aquí</div>
+                        </div>
+                        <button type="button" class="btn" onclick="AdminApp.loadReleaseStats()">↻ Actualizar descargas</button>
+                    </div>
+                    <div id="release-stats-box" class="note-box" style="margin-bottom:12px;">Consultando GitHub Releases…</div>
+
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div class="teacher-card">
+                            <div class="t-name">📲 Instalador Android (.apk)</div>
+                            <div class="t-meta">Descarga directa desde GitHub Releases (siempre baja la última versión publicada).</div>
+                            <div class="actions-row">
+                                <button type="button" class="btn btn-primary" onclick="AdminApp.shareInstaller('android')">💬 Enviar por WhatsApp</button>
+                                <button type="button" class="btn" onclick="AdminApp.copyInstaller('android')">📋 Copiar enlace</button>
+                                <a class="btn" href="https://github.com/Aula360hn/aula360HN/releases/latest/download/Aula360HN.apk" target="_blank" style="text-decoration:none;">⬇️ Probar descarga</a>
+                            </div>
+                        </div>
+                        <div class="teacher-card">
+                            <div class="t-name">🍎 Instalador iPhone / iPad (.mobileconfig)</div>
+                            <div class="t-meta">Perfil instalador oficial para instalar Aula 360 HN en iPhone y iPad sin costo.</div>
+                            <div class="actions-row">
+                                <button type="button" class="btn btn-primary" onclick="AdminApp.shareInstaller('ios')">💬 Enviar por WhatsApp</button>
+                                <button type="button" class="btn" onclick="AdminApp.copyInstaller('ios')">📋 Copiar enlace</button>
+                            </div>
+                        </div>
+                        <div class="teacher-card">
+                            <div class="t-name">🔗 Enlace Único (Detecta Android o iPhone)</div>
+                            <div class="t-meta">Un solo enlace inteligente que muestra el instalador correcto según el teléfono del docente.</div>
+                            <div class="actions-row">
+                                <button type="button" class="btn btn-green" onclick="AdminApp.shareInstaller('smart')">💬 Enviar por WhatsApp</button>
+                                <button type="button" class="btn" onclick="AdminApp.copyInstaller('smart')">📋 Copiar enlace</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:4px;">Actividad Reciente de Licencias</div>
+                    <div style="font-size:12px;color:#64748b;margin-bottom:12px;">Últimos registros y cambios sincronizados en Firebase</div>
+                    <div id="activity-list" class="teacher-list"></div>
+                </div>
             </div>
         </section>
     </main>
@@ -384,6 +442,7 @@
                         .sort((a, b) => String(b.updatedAt || b.trialStartedAt || '').localeCompare(String(a.updatedAt || a.trialStartedAt || '')));
                     this.updateKpis();
                     this.renderList();
+                    this.renderActivity();
                 } catch (err) {
                     listEl.innerHTML = '';
                     warnEl.style.display = 'block';
@@ -619,6 +678,93 @@
                 a.href = URL.createObjectURL(blob);
                 a.download = `aula360_licencias_${new Date().toISOString().slice(0, 10)}.csv`;
                 a.click();
+            },
+
+            INSTALL_URLS: {
+                android: 'https://github.com/Aula360hn/aula360HN/releases/latest/download/Aula360HN.apk',
+                ios: 'https://aula360hn.github.io/aula360HN/Instalar-Aula360HN-iPhone.mobileconfig',
+                smart: 'https://aula360hn.github.io/aula360HN/instalar.html'
+            },
+
+            switchMainTab(tab) {
+                const isLic = tab === 'licencias';
+                document.getElementById('view-licencias').style.display = isLic ? 'block' : 'none';
+                document.getElementById('view-distribucion').style.display = isLic ? 'none' : 'block';
+                const bLic = document.getElementById('main-tab-lic');
+                const bDist = document.getElementById('main-tab-dist');
+                bLic.style.background = isLic ? '#ffffff' : 'transparent';
+                bLic.style.color = isLic ? '#0b4fa3' : '#475569';
+                bLic.style.boxShadow = isLic ? '0 2px 6px rgba(15,23,42,0.08)' : 'none';
+                bDist.style.background = !isLic ? '#ffffff' : 'transparent';
+                bDist.style.color = !isLic ? '#0b4fa3' : '#475569';
+                bDist.style.boxShadow = !isLic ? '0 2px 6px rgba(15,23,42,0.08)' : 'none';
+                if (!isLic) {
+                    this.loadReleaseStats();
+                    this.renderActivity();
+                }
+            },
+
+            async loadReleaseStats() {
+                const box = document.getElementById('release-stats-box');
+                if (!box) return;
+                box.textContent = 'Consultando descargas en GitHub Releases…';
+                try {
+                    const r = await fetch('https://api.github.com/repos/Aula360hn/aula360HN/releases/latest');
+                    if (!r.ok) {
+                        box.innerHTML = 'Aún no hay una versión publicada en GitHub Releases.';
+                        return;
+                    }
+                    const rel = await r.json();
+                    const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name)) || (rel.assets || [])[0];
+                    if (!apk) {
+                        box.innerHTML = `Versión <strong>${this.esc(rel.tag_name)}</strong> publicada, sin archivo APK adjunto aún.`;
+                        return;
+                    }
+                    const mb = (apk.size / (1024 * 1024)).toFixed(1);
+                    const dt = (apk.updated_at || rel.published_at || '').slice(0, 10);
+                    box.innerHTML = `✅ <strong>${this.esc(rel.name || rel.tag_name)}</strong> · Archivo: <code>${this.esc(apk.name)}</code> (${mb} MB) · <strong>${apk.download_count || 0} descarga(s)</strong> · Publicado: ${this.esc(dt)}`;
+                } catch (_) {
+                    box.textContent = 'No se pudo consultar GitHub Releases en este momento.';
+                }
+            },
+
+            copyInstaller(kind) {
+                const url = this.INSTALL_URLS[kind] || this.INSTALL_URLS.smart;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(() => this.toast('Enlace copiado al portapapeles')).catch(() => prompt('Copia este enlace:', url));
+                } else {
+                    prompt('Copia este enlace:', url);
+                }
+            },
+
+            shareInstaller(kind) {
+                const url = this.INSTALL_URLS[kind] || this.INSTALL_URLS.smart;
+                const label = kind === 'android' ? 'Android (.apk)' : (kind === 'ios' ? 'iPhone / iPad' : 'Android y iPhone');
+                const msg = `Hola colega, aquí tienes el instalador oficial de Aula 360 HN (${label}):\n${url}\n\nAl instalarla, inicia sesión con tu correo o Google y avísame para activar tu licencia.`;
+                window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+            },
+
+            renderActivity() {
+                const el = document.getElementById('activity-list');
+                if (!el) return;
+                const recent = this.teachers.slice(0, 12);
+                if (!recent.length) {
+                    el.innerHTML = '<div style="text-align:center;padding:18px;color:#64748b;font-size:13px;">Aún no hay actividad registrada.</div>';
+                    return;
+                }
+                el.innerHTML = recent.map(t => {
+                    const c = this.classify(t);
+                    const ts = (t.updatedAt || t.trialStartedAt || '').replace('T', ' ').slice(0, 16);
+                    return `
+                        <div class="teacher-card" style="padding:11px 13px;gap:4px;">
+                            <div class="teacher-head">
+                                <div class="t-name" style="font-size:13.5px;">${this.esc(t.name || t.email || t.uid)}</div>
+                                <span class="badge ${c.cls}">${this.esc(c.label)}</span>
+                            </div>
+                            <div class="t-meta">${this.esc(t.email || '')}${ts ? ' · Actualizado: ' + this.esc(ts) : ''}${t.paymentNote ? ' · 💳 ' + this.esc(t.paymentNote) : ''}</div>
+                        </div>
+                    `;
+                }).join('');
             },
 
             esc(s) {
