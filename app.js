@@ -12049,15 +12049,15 @@ ${st.observaciones}`;
             const isValid = total === 100;
 
             if (sectionKey === 'guias') {
-                UI.modal('Grados de Maestro(a) Guía', `
+                UI.modal('Maestro(a) Guía', `
                     <form id="perfil-docente-form" onsubmit="event.preventDefault(); Views.Config.savePerfilDocente(); UI.closeModal();">
                         <input type="hidden" id="prof-nombre" value="${Views.Config._escCfg(Store.data.perfilDocente?.nombre || '')}">
                         <input type="hidden" id="prof-correo" value="${Views.Config._escCfg(Store.data.perfilDocente?.correo || '')}">
                         <input type="hidden" id="prof-telefono" value="${Views.Config._escCfg(Store.data.perfilDocente?.telefono || '')}">
                         <input type="hidden" id="prof-drive" value="${Views.Config._escCfg(Store.data.perfilDocente?.googleDriveUrl || '')}">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
-                            <div style="font-size:12.5px;color:#475569;flex:1;min-width:180px;">Vincula los grados donde eres guía para habilitar Parte Mensual, Rol de Aseo, Conducta y Directivas.</div>
-                            <button type="button" onclick="Views.Config.addGuiaRow()" style="display:inline-flex;align-items:center;gap:6px;background:#0f172a;color:#fff;border:none;padding:8px 13px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;">
+                            <div style="font-size:12.5px;color:#475569;flex:1;min-width:180px;">Indica en qué grados eres maestro(a) guía para habilitar Parte Mensual, Rol de Aseo, Conducta y Directivas.</div>
+                            <button type="button" onclick="Views.Config.addGuiaRow()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(11,79,163,0.22);">
                                 <i data-lucide="plus" style="width:14px;height:14px;"></i> Agregar grado
                             </button>
                         </div>
@@ -12342,14 +12342,24 @@ ${st.observaciones}`;
                     <div class="a360-cfg-role" onclick="Views.Config.openPerfilFieldModal('titulo')">${Views.Config._escCfg(tituloDoc)}</div>
                 </div>
 
-                <!-- 1. Información personal -->
+                <!-- 1. Perfil del Docente -->
                 <div class="a360-cfg-group">
-                    <div class="a360-cfg-group-h">Información personal</div>
+                    <div class="a360-cfg-group-h">Perfil del docente</div>
                     ${Views.Config._renderChevronRow({ icon: 'user', label: 'Nombre completo', value: Views.Config._escCfg(nombreDoc), onclick: "Views.Config.openPerfilFieldModal('nombre')" })}
                     ${Views.Config._renderChevronRow({ icon: 'mail', label: 'Correo electrónico', value: Views.Config._escCfg(correoDoc), onclick: "Views.Config.openPerfilFieldModal('correo')" })}
-                    ${Views.Config._renderChevronRow({ icon: 'phone', label: 'Teléfono', value: Views.Config._escCfg(telDoc), onclick: "Views.Config.openPerfilFieldModal('telefono')" })}
-                    ${Views.Config._renderChevronRow({ icon: 'cloud', label: 'Google Drive', value: Views.Config._escCfg(driveDoc), onclick: "Views.Config.openPerfilFieldModal('googleDriveUrl')" })}
-                    ${Views.Config._renderChevronRow({ icon: 'graduation-cap', label: 'Maestro(a) Guía', value: Views.Config._escCfg(guiasSub), onclick: "Views.Config.openSectionModal('guias')", last: true })}
+                    ${Views.Config._renderChevronRow({ icon: 'phone', label: 'Teléfono', value: Views.Config._escCfg(telDoc), onclick: "Views.Config.openPerfilFieldModal('telefono')", last: true })}
+                </div>
+
+                <!-- 1b. Maestro(a) Guía -->
+                <div class="a360-cfg-group">
+                    <div class="a360-cfg-group-h">Maestro(a) Guía</div>
+                    ${Views.Config._renderChevronRow({ icon: 'graduation-cap', label: 'Asignación de guía', value: Views.Config._escCfg(guiasSub), onclick: "Views.Config.openSectionModal('guias')", last: true })}
+                </div>
+
+                <!-- 1c. Respaldo en la Nube -->
+                <div class="a360-cfg-group">
+                    <div class="a360-cfg-group-h">Respaldo en la nube</div>
+                    ${Views.Config._renderChevronRow({ icon: 'cloud', label: 'Carpeta de Google Drive', value: Views.Config._escCfg(driveDoc), onclick: "Views.Config.openPerfilFieldModal('googleDriveUrl')", last: true })}
                 </div>
 
                 <!-- 2. Configuración Académica -->
@@ -13377,7 +13387,7 @@ ${st.observaciones}`;
                 </div>
             `, `<div style="display:flex;gap:10px;">
                 <button class="btn btn-secondary" onclick="UI.closeModal()" style="flex:1;border-radius:10px;height:44px;font-weight:700;">Cancelar</button>
-                <button class="btn btn-primary" id="sp-save-btn" onclick="Views.Config._saveSecurityPassword()" style="flex:1;border-radius:10px;height:44px;font-weight:700;background:#1e293b;border-color:#1e293b;">
+                <button class="btn btn-primary" id="sp-save-btn" onclick="Views.Config._saveSecurityPassword()" style="flex:1;border-radius:10px;height:44px;font-weight:700;background:linear-gradient(135deg,#0b4fa3,#008ca8);border:none;">
                     <i data-lucide="save" style="width:14px;height:14px;"></i> Guardar contraseña
                 </button>
             </div>`);

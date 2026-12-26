@@ -385,15 +385,17 @@
                 try {
                     const cred = await global.firebase.auth().signInWithEmailAndPassword(cleanEmail, password);
                     const fbUser = cred.user;
+                    const prev = (this._state.user && this._state.user.uid === fbUser.uid) ? this._state.user : null;
                     const userObj = {
                         uid: fbUser.uid,
-                        name: fbUser.displayName || 'Docente',
+                        name: fbUser.displayName || (prev && prev.name) || 'Docente',
                         email: fbUser.email,
                         emailVerified: Boolean(fbUser.emailVerified),
                         provider: 'password',
-                        plan: 'trial',
-                        trialStartedAt: new Date().toISOString(),
-                        trialEndsAt: this._addDaysIso(this.CONFIG.trialDays),
+                        plan: (prev && prev.plan) || 'trial',
+                        trialStartedAt: (prev && prev.trialStartedAt) || new Date().toISOString(),
+                        trialEndsAt: (prev && prev.trialEndsAt) || this._addDaysIso(this.CONFIG.trialDays),
+                        proExpiresAt: (prev && prev.proExpiresAt) || null,
                         onboardingCompleted: localStorage.getItem('aula360_onboarding_completed') === 'true'
                     };
                     this._saveSession(userObj);
@@ -478,15 +480,17 @@
                     const provider = new global.firebase.auth.GoogleAuthProvider();
                     const cred = await global.firebase.auth().signInWithPopup(provider);
                     const fbUser = cred.user;
+                    const prev = (this._state.user && this._state.user.uid === fbUser.uid) ? this._state.user : null;
                     const userObj = {
                         uid: fbUser.uid,
-                        name: fbUser.displayName || 'Docente',
+                        name: fbUser.displayName || (prev && prev.name) || 'Docente',
                         email: fbUser.email,
                         emailVerified: true,
                         provider: 'google.com',
-                        plan: 'trial',
-                        trialStartedAt: new Date().toISOString(),
-                        trialEndsAt: this._addDaysIso(this.CONFIG.trialDays),
+                        plan: (prev && prev.plan) || 'trial',
+                        trialStartedAt: (prev && prev.trialStartedAt) || new Date().toISOString(),
+                        trialEndsAt: (prev && prev.trialEndsAt) || this._addDaysIso(this.CONFIG.trialDays),
+                        proExpiresAt: (prev && prev.proExpiresAt) || null,
                         onboardingCompleted: localStorage.getItem('aula360_onboarding_completed') === 'true'
                     };
                     this._saveSession(userObj);
@@ -791,7 +795,10 @@
                 this._setFeedback('Los correos electrónicos no coinciden. Verifica cómo lo escribiste.', true);
                 return;
             }
+            const btn = document.getElementById('auth-reg-submit');
+            this._setBtnBusy(btn, true, 'Creando cuenta...');
             const res = await this.registerWithEmail({ firstName, lastName, email, password, acceptedTerms });
+            this._setBtnBusy(btn, false);
             if (!res.ok) {
                 this._setFeedback(res.error, true);
                 return;
@@ -800,12 +807,65 @@
             this._renderAuthModal();
         },
 
+        _setBtnBusy(btn, busy, busyText = 'Procesando...') {
+            if (!btn) return;
+            if (busy) {
+                if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.style.opacity = '0.72';
+                btn.style.cursor = 'wait';
+                btn.textContent = busyText;
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+                if (btn.dataset.origHtml) {
+                    btn.innerHTML = btn.dataset.origHtml;
+                    delete btn.dataset.origHtml;
+                }
+            }
+        },
+
+        async sendPasswordReset(email) {
+            const cleanEmail = (email || '').trim().toLowerCase();
+            if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+                return { ok: false, error: 'Escribe un correo electrónico válido.' };
+            }
+            if (this._state.firebaseReady && global.firebase && global.firebase.auth) {
+                try {
+                    await global.firebase.auth().sendPasswordResetEmail(cleanEmail, this._getEmailActionSettings());
+                    return { ok: true };
+                } catch (err) {
+                    return { ok: false, error: this._mapFirebaseError(err) };
+                }
+            }
+            return { ok: false, error: 'La recuperación de contraseña requiere conexión con Firebase.' };
+        },
+
+        async handleResetSubmit(e) {
+            if (e) e.preventDefault();
+            const email = document.getElementById('auth-reset-email')?.value || '';
+            const btn = document.getElementById('auth-reset-submit');
+            this._setFeedback('');
+            this._setBtnBusy(btn, true, 'Enviando enlace...');
+            const res = await this.sendPasswordReset(email);
+            this._setBtnBusy(btn, false);
+            if (!res.ok) {
+                this._setFeedback(res.error, true);
+                return;
+            }
+            this._setFeedback(`Enviamos un enlace de recuperación a ${email.trim()}. Revisa tu bandeja de entrada o correo no deseado.`, false);
+        },
+
         async handleLoginSubmit(e) {
             if (e) e.preventDefault();
             const email = document.getElementById('auth-login-email')?.value || '';
             const password = document.getElementById('auth-login-pwd')?.value || '';
+            const btn = document.getElementById('auth-login-submit');
             this._setFeedback('');
+            this._setBtnBusy(btn, true, 'Ingresando...');
             const res = await this.loginWithEmail({ email, password });
+            this._setBtnBusy(btn, false);
             if (!res.ok) {
                 this._setFeedback(res.error, true);
                 return;
@@ -825,9 +885,11 @@
             }
         },
 
-        async handleGoogleClick() {
+        async handleGoogleClick(btn) {
             this._setFeedback('');
+            this._setBtnBusy(btn, true, 'Conectando con Google...');
             const res = await this.loginWithGoogle();
+            this._setBtnBusy(btn, false);
             if (!res.ok) {
                 this._setFeedback(res.error, true);
                 return;
@@ -845,17 +907,30 @@
             const mode = this._state.mode;
             const u = this.getCurrentUser();
             const isFirebase = this.isFirebaseConfigured();
+            const brandGrad = 'linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%)';
+
+            const showTabs = (mode === 'login' || mode === 'register');
+            const tabsHtml = showTabs ? `
+                <div role="tablist" style="display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#f1f5f9; padding:4px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:12px;">
+                    <button type="button" role="tab" aria-selected="${mode === 'login'}" onclick="AuthService.openAuthModal('login')" style="height:36px; border-radius:9px; border:${mode === 'login' ? '1px solid #bfdbfe' : '1px solid transparent'}; background:${mode === 'login' ? '#ffffff' : 'transparent'}; color:${mode === 'login' ? '#0b4fa3' : '#475569'}; font-size:13px; font-weight:800; cursor:pointer; box-shadow:${mode === 'login' ? '0 1px 4px rgba(15,23,42,0.08)' : 'none'}; transition:all 0.15s;">
+                        Iniciar sesión
+                    </button>
+                    <button type="button" role="tab" aria-selected="${mode === 'register'}" onclick="AuthService.openAuthModal('register')" style="height:36px; border-radius:9px; border:${mode === 'register' ? '1px solid #bfdbfe' : '1px solid transparent'}; background:${mode === 'register' ? '#ffffff' : 'transparent'}; color:${mode === 'register' ? '#0b4fa3' : '#475569'}; font-size:13px; font-weight:800; cursor:pointer; box-shadow:${mode === 'register' ? '0 1px 4px rgba(15,23,42,0.08)' : 'none'}; transition:all 0.15s;">
+                        Crear cuenta
+                    </button>
+                </div>
+            ` : '';
 
             let bodyHtml = '';
             if (mode === 'verify' && u) {
                 bodyHtml = `
                     <div style="text-align:center; padding:8px 4px;">
-                        <div style="width:60px; height:60px; border-radius:18px; background:#ecfdf5; color:#047857; display:grid; place-items:center; margin:0 auto 14px;">
+                        <div style="width:60px; height:60px; border-radius:18px; background:#eff6ff; color:#0b4fa3; display:grid; place-items:center; margin:0 auto 14px;">
                             <i data-lucide="mail-check" style="width:30px; height:30px;"></i>
                         </div>
                         <h3 style="font-size:19px; font-weight:900; color:#0f172a; margin:0 0 8px;">Revisa tu correo</h3>
                         <p style="font-size:13.5px; color:#475569; line-height:1.5; margin:0 0 14px;">
-                            Enviamos un enlace de confirmación a <strong style="color:#0f172a;">${u.email}</strong> desde <strong>${this.CONFIG.supportEmail}</strong>. Ábrelo y haz clic en <em>Confirmar mi correo</em> para continuar con la configuración de tu cuenta.
+                            Enviamos un enlace de confirmación a <strong style="color:#0f172a;">${this._escapeHtml(u.email)}</strong> desde <strong>${this.CONFIG.supportEmail}</strong>. Ábrelo y haz clic en <em>Confirmar mi correo</em> para continuar con la configuración de tu cuenta.
                         </p>
                         ${!isFirebase ? `
                             <div style="background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:12px; padding:10px 12px; border-radius:10px; text-align:left; margin-bottom:14px;">
@@ -863,11 +938,11 @@
                             </div>
                         ` : ''}
                         <div id="a360-auth-feedback" style="display:none; border:1px solid; border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:700; margin-bottom:12px; text-align:left;"></div>
-                        <button type="button" onclick="AuthService.confirmVerificationAndContinue()" style="width:100%; height:46px; border-radius:12px; border:none; background:#047857; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer; margin-bottom:10px;">
+                        <button type="button" onclick="AuthService.confirmVerificationAndContinue()" style="width:100%; height:44px; border-radius:12px; border:none; background:${brandGrad}; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer; margin-bottom:10px; box-shadow:0 4px 12px rgba(11,79,163,0.22);">
                             ${isFirebase ? 'Ya confirmé mi correo → Continuar' : 'Simular confirmación → Ir al Asistente'}
                         </button>
                         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:6px;">
-                            <button type="button" onclick="AuthService.resendVerificationEmail().then(r => AuthService._setFeedback(r.ok ? 'Correo reenviado a ${u.email}.' : r.error, !r.ok))" style="background:transparent; border:1px solid #cbd5e1; color:#334155; padding:8px 14px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer;">
+                            <button type="button" onclick="AuthService.resendVerificationEmail().then(r => AuthService._setFeedback(r.ok ? 'Correo reenviado a ${this._escapeHtml(u.email)}.' : r.error, !r.ok))" style="background:transparent; border:1px solid #cbd5e1; color:#334155; padding:8px 14px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer;">
                                 Reenviar correo
                             </button>
                             <button type="button" onclick="AuthService.changeUnverifiedEmail()" style="background:transparent; border:1px solid #cbd5e1; color:#334155; padding:8px 14px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer;">
@@ -876,10 +951,32 @@
                         </div>
                     </div>
                 `;
+            } else if (mode === 'reset') {
+                bodyHtml = `
+                    <form onsubmit="AuthService.handleResetSubmit(event)" style="display:flex; flex-direction:column; gap:12px;">
+                        <div style="text-align:left;">
+                            <h3 style="font-size:17px; font-weight:900; color:#0f172a; margin:0 0 4px;">Recuperar contraseña</h3>
+                            <p style="font-size:12.5px; color:#64748b; line-height:1.45; margin:0;">
+                                Escribe el correo con el que te registraste y te enviaremos un enlace para crear una nueva contraseña.
+                            </p>
+                        </div>
+                        <div id="a360-auth-feedback" style="display:none; border:1px solid; border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:700;"></div>
+                        <div>
+                            <label for="auth-reset-email" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Correo electrónico</label>
+                            <input id="auth-reset-email" type="email" autocomplete="email" required placeholder="tu.correo@gmail.com" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                        </div>
+                        <button id="auth-reset-submit" type="submit" style="width:100%; height:44px; border-radius:12px; border:none; background:${brandGrad}; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(11,79,163,0.22);">
+                            Enviar enlace de recuperación
+                        </button>
+                        <div style="text-align:center; font-size:13px; color:#475569;">
+                            <button type="button" onclick="AuthService.openAuthModal('login')" style="background:none; border:none; color:#0b4fa3; font-weight:800; cursor:pointer; padding:4px 0;">← Volver a Iniciar sesión</button>
+                        </div>
+                    </form>
+                `;
             } else if (mode === 'login') {
                 bodyHtml = `
-                    <form onsubmit="AuthService.handleLoginSubmit(event)" style="display:flex; flex-direction:column; gap:12px;">
-                        <button type="button" onclick="AuthService.handleGoogleClick()" style="width:100%; height:44px; border-radius:12px; border:1.5px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+                    <form onsubmit="AuthService.handleLoginSubmit(event)" style="display:flex; flex-direction:column; gap:11px;">
+                        <button type="button" onclick="AuthService.handleGoogleClick(this)" style="width:100%; height:44px; border-radius:12px; border:1.5px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; box-shadow:0 1px 3px rgba(15,23,42,0.05);">
                             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28a7.21 7.21 0 0 1 0-4.56V6.62H1.26a12 12 0 0 0 0 10.76l4.01-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
                             <span>Continuar con Google</span>
                         </button>
@@ -888,30 +985,30 @@
                         </div>
                         <div id="a360-auth-feedback" style="display:none; border:1px solid; border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:700;"></div>
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Correo electrónico</label>
-                            <input id="auth-login-email" type="email" required placeholder="tu.correo@gmail.com" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                            <label for="auth-login-email" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Correo electrónico</label>
+                            <input id="auth-login-email" type="email" autocomplete="email" required placeholder="tu.correo@gmail.com" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box;">
                         </div>
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Contraseña</label>
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                                <label for="auth-login-pwd" style="font-size:12px; font-weight:800; color:#334155;">Contraseña</label>
+                                <button type="button" onclick="AuthService.openAuthModal('reset')" style="background:none; border:none; padding:0; color:#0b4fa3; font-size:11.5px; font-weight:700; cursor:pointer;">¿Olvidaste tu contraseña?</button>
+                            </div>
                             <div style="position:relative;">
-                                <input id="auth-login-pwd" type="password" required placeholder="••••••••" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 42px 0 12px; font-size:14px; box-sizing:border-box;">
+                                <input id="auth-login-pwd" type="password" autocomplete="current-password" required placeholder="••••••••" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 42px 0 12px; font-size:14px; box-sizing:border-box;">
                                 <button type="button" aria-label="Mostrar contraseña" title="Mostrar contraseña" onclick="AuthService._togglePwdVisibility('auth-login-pwd', this)" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); width:34px; height:34px; border:none; background:transparent; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 </button>
                             </div>
                         </div>
-                        <button type="submit" style="width:100%; height:46px; border-radius:12px; border:none; background:#047857; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer;">
+                        <button id="auth-login-submit" type="submit" style="width:100%; height:44px; border-radius:12px; border:none; background:${brandGrad}; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(11,79,163,0.22);">
                             Iniciar sesión
                         </button>
-                        <div style="text-align:center; font-size:13px; color:#475569; margin-top:4px;">
-                            ¿Aún no tienes cuenta? <button type="button" onclick="AuthService.openAuthModal('register')" style="background:none; border:none; color:#047857; font-weight:800; cursor:pointer; padding:0;">Crear cuenta gratis</button>
-                        </div>
                     </form>
                 `;
             } else {
                 bodyHtml = `
-                    <form onsubmit="AuthService.handleRegisterSubmit(event)" style="display:flex; flex-direction:column; gap:11px;">
-                        <button type="button" onclick="AuthService.handleGoogleClick()" style="width:100%; height:44px; border-radius:12px; border:1.5px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+                    <form onsubmit="AuthService.handleRegisterSubmit(event)" style="display:flex; flex-direction:column; gap:10px;">
+                        <button type="button" onclick="AuthService.handleGoogleClick(this)" style="width:100%; height:42px; border-radius:12px; border:1.5px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; box-shadow:0 1px 3px rgba(15,23,42,0.05);">
                             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28a7.21 7.21 0 0 1 0-4.56V6.62H1.26a12 12 0 0 0 0 10.76l4.01-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
                             <span>Continuar con Google</span>
                         </button>
@@ -919,79 +1016,81 @@
                             <span style="flex:1; height:1px; background:#e2e8f0;"></span> o regístrate con tu correo <span style="flex:1; height:1px; background:#e2e8f0;"></span>
                         </div>
                         <div id="a360-auth-feedback" style="display:none; border:1px solid; border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:700;"></div>
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px;">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px;">
                             <div>
-                                <label style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Nombre</label>
-                                <input id="auth-first-name" type="text" required placeholder="Ej. Alexis" style="width:100%; height:40px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                                <label for="auth-first-name" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:3px;">Nombre</label>
+                                <input id="auth-first-name" type="text" autocomplete="given-name" required placeholder="Ej. Alexis" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box;">
                             </div>
                             <div>
-                                <label style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Apellido</label>
-                                <input id="auth-last-name" type="text" required placeholder="Ej. Hernández" style="width:100%; height:40px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                                <label for="auth-last-name" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:3px;">Apellido</label>
+                                <input id="auth-last-name" type="text" autocomplete="family-name" required placeholder="Ej. Hernández" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box;">
                             </div>
                         </div>
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Correo electrónico</label>
-                            <input id="auth-reg-email" type="email" required placeholder="profe@gmail.com" style="width:100%; height:40px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                            <label for="auth-reg-email" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:3px;">Correo electrónico</label>
+                            <input id="auth-reg-email" type="email" autocomplete="email" required placeholder="profe@gmail.com" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box;">
                         </div>
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Confirmar correo electrónico</label>
-                            <input id="auth-reg-email-confirm" type="email" required placeholder="Repite tu correo para evitar errores" style="width:100%; height:40px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                            <label for="auth-reg-email-confirm" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:3px;">Confirmar correo electrónico</label>
+                            <input id="auth-reg-email-confirm" type="email" autocomplete="email" required placeholder="Repite tu correo para evitar errores" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box;">
                         </div>
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Contraseña</label>
+                            <label for="auth-reg-pwd" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:3px;">Contraseña</label>
                             <div style="position:relative;">
-                                <input id="auth-reg-pwd" type="password" required oninput="AuthService._updatePasswordChecklist(this.value)" placeholder="Mínimo 8 caracteres" style="width:100%; height:40px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 42px 0 12px; font-size:14px; box-sizing:border-box;">
+                                <input id="auth-reg-pwd" type="password" autocomplete="new-password" required oninput="AuthService._updatePasswordChecklist(this.value)" placeholder="Mínimo 8 caracteres" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 42px 0 11px; font-size:13.5px; box-sizing:border-box;">
                                 <button type="button" aria-label="Mostrar contraseña" title="Mostrar contraseña" onclick="AuthService._togglePwdVisibility('auth-reg-pwd', this)" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); width:34px; height:34px; border:none; background:transparent; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 </button>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; margin-top:6px; font-size:11.5px; color:#64748b; font-weight:600;">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px 10px; margin-top:5px; font-size:11px; color:#64748b; font-weight:600;">
                                 <span id="pwd-req-len"><span class="a360-pwd-dot">•</span> Mínimo 8 caracteres</span>
                                 <span id="pwd-req-upper"><span class="a360-pwd-dot">•</span> Una mayúscula</span>
                                 <span id="pwd-req-lower"><span class="a360-pwd-dot">•</span> Una minúscula</span>
                                 <span id="pwd-req-num"><span class="a360-pwd-dot">•</span> Un número</span>
                             </div>
                         </div>
-                        <label style="display:flex; align-items:flex-start; gap:8px; font-size:12px; color:#475569; cursor:pointer; line-height:1.45;">
-                            <input id="auth-terms" type="checkbox" style="margin-top:2px; width:16px; height:16px; flex-shrink:0;">
-                            <span>
-                                Acepto los <button type="button" onclick="event.preventDefault(); event.stopPropagation(); AuthService.openLegalModal('terminos');" style="background:none; border:none; padding:0; color:#047857; font-weight:800; text-decoration:underline; cursor:pointer; font-size:12px;">Términos de Servicio</button> (incluyendo arbitraje), la <button type="button" onclick="event.preventDefault(); event.stopPropagation(); AuthService.openLegalModal('privacidad');" style="background:none; border:none; padding:0; color:#047857; font-weight:800; text-decoration:underline; cursor:pointer; font-size:12px;">Política de Privacidad</button>, el <button type="button" onclick="event.preventDefault(); event.stopPropagation(); AuthService.openLegalModal('ia');" style="background:none; border:none; padding:0; color:#047857; font-weight:800; text-decoration:underline; cursor:pointer; font-size:12px;">Aviso de Uso de IA</button> y la política <button type="button" onclick="event.preventDefault(); event.stopPropagation(); AuthService.openLegalModal('dmca');" style="background:none; border:none; padding:0; color:#047857; font-weight:800; text-decoration:underline; cursor:pointer; font-size:12px;">DMCA</button> para mi prueba gratuita de ${this.CONFIG.trialDays} días.
-                            </span>
-                        </label>
-                        <div style="font-size:11px; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:7px 10px; line-height:1.35;">
-                            ℹ️ Esta aplicación utiliza <strong>Inteligencia Artificial</strong> (reglas locales de redacción y Google Gemini opcional con tu clave API).
+                        <div style="display:flex; align-items:flex-start; gap:8px; font-size:11.5px; color:#475569; line-height:1.4;">
+                            <input id="auth-terms" type="checkbox" style="margin-top:2px; width:16px; height:16px; accent-color:#0b4fa3; flex-shrink:0; cursor:pointer;">
+                            <div>
+                                <label for="auth-terms" style="cursor:pointer;">Acepto los</label>
+                                <button type="button" onclick="AuthService.openLegalModal('terminos');" style="background:none; border:none; padding:0; color:#0b4fa3; font-weight:800; text-decoration:underline; cursor:pointer; font-size:11.5px;">Términos</button>,
+                                <button type="button" onclick="AuthService.openLegalModal('privacidad');" style="background:none; border:none; padding:0; color:#0b4fa3; font-weight:800; text-decoration:underline; cursor:pointer; font-size:11.5px;">Privacidad</button>,
+                                <button type="button" onclick="AuthService.openLegalModal('ia');" style="background:none; border:none; padding:0; color:#0b4fa3; font-weight:800; text-decoration:underline; cursor:pointer; font-size:11.5px;">Uso de IA</button> y
+                                <button type="button" onclick="AuthService.openLegalModal('dmca');" style="background:none; border:none; padding:0; color:#0b4fa3; font-weight:800; text-decoration:underline; cursor:pointer; font-size:11.5px;">DMCA</button>
+                                <label for="auth-terms" style="cursor:pointer;">para mi prueba de ${this.CONFIG.trialDays} días.</label>
+                            </div>
                         </div>
-                        <button type="submit" style="width:100%; height:46px; border-radius:12px; border:none; background:#047857; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer;">
+                        <button id="auth-reg-submit" type="submit" style="width:100%; height:44px; border-radius:12px; border:none; background:${brandGrad}; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(11,79,163,0.22);">
                             Crear mi cuenta gratis
                         </button>
-                        <div style="text-align:center; font-size:13px; color:#475569;">
-                            ¿Ya tienes cuenta? <button type="button" onclick="AuthService.openAuthModal('login')" style="background:none; border:none; color:#047857; font-weight:800; cursor:pointer; padding:0;">Iniciar sesión</button>
-                        </div>
                     </form>
                 `;
             }
 
             const html = `
-                <div style="max-width:440px; margin:0 auto; padding:4px 2px;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-                        <div style="display:flex; align-items:center; gap:10px;">
-                            <div style="width:38px; height:38px; border-radius:11px; background:#ffffff; border:1px solid #e2e8f0; padding:3px; box-sizing:border-box; display:grid; place-items:center; box-shadow:0 2px 6px rgba(15,23,42,0.06);">
-                                <img src="logo-192.png" alt="Aula 360 HN" style="width:100%; height:100%; object-fit:contain; border-radius:8px; display:block;">
+                <div style="max-width:440px; margin:0 auto; display:flex; flex-direction:column; max-height:calc(86vh - 24px);">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid #f1f5f9; flex-shrink:0;">
+                        <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                            <div style="width:36px; height:36px; border-radius:10px; background:#ffffff; border:1px solid #e2e8f0; padding:3px; box-sizing:border-box; display:grid; place-items:center; box-shadow:0 2px 6px rgba(15,23,42,0.06); flex-shrink:0;">
+                                <img src="logo-192.png" alt="Aula 360 HN" style="width:100%; height:100%; object-fit:contain; border-radius:7px; display:block;">
                             </div>
-                            <div>
-                                <div style="font-size:15px; font-weight:900; color:#0f172a;">Aula 360 HN</div>
-                                <div style="font-size:11.5px; font-weight:600; color:#64748b;">Cuenta Docente · ${this.CONFIG.trialDays} días de prueba</div>
+                            <div style="min-width:0;">
+                                <div style="font-size:15px; font-weight:900; color:#0f172a; line-height:1.15;">Aula 360 HN</div>
+                                <div style="font-size:11px; font-weight:600; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cuenta Docente · ${this.CONFIG.trialDays} días gratis</div>
                             </div>
                         </div>
-                        ${this._state.locked ? '' : '<button type="button" onclick="UI.closeModal()" style="width:32px; height:32px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-weight:800; cursor:pointer;">✕</button>'}
+                        ${this._state.locked ? '' : '<button type="button" aria-label="Cerrar" onclick="UI.closeModal()" style="width:32px; height:32px; border-radius:9px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-weight:800; cursor:pointer; flex-shrink:0;">✕</button>'}
                     </div>
-                    ${bodyHtml}
-                    <div style="margin-top:14px; padding-top:10px; border-top:1px solid #e2e8f0; text-align:center; font-size:11px; color:#64748b; display:flex; flex-direction:column; gap:5px;">
-                        <div>Soporte y activación de licencias: <strong>${this.CONFIG.supportEmail}</strong></div>
-                        <div>
-                            <button type="button" onclick="AuthService.openLegalModal('terminos')" style="background:none; border:none; padding:0; color:#047857; font-weight:700; cursor:pointer; font-size:11px; text-decoration:underline;">
-                                Términos • Privacidad • Uso de IA • DMCA
-                            </button>
+                    <div style="overflow-y:auto; padding:2px 2px 4px; flex:1; min-height:0;">
+                        ${tabsHtml}
+                        ${bodyHtml}
+                        <div style="margin-top:12px; padding-top:9px; border-top:1px solid #e2e8f0; text-align:center; font-size:11px; color:#64748b; display:flex; flex-direction:column; gap:4px;">
+                            <div>Soporte y licencias: <strong>${this.CONFIG.supportEmail}</strong></div>
+                            <div>
+                                <button type="button" onclick="AuthService.openLegalModal('terminos')" style="background:none; border:none; padding:0; color:#0b4fa3; font-weight:700; cursor:pointer; font-size:11px; text-decoration:underline;">
+                                    Términos • Privacidad • Uso de IA • DMCA
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
