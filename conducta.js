@@ -1466,7 +1466,7 @@ const Views_Conducta = {
                                 <i data-lucide="${item.icono || 'alert-triangle'}" style="width:14px; height:14px; stroke-width:2.2;"></i>
                             </div>
                             <div class="cm2-card-title">${item.nombre}</div>
-                            ${item.articulo ? `<div style="font-size:10px; font-weight:800; color:#0b4fa3; margin-top:2px;">${item.articulo} · 0766-SE-2019</div>` : ''}
+                            ${item.articulo ? `<div style="font-size:10px; font-weight:800; color:#0b4fa3; margin-top:2px;">${item.articulo}</div>` : ''}
                             <div class="cm2-card-meta" title="${aspectsTxt}">${aspectsTxt}</div>
                         </div>`;
                     }).join('')}
