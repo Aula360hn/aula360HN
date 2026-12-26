@@ -805,17 +805,11 @@ const Views_Conducta = {
 
                 <!-- Dock compacto de íconos en Teléfono (<= 640px) con doble toque -->
                 <div class="a360-icon-dock cond-mob-dock-wrap">
-                    <button type="button" class="a360-icon-btn is-accent" data-tip="Reporte Oficial SACE" aria-label="Reporte Oficial SACE" onclick="Views.Conducta.openSacePersonalityReportModal('${course ? course.id : ''}', ${pNum})">
+                    <button type="button" class="a360-icon-btn is-accent" data-tip="Personalidad" aria-label="Personalidad" onclick="Views.Conducta.openSacePersonalityReportModal('${course ? course.id : ''}', ${pNum})">
                         <i data-lucide="file-spreadsheet"></i>
                     </button>
                     <button type="button" class="a360-icon-btn is-warn" data-tip="Reporte de Conducta" aria-label="Reporte de Conducta" onclick="${isModal ? 'UI.closeModal();' : ''} Views.Reportes.openReportShortcut('reporte_conducta', 'conducta');">
                         <i data-lucide="award"></i>
-                    </button>
-                    <button type="button" class="a360-icon-btn" data-tip="Seleccionar varios" aria-label="Seleccionar varios" onclick="Views.Conducta.toggleMultiSelectMode()">
-                        <i data-lucide="check-square"></i>
-                    </button>
-                    <button type="button" class="a360-icon-btn" data-tip="Tipos de Conducta" aria-label="Tipos de Conducta" onclick="Views.Conducta.openTypesEditor()">
-                        <i data-lucide="sliders"></i>
                     </button>
                 </div>
 
@@ -828,7 +822,7 @@ const Views_Conducta = {
                         <option value="4" ${pNum === 4 ? 'selected' : ''} style="color:#0f172a;">IV Parcial</option>
                     </select>
                     <button type="button" onclick="Views.Conducta.openSacePersonalityReportModal('${course ? course.id : ''}', ${pNum})" class="btn btn-sm" style="background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; font-weight:800; font-size:11.5px; border-radius:10px; padding:7px 14px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 2px 6px rgba(139,92,246,0.08);">
-                        <i data-lucide="file-spreadsheet" style="width:14px; height:14px; color:#8b5cf6;"></i> Reporte Oficial SACE
+                        <i data-lucide="file-spreadsheet" style="width:14px; height:14px; color:#8b5cf6;"></i> Personalidad
                     </button>
                     <button type="button" onclick="${isModal ? 'UI.closeModal();' : ''} Views.Reportes.openReportShortcut('reporte_conducta', 'conducta');" class="btn btn-sm" style="background:#fffbeb; color:#b45309; border:1.5px solid #fde68a; font-weight:800; font-size:11.5px; border-radius:10px; padding:7px 14px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 1px 3px rgba(217,119,6,0.1);" title="Ver Documento Oficial: Reporte de Conducta (PDF / Imprimir)">
                         <i data-lucide="award" style="width:14px; height:14px; color:#d97706;"></i> Reporte de Conducta
@@ -855,17 +849,9 @@ const Views_Conducta = {
                 </div>
 
                 <div class="cond-desktop-sub-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <button type="button" onclick="Views.Conducta.openSacePersonalityReportModal('${course ? course.id : ''}', ${pNum})" style="background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; font-weight:800; font-size:12px; border-radius:10px; padding:7px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;" title="Ver cuadro de Personalidad SACE por Parcial">
+                    <button type="button" onclick="Views.Conducta.openSacePersonalityReportModal('${course ? course.id : ''}', ${pNum})" style="background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; font-weight:800; font-size:12px; border-radius:10px; padding:7px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;" title="Ver cuadro de Personalidad por Parcial">
                         <i data-lucide="award" style="width:15px; height:15px; color:#10b981;"></i>
-                        <span>Cuadro SACE Personalidad</span>
-                    </button>
-                    <button type="button" id="conducta-multiselect-btn" onclick="Views.Conducta.toggleMultiSelectMode()" style="background:#ffffff; color:#059669; border:1px solid #a7f3d0; font-weight:800; font-size:12px; border-radius:10px; padding:7px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s ease;" onmouseover="this.style.background='#ecfdf5'" onmouseout="this.style.background='#ffffff'">
-                        <i data-lucide="check-square" style="width:15px; height:15px; color:#10b981;"></i>
-                        <span id="conducta-multiselect-label">Seleccionar varios</span>
-                    </button>
-                    <button type="button" onclick="Views.Conducta.openTypesEditor()" title="Configurar y editar tipos de conducta" style="background:#fdf2f8; color:#be185d; border:1px solid #fbcfe8; font-weight:800; font-size:12px; border-radius:10px; padding:7px 12px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
-                        <i data-lucide="sliders" style="width:14px; height:14px; color:#ec4899;"></i>
-                        <span class="hidden sm:inline">Tipos</span>
+                        <span>Personalidad</span>
                     </button>
                 </div>
             </div>
@@ -1332,15 +1318,7 @@ const Views_Conducta = {
             </div>
 
             <!-- FOOTER STICKY DE 1 FILA -->
-            <footer class="cm2-footer">
-                <button type="button"
-                        class="cm2-footer-cfg a360-icon-btn"
-                        data-tip="Configurar tipos de conducta y aspectos SACE"
-                        onclick="Views.Conducta.openTypesEditor()">
-                    <i data-lucide="sliders" style="width:15px; height:15px;"></i>
-                    <span class="cm2-footer-cfg-lbl">Configurar tipos</span>
-                </button>
-
+            <footer class="cm2-footer" style="justify-content:flex-end;">
                 <div class="cm2-footer-actions">
                     <button type="button" class="cm2-btn-cancel" onclick="UI.closeModal()">
                         Cancelar
