@@ -1664,7 +1664,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     '<div>' +
                         '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">' +
                             '<div style="display:flex; align-items:center; gap:11px; min-width:0;">' +
-                                pillarIconBox('#fffbeb', '#d97706', 'award') +
+                                pillarIconBox('#fffbeb', '#d97706', 'shield-check') +
                                 '<span style="font-size:14px; font-weight:800; color:#0f172a; line-height:1.2;">Evaluación</span>' +
                             '</div>' +
                             '<span style="font-size:11px; font-weight:700; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">Prom ' + m.promedioAcumulado + '%</span>' +
