@@ -1865,10 +1865,10 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 const qBtn = 'background:#ffffff; border:1px solid #d8dee6; border-radius:10px; padding:9px 10px; cursor:pointer; display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:800; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.03); min-width:0;';
                 return '<div style="display:flex; flex-direction:column; gap:8px; width:100%;">' +
                     '<div class="a360-home-quick-grid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px;">' +
-                        '<button type="button" onclick="Router.navigate(\'jornalizacion-hn\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#0284c7; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Jornalización</span></button>' +
-                        '<button type="button" onclick="Router.navigate(\'planificacion-hn\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#0b4fa3; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Planificación</span></button>' +
-                        '<button type="button" onclick="Router.navigate(\'evaluacion-hn\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#0f766e; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Exámenes 20 pts</span></button>' +
-                        '<button type="button" onclick="Router.navigate(\'pizarra\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#F39C12; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pizarra</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'asistencia\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#0b4fa3; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Asistencia</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'cuadro\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#059669; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cuadro</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'conducta\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#d97706; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Conducta</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'planificacion-hn\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#4f46e5; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Planificación</span></button>' +
                     '</div>' +
                     '<div style="background:#ffffff; border:1px solid #d8dee6; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; gap:6px; box-shadow:0 1px 3px rgba(15,23,42,0.03);">' +
                         '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">' +
@@ -20664,18 +20664,25 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .student-card.has-state.t { border-left-color: #f59e0b; }
                     .student-card.has-state.j { border-left-color: #008ca8; }
                     .att-options { display: flex; gap: 5px; flex-shrink: 0; }
-                    .p-btn { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; color: #475569; font-weight: 800; font-size: 12.5px; cursor: pointer; transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1); display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
-                    .p-btn.p-active { background: #f0fdf4; border-color: #a7f3d0; color: #047857; }
-                    .p-btn.a-active { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
-                    .p-btn.t-active { background: #fffbeb; border-color: #fde68a; color: #b45309; }
-                    .p-btn.j-active { background: #ecfeff; border-color: #a5f3fc; color: #0e7490; }
-                    .p-btn:hover { filter: brightness(0.97); }
-                    .p-btn:active { transform: scale(0.92); }
-                    .p-btn.active { color: #fff !important; border-color: transparent !important; }
-                    .p-btn.p-active.active { background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important; box-shadow: 0 3px 9px rgba(5, 150, 105, 0.30); }
-                    .p-btn.a-active.active { background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important; box-shadow: 0 3px 9px rgba(220, 38, 38, 0.28); }
-                    .p-btn.t-active.active { background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important; color: #ffffff !important; box-shadow: 0 3px 9px rgba(217, 119, 6, 0.28); }
-                    .p-btn.j-active.active { background: #0b4fa3 !important; box-shadow: 0 3px 9px rgba(0, 140, 168, 0.30); }
+                    .p-btn { width: 32px; height: 32px; border-radius: 9px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569; font-weight: 800; font-size: 12px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease; display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+                    .p-btn.p-active { background: #ffffff; border-color: #cbd5e1; color: #334155; }
+                    .p-btn.a-active { background: #ffffff; border-color: #cbd5e1; color: #334155; }
+                    .p-btn.t-active { background: #ffffff; border-color: #cbd5e1; color: #334155; }
+                    .p-btn.j-active { background: #ffffff; border-color: #cbd5e1; color: #334155; }
+                    .p-btn:hover { background: #f8fafc; }
+                    .p-btn:active { transform: scale(0.93); }
+                    .p-btn.active { color: #ffffff !important; border-color: transparent !important; }
+                    .p-btn.p-active.active { background: #059669 !important; box-shadow: none; }
+                    .p-btn.a-active.active { background: #dc2626 !important; box-shadow: none; }
+                    .p-btn.t-active.active { background: #d97706 !important; color: #ffffff !important; box-shadow: none; }
+                    .p-btn.j-active.active { background: #0b4fa3 !important; box-shadow: none; }
+                    .att-save-emerald { height: 34px; padding: 0 12px; border-radius: 9px; border: none; background: #059669; color: #ffffff; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+                    .att-save-emerald:active { transform: scale(0.96); }
+                    .att-flat-counters { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 700; color: #475569; font-variant-numeric: tabular-nums; }
+                    .att-flat-cnt { display: inline-flex; align-items: center; gap: 3px; }
+                    .att-flat-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+                    .att-ctrl-row { padding: 6px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+                    .att-ctrl-row::-webkit-scrollbar { display: none; }
                     .att-ind-btn { height: 54px !important; border-radius: 13px !important; font-size: 13px !important; font-weight: 800 !important; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 9px !important; padding: 0 12px !important; width: 100% !important; box-sizing: border-box !important; }
                     .att-ind-btn .att-badge-letter { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 900; flex-shrink: 0; transition: all 0.18s; }
                     .att-ind-btn.p-active { background: #f0fdf4; border-color: #a7f3d0; color: #065f46; }
@@ -20752,65 +20759,60 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             let html = modalStyle + `
                 <div class="att-wrapper">
                     <div class="att-brand-bar"></div>
-                    <!-- ENCABEZADO FIJO -->
+                    <!-- ENCABEZADO FIJO COMPACTO -->
                     <div class="att-sticky-header">
-                        <!-- Row 1: Header Title + Subtítulo Curso + Botón Guardar + Cerrar -->
-                        <div class="att-header" style="padding:10px 16px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#fff;">
-                            <div style="display:flex; align-items:center; gap:9px; flex:1; min-width:0;">
-                                <div style="width:32px; height:32px; border-radius:10px; background:#ecfeff; border:1px solid #cffafe; color:#0e7490; display:grid; place-items:center; flex-shrink:0;">
-                                    <i data-lucide="user-check" style="width:16px; height:16px;"></i>
+                        <!-- Row 1: Título + Curso + Botón Guardar (Check Esmeralda) + Cerrar -->
+                        <div class="att-header" style="padding:8px 12px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#ffffff;">
+                            <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
+                                <div style="width:30px; height:30px; border-radius:9px; background:#eff6ff; color:#0b4fa3; display:grid; place-items:center; flex-shrink:0;">
+                                    <i data-lucide="clipboard-check" style="width:16px; height:16px;"></i>
                                 </div>
                                 <div style="min-width:0; flex:1;">
-                                    <h2 class="att-header-title" style="font-weight:800; font-size:14.5px; margin:0; color:#0f172a; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pasar Lista</h2>
-                                    <span style="font-size:11px; font-weight:600; color:#64748b; display:block; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${attCourseSub}</span>
+                                    <h2 class="att-header-title" style="font-weight:800; font-size:14px; margin:0; color:#0f172a; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pasar Lista</h2>
+                                    <span style="font-size:11px; font-weight:600; color:#64748b; display:block; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${attCourseSub}</span>
                                 </div>
                             </div>
 
-                            <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
-                                <button type="button" class="att-save-pill" onclick="Views.Asistencia.saveDailyAttendance()" title="Guardar asistencia" aria-label="Guardar asistencia">
-                                    <i data-lucide="save" style="width:16px; height:16px;"></i>
+                            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                <button type="button" class="att-save-emerald" onclick="Views.Asistencia.saveDailyAttendance()" title="Guardar asistencia" aria-label="Guardar asistencia">
+                                    <i data-lucide="check" style="width:15px; height:15px; stroke-width:2.6;"></i>
+                                    <span>Guardar</span>
                                 </button>
                                 <button type="button" class="modal-close" onclick="UI.closeModal()" title="Cerrar (Esc)" aria-label="Cerrar" style="flex-shrink:0;">✕</button>
                             </div>
                         </div>
 
-                        <!-- Row 2: Date, Search & Mode controls -->
-                        <div class="att-config-bar ${this.attendanceMode === 'individual' ? 'is-individual' : ''}">
-                            <div class="att-date-wrap" style="background:#fff; height:36px; padding:0 10px; border-radius:10px; border:1px solid #e2e8f0; display:flex; align-items:center; gap:6px; width:145px; flex:0 0 auto;">
-                                <i data-lucide="calendar" style="width:14px; height:14px; color:#008ca8; flex-shrink:0;"></i>
-                                <input type="date" id="daily-att-date" value="${dateStr}" onchange="Views.Asistencia.renderDailyStudents(this.value)" 
-                                       style="border:none; outline:none; font-size:12px; font-weight:800; color:#0f172a; background:transparent; width:100%; height:100%; cursor:pointer;">
+                        <!-- Row 2: Una sola fila compacta (Fecha + Toggle Grupal/Individual + Acciones Masivas) -->
+                        <div class="att-ctrl-row">
+                            <div style="background:#ffffff; height:32px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; display:flex; align-items:center; gap:4px; flex:0 0 auto;">
+                                <input type="date" id="daily-att-date" value="${dateStr}" onchange="Views.Asistencia.renderDailyStudents(this.value)"
+                                       style="border:none; outline:none; font-size:11.5px; font-weight:700; color:#0f172a; background:transparent; height:100%; cursor:pointer; width:108px;">
                             </div>
-
-                            <div class="att-search-wrap" style="flex:1; min-width:150px; height:36px; background:#fff; padding:0 10px; border-radius:10px; border:1px solid #e2e8f0; display:flex; align-items:center; gap:6px;">
-                                <i data-lucide="search" style="width:14px; height:14px; color:#94a3b8; flex-shrink:0;"></i>
-                                <input type="text" id="att-search" placeholder="Buscar por nombre o #..." oninput="Views.Asistencia.renderDailyStudents()" 
-                                       style="border:none; outline:none; font-size:12px; font-weight:600; color:#0f172a; width:100%; height:100%; background:transparent;">
+                            <div class="segmented-control" style="height:32px; padding:2px; border-radius:8px; display:inline-flex; align-items:center; gap:2px; flex-shrink:0; background:#e2e8f0;">
+                                <button type="button" class="seg-btn ${this.attendanceMode === 'grupal' ? 'active' : ''}" onclick="Views.Asistencia.switchMode('grupal')" style="height:26px; padding:0 9px; font-size:11px; font-weight:800; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">Grupal</button>
+                                <button type="button" class="seg-btn ${this.attendanceMode === 'individual' ? 'active' : ''}" onclick="Views.Asistencia.switchMode('individual')" style="height:26px; padding:0 9px; font-size:11px; font-weight:800; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">Individual</button>
                             </div>
-
-                            <div class="segmented-control" style="height:36px; padding:3px; border-radius:10px; display:flex; align-items:center; gap:3px; flex-shrink:0;">
-                                <button type="button" class="seg-btn ${this.attendanceMode === 'grupal' ? 'active' : ''}" onclick="Views.Asistencia.switchMode('grupal')" style="height:28px; padding:0 12px; font-size:11.5px; font-weight:800; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;">Grupal</button>
-                                <button type="button" class="seg-btn ${this.attendanceMode === 'individual' ? 'active' : ''}" onclick="Views.Asistencia.switchMode('individual')" style="height:28px; padding:0 12px; font-size:11.5px; font-weight:800; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;">Individual</button>
-                            </div>
+                            ${this.attendanceMode === 'grupal' ? `
+                            <div style="display:inline-flex; align-items:center; gap:4px; margin-left:auto; flex-shrink:0;" id="bulk-attendance-bar">
+                                <button type="button" class="bulk-btn ${this._lastBulkAction === 'P' ? 'active' : ''}" onclick="Views.Asistencia.executeBulkAttendance('P', this)" style="height:30px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700;">Todos P</button>
+                                <button type="button" class="bulk-btn ${this._lastBulkAction === 'A' ? 'active' : ''}" onclick="Views.Asistencia.executeBulkAttendance('A', this)" style="height:30px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700;">Todos A</button>
+                                <button type="button" class="bulk-btn" onclick="Views.Asistencia.executeBulkAttendance(null, this)" title="Limpiar" aria-label="Limpiar" style="height:30px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700;">Limpiar</button>
+                            </div>` : ''}
                         </div>
 
-                        <!-- Row 3: Resumen Diario & Acciones Masivas -->
-                        <div class="att-summary-bar">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span class="att-summary-label" style="font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.6px;">RESUMEN:</span>
-                                <div class="att-summary-pills" style="display:flex; gap:6px;">
-                                    <span class="summary-pill p" style="height:26px; min-width:48px; padding:0 8px; border-radius:8px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:#f0fdf4; color:#047857; border:1px solid #a7f3d0;"><span id="count-P" style="font-size:12px; font-weight:900;">0</span> P</span>
-                                    <span class="summary-pill a" style="height:26px; min-width:48px; padding:0 8px; border-radius:8px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:#fff1f2; color:#be123c; border:1px solid #fecdd3;"><span id="count-A" style="font-size:12px; font-weight:900;">0</span> A</span>
-                                    <span class="summary-pill t" style="height:26px; min-width:48px; padding:0 8px; border-radius:8px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:#fffbeb; color:#b45309; border:1px solid #fde68a;"><span id="count-T" style="font-size:12px; font-weight:900;">0</span> T</span>
-                                    <span class="summary-pill j" style="height:26px; min-width:48px; padding:0 8px; border-radius:8px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:#ecfeff; color:#0e7490; border:1px solid #a5f3fc;"><span id="count-J" style="font-size:12px; font-weight:900;">0</span> J</span>
-                                </div>
+                        <!-- Row 3: Contadores planos P/A/T/J + Buscador compacto (solo en Grupal) -->
+                        <div style="padding:5px 12px; background:#ffffff; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                            <div class="att-flat-counters">
+                                <span class="att-flat-cnt"><span class="att-flat-dot" style="background:#059669;"></span><strong id="count-P" style="color:#0f172a;">0</strong> P</span>
+                                <span class="att-flat-cnt"><span class="att-flat-dot" style="background:#dc2626;"></span><strong id="count-A" style="color:#0f172a;">0</strong> A</span>
+                                <span class="att-flat-cnt"><span class="att-flat-dot" style="background:#d97706;"></span><strong id="count-T" style="color:#0f172a;">0</strong> T</span>
+                                <span class="att-flat-cnt"><span class="att-flat-dot" style="background:#0b4fa3;"></span><strong id="count-J" style="color:#0f172a;">0</strong> J</span>
                             </div>
-
                             ${this.attendanceMode === 'grupal' ? `
-                            <div class="bulk-bar" id="bulk-attendance-bar" style="margin:0;">
-                                <button type="button" class="bulk-btn ${this._lastBulkAction === 'P' ? 'active' : ''}" onclick="Views.Asistencia.executeBulkAttendance('P', this)"><i data-lucide="check" style="width:12px; height:12px; color:#059669;"></i>Todos P</button>
-                                <button type="button" class="bulk-btn ${this._lastBulkAction === 'A' ? 'active' : ''}" onclick="Views.Asistencia.executeBulkAttendance('A', this)"><i data-lucide="x" style="width:12px; height:12px; color:#dc2626;"></i>Todos A</button>
-                                <button type="button" class="bulk-btn" onclick="Views.Asistencia.executeBulkAttendance(null, this)"><i data-lucide="rotate-ccw" style="width:12px; height:12px; color:#64748b;"></i>Limpiar</button>
+                            <div style="flex:1; max-width:170px; height:28px; background:#f8fafc; padding:0 8px; border-radius:7px; border:1px solid #e2e8f0; display:flex; align-items:center; gap:5px;">
+                                <i data-lucide="search" style="width:12px; height:12px; color:#64748b; flex-shrink:0;"></i>
+                                <input type="text" id="att-search" placeholder="Buscar..." oninput="Views.Asistencia.renderDailyStudents()"
+                                       style="border:none; outline:none; font-size:11.5px; font-weight:600; color:#0f172a; width:100%; height:100%; background:transparent;">
                             </div>` : ''}
                         </div>
                     </div>
@@ -20818,15 +20820,14 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <!-- LISTA / TARJETA CENTRAL -->
                     <div id="daily-att-list" class="att-content custom-scrollbar"></div>
 
-                    <!-- FOOTER FIJO (Barra de progreso refinada + Nav en Individual) -->
-                    <div id="att-summary-strip" style="flex-shrink:0; padding: 10px 16px; background: #ffffff; border-top: 1px solid #e2e8f0; box-shadow: 0 -4px 16px rgba(15,23,42,0.05); display: flex; flex-direction: column; gap: 8px;">
-                        <div style="display: flex; align-items: center; gap: 9px; width: 100%;">
-                            <span id="att-progress-label" style="font-size: 10.5px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap;">Marcados</span>
-                            <div class="att-prog-bar" style="flex: 1;">
+                    <!-- FOOTER FIJO: Una sola barra de progreso limpia (sin doble cápsula) -->
+                    <div id="att-summary-strip" style="flex-shrink:0; padding: 9px 14px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
+                            <span id="att-progress-label" style="font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap;">Marcados</span>
+                            <div class="att-prog-bar" style="flex: 1; height: 7px;">
                                 <div id="att-prog-fill" class="att-prog-fill" style="width: 0%;"></div>
                             </div>
-                            <span id="att-mini-count" style="font-size: 11.5px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; white-space: nowrap;">0/0</span>
-                            <span id="att-progress-pct" style="font-size: 11px; font-weight: 800; color: #0e7490; background: #ecfeff; border: 1px solid #cffafe; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums;">0%</span>
+                            <span style="font-size: 11.5px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; white-space: nowrap;"><span id="att-mini-count">0/0</span> · <span id="att-progress-pct" style="color:#0b4fa3;">0%</span></span>
                         </div>
                         <div id="att-ind-footer-nav" style="display: none; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%;">
                             <button type="button" id="att-foot-prev" class="att-foot-nav-btn" onclick="Views.Asistencia.navigateIndividual(-1)">
