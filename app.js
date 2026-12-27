@@ -17969,80 +17969,55 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const escuela = c.centroEducativo || 'Centro Educativo';
             const stLbl = { A: 'Ausencia Injustificada', T: 'Tardanza', J: 'Justificada', PM: 'Permiso', E: 'Excusa' };
 
-            const printHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe de Inasistencia — ${st.nombreCompleto}</title>
-            <style>
-                @page { size: letter portrait; margin: 14mm; }
-                body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 16px; font-size: 12px; line-height: 1.45; }
-                .hdr { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
-                .hdr h2 { margin: 2px 0; font-size: 15px; text-transform: uppercase; }
-                .hdr h3 { margin: 4px 0 0; font-size: 13px; color: #0b4fa3; text-transform: uppercase; }
-                .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
-                .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; text-align: center; }
-                .kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 4px; }
-                .kpi .v { font-size: 18px; font-weight: 800; }
-                .kpi .l { font-size: 10px; color: #475569; text-transform: uppercase; font-weight: 700; }
-                table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-                th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; font-size: 11.5px; }
-                th { background: #f1f5f9; font-weight: 800; }
-                .signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; text-align: center; }
-                .sline { border-top: 1px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 700; }
-                .no-print { margin-bottom: 14px; text-align: right; }
-                @media print { .no-print { display: none; } body { padding: 0; } }
-            </style></head><body>
-                <div class="no-print">
-                    <button onclick="window.print()" style="background:#0b4fa3;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Guardar PDF</button>
+            const sheetHtml = `
+                <div style="font-family:Arial,Helvetica,sans-serif; color:#0f172a; font-size:12px; line-height:1.45; background:#ffffff; padding:18px 16px;">
+                    <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
+                        <div style="font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#334155;">Secretaría de Educación de Honduras · Acuerdo Ministerial No. 0766-SE-2019 (Art. 15 y 36)</div>
+                        <h2 style="margin:3px 0; font-size:15px; text-transform:uppercase;">${escuela}</h2>
+                        <h3 style="margin:3px 0 0; font-size:13px; color:#0b4fa3; text-transform:uppercase;">Estado Individual de Asistencia e Inasistencias</h3>
+                        <div style="font-size:11px; color:#475569; margin-top:2px;">Período: <strong>${monthLabel}</strong></div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:9px 11px; margin-bottom:12px; font-size:11.5px;">
+                        <div><strong>Estudiante:</strong> ${st.nombreCompleto}</div>
+                        <div><strong>Grado / Sección:</strong> ${c.grado} "${c.seccion}"</div>
+                        <div><strong>Asignatura:</strong> ${c.asignatura}</div>
+                        <div><strong>Encargado(a):</strong> ${st.contactoResponsable || st.datosPadre || 'No registrado'}</div>
+                        <div><strong>Teléfono:</strong> ${st.telefono || '—'}</div>
+                        <div><strong>Fecha de emisión:</strong> ${new Date().toLocaleDateString('es-HN')}</div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-bottom:12px; text-align:center;">
+                        <div style="border:1px solid #cbd5e1; border-radius:8px; padding:6px 4px;"><div style="font-size:16px; font-weight:800; color:#15803d;">${cntP}</div><div style="font-size:9.5px; color:#475569; font-weight:700; text-transform:uppercase;">Presentes</div></div>
+                        <div style="border:1px solid #cbd5e1; border-radius:8px; padding:6px 4px;"><div style="font-size:16px; font-weight:800; color:#dc2626;">${cntA}</div><div style="font-size:9.5px; color:#475569; font-weight:700; text-transform:uppercase;">Ausencias</div></div>
+                        <div style="border:1px solid #cbd5e1; border-radius:8px; padding:6px 4px;"><div style="font-size:16px; font-weight:800; color:#d97706;">${cntT}</div><div style="font-size:9.5px; color:#475569; font-weight:700; text-transform:uppercase;">Tardanzas</div></div>
+                        <div style="border:1px solid #cbd5e1; border-radius:8px; padding:6px 4px;"><div style="font-size:16px; font-weight:800; color:#0284c7;">${cntJ}</div><div style="font-size:9.5px; color:#475569; font-weight:700; text-transform:uppercase;">Justificadas</div></div>
+                        <div style="border:1px solid #cbd5e1; border-radius:8px; padding:6px 4px;"><div style="font-size:16px; font-weight:800; color:#0b4fa3;">${attPct}%</div><div style="font-size:9.5px; color:#475569; font-weight:700; text-transform:uppercase;">Asistencia</div></div>
+                    </div>
+                    <h4 style="margin:0 0 6px; font-size:11.5px; text-transform:uppercase;">Detalle de Incidencias Registradas (${incidencias.length})</h4>
+                    <table style="width:100%; border-collapse:collapse; margin-top:6px; font-size:11px;">
+                        <thead><tr><th style="border:1px solid #94a3b8; padding:5px 7px; background:#f1f5f9; width:34px; text-align:center;">#</th><th style="border:1px solid #94a3b8; padding:5px 7px; background:#f1f5f9; width:100px; text-align:left;">Fecha</th><th style="border:1px solid #94a3b8; padding:5px 7px; background:#f1f5f9; text-align:left;">Estado</th><th style="border:1px solid #94a3b8; padding:5px 7px; background:#f1f5f9; text-align:left;">Observación</th></tr></thead>
+                        <tbody>
+                            ${incidencias.length ? incidencias.map((r, i) => `<tr>
+                                <td style="border:1px solid #94a3b8; padding:5px 7px; text-align:center;">${i + 1}</td>
+                                <td style="border:1px solid #94a3b8; padding:5px 7px;">${r.fecha}</td>
+                                <td style="border:1px solid #94a3b8; padding:5px 7px;"><strong>${stLbl[r.estado] || r.estado}</strong></td>
+                                <td style="border:1px solid #94a3b8; padding:5px 7px;">${r.tardanza?.motivo || (r.justificacion ? (r.justificacion.motivo + (r.justificacion.fechaRecepcion ? ' · Recibida: ' + r.justificacion.fechaRecepcion : '')) : '') || r.observacion || '—'}</td>
+                            </tr>`).join('') : `<tr><td colspan="4" style="border:1px solid #94a3b8; padding:8px; text-align:center; color:#64748b;">Sin inasistencias ni tardanzas en este período.</td></tr>`}
+                        </tbody>
+                    </table>
+                    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; margin-top:40px; text-align:center; font-size:10.5px;">
+                        <div><div style="border-top:1px solid #0f172a; padding-top:5px; font-weight:700;">${docente}<br><span style="font-weight:400; color:#475569;">Docente Guía</span></div></div>
+                        <div><div style="border-top:1px solid #0f172a; padding-top:5px; font-weight:700;">${st.contactoResponsable || st.datosPadre || 'Padre / Madre / Encargado'}<br><span style="font-weight:400; color:#475569;">Firma de Recibido</span></div></div>
+                        <div><div style="border-top:1px solid #0f172a; padding-top:5px; font-weight:700;">${director}<br><span style="font-weight:400; color:#475569;">Vo. Bo. Dirección</span></div></div>
+                    </div>
                 </div>
-                <div class="hdr">
-                    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Secretaría de Educación de Honduras · Acuerdo Ministerial No. 0766-SE-2019 (Art. 15, 20 y 36)</div>
-                    <h2>${escuela}</h2>
-                    <h3>Estado Individual de Asistencia e Inasistencias</h3>
-                    <div style="font-size:11px;color:#475569;margin-top:2px;">Período: <strong>${monthLabel}</strong></div>
-                </div>
-                <div class="meta">
-                    <div><strong>Estudiante:</strong> ${st.nombreCompleto}</div>
-                    <div><strong>Grado / Sección:</strong> ${c.grado} "${c.seccion}"</div>
-                    <div><strong>Asignatura:</strong> ${c.asignatura}</div>
-                    <div><strong>Encargado(a):</strong> ${st.contactoResponsable || st.datosPadre || 'No registrado'}</div>
-                    <div><strong>Teléfono:</strong> ${st.telefono || '—'}</div>
-                    <div><strong>Fecha de emisión:</strong> ${new Date().toLocaleDateString('es-HN')}</div>
-                </div>
-                <div class="kpis">
-                    <div class="kpi"><div class="v" style="color:#15803d;">${cntP}</div><div class="l">Presentes</div></div>
-                    <div class="kpi"><div class="v" style="color:#dc2626;">${cntA}</div><div class="l">Ausencias</div></div>
-                    <div class="kpi"><div class="v" style="color:#d97706;">${cntT}</div><div class="l">Tardanzas</div></div>
-                    <div class="kpi"><div class="v" style="color:#0284c7;">${cntJ}</div><div class="l">Justificadas</div></div>
-                    <div class="kpi"><div class="v" style="color:#0b4fa3;">${attPct}%</div><div class="l">Asistencia</div></div>
-                </div>
-                <h4 style="margin:0 0 6px;font-size:12px;text-transform:uppercase;">Detalle de Incidencias Registradas (${incidencias.length})</h4>
-                <table>
-                    <thead><tr><th style="width:40px;text-align:center;">#</th><th style="width:120px;">Fecha</th><th>Estado</th><th>Observación</th></tr></thead>
-                    <tbody>
-                        ${incidencias.length ? incidencias.map((r, i) => `<tr>
-                            <td style="text-align:center;">${i + 1}</td>
-                            <td>${r.fecha}</td>
-                            <td><strong>${stLbl[r.estado] || r.estado}</strong></td>
-                            <td>${r.tardanza?.motivo || (r.justificacion ? (r.justificacion.motivo + (r.justificacion.fechaRecepcion ? ' · Recibida: ' + r.justificacion.fechaRecepcion : '')) : '') || r.observacion || '—'}</td>
-                        </tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:#64748b;">Sin inasistencias ni tardanzas en este período.</td></tr>`}
-                    </tbody>
-                </table>
-                <div style="margin-top:16px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;min-height:54px;">
-                    <strong>Observaciones y acuerdos de seguimiento (Dirección / Orientación / Familia):</strong>
-                </div>
-                <div class="signs">
-                    <div><div class="sline">${docente}<br><span style="font-weight:400;color:#475569;">Docente Guía</span></div></div>
-                    <div><div class="sline">${st.contactoResponsable || st.datosPadre || 'Padre / Madre / Encargado'}<br><span style="font-weight:400;color:#475569;">Firma de Recibido</span></div></div>
-                    <div><div class="sline">${director}<br><span style="font-weight:400;color:#475569;">Vo. Bo. Dirección</span></div></div>
-                </div>
-            </body></html>`;
-
-            const win = window.open('', '_blank', 'width=860,height=780');
-            if (win) {
-                win.document.open();
-                win.document.write(printHtml);
-                win.document.close();
-            } else {
-                UI.toast('Permite ventanas emergentes para abrir el informe imprimible', 'warning');
-            }
+            `;
+            const safeFile = `Estado_Asistencia_${String(st.nombreCompleto || 'Estudiante').replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
+            this._openPrintableDocModal({
+                title: `Estado de Asistencia — ${st.nombreCompleto}`,
+                fileName: safeFile,
+                shareText: `Estado de asistencia de ${st.nombreCompleto} (${monthLabel}).`,
+                sheetHtml
+            });
         },
 
         openAlertStudentDetail(studentId, studentName) {
@@ -18685,81 +18660,162 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             const ordinalTag = numeroLlamado > 1 ? ` (${numeroLlamado}.ª convocatoria)` : '';
 
-            const printHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Convocatoria ${nomenclatura} — ${st.nombreCompleto}</title>
-            <style>
-                @page { size: letter portrait; margin: 22mm 22mm 20mm 22mm; }
-                body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 28px 36px; font-size: 13px; line-height: 1.65; }
-                .title { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: .04em; margin: 0 0 10px; text-transform: uppercase; }
-                .nom-block { text-align: right; margin-bottom: 24px; }
-                .nom-code { font-size: 13px; font-weight: 700; color: #111827; }
-                .nom-date { font-size: 13px; color: #111827; margin-top: 2px; }
-                .salutation { margin: 0 0 18px; font-size: 13.5px; }
-                .para { margin: 0 0 16px; text-align: justify; }
-                .closing { margin: 24px 0 8px; }
-                .att { margin: 0 0 56px; }
-                .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 54px; }
-                .sign-col { font-size: 13px; line-height: 1.45; }
-                .sign-line { border-top: 1px solid #111827; padding-top: 6px; margin-bottom: 2px; font-weight: 700; max-width: 260px; }
-                .archive { font-size: 11.5px; line-height: 1.5; color: #1f2937; margin-top: 20px; }
-                .no-print { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; }
-                @media print { .no-print { display: none; } body { padding: 0; } }
-            </style></head><body>
-                <div class="no-print">
-                    <span style="font-size:12px;color:#475569;font-weight:600;">${nomenclatura} · ${motivoFrase}${ordinalTag}</span>
-                    <button onclick="window.print()" style="background:#0b4fa3;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Guardar PDF</button>
-                </div>
+            const sheetHtml = `
+                <div style="font-family:Arial,Helvetica,sans-serif; color:#111827; padding:24px 26px; font-size:13px; line-height:1.65; background:#ffffff;">
+                    <h1 style="text-align:center; font-size:19px; font-weight:700; letter-spacing:.04em; margin:0 0 10px; text-transform:uppercase;">CONVOCATORIA</h1>
 
-                <h1 class="title">CONVOCATORIA</h1>
-
-                <div class="nom-block">
-                    <div class="nom-code">${nomenclatura}</div>
-                    <div class="nom-date">${fechaEmisionLinea}</div>
-                </div>
-
-                <p class="salutation">${saludo}</p>
-
-                <p class="para">
-                    Con la presente, y con base en el Artículo 36 del Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), se le hace la cordial convocatoria correspondiente al <strong>${motivoFrase}</strong>${ordinalTag} del estudiante <strong>${st.nombreCompleto}</strong>, con el propósito de ${propositoTexto}.
-                </p>
-
-                <p class="para">
-                    ${citaDetalle}
-                </p>
-
-                <p class="closing">Esperamos su puntual participación,</p>
-                <p class="att">Atentamente,</p>
-
-                <div class="signs">
-                    <div class="sign-col">
-                        <div class="sign-line">${docente}</div>
-                        <div>Docente Guía</div>
-                        <div>${escuela}</div>
+                    <div style="text-align:right; margin-bottom:22px;">
+                        <div style="font-size:12.5px; font-weight:700; color:#111827;">${nomenclatura}</div>
+                        <div style="font-size:12.5px; color:#111827; margin-top:2px;">${fechaEmisionLinea}</div>
                     </div>
-                    <div class="sign-col">
-                        <div class="sign-line">Vo. Bo. ${director}</div>
-                        <div>Dirección</div>
-                        <div>${escuela}</div>
+
+                    <p style="margin:0 0 16px; font-size:13px;">${saludo}</p>
+
+                    <p style="margin:0 0 14px; text-align:justify;">
+                        Con la presente, y con base en el Artículo 36 del Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), se le hace la cordial convocatoria correspondiente al <strong>${motivoFrase}</strong>${ordinalTag} del estudiante <strong>${st.nombreCompleto}</strong>, con el propósito de ${propositoTexto}.
+                    </p>
+
+                    <p style="margin:0 0 16px; text-align:justify;">
+                        ${citaDetalle}
+                    </p>
+
+                    <p style="margin:22px 0 6px;">Esperamos su puntual participación,</p>
+                    <p style="margin:0 0 48px;">Atentamente,</p>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-bottom:44px;">
+                        <div style="font-size:12.5px; line-height:1.45;">
+                            <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${docente}</div>
+                            <div>Docente Guía</div>
+                            <div>${escuela}</div>
+                        </div>
+                        <div style="font-size:12.5px; line-height:1.45;">
+                            <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">Vo. Bo. ${director}</div>
+                            <div>Dirección</div>
+                            <div>${escuela}</div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:11px; line-height:1.5; color:#1f2937; margin-top:16px;">
+                        <div>Cc: Archivo</div>
+                        <div>${archivoCode}</div>
+                        <div>/ ${docenteCorto}</div>
                     </div>
                 </div>
+            `;
 
-                <div class="archive">
-                    <div>Cc: Archivo</div>
-                    <div>${archivoCode}</div>
-                    <div>/ ${docenteCorto}</div>
+            const safeFile = `Convocatoria_${corrStr}_${String(st.nombreCompleto || 'Estudiante').replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
+            this._openPrintableDocModal({
+                title: `Convocatoria ${nomenclatura}`,
+                fileName: safeFile,
+                shareText: `Convocatoria oficial (${nomenclatura}) — ${st.nombreCompleto}.`,
+                sheetHtml
+            });
+        },
+
+        _activePrintDocMeta: null,
+
+        _openPrintableDocModal({ title, fileName, shareText, sheetHtml }) {
+            this._activePrintDocMeta = { title, fileName, shareText, sheetHtml };
+            const body = `
+                <div style="border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#ffffff; max-height:66vh; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+                    <div id="a360-doc-sheet">${sheetHtml}</div>
                 </div>
-            </body></html>`;
+            `;
+            const footer = `
+                <div style="display:flex; gap:8px; width:100%; flex-wrap:wrap;">
+                    <button type="button" onclick="Views.Asistencia._downloadCurrentDocPdf()" style="flex:2; min-width:150px; height:40px; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
+                        <i data-lucide="file-down" style="width:15px; height:15px;"></i>
+                        <span>Guardar / Compartir PDF</span>
+                    </button>
+                    <button type="button" onclick="Views.Asistencia._printCurrentDocSheet()" style="flex:1; min-width:100px; height:40px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
+                        <i data-lucide="printer" style="width:15px; height:15px;"></i>
+                        <span>Imprimir</span>
+                    </button>
+                </div>
+            `;
+            UI.modal(title || 'Vista previa del documento', body, footer, { dialog: true, maxWidth: '640px', bodyPadding: '12px' });
+            if (window.lucide) window.lucide.createIcons();
+        },
 
-            const win = window.open('', '_blank', 'width=840,height=780');
-            if (win) {
-                win.document.open();
-                win.document.write(printHtml);
-                win.document.close();
-            } else {
-                UI.toast('Permite ventanas emergentes para abrir la convocatoria imprimible', 'warning');
+        async _downloadCurrentDocPdf() {
+            const meta = this._activePrintDocMeta;
+            const sheetEl = document.getElementById('a360-doc-sheet');
+            if (!meta || !sheetEl) return UI.toast('No se encontró el documento para exportar', 'warning');
+
+            try {
+                if (typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Generando PDF...');
+                if (typeof window.html2pdf !== 'function' && window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
+                    await window.Aula360Libs.ensure('html2pdf');
+                }
+                if (typeof window.html2pdf !== 'function') {
+                    if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
+                    this._printCurrentDocSheet();
+                    return;
+                }
+                const opt = {
+                    margin: [10, 10, 10, 10],
+                    filename: meta.fileName || 'Documento_Aula360.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                    jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+                };
+                const pdfBlob = await window.html2pdf().set(opt).from(sheetEl).output('blob');
+                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
+
+                let shared = false;
+                if (typeof UI !== 'undefined' && typeof UI.shareData === 'function') {
+                    shared = await UI.shareData({
+                        title: meta.title || 'Documento Oficial',
+                        text: meta.shareText || '',
+                        blob: pdfBlob,
+                        fileName: opt.filename
+                    });
+                }
+                if (!shared) {
+                    const blobUrl = URL.createObjectURL(pdfBlob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = opt.filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+                    UI.toast('PDF descargado correctamente', 'success');
+                }
+            } catch (err) {
+                console.error('Error al generar PDF:', err);
+                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
+                UI.toast('No se pudo generar el PDF; abriendo impresión...', 'warning');
+                this._printCurrentDocSheet();
             }
-            if (typeof Router !== 'undefined' && Router.currentRoute === 'asistencia') {
-                Router.navigate('asistencia');
+        },
+
+        _printCurrentDocSheet() {
+            const meta = this._activePrintDocMeta;
+            if (!meta || !meta.sheetHtml) return window.print();
+            let styleEl = document.getElementById('a360-direct-print-style');
+            if (!styleEl) {
+                styleEl = document.createElement('style');
+                styleEl.id = 'a360-direct-print-style';
+                styleEl.textContent = `@media print { body > *:not(#a360-direct-print-host) { display: none !important; } #a360-direct-print-host { display: block !important; position: static !important; width: 100% !important; background: #ffffff !important; } } @media screen { #a360-direct-print-host { display: none !important; } }`;
+                document.head.appendChild(styleEl);
             }
+            let host = document.getElementById('a360-direct-print-host');
+            if (!host) {
+                host = document.createElement('div');
+                host.id = 'a360-direct-print-host';
+                document.body.appendChild(host);
+            }
+            host.innerHTML = meta.sheetHtml;
+            const cleanup = () => {
+                if (host) host.innerHTML = '';
+                window.removeEventListener('afterprint', cleanup);
+            };
+            window.addEventListener('afterprint', cleanup);
+            setTimeout(() => {
+                window.print();
+                setTimeout(cleanup, 3000);
+            }, 80);
         },
 
         _justTempAttachment: null,
@@ -19092,20 +19148,15 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 { id: 'legal', label: 'Base Legal' }
             ];
             const tabsHtml = `
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <div style="flex:1; min-width:0; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; display:flex; align-items:center; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;">
-                        ${tabs.map(t => {
-                            const isAct = safeActiveTab === t.id;
-                            return `
-                            <button type="button" onclick="Views.Asistencia._mobileSetTab('${t.id}')"
-                                style="height:34px; padding:0 11px; flex:0 0 auto; white-space:nowrap; border:none; border-radius:9px; font-size:12px; font-weight:${isAct ? '800' : '700'}; cursor:pointer; transition:all 0.16s ease; background:${isAct ? '#0b4fa3' : 'transparent'}; color:${isAct ? '#ffffff' : '#475569'};">
-                                ${t.label}
-                            </button>`;
-                        }).join('')}
-                    </div>
-                    <button type="button" onclick="Views.Asistencia.openMobileOptionsModal()" title="Opciones de asistencia" aria-label="Opciones de asistencia" style="width:42px; height:42px; flex-shrink:0; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;">
-                        <i data-lucide="sliders-horizontal" style="width:16px; height:16px;"></i>
-                    </button>
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; display:flex; align-items:center; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;">
+                    ${tabs.map(t => {
+                        const isAct = safeActiveTab === t.id;
+                        return `
+                        <button type="button" onclick="Views.Asistencia._mobileSetTab('${t.id}')"
+                            style="height:34px; padding:0 11px; flex:0 0 auto; white-space:nowrap; border:none; border-radius:9px; font-size:12px; font-weight:${isAct ? '800' : '700'}; cursor:pointer; transition:all 0.16s ease; background:${isAct ? '#0b4fa3' : 'transparent'}; color:${isAct ? '#ffffff' : '#475569'};">
+                            ${t.label}
+                        </button>`;
+                    }).join('')}
                 </div>
             `;
 
@@ -19181,10 +19232,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         <span>Pasar Lista (${takenSt}/${totalSt})</span>
                     </button>
                     <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">
-                        <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('mass')"
-                            style="display:flex; align-items:center; justify-content:center; gap:5px; height:38px; border-radius:11px; border:1.5px solid #a7f3d0; background:#ecfdf5; color:#065f46; font-size:11px; font-weight:800; cursor:pointer; padding:0 6px;">
-                            <i data-lucide="calendar-check-2" style="width:14px; height:14px; flex-shrink:0;"></i>
-                            <span>Mes</span>
+                        <button type="button" onclick="Views.Asistencia.openMobileOptionsModal()"
+                            style="display:flex; align-items:center; justify-content:center; gap:5px; height:38px; border-radius:11px; border:1.5px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:11px; font-weight:800; cursor:pointer; padding:0 6px;">
+                            <i data-lucide="sliders-horizontal" style="width:14px; height:14px; flex-shrink:0;"></i>
+                            <span>Opciones</span>
                         </button>
                         <button type="button" onclick="Views.Asistencia.markDayNoClasses('${selectedDate}')"
                             style="display:flex; align-items:center; justify-content:center; gap:5px; height:38px; border-radius:11px; border:1.5px solid #fde68a; background:#fffbeb; color:#92400e; font-size:11px; font-weight:800; cursor:pointer; padding:0 6px;">
