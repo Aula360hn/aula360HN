@@ -19051,9 +19051,9 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     }
                     if (typeof window.html2pdf !== 'function') return null;
 
-                    const captureW = 760;
+                    const captureW = 794;
                     tempWrap = document.createElement('div');
-                    tempWrap.style.cssText = `position:fixed; left:-99999px; top:0; width:${captureW}px; background:#ffffff; z-index:-1; pointer-events:none;`;
+                    tempWrap.style.cssText = `position:fixed; left:0; top:0; width:${captureW}px; background:#ffffff; z-index:-9999; opacity:0.01; pointer-events:none; box-sizing:border-box;`;
                     tempWrap.innerHTML = meta.sheetHtml;
                     document.body.appendChild(tempWrap);
 
@@ -19101,8 +19101,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
                     }
                 }
-                // Si el navegador no soporta compartir archivos (ej. PC), descargar el PDF real
-                this._triggerBlobDownload(this._cachedDocPdfBlob, fileName);
+                this._triggerBlobDownload(this._cachedDocPdfBlob, fileName, true);
                 UI.toast('Archivo PDF descargado; adjúntalo en WhatsApp', 'success');
                 return;
             }
@@ -19129,7 +19128,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         return;
                     }
                 }
-                this._triggerBlobDownload(blob, fileName);
+                this._triggerBlobDownload(blob, fileName, true);
                 UI.toast('Archivo PDF descargado; adjúntalo en WhatsApp', 'success');
             } catch (err) {
                 if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
@@ -19141,6 +19140,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const meta = this._activePrintDocMeta;
             if (!meta) return;
             const fileName = meta.fileName || 'Documento_Aula360.pdf';
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
             try {
                 if (!this._cachedDocPdfBlob && typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Generando PDF...');
                 const blob = await this._ensureCurrentDocPdfBlob();
@@ -19149,32 +19149,37 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     UI.toast('No se pudo generar el PDF', 'warning');
                     return;
                 }
-                this._triggerBlobDownload(blob, fileName);
-                UI.toast('PDF descargado correctamente', 'success');
+                this._triggerBlobDownload(blob, fileName, isMobile);
+                UI.toast('PDF listo', 'success');
             } catch (err) {
                 if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                UI.toast('Error al descargar el PDF', 'error');
+                UI.toast('Error al generar el PDF', 'error');
             }
         },
 
-        _triggerBlobDownload(blob, fileName) {
+        _triggerBlobDownload(blob, fileName, openFallback = false) {
             const blobUrl = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = blobUrl;
             a.download = fileName;
+            a.rel = 'noopener';
             document.body.appendChild(a);
             a.click();
             a.remove();
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 6000);
+            if (openFallback) {
+                try { window.open(blobUrl, '_blank'); } catch (_) {}
+            }
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
         },
 
         _downloadCurrentDocPdf() {
             return this._directDownloadCurrentDocPdf();
         },
 
-        _printCurrentDocSheet() {
+        async _printCurrentDocSheet() {
             const meta = this._activePrintDocMeta;
             if (!meta || !meta.sheetHtml) return window.print();
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
             let styleEl = document.getElementById('a360-direct-print-style');
             if (!styleEl) {
                 styleEl = document.createElement('style');
@@ -19194,12 +19199,21 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 window.removeEventListener('afterprint', cleanup);
             };
             window.addEventListener('afterprint', cleanup);
+            const t0 = Date.now();
+            let printBlocked = false;
             try {
                 window.print();
             } catch (e) {
-                if (this._cachedDocPdfBlob) {
-                    const url = URL.createObjectURL(this._cachedDocPdfBlob);
-                    window.open(url, '_blank');
+                printBlocked = true;
+            }
+            // En PWA móvil (iOS/Android), window.print() a veces retorna al instante sin abrir diálogo: abrir el PDF nativo para imprimir
+            if (printBlocked || (isMobile && (Date.now() - t0) < 150)) {
+                const blob = this._cachedDocPdfBlob || await this._ensureCurrentDocPdfBlob();
+                if (blob) {
+                    const url = URL.createObjectURL(blob);
+                    const win = window.open(url, '_blank');
+                    if (!win) this._triggerBlobDownload(blob, meta.fileName || 'Documento_Aula360.pdf', false);
+                    setTimeout(() => URL.revokeObjectURL(url), 15000);
                 }
             }
             setTimeout(cleanup, 4000);
