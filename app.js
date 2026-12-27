@@ -1692,7 +1692,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                         '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">' + (sartActiveCount > 0 ? 'Estudiantes prioritarios bajo 70% o riesgo' : 'Sin alertas tempranas activas en este curso') + '</div>' +
                     '</div>' +
                     '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
-                        '<button type="button" onclick="Router.navigate(\'sace\')" style="' + pillarBtnSolid(sartActiveCount > 0 ? '#dc2626' : '#0b4fa3') + '">Módulo SACE</button>' +
+                        '<button type="button" onclick="Router.navigate(\'sart\')" style="' + pillarBtnSolid(sartActiveCount > 0 ? '#dc2626' : '#0b4fa3') + '">Ver alertas SART</button>' +
                         '<button type="button" onclick="Router.navigate(\'reportes\')" style="' + pillarLinkSec + '">Reportes &rsaquo;</button>' +
                     '</div>' +
                 '</div>' +
