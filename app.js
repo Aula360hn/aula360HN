@@ -12405,6 +12405,13 @@ ${st.observaciones}`;
             const diasNoLectCount = Array.isArray(Store.data.calendarioEscolar) ? Store.data.calendarioEscolar.length : (Array.isArray(Store.data.diasNoLectivos) ? Store.data.diasNoLectivos.length : 0);
             const initials = Views.Config._getInitials(nombreDoc);
             const nombreDocFmt = String(nombreDoc || 'Docente').replace(/^(Licdo|Licda|Lic|Prof|Profa|Ing|Dr|Dra|Msc)\.(?=\S)/i, '$1. ');
+            const telDocFmt = (() => {
+                const raw = String(telDoc || '').trim();
+                const digits = raw.replace(/\D/g, '');
+                if (digits.length === 8) return `+504 ${digits.slice(0, 4)}-${digits.slice(4)}`;
+                if (digits.length === 11 && digits.startsWith('504')) return `+504 ${digits.slice(3, 7)}-${digits.slice(7)}`;
+                return raw;
+            })();
             const hasDrive = Boolean(pd.googleDriveUrl && String(pd.googleDriveUrl).trim());
             const driveStatusBadge = hasDrive
                 ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:2px 8px;border-radius:999px;">Conectada</span>`
@@ -12458,7 +12465,7 @@ ${st.observaciones}`;
                     <!-- 1. Contacto y Respaldo -->
                     <div class="a360-cfg-sec-h">Contacto y Respaldo</div>
                     ${Views.Config._renderChevronRow({ icon: 'mail', label: 'Correo electrónico', value: Views.Config._escCfg(correoDoc), onclick: "Views.Config.openPerfilFieldModal('correo')" })}
-                    ${Views.Config._renderChevronRow({ icon: 'phone', label: 'Teléfono', value: Views.Config._escCfg(telDoc), onclick: "Views.Config.openPerfilFieldModal('telefono')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'phone', label: 'Teléfono', value: Views.Config._escCfg(telDocFmt), onclick: "Views.Config.openPerfilFieldModal('telefono')" })}
                     ${Views.Config._renderChevronRow({ icon: 'graduation-cap', label: 'Maestro(a) Guía', value: Views.Config._escCfg(guiasSub), onclick: "Views.Config.openSectionModal('guias')" })}
                     <button type="button" class="a360-cfg-row" onclick="Views.Config.openPerfilFieldModal('googleDriveUrl')">
                         <span class="a360-cfg-row-ico"><i data-lucide="cloud" style="width:18px;height:18px;stroke-width:1.8;"></i></span>
