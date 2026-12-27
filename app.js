@@ -18789,47 +18789,34 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             }
         },
 
-        _confirmAndPrintConvocatoria(studentId) {
-            const c = Store.getActiveCourse();
-            if (!c) return;
-            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
-            if (!st) return UI.toast('Estudiante no encontrado', 'warning');
-
-            const motivo = (document.getElementById('conv-motivo')?.value) || 'asistencia';
-            const encargadoInput = String(document.getElementById('conv-encargado')?.value || '').trim();
-            const lugarEmisionInput = String(document.getElementById('conv-lugar-emision')?.value || '').trim();
-            const fechaCitaIso = String(document.getElementById('conv-fecha-cita')?.value || '').trim();
-            const horaCita = String(document.getElementById('conv-hora-cita')?.value || '').trim();
-            const lugarCita = String(document.getElementById('conv-lugar')?.value || '').trim() || (c.centroEducativo || 'el centro educativo');
-
-            const now = new Date();
-            const anio = now.getFullYear();
+        _buildConvocatoriaDoc(params) {
+            const p = params || {};
             const mesesMin = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
             const diasSem = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-            const codigoCentro = String(c.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
-            const sysCfg = Store.data?.configCentro || {};
-            const fallbackLugar = [
-                c.comunidad || sysCfg.comunidad || '',
-                c.municipio || sysCfg.municipio || '',
-                c.departamento || sysCfg.departamento || ''
-            ].map(x => String(x || '').trim()).filter(Boolean).join(', ') || 'Honduras';
-            const lugarEmision = lugarEmisionInput || fallbackLugar;
-            if (lugarEmisionInput) {
-                if (!Store.data.configCentro) Store.data.configCentro = {};
-                Store.data.configCentro.lugarConvocatoria = lugarEmisionInput;
+            const now = new Date();
+            let dtEmision = now;
+            if (p.fecha && /^\d{4}-\d{2}-\d{2}$/.test(String(p.fecha))) {
+                const pts = String(p.fecha).split('-').map(Number);
+                dtEmision = new Date(pts[0], (pts[1] || 1) - 1, pts[2] || 1);
             }
-            const nextNum = this._getNextConvocatoriaNumber(codigoCentro, anio);
-            const corrStr = String(nextNum).padStart(4, '0');
-            const nomenclatura = `CONVC - ${corrStr} - ${codigoCentro} - ${anio}`;
+            const anio = p.anio || dtEmision.getFullYear();
+            const codigoCentro = String(p.codigoCentro || '0000000000').trim() || '0000000000';
+            const corrNum = Number(p.correlativo) || 1;
+            const corrStr = String(corrNum).padStart(4, '0');
+            const nomenclatura = p.nomenclatura || `CONVC - ${corrStr} - ${codigoCentro} - ${anio}`;
             const archivoCode = `ARCH. CV - ${corrStr} - CE${codigoCentro} - ${anio}`;
+            const lugarEmision = String(p.lugarEmision || 'Honduras').trim() || 'Honduras';
+            const fechaEmisionLinea = `${lugarEmision}, ${dtEmision.getDate()} de ${mesesMin[dtEmision.getMonth()]} de ${dtEmision.getFullYear()}.`;
 
-            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
-            const director = c.director || Store.data?.configCentro?.director || 'Dirección';
-            const escuela = c.centroEducativo || 'Centro Educativo';
+            const encargado = String(p.encargado || '').trim();
+            const saludo = encargado ? `Señor(a) ${encargado}:` : 'Señor padre de familia:';
+            const estudianteNombre = String(p.estudianteNombre || 'Estudiante').trim() || 'Estudiante';
+            const docente = String(p.docente || 'Docente Guía').trim() || 'Docente Guía';
+            const director = String(p.director || 'Dirección').trim() || 'Dirección';
+            const escuela = String(p.escuela || 'Centro Educativo').trim() || 'Centro Educativo';
             const docenteCorto = this._formatTeacherShortName(docente);
-            const fechaEmisionLinea = `${lugarEmision}, ${now.getDate()} de ${mesesMin[now.getMonth()]} de ${anio}.`;
-            const saludo = encargadoInput ? `Señor(a) ${encargadoInput}:` : 'Señor padre de familia:';
 
+            const motivo = p.motivo || 'asistencia';
             const motivosTexto = {
                 asistencia: 'seguimiento de asistencia',
                 academico: 'seguimiento académico',
@@ -18842,19 +18829,25 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 disciplinario: 'dialogar de manera constructiva sobre su convivencia escolar y fortalecer su proceso formativo'
             }[motivo] || 'dialogar conjuntamente sobre su proceso escolar';
 
-            let citaDetalle = '';
-            if (fechaCitaIso) {
+            const lugarCita = String(p.lugarCita || escuela || 'el centro educativo').trim();
+            const fechaCitaIso = String(p.fechaCitaIso || '').trim();
+            const horaCita = String(p.horaCita || '').trim();
+
+            let citaHtml = '';
+            let citaPlain = '';
+            if (fechaCitaIso && /^\d{4}-\d{2}-\d{2}$/.test(fechaCitaIso)) {
                 const pts = fechaCitaIso.split('-').map(Number);
                 const dtCita = new Date(pts[0], (pts[1] || 1) - 1, pts[2] || 1);
                 const diaTxt = `${diasSem[dtCita.getDay()]} ${pts[2]} de ${mesesMin[(pts[1] || 1) - 1]} de ${pts[0]}`;
                 const horaTxt = horaCita ? ` a las ${horaCita}` : '';
-                citaDetalle = `La reunión se realizará el día <strong>${diaTxt}</strong>${horaTxt} en <strong>${lugarCita}</strong>.`;
+                citaHtml = `La reunión se realizará el día <strong>${diaTxt}</strong>${horaTxt} en <strong>${lugarCita}</strong>.`;
+                citaPlain = `La reunión se realizará el día ${diaTxt}${horaTxt} en ${lugarCita}.`;
             } else {
-                citaDetalle = `La reunión se realizará el día _______________________, a las _____________ en <strong>${lugarCita}</strong>.`;
+                citaHtml = `La reunión se realizará el día _______________________, a las _____________ en <strong>${lugarCita}</strong>.`;
+                citaPlain = `La reunión se realizará el día _______________________, a las _____________ en ${lugarCita}.`;
             }
 
-            const prevSameCount = this._getConvocatoriasHistory(studentId, motivo).length;
-            const numeroLlamado = prevSameCount + 1;
+            const parrafo1Plain = `Con la presente se le hace la cordial convocatoria correspondiente al ${motivoFrase} del estudiante ${estudianteNombre}, con el propósito de ${propositoTexto}.`;
 
             const sheetHtml = `
                 <div style="font-family:Arial,Helvetica,sans-serif; color:#111827; padding:24px 26px; font-size:13px; line-height:1.65; background:#ffffff;">
@@ -18868,11 +18861,11 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <p style="margin:0 0 16px; font-size:13px;">${saludo}</p>
 
                     <p style="margin:0 0 14px; text-align:justify;">
-                        Con la presente se le hace la cordial convocatoria correspondiente al <strong>${motivoFrase}</strong> del estudiante <strong>${st.nombreCompleto}</strong>, con el propósito de ${propositoTexto}.
+                        Con la presente se le hace la cordial convocatoria correspondiente al <strong>${motivoFrase}</strong> del estudiante <strong>${estudianteNombre}</strong>, con el propósito de ${propositoTexto}.
                     </p>
 
                     <p style="margin:0 0 16px; text-align:justify;">
-                        ${citaDetalle}
+                        ${citaHtml}
                     </p>
 
                     <p style="margin:22px 0 6px;">Esperamos su puntual participación,</p>
@@ -18899,47 +18892,287 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 </div>
             `;
 
-            const safeFile = `Convocatoria_${corrStr}_${String(st.nombreCompleto || 'Estudiante').replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
+            const safeFile = `Convocatoria_${corrStr}_${estudianteNombre.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
+            const shareText = `*CONVOCATORIA*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\n${parrafo1Plain}\n\n${citaPlain}\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\nDocente Guía · ${escuela}\nVo. Bo. ${director} (Dirección)`;
 
-            const citaPlain = fechaCitaIso
-                ? (() => {
-                    const pts = fechaCitaIso.split('-').map(Number);
-                    const dtCita = new Date(pts[0], (pts[1] || 1) - 1, pts[2] || 1);
-                    const diaTxt = `${diasSem[dtCita.getDay()]} ${pts[2]} de ${mesesMin[(pts[1] || 1) - 1]} de ${pts[0]}`;
-                    const horaTxt = horaCita ? ` a las ${horaCita}` : '';
-                    return `La reunión se realizará el día ${diaTxt}${horaTxt} en ${lugarCita}.`;
-                })()
-                : `Agradecemos coordinar fecha y hora de atención en ${lugarCita}.`;
+            return {
+                nomenclatura,
+                archivoCode,
+                fechaEmisionLinea,
+                saludo,
+                safeFile,
+                shareText,
+                sheetHtml,
+                docData: {
+                    title: 'CONVOCATORIA',
+                    nomenclatura,
+                    fechaEmisionLinea,
+                    saludo,
+                    parrafo1: parrafo1Plain,
+                    parrafo2: citaPlain,
+                    despedida1: 'Esperamos su puntual participación,',
+                    despedida2: 'Atentamente,',
+                    docente,
+                    director,
+                    escuela,
+                    archivoCode,
+                    docenteCorto
+                }
+            };
+        },
 
-            const fullWhatsAppText = `*CONVOCATORIA*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\nCon la presente se le hace la cordial convocatoria correspondiente al *${motivoFrase}* del estudiante *${st.nombreCompleto}*, con el propósito de ${propositoTexto}.\n\n${citaPlain}\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\nDocente Guía · ${escuela}\nVo. Bo. ${director} (Dirección)`;
+        _buildConvocatoriaPdfBlob(docData) {
+            const d = docData || {};
+            // Pure-JS PDF 1.4 vector generator with WinAnsiEncoding (full Spanish accents, <1ms synchronous, zero external dependencies)
+            const toWinAnsi = (str) => {
+                let out = '';
+                const s = String(str || '');
+                for (let i = 0; i < s.length; i++) {
+                    const code = s.charCodeAt(i);
+                    if (code === 40 || code === 41 || code === 92) {
+                        out += '\\' + s[i];
+                    } else if (code >= 32 && code <= 126) {
+                        out += s[i];
+                    } else if (code >= 160 && code <= 255) {
+                        out += '\\' + code.toString(8).padStart(3, '0');
+                    } else if (code === 8211 || code === 8212) {
+                        out += '-';
+                    } else if (code === 8220 || code === 8221) {
+                        out += '"';
+                    } else if (code === 8216 || code === 8217) {
+                        out += "'";
+                    } else if (code === 183) {
+                        out += '\\267';
+                    } else {
+                        out += ' ';
+                    }
+                }
+                return out;
+            };
+            const approxWidth = (text, fontSize) => {
+                let w = 0;
+                const s = String(text || '');
+                for (let i = 0; i < s.length; i++) {
+                    const ch = s[i];
+                    if ('ijlI1.,;:!|\' '.includes(ch)) w += 0.28;
+                    else if ('mwMW'.includes(ch)) w += 0.78;
+                    else if (ch >= 'A' && ch <= 'Z') w += 0.65;
+                    else w += 0.52;
+                }
+                return w * fontSize;
+            };
+            const wrapText = (text, maxWidth, fontSize) => {
+                const words = String(text || '').split(/\s+/).filter(Boolean);
+                const lines = [];
+                let cur = '';
+                for (const w of words) {
+                    const test = cur ? cur + ' ' + w : w;
+                    if (approxWidth(test, fontSize) > maxWidth && cur) {
+                        lines.push(cur);
+                        cur = w;
+                    } else {
+                        cur = test;
+                    }
+                }
+                if (cur) lines.push(cur);
+                return lines;
+            };
 
-            // Registrar en historial persistente con copia lista para reabrir
+            const cmds = [];
+            const pageW = 612;
+            const marginL = 62;
+            const marginR = 62;
+            const contentW = pageW - marginL - marginR;
+            let y = 720;
+
+            const drawText = (text, x, yPos, font, size) => {
+                cmds.push(`BT /${font} ${size} Tf 1 0 0 1 ${x.toFixed(2)} ${yPos.toFixed(2)} Tm (${toWinAnsi(text)}) Tj ET`);
+            };
+
+            // Centered Title
+            const title = d.title || 'CONVOCATORIA';
+            const titleW = approxWidth(title, 17);
+            drawText(title, Math.max(marginL, (pageW - titleW) / 2), y, 'F2', 17);
+            y -= 28;
+
+            // Right-aligned Nomenclature & Lugar y Fecha
+            const nom = d.nomenclatura || '';
+            if (nom) {
+                const nomW = approxWidth(nom, 11);
+                drawText(nom, Math.max(marginL, pageW - marginR - nomW), y, 'F2', 11);
+                y -= 16;
+            }
+            const fechaLin = d.fechaEmisionLinea || '';
+            if (fechaLin) {
+                const fW = approxWidth(fechaLin, 11);
+                drawText(fechaLin, Math.max(marginL, pageW - marginR - fW), y, 'F1', 11);
+                y -= 32;
+            }
+
+            // Greeting
+            drawText(d.saludo || 'Señor padre de familia:', marginL, y, 'F1', 11.5);
+            y -= 26;
+
+            // Body Paragraph 1
+            for (const line of wrapText(d.parrafo1 || '', contentW, 11.5)) {
+                drawText(line, marginL, y, 'F1', 11.5);
+                y -= 18;
+            }
+            y -= 10;
+
+            // Body Paragraph 2
+            for (const line of wrapText(d.parrafo2 || '', contentW, 11.5)) {
+                drawText(line, marginL, y, 'F1', 11.5);
+                y -= 18;
+            }
+            y -= 22;
+
+            // Closing
+            drawText(d.despedida1 || 'Esperamos su puntual participación,', marginL, y, 'F1', 11.5);
+            y -= 18;
+            drawText(d.despedida2 || 'Atentamente,', marginL, y, 'F1', 11.5);
+            y -= 68;
+
+            // Two-column Signature Block
+            const col1X = marginL;
+            const col2X = marginL + contentW / 2 + 16;
+            const lineW = contentW / 2 - 24;
+            cmds.push(`0.8 w ${col1X.toFixed(2)} ${(y + 12).toFixed(2)} m ${(col1X + lineW).toFixed(2)} ${(y + 12).toFixed(2)} l S`);
+            cmds.push(`0.8 w ${col2X.toFixed(2)} ${(y + 12).toFixed(2)} m ${(col2X + lineW).toFixed(2)} ${(y + 12).toFixed(2)} l S`);
+
+            const sig1Lines = wrapText(d.docente || 'Docente Guía', lineW, 10.5);
+            const sig2Lines = wrapText('Vo. Bo. ' + (d.director || 'Dirección'), lineW, 10.5);
+            let y1 = y;
+            for (const l of sig1Lines) { drawText(l, col1X, y1, 'F2', 10.5); y1 -= 14; }
+            drawText('Docente Guía', col1X, y1, 'F1', 10); y1 -= 14;
+            for (const l of wrapText(d.escuela || '', lineW, 10)) { drawText(l, col1X, y1, 'F1', 10); y1 -= 13; }
+
+            let y2 = y;
+            for (const l of sig2Lines) { drawText(l, col2X, y2, 'F2', 10.5); y2 -= 14; }
+            drawText('Dirección', col2X, y2, 'F1', 10); y2 -= 14;
+            for (const l of wrapText(d.escuela || '', lineW, 10)) { drawText(l, col2X, y2, 'F1', 10); y2 -= 13; }
+
+            y = Math.min(y1, y2) - 34;
+
+            // Archive Footer
+            drawText('Cc: Archivo', marginL, y, 'F1', 9.5); y -= 14;
+            if (d.archivoCode) { drawText(d.archivoCode, marginL, y, 'F1', 9.5); y -= 14; }
+            if (d.docenteCorto) { drawText('/ ' + d.docenteCorto, marginL, y, 'F1', 9.5); }
+
+            const streamContent = cmds.join('\n') + '\n';
+            const objs = [
+                '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+                '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+                '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n',
+                '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n',
+                '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n',
+                `6 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}endstream\nendobj\n`
+            ];
+
+            let pdfStr = '%PDF-1.4\n';
+            const offsets = [0];
+            for (const obj of objs) {
+                offsets.push(pdfStr.length);
+                pdfStr += obj;
+            }
+            const xrefPos = pdfStr.length;
+            pdfStr += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+            for (let i = 1; i <= objs.length; i++) {
+                pdfStr += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+            }
+            pdfStr += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+            const bytes = new Uint8Array(pdfStr.length);
+            for (let i = 0; i < pdfStr.length; i++) bytes[i] = pdfStr.charCodeAt(i) & 0xff;
+            return new Blob([bytes], { type: 'application/pdf' });
+        },
+
+        _confirmAndPrintConvocatoria(studentId) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
+            if (!st) return UI.toast('Estudiante no encontrado', 'warning');
+
+            const motivo = (document.getElementById('conv-motivo')?.value) || 'asistencia';
+            const encargadoInput = String(document.getElementById('conv-encargado')?.value || '').trim();
+            const lugarEmisionInput = String(document.getElementById('conv-lugar-emision')?.value || '').trim();
+            const fechaCitaIso = String(document.getElementById('conv-fecha-cita')?.value || '').trim();
+            const horaCita = String(document.getElementById('conv-hora-cita')?.value || '').trim();
+            const lugarCita = String(document.getElementById('conv-lugar')?.value || '').trim() || (c.centroEducativo || 'el centro educativo');
+
+            const now = new Date();
+            const anio = now.getFullYear();
+            const codigoCentro = String(c.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
+            const sysCfg = Store.data?.configCentro || {};
+            const fallbackLugar = [
+                c.comunidad || sysCfg.comunidad || '',
+                c.municipio || sysCfg.municipio || '',
+                c.departamento || sysCfg.departamento || ''
+            ].map(x => String(x || '').trim()).filter(Boolean).join(', ') || 'Honduras';
+            const lugarEmision = lugarEmisionInput || fallbackLugar;
+            if (lugarEmisionInput) {
+                if (!Store.data.configCentro) Store.data.configCentro = {};
+                Store.data.configCentro.lugarConvocatoria = lugarEmisionInput;
+            }
+            const nextNum = this._getNextConvocatoriaNumber(codigoCentro, anio);
+            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
+            const director = c.director || Store.data?.configCentro?.director || 'Dirección';
+            const escuela = c.centroEducativo || 'Centro Educativo';
+            const fechaHoy = this._todayLocalStr();
+            const prevSameCount = this._getConvocatoriasHistory(studentId, motivo).length;
+            const numeroLlamado = prevSameCount + 1;
+
+            const built = this._buildConvocatoriaDoc({
+                correlativo: nextNum,
+                codigoCentro,
+                anio,
+                lugarEmision,
+                fecha: fechaHoy,
+                encargado: encargadoInput,
+                motivo,
+                fechaCitaIso,
+                horaCita,
+                lugarCita,
+                estudianteNombre: st.nombreCompleto,
+                docente,
+                director,
+                escuela
+            });
+
             if (!Array.isArray(Store.data.convocatorias)) Store.data.convocatorias = [];
             Store.data.convocatorias.push({
                 id: 'conv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 correlativo: nextNum,
-                nomenclatura,
+                nomenclatura: built.nomenclatura,
                 codigoCentro,
                 cursoId: c.id,
                 estudianteId: studentId,
                 estudianteNombre: st.nombreCompleto,
+                encargado: encargadoInput,
                 motivo,
                 llamadoNumero: numeroLlamado,
-                fecha: this._todayLocalStr(),
+                fecha: fechaHoy,
                 anio,
                 lugarEmision,
-                fileName: safeFile,
-                shareText: fullWhatsAppText,
-                sheetHtml
+                fechaCitaIso,
+                horaCita,
+                lugarCita,
+                docente,
+                director,
+                escuela,
+                fileName: built.safeFile,
+                shareText: built.shareText,
+                sheetHtml: built.sheetHtml
             });
             Store.save();
             UI.closeModal();
 
             this._openPrintableDocModal({
-                title: `Convocatoria ${nomenclatura}`,
-                fileName: safeFile,
-                shareText: fullWhatsAppText,
-                sheetHtml
+                title: `Convocatoria ${built.nomenclatura}`,
+                fileName: built.safeFile,
+                shareText: built.shareText,
+                sheetHtml: built.sheetHtml,
+                docData: built.docData
             });
         },
 
@@ -18950,36 +19183,37 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const st = (Store.get('estudiantes') || []).find(s => s.id === cv.estudianteId);
             const stNom = (st && st.nombreCompleto) || cv.estudianteNombre || 'Estudiante';
             const c = Store.getActiveCourse() || {};
-            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
-            const director = c.director || Store.data?.configCentro?.director || 'Dirección';
-            const escuela = c.centroEducativo || 'Centro Educativo';
-            const motTxt = cv.motivo === 'academico' ? 'seguimiento académico' : (cv.motivo === 'disciplinario' ? 'seguimiento disciplinario' : 'seguimiento de asistencia');
-            const fallbackShareText = `*CONVOCATORIA*\n${cv.nomenclatura || ''}\n${cv.lugarEmision || (Store.data?.configCentro?.lugarConvocatoria || 'Honduras')}, ${cv.fecha || ''}.\n\nSeñor padre de familia:\n\nCon la presente se le convoca para *${motTxt}* del estudiante *${stNom}*.\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\nDocente Guía · ${escuela}\nVo. Bo. ${director} (Dirección)`;
-            if (cv.sheetHtml) {
-                this._openPrintableDocModal({
-                    title: `Convocatoria ${cv.nomenclatura || ''}`,
-                    fileName: cv.fileName || `Convocatoria_${cv.correlativo || '0001'}.pdf`,
-                    shareText: cv.shareText || fallbackShareText,
-                    sheetHtml: cv.sheetHtml
-                });
-                return;
-            }
-            const fallbackHtml = `
-                <div style="font-family:Arial,Helvetica,sans-serif; color:#111827; padding:24px 26px; font-size:13px; line-height:1.65; background:#ffffff;">
-                    <h1 style="text-align:center; font-size:19px; font-weight:700; margin:0 0 10px;">CONVOCATORIA</h1>
-                    <div style="text-align:right; margin-bottom:20px;">
-                        <div style="font-weight:700;">${cv.nomenclatura || ''}</div>
-                        <div>${cv.lugarEmision || (Store.data?.configCentro?.lugarConvocatoria || 'Honduras')}, ${cv.fecha || ''}.</div>
-                    </div>
-                    <p>Señor padre de familia:</p>
-                    <p style="text-align:justify;">Con la presente se le convoca para ${motTxt} del estudiante <strong>${stNom}</strong>.</p>
-                    <p style="margin-top:28px;">Atentamente,<br><strong>${docente}</strong> · Docente Guía (${escuela})<br>Vo. Bo. ${director}</p>
-                </div>`;
+            const sysCfg = Store.data?.configCentro || {};
+            const defaultLugar = cv.lugarEmision || sysCfg.lugarConvocatoria || [
+                c.comunidad || sysCfg.comunidad || '',
+                c.municipio || sysCfg.municipio || '',
+                c.departamento || sysCfg.departamento || ''
+            ].map(x => String(x || '').trim()).filter(Boolean).join(', ') || 'Honduras';
+
+            const built = this._buildConvocatoriaDoc({
+                nomenclatura: cv.nomenclatura,
+                correlativo: cv.correlativo || 1,
+                codigoCentro: cv.codigoCentro || c.codigoCentro || sysCfg.codigoCentro || '0000000000',
+                anio: cv.anio,
+                lugarEmision: defaultLugar,
+                fecha: cv.fecha,
+                encargado: cv.encargado || '',
+                motivo: cv.motivo || 'asistencia',
+                fechaCitaIso: cv.fechaCitaIso || '',
+                horaCita: cv.horaCita || '',
+                lugarCita: cv.lugarCita || c.centroEducativo || 'el centro educativo',
+                estudianteNombre: stNom,
+                docente: cv.docente || Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía',
+                director: cv.director || c.director || sysCfg.director || 'Dirección',
+                escuela: cv.escuela || c.centroEducativo || 'Centro Educativo'
+            });
+
             this._openPrintableDocModal({
-                title: `Convocatoria ${cv.nomenclatura || ''}`,
-                fileName: `Convocatoria_${cv.correlativo || '0001'}.pdf`,
-                shareText: cv.shareText || fallbackShareText,
-                sheetHtml: fallbackHtml
+                title: `Convocatoria ${built.nomenclatura}`,
+                fileName: cv.fileName || built.safeFile,
+                shareText: built.shareText,
+                sheetHtml: built.sheetHtml,
+                docData: built.docData
             });
         },
 
@@ -19013,33 +19247,35 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             document.body.classList.remove('a360-doc-printing');
         },
 
-        _openPrintableDocModal({ title, fileName, shareText, sheetHtml }) {
+        _openPrintableDocModal({ title, fileName, shareText, sheetHtml, docData }) {
             this.closePrintableDocOverlay();
             if (typeof UI !== 'undefined' && UI.closeModal) UI.closeModal();
-            this._activePrintDocMeta = { title, fileName, shareText, sheetHtml };
-            this._cachedDocPdfBlob = null;
+            this._activePrintDocMeta = { title, fileName, shareText, sheetHtml, docData: docData || null };
+            this._cachedDocPdfBlob = docData ? this._buildConvocatoriaPdfBlob(docData) : null;
             this._cachedDocPdfPromise = null;
 
-            if (!document.getElementById('a360-doc-print-css')) {
-                const st = document.createElement('style');
-                st.id = 'a360-doc-print-css';
-                st.textContent = `
-                    #a360-doc-print-overlay { position: fixed; inset: 0; z-index: 100050; background: #f1f5f9; overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: 'Outfit', Arial, sans-serif; }
-                    #a360-doc-print-overlay .a360-dp-bar { position: sticky; top: 0; z-index: 20; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
-                    #a360-doc-print-overlay .a360-dp-actions { display: inline-flex; align-items: center; gap: 6px; }
-                    #a360-doc-print-overlay .a360-dp-btn { height: 36px; padding: 0 11px; border-radius: 10px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; white-space: nowrap; }
-                    #a360-doc-print-overlay .a360-dp-btn.wa { background: #16a34a; border-color: #16a34a; color: #ffffff; }
-                    #a360-doc-print-overlay .a360-dp-btn.pdf { background: #0b4fa3; border-color: #0b4fa3; color: #ffffff; }
-                    #a360-doc-print-overlay .a360-dp-sheet { max-width: 780px; margin: 14px auto 40px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 4px 18px rgba(15,23,42,0.06); overflow: hidden; }
-                    @media print {
-                        body.a360-doc-printing > *:not(#a360-doc-print-overlay) { display: none !important; }
-                        #a360-doc-print-overlay { position: static !important; background: #ffffff !important; overflow: visible !important; }
-                        #a360-doc-print-overlay .a360-dp-bar { display: none !important; }
-                        #a360-doc-print-overlay .a360-dp-sheet { margin: 0 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; max-width: 100% !important; }
-                    }
-                `;
-                document.head.appendChild(st);
-            }
+            const oldCss = document.getElementById('a360-doc-print-css');
+            if (oldCss) oldCss.remove();
+            const st = document.createElement('style');
+            st.id = 'a360-doc-print-css';
+            st.textContent = `
+                #toast-container { z-index: 100250 !important; }
+                #gdhn-route-spinner { z-index: 100200 !important; }
+                #a360-doc-print-overlay { position: fixed; inset: 0; z-index: 100050; background: #f1f5f9; overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: 'Outfit', Arial, sans-serif; padding-top: env(safe-area-inset-top, 0px); }
+                #a360-doc-print-overlay .a360-dp-bar { position: sticky; top: 0; z-index: 20; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+                #a360-doc-print-overlay .a360-dp-actions { display: inline-flex; align-items: center; gap: 6px; }
+                #a360-doc-print-overlay .a360-dp-btn { height: 36px; padding: 0 11px; border-radius: 10px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; white-space: nowrap; touch-action: manipulation; }
+                #a360-doc-print-overlay .a360-dp-btn.wa { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+                #a360-doc-print-overlay .a360-dp-btn.pdf { background: #0b4fa3; border-color: #0b4fa3; color: #ffffff; }
+                #a360-doc-print-overlay .a360-dp-sheet { max-width: 780px; margin: 14px auto 40px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 4px 18px rgba(15,23,42,0.06); overflow: hidden; }
+                @media print {
+                    body.a360-doc-printing > *:not(#a360-doc-print-overlay) { display: none !important; }
+                    #a360-doc-print-overlay { position: static !important; background: #ffffff !important; overflow: visible !important; padding-top: 0 !important; }
+                    #a360-doc-print-overlay .a360-dp-bar { display: none !important; }
+                    #a360-doc-print-overlay .a360-dp-sheet { margin: 0 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; max-width: 100% !important; }
+                }
+            `;
+            document.head.appendChild(st);
 
             const ov = document.createElement('div');
             ov.id = 'a360-doc-print-overlay';
@@ -19058,7 +19294,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             <i data-lucide="download" style="width:14px;height:14px;"></i>
                             <span>PDF</span>
                         </button>
-                        <button type="button" class="a360-dp-btn" onclick="window.print()">
+                        <button type="button" class="a360-dp-btn" onclick="Views.Asistencia._printCurrentDocSheet()">
                             <i data-lucide="printer" style="width:14px;height:14px;"></i>
                             <span>Imprimir</span>
                         </button>
@@ -19069,121 +19305,113 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             document.body.classList.add('a360-doc-printing');
             document.body.appendChild(ov);
             if (window.lucide) lucide.createIcons();
-            setTimeout(() => { this._ensureCurrentDocPdfBlob().catch(() => {}); }, 80);
         },
 
-        async _ensureCurrentDocPdfBlob() {
+        _getOrBuildCurrentPdfBlobSync() {
             if (this._cachedDocPdfBlob) return this._cachedDocPdfBlob;
-            if (this._cachedDocPdfPromise) return this._cachedDocPdfPromise;
             const meta = this._activePrintDocMeta;
+            if (!meta) return null;
+            if (meta.docData) {
+                this._cachedDocPdfBlob = this._buildConvocatoriaPdfBlob(meta.docData);
+                return this._cachedDocPdfBlob;
+            }
             const sheetEl = document.getElementById('a360-doc-print-sheet');
-            if (!meta || !sheetEl) return null;
+            const rawText = sheetEl ? sheetEl.innerText : (meta.shareText || '');
+            this._cachedDocPdfBlob = this._buildConvocatoriaPdfBlob({
+                title: meta.title || 'DOCUMENTO',
+                parrafo1: rawText
+            });
+            return this._cachedDocPdfBlob;
+        },
 
-            this._cachedDocPdfPromise = (async () => {
+        async _sharePdfFileNative(blob, fileName, title) {
+            // 1. Capacitor native APK/iOS app
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share && window.Capacitor.Plugins.Filesystem) {
                 try {
-                    if (typeof window.html2pdf !== 'function' && window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
-                        await window.Aula360Libs.ensure('html2pdf');
-                    }
-                    if (typeof window.html2pdf !== 'function') return null;
-
-                    const opt = {
-                        margin: [10, 10, 10, 10],
-                        filename: meta.fileName || 'Documento_Aula360.pdf',
-                        image: { type: 'jpeg', quality: 0.98 },
-                        html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
-                        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
-                    };
-                    const pdf = await window.html2pdf().set(opt).from(sheetEl).toPdf().get('pdf');
-                    const blob = pdf.output('blob');
-                    this._cachedDocPdfBlob = blob;
-                    return blob;
-                } finally {
-                    this._cachedDocPdfPromise = null;
+                    const base64Data = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+                        reader.onerror = reject;
+                        reader.readAsDataURL(blob);
+                    });
+                    const res = await window.Capacitor.Plugins.Filesystem.writeFile({
+                        path: fileName,
+                        data: base64Data,
+                        directory: 'CACHE'
+                    });
+                    await window.Capacitor.Plugins.Share.share({
+                        title: title || 'Convocatoria',
+                        url: res.uri,
+                        dialogTitle: 'Compartir PDF'
+                    });
+                    return 'shared';
+                } catch (e) {
+                    if (e && (e.name === 'AbortError' || String(e.message || '').toLowerCase().includes('cancel'))) return 'canceled';
                 }
-            })();
-            return this._cachedDocPdfPromise;
+            }
+            // 2. Web Share API Level 2 (iOS Safari/PWA & Android Chrome/PWA) — called SYNCHRONOUSLY within user tap!
+            if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+                try {
+                    const file = new File([blob], fileName, { type: 'application/pdf', lastModified: Date.now() });
+                    if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                        await navigator.share({ files: [file], title: title || 'Convocatoria' });
+                        return 'shared';
+                    }
+                } catch (e) {
+                    if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return 'canceled';
+                }
+            }
+            return 'unsupported';
         },
 
         async _shareCurrentDocWhatsApp() {
             const meta = this._activePrintDocMeta;
             if (!meta) return;
-            const fileName = meta.fileName || 'Documento_Aula360.pdf';
-
-            if (this._cachedDocPdfBlob) {
-                const file = new File([this._cachedDocPdfBlob], fileName, { type: 'application/pdf', lastModified: Date.now() });
-                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                    try {
-                        await navigator.share({ files: [file] });
-                        return;
-                    } catch (e) {
-                        if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
-                    }
-                }
-                this._triggerBlobDownload(this._cachedDocPdfBlob, fileName, false);
-                UI.toast('PDF descargado; adjunta el archivo en WhatsApp', 'success');
+            const fileName = meta.fileName || 'Convocatoria_Aula360.pdf';
+            const blob = this._getOrBuildCurrentPdfBlobSync();
+            if (!blob) {
+                UI.toast('No se pudo generar el archivo PDF', 'error');
                 return;
             }
-
-            try {
-                if (typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Generando archivo PDF...');
-                const blob = await this._ensureCurrentDocPdfBlob();
-                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                if (!blob) {
-                    UI.toast('No se pudo generar el PDF; usa el botón Imprimir', 'warning');
-                    return;
-                }
-                const file = new File([blob], fileName, { type: 'application/pdf', lastModified: Date.now() });
-                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                    try {
-                        await navigator.share({ files: [file] });
-                        return;
-                    } catch (e) {
-                        if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
-                        UI.toast('PDF listo; toca "Enviar PDF" una vez más para adjuntarlo', 'info');
-                        return;
-                    }
-                }
-                this._triggerBlobDownload(blob, fileName, false);
-                UI.toast('PDF descargado; adjunta el archivo en WhatsApp', 'success');
-            } catch (err) {
-                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                UI.toast('No se pudo preparar el archivo PDF', 'error');
-            }
+            const res = await this._sharePdfFileNative(blob, fileName, meta.title);
+            if (res === 'shared' || res === 'canceled') return;
+            // Fallback (desktop browsers without file share): download PDF + notify
+            this._triggerBlobDownload(blob, fileName, false);
+            UI.toast('PDF descargado; adjúntalo directamente en WhatsApp', 'success');
         },
 
         async _directDownloadCurrentDocPdf() {
             const meta = this._activePrintDocMeta;
-            const sheetEl = document.getElementById('a360-doc-print-sheet');
-            if (!meta || !sheetEl) return;
-            const fileName = meta.fileName || 'Documento_Aula360.pdf';
-            try {
-                if (typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Guardando PDF...');
-                if (typeof window.html2pdf !== 'function' && window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
-                    await window.Aula360Libs.ensure('html2pdf');
-                }
-                if (typeof window.html2pdf === 'function') {
-                    const opt = {
-                        margin: [10, 10, 10, 10],
-                        filename: fileName,
-                        image: { type: 'jpeg', quality: 0.98 },
-                        html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
-                        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
-                    };
-                    await window.html2pdf().set(opt).from(sheetEl).save();
-                    if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                    UI.toast('PDF guardado correctamente', 'success');
-                    return;
-                }
-                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                window.print();
-            } catch (err) {
-                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                window.print();
+            if (!meta) return;
+            const fileName = meta.fileName || 'Convocatoria_Aula360.pdf';
+            const blob = this._getOrBuildCurrentPdfBlobSync();
+            if (!blob) {
+                UI.toast('No se pudo generar el archivo PDF', 'error');
+                return;
             }
+            const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent || '') ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (isIOS) {
+                // On iOS Safari / standalone PWA, <a download> on blob URLs is often ignored; native Share Sheet gives "Guardar en Archivos" & preview
+                const res = await this._sharePdfFileNative(blob, fileName, meta.title);
+                if (res === 'shared' || res === 'canceled') return;
+                this._triggerBlobDownload(blob, fileName, true);
+                return;
+            }
+            this._triggerBlobDownload(blob, fileName, false);
+            UI.toast('PDF guardado correctamente', 'success');
         },
 
         _triggerBlobDownload(blob, fileName, openFallback = false) {
             const blobUrl = URL.createObjectURL(blob);
+            if (openFallback) {
+                const win = window.open(blobUrl, '_blank');
+                if (!win) {
+                    window.location.href = blobUrl;
+                }
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+                return;
+            }
             const a = document.createElement('a');
             a.href = blobUrl;
             a.download = fileName;
@@ -19191,18 +19419,38 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             document.body.appendChild(a);
             a.click();
             a.remove();
-            if (openFallback) {
-                try { window.open(blobUrl, '_blank'); } catch (_) {}
-            }
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
         },
 
         _downloadCurrentDocPdf() {
             return this._directDownloadCurrentDocPdf();
         },
 
-        _printCurrentDocSheet() {
-            window.print();
+        async _printCurrentDocSheet() {
+            const meta = this._activePrintDocMeta;
+            const ua = navigator.userAgent || '';
+            const isIOS = /iP(hone|ad|od)/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isStandalone = (window.navigator && window.navigator.standalone === true) ||
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+            const isCapacitor = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+
+            // En PWA instalada en iOS o app nativa Capacitor, window.print() suele ser ignorado por el sistema:
+            // abrimos el PDF vectorial nativo para imprimir directo con AirPrint / servicio de impresión del teléfono.
+            if ((isIOS && isStandalone) || isCapacitor) {
+                const blob = this._getOrBuildCurrentPdfBlobSync();
+                if (blob && meta) {
+                    const res = await this._sharePdfFileNative(blob, meta.fileName || 'Convocatoria_Aula360.pdf', meta.title);
+                    if (res === 'shared' || res === 'canceled') return;
+                    this._triggerBlobDownload(blob, meta.fileName || 'Convocatoria_Aula360.pdf', true);
+                    return;
+                }
+            }
+            try {
+                window.print();
+            } catch (_) {
+                const blob = this._getOrBuildCurrentPdfBlobSync();
+                if (blob && meta) this._triggerBlobDownload(blob, meta.fileName || 'Convocatoria_Aula360.pdf', true);
+            }
         },
 
         _justTempAttachment: null,
