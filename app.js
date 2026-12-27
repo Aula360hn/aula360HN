@@ -1620,83 +1620,92 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 '</div>';
             })();
 
-            const pillarCardStyle = 'background:#ffffff; border:1px solid #dcdfe4; border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; box-shadow:0 2px 6px rgba(15,23,42,0.04);';
-            const pillarBtnPri = 'flex:1; background:#f5f6f7; border:1px solid #d0d5dd; color:#1e293b; font-weight:700; font-size:12px; height:36px; padding:0 10px; border-radius:7px; cursor:pointer; text-align:center; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; transition:all 0.15s;';
+            const pillarCardStyle = 'background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:20px 20px 18px; display:flex; flex-direction:column; justify-content:space-between; gap:18px; box-shadow:0 2px 8px rgba(15,23,42,0.04);';
+            const pillarIconBox = (bg, fg, iconName) => '<div style="width:40px; height:40px; border-radius:10px; background:' + bg + '; color:' + fg + '; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="' + iconName + '" style="width:20px; height:20px;"></i></div>';
+            const pillarBtnSolid = (bg) => 'flex:1; background:' + (bg || '#0b4fa3') + '; border:none; color:#ffffff; font-weight:700; font-size:12.5px; height:38px; padding:0 14px; border-radius:9px; cursor:pointer; text-align:center; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; transition:opacity 0.15s;';
+            const pillarLinkSec = 'background:transparent; border:none; color:#475569; font-weight:700; font-size:12.5px; height:38px; padding:0 10px; border-radius:8px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; transition:color 0.15s;';
 
-            const pillarsHtml = '<div style="width:100%; display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px;">' +
-                '<!-- 1. HOY EN EL AULA (Voucher / Control Diario SACE) -->' +
-                '<div style="' + pillarCardStyle + ' border-top:4px solid #008ca8;">' +
+            const nowDay = new Date().getDay();
+            const isWeekendToday = (nowDay === 0 || nowDay === 6);
+            const isNonSchoolToday = isWeekendToday || (window.Views && Views.Asistencia && typeof Views.Asistencia.getNonSchoolDayInfo === 'function' && Boolean(Views.Asistencia.getNonSchoolDayInfo(todayISO, c ? c.id : null)));
+            const attBadgeBg = asistHoyActive ? '#dcfce7' : (isNonSchoolToday ? '#f1f5f9' : '#fef3c7');
+            const attBadgeFg = asistHoyActive ? '#15803d' : (isNonSchoolToday ? '#475569' : '#b45309');
+            const attBadgeTxt = asistHoyActive ? 'Lista hoy' : (isNonSchoolToday ? 'Sin clases hoy' : 'Pendiente');
+
+            const pillarsHtml = '<div style="width:100%; display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px;">' +
+                '<!-- 1. HOY EN EL AULA -->' +
+                '<div style="' + pillarCardStyle + ' border-top:3px solid #0b4fa3;">' +
                     '<div>' +
-                        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
-                            '<div style="display:flex; align-items:center; gap:10px;">' +
-                                '<div style="width:42px; height:42px; border-radius:8px; background:#f5f6f7; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + (UI.getSaceIconSvg ? UI.getSaceIconSvg('voucher', 34) : UI.getModuleIconHtml('asistencia', false, 19)) + '</div>' +
-                                '<span style="font-size:13.5px; font-weight:800; color:#1e293b;">Hoy en el Aula</span>' +
+                        '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">' +
+                            '<div style="display:flex; align-items:center; gap:11px; min-width:0;">' +
+                                pillarIconBox('#eff6ff', '#0b4fa3', 'clipboard-check') +
+                                '<span style="font-size:14px; font-weight:800; color:#0f172a;">Hoy en el Aula</span>' +
                             '</div>' +
-                            '<span style="font-size:10.5px; font-weight:800; color:' + (asistHoyActive ? '#047857' : '#b45309') + '; background:' + (asistHoyActive ? '#d1fae5' : '#fef3c7') + '; padding:2px 8px; border-radius:999px;">' + (asistHoyActive ? '✓ Lista hoy' : 'Pendiente') + '</span>' +
+                            '<span style="font-size:11px; font-weight:700; color:' + attBadgeFg + '; background:' + attBadgeBg + '; padding:3px 9px; border-radius:999px; white-space:nowrap;">' + attBadgeTxt + '</span>' +
                         '</div>' +
-                        '<div style="font-size:26px; font-weight:800; color:#0f172a; line-height:1.1;">' + cursosConLista + ' <span style="font-size:14px; font-weight:600; color:#64748b;">de ' + courseSummaries.length + ' cursos</span></div>' +
-                        '<div style="font-size:12px; color:#475569; margin-top:4px;">Con asistencia registrada hoy · ' + (agendaPend > 0 ? '<b style="color:#008ca8;">' + agendaPend + ' evento(s)</b> en agenda' : 'Agenda sin pendientes') + '</div>' +
+                        '<div style="font-size:24px; font-weight:800; color:#0f172a; line-height:1.15;">' + cursosConLista + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">de ' + courseSummaries.length + ' cursos</span></div>' +
+                        '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">' + (isNonSchoolToday && cursosConLista === 0 ? 'Día no lectivo · ' : 'Asistencia registrada hoy · ') + (agendaPend > 0 ? '<b style="color:#0b4fa3;">' + agendaPend + ' evento(s)</b> en agenda' : 'Agenda sin pendientes') + '</div>' +
                     '</div>' +
-                    '<div style="display:flex; gap:8px;">' +
-                        '<button type="button" onclick="Router.navigate(\'asistencia\')" style="' + pillarBtnPri + '">Asistencia</button>' +
-                        '<button type="button" onclick="Router.navigate(\'agenda\')" style="' + pillarBtnPri + '">Agenda</button>' +
+                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+                        '<button type="button" onclick="Router.navigate(\'asistencia\')" style="' + pillarBtnSolid('#0b4fa3') + '">Pasar Asistencia</button>' +
+                        '<button type="button" onclick="Router.navigate(\'agenda\')" style="' + pillarLinkSec + '">Agenda &rsaquo;</button>' +
                     '</div>' +
                 '</div>' +
 
                 '<!-- 2. EVALUACIÓN -->' +
-                '<div style="' + pillarCardStyle + ' border-top:4px solid #F39C12;">' +
+                '<div style="' + pillarCardStyle + ' border-top:3px solid #d97706;">' +
                     '<div>' +
-                        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">' +
-                            '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
-                                '<div style="width:42px; height:42px; border-radius:8px; background:#f5f6f7; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + (UI.getSaceIconSvg ? UI.getSaceIconSvg('notas', 34) : UI.getModuleIconHtml('cuadro', false, 19)) + '</div>' +
-                                '<span style="font-size:13.5px; font-weight:800; color:#1e293b; line-height:1.2;">Evaluación</span>' +
+                        '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">' +
+                            '<div style="display:flex; align-items:center; gap:11px; min-width:0;">' +
+                                pillarIconBox('#fffbeb', '#d97706', 'award') +
+                                '<span style="font-size:14px; font-weight:800; color:#0f172a; line-height:1.2;">Evaluación</span>' +
                             '</div>' +
-                            '<span style="font-size:10.5px; font-weight:800; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">Prom ' + m.promedioAcumulado + '%</span>' +
+                            '<span style="font-size:11px; font-weight:700; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">Prom ' + m.promedioAcumulado + '%</span>' +
                         '</div>' +
-                        '<div style="font-size:26px; font-weight:800; color:#0f172a; line-height:1.1;">' + ptsAsigActive + ' <span style="font-size:14px; font-weight:600; color:#64748b;">/ 100 pts</span></div>' +
-                        '<div style="font-size:12px; color:#475569; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">En <b>' + activeCourseLabel + '</b> (' + (activeCourseMeta || 'curso en foco') + ')</div>' +
+                        '<div style="font-size:24px; font-weight:800; color:#0f172a; line-height:1.15;">' + ptsAsigActive + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">pts configurados</span></div>' +
+                        '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">En <b style="color:#334155;">' + activeCourseLabel + '</b></div>' +
                     '</div>' +
-                    '<div style="display:flex; gap:8px;">' +
-                        '<button type="button" onclick="Router.navigate(\'cuadro\')" style="' + pillarBtnPri + '">Ir al Cuadro</button>' +
-                        '<button type="button" onclick="Router.navigate(\'banco-rubricas\')" style="' + pillarBtnPri + '">Rúbricas</button>' +
+                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+                        '<button type="button" onclick="Router.navigate(\'cuadro\')" style="' + pillarBtnSolid('#0b4fa3') + '">Ir al Cuadro</button>' +
+                        '<button type="button" onclick="Router.navigate(\'banco-rubricas\')" style="' + pillarLinkSec + '">Rúbricas &rsaquo;</button>' +
                     '</div>' +
                 '</div>' +
 
-                '<!-- 3. ALERTA TEMPRANA SART (Icono Oficial SART) -->' +
-                '<div style="' + pillarCardStyle + ' border-top:4px solid ' + (sartActiveCount > 0 ? '#E74C3C' : '#008ca8') + ';">' +
+                '<!-- 3. ALERTA TEMPRANA SART -->' +
+                '<div style="' + pillarCardStyle + ' border-top:3px solid ' + (sartActiveCount > 0 ? '#dc2626' : '#0b4fa3') + ';">' +
                     '<div>' +
-                        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">' +
-                            '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
-                                '<div style="width:42px; height:42px; border-radius:8px; background:#ffffff; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + (UI.getSaceIconSvg ? UI.getSaceIconSvg('sart', 36) : UI.getModuleIconHtml('sace', false, 19)) + '</div>' +
-                                '<span style="font-size:13.5px; font-weight:800; color:#1e293b; line-height:1.2;">Seguimiento SART</span>' +
+                        '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">' +
+                            '<div style="display:flex; align-items:center; gap:11px; min-width:0;">' +
+                                pillarIconBox(sartActiveCount > 0 ? '#fef2f2' : '#eff6ff', sartActiveCount > 0 ? '#dc2626' : '#0b4fa3', 'shield-alert') +
+                                '<span style="font-size:14px; font-weight:800; color:#0f172a; line-height:1.2;">Seguimiento SART</span>' +
                             '</div>' +
-                            '<span style="font-size:10.5px; font-weight:800; color:#475569; background:#f1f5f9; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">' + totalSartGlobal + ' globales</span>' +
+                            '<span style="font-size:11px; font-weight:700; color:#475569; background:#f1f5f9; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">' + totalSartGlobal + ' globales</span>' +
                         '</div>' +
-                        '<div style="font-size:26px; font-weight:800; color:' + (sartActiveCount > 0 ? '#c0392b' : '#008ca8') + '; line-height:1.1;">' + sartActiveCount + ' <span style="font-size:14px; font-weight:600; color:#64748b;">en ' + activeCourseLabel + '</span></div>' +
-                        '<div style="font-size:12px; color:#475569; margin-top:4px;">' + (sartActiveCount > 0 ? 'Estudiantes prioritarios bajo 70% o riesgo' : 'Sin alertas tempranas activas en este curso') + '</div>' +
+                        '<div style="font-size:24px; font-weight:800; color:' + (sartActiveCount > 0 ? '#dc2626' : '#0f172a') + '; line-height:1.15;">' + sartActiveCount + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">en ' + activeCourseLabel + '</span></div>' +
+                        '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">' + (sartActiveCount > 0 ? 'Estudiantes prioritarios bajo 70% o riesgo' : 'Sin alertas tempranas activas en este curso') + '</div>' +
                     '</div>' +
-                    '<div style="display:flex; gap:8px;">' +
-                        '<button type="button" onclick="Router.navigate(\'sace\')" style="' + pillarBtnPri + '">Módulo SACE</button>' +
-                        '<button type="button" onclick="Router.navigate(\'reportes\')" style="' + pillarBtnPri + '">Reportes</button>' +
+                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+                        '<button type="button" onclick="Router.navigate(\'sace\')" style="' + pillarBtnSolid(sartActiveCount > 0 ? '#dc2626' : '#0b4fa3') + '">Módulo SACE</button>' +
+                        '<button type="button" onclick="Router.navigate(\'reportes\')" style="' + pillarLinkSec + '">Reportes &rsaquo;</button>' +
                     '</div>' +
                 '</div>' +
 
-                '<!-- 4. GESTIÓN DE AULA Y CARGA (Puestos de Trabajo SACE) -->' +
-                '<div style="' + pillarCardStyle + ' border-top:4px solid #7F8C8D;">' +
+                '<!-- 4. GESTIÓN DE AULA Y CARGA -->' +
+                '<div style="' + pillarCardStyle + ' border-top:3px solid #475569;">' +
                     '<div>' +
-                        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">' +
-                            '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
-                                '<div style="width:42px; height:42px; border-radius:8px; background:#f5f6f7; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + (UI.getSaceIconSvg ? UI.getSaceIconSvg('puestos', 36) : UI.getModuleIconHtml('equipos-trabajo', false, 19)) + '</div>' +
-                                '<span style="font-size:13.5px; font-weight:800; color:#1e293b; line-height:1.2;">Aula y Carga Docente</span>' +
+                        '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">' +
+                            '<div style="display:flex; align-items:center; gap:11px; min-width:0;">' +
+                                pillarIconBox('#f1f5f9', '#334155', 'layout-grid') +
+                                '<span style="font-size:14px; font-weight:800; color:#0f172a; line-height:1.2;">Aula y Carga Docente</span>' +
                             '</div>' +
-                            '<span style="font-size:10.5px; font-weight:800; color:#008ca8; background:#eff6ff; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">' + m.matricula + ' en foco</span>' +
+                            '<span style="font-size:11px; font-weight:700; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">' + m.matricula + ' en foco</span>' +
                         '</div>' +
-                        '<div style="font-size:26px; font-weight:800; color:#0f172a; line-height:1.1;">' + courseSummaries.length + ' <span style="font-size:14px; font-weight:600; color:#64748b;">cursos · ' + totalAlumnosGlobal + ' est.</span></div>' +
-                        '<div style="font-size:12px; color:#475569; margin-top:4px;">Horarios, grupos, matrícula y secciones</div>' +
+                        '<div style="font-size:24px; font-weight:800; color:#0f172a; line-height:1.15;">' + courseSummaries.length + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">cursos · ' + totalAlumnosGlobal + ' est.</span></div>' +
+                        '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">Horarios, grupos, matrícula y secciones</div>' +
                     '</div>' +
-                    '<div style="display:flex; gap:8px;">' +
-                        '<button type="button" onclick="Router.navigate(\'horario\')" style="' + pillarBtnPri + '">Horario</button>' +
-                        '<button type="button" onclick="Router.navigate(\'cursos\')" style="' + pillarBtnPri + '">Mis Cursos</button>' +
+                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+                        '<button type="button" onclick="Router.navigate(\'cursos\')" style="' + pillarBtnSolid('#0b4fa3') + '">Mis Cursos</button>' +
+                        '<button type="button" onclick="Router.navigate(\'horario\')" style="' + pillarLinkSec + '">Horario &rsaquo;</button>' +
                     '</div>' +
                 '</div>' +
             '</div>';
