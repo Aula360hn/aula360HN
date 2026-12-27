@@ -17976,6 +17976,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                 <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
                                     ${hasAdj ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${r.estudianteId}', '${r.fecha}')" style="height:28px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver excusa</button>` : ''}
                                     <button type="button" onclick="Views.Asistencia.openJustificationModal('${r.estudianteId}', '${r.fecha}', null, () => Router.navigate('asistencia'))" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:700; cursor:pointer;">Editar</button>
+                                    <button type="button" onclick="Views.Asistencia.deleteJustification('${r.estudianteId}', '${r.fecha}')" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:800; cursor:pointer;">Eliminar</button>
                                 </div>
                             </div>
                         `;
@@ -18198,10 +18199,17 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             const shortReason = r.justificacion && r.justificacion.motivo
                                 ? String(r.justificacion.motivo).replace(/\s*\/\s*comprobante\s*/i, ' ').trim()
                                 : '';
+                            const isJust = (r.estado === 'J' || r.estado === 'PM' || r.estado === 'E');
                             const actionMini = r.estado === 'A'
                                 ? `<button type="button" onclick="Views.Asistencia.openJustificationModal('${studentId}', '${r.fecha}', null, () => Views.Asistencia.openAlertStudentDetail('${studentId}', '${safeNm}'))" style="border:1px solid #7dd3fc;background:#f0f9ff;color:#0369a1;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;">Justificar</button>`
-                                : (hasAdj
-                                    ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${studentId}', '${r.fecha}')" style="border:1px solid #cbd5e1;background:#ffffff;color:#0b4fa3;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;">Ver excusa</button>`
+                                : (isJust
+                                    ? `<div style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
+                                        ${hasAdj ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${studentId}', '${r.fecha}')" style="border:1px solid #cbd5e1;background:#ffffff;color:#0b4fa3;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;">Ver excusa</button>` : ''}
+                                        <button type="button" onclick="Views.Asistencia.deleteJustification('${studentId}', '${r.fecha}', '${safeNm}')" title="Eliminar excusa" aria-label="Eliminar excusa" style="border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                                            <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
+                                            <span>Eliminar</span>
+                                        </button>
+                                    </div>`
                                     : '');
                             const hasSecondRow = Boolean(shortReason || actionMini);
                             return `<div style="padding:9px 12px;${i < recs.length - 1 ? 'border-bottom:1px solid #e2e8f0;' : ''}display:flex;flex-direction:column;gap:5px;">
@@ -19290,6 +19298,26 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 cb(payload);
             } else {
                 this.updateSingleRecord(studentId, dateStr, 'J', td, true);
+                Router.navigate('asistencia');
+            }
+        },
+
+        deleteJustification(studentId, dateStr, reopenDetailName = null) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const collection = Store.get('asistencia') || [];
+            const rec = collection.find(a => a && a.cursoId === c.id && a.fecha === dateStr && a.estudianteId === studentId);
+            if (!rec) return UI.toast('Registro no encontrado', 'warning');
+            rec.estado = 'A';
+            delete rec.justificacion;
+            Store.save();
+            if (typeof Logic !== 'undefined' && Logic.syncAttendance) {
+                Logic.syncAttendance(studentId, dateStr, 'A', c.id);
+            }
+            UI.toast('Excusa eliminada; la fecha volvió a Ausente', 'info');
+            if (reopenDetailName) {
+                this.openAlertStudentDetail(studentId, reopenDetailName);
+            } else {
                 Router.navigate('asistencia');
             }
         },
