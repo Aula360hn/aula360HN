@@ -9163,6 +9163,13 @@ var Views = window.Views = Object.assign(window.Views || {}, {
               </span>
               ${c ? `<span style="background:#f8fafc; color:var(--text-main); padding:5px 12px; border-radius:9px; font-size:12px; font-weight:800; border:1px solid #cbd5e1;">Sec. ${c.seccion}</span>` : ''}
               ${c ? `<span style="background:#f8fafc; color:#475569; padding:5px 12px; border-radius:9px; font-size:12px; font-weight:700; border:1px solid #cbd5e1;">${c.asignatura}</span>` : ''}
+              ${(() => {
+                const docCount = Views.Estudiantes.getStudentLinkedDocsCount(studentId, safeStudent.nombreCompleto);
+                return `<button type="button" onclick="Views.Estudiantes.openStudentDocsModal('${studentId}')" title="Ver documentos vinculados a este estudiante" style="background:${docCount > 0 ? '#eff6ff' : '#f8fafc'}; color:${docCount > 0 ? '#0b4fa3' : '#64748b'}; padding:5px 11px; border-radius:9px; font-size:12px; font-weight:800; border:1px solid ${docCount > 0 ? '#93c5fd' : '#cbd5e1'}; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                  <i data-lucide="paperclip" style="width:13px; height:13px;"></i>
+                  <span>${docCount} ${docCount === 1 ? 'documento' : 'documentos'}</span>
+                </button>`;
+              })()}
             </div>
           </div>
           <div class="ficha-hero-rank" style="text-align:right; background:#f8fafc; padding:12px 20px; border-radius:16px; border:1px solid #e2e8f0;">
@@ -9449,6 +9456,69 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 UI.toast('Observación pedagógica generada exitosamente.');
                 if (window.lucide) window.lucide.createIcons();
             }
+        },
+
+        getStudentLinkedDocs(studentId, studentName) {
+            const norm = (s) => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const targetName = norm(studentName);
+            const convs = (Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [])
+                .filter(cv => cv && (cv.estudianteId === studentId || (targetName && norm(cv.estudianteNombre) === targetName)))
+                .map(cv => ({
+                    kind: 'convocatoria',
+                    id: cv.id,
+                    title: `Convocatoria · ${cv.nomenclatura || 'Oficial'}`,
+                    sub: cv.motivo === 'academico' ? 'Seguimiento académico' : (cv.motivo === 'disciplinario' ? 'Seguimiento disciplinario' : 'Seguimiento de asistencia'),
+                    date: cv.fecha || ''
+                }));
+            const coms = [];
+            if (window.Views && Views.ComunicadosPadres && typeof Views.ComunicadosPadres._loadHistory === 'function') {
+                const hist = Views.ComunicadosPadres._loadHistory() || [];
+                hist.forEach((item, idx) => {
+                    const nm = typeof Views.ComunicadosPadres._getItemStudentName === 'function'
+                        ? Views.ComunicadosPadres._getItemStudentName(item)
+                        : (item.estudiante || '');
+                    if (targetName && nm && norm(nm) === targetName) {
+                        const docMeta = Views.ComunicadosPadres._findDocMeta ? Views.ComunicadosPadres._findDocMeta(item.tipo).doc : null;
+                        coms.push({
+                            kind: 'comunicado',
+                            idx,
+                            title: (docMeta && docMeta.label) || item.asunto || 'Comunicado',
+                            sub: item.tono || 'Documento oficial',
+                            date: item.createdAt ? String(item.createdAt).slice(0, 10) : ''
+                        });
+                    }
+                });
+            }
+            return [...convs, ...coms];
+        },
+
+        getStudentLinkedDocsCount(studentId, studentName) {
+            return this.getStudentLinkedDocs(studentId, studentName).length;
+        },
+
+        openStudentDocsModal(studentId) {
+            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
+            if (!st) return;
+            const docs = this.getStudentLinkedDocs(studentId, st.nombreCompleto);
+            const listHtml = docs.length ? docs.map(d => `
+                <div style="padding:10px 12px; border:1px solid #e2e8f0; border-radius:11px; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <div style="min-width:0; flex:1;">
+                        <div style="font-size:12.5px; font-weight:800; color:#0f172a; line-height:1.3;">${d.title}</div>
+                        <div style="font-size:11px; color:#64748b; margin-top:2px;">${d.sub}${d.date ? ' · ' + d.date : ''}</div>
+                    </div>
+                    <div style="display:flex; gap:5px; flex-shrink:0;">
+                        ${d.kind === 'convocatoria'
+                            ? `<button type="button" onclick="Views.Asistencia.reopenConvocatoria('${d.id}')" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver / PDF</button>`
+                            : `<button type="button" onclick="UI.closeModal(); Views.ComunicadosPadres.printHistory(${d.idx})" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">PDF</button>`}
+                    </div>
+                </div>
+            `).join('') : `
+                <div style="text-align:center; padding:20px 12px; color:#64748b; font-size:12.5px;">
+                    Este estudiante aún no tiene convocatorias ni comunicados vinculados.
+                </div>
+            `;
+            UI.modal(`Documentos vinculados · ${st.nombreCompleto}`, `<div style="display:flex; flex-direction:column; gap:8px; max-height:60vh; overflow-y:auto;">${listHtml}</div>`, '', { dialog: true, maxWidth: '460px', bodyPadding: '14px' });
+            if (window.lucide) lucide.createIcons();
         },
 
         fichaToggleEdit(studentId, enable = true) {

@@ -528,6 +528,9 @@
                 .cm-hist-btn.wa { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
                 .cm-hist-btn.pr { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
                 .cm-hist-btn.del { width: 29px; padding: 0; justify-content: center; background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+                .cm-clip-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #0b4fa3; font-size: 11.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+                .cm-hist-student { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: #0b4fa3; margin-top: 3px; }
+                .cm-hist-subitem { padding: 9px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; margin-top: 8px; }
             `;
         },
 
@@ -556,7 +559,9 @@
                 ? this._renderHistory(hist)
                 : (this.step === 'categories' ? this._renderCategoryPicker() : this._renderCreator());
             c.innerHTML = `<div class="cm-wrap">${header}${body}</div>`;
-            if (window.lucide) lucide.createIcons();
+            if (window.lucide && typeof lucide.createIcons === 'function') {
+                try { lucide.createIcons({ attrs: {}, nameAttr: 'data-lucide', root: c }); } catch (_) { lucide.createIcons(); }
+            }
         },
 
         _renderCategoryPicker: function () {
@@ -920,21 +925,52 @@
             return map[tipo] || 'Ej. Escribe el motivo específico del comunicado...';
         },
 
+        _getItemStudentName: function (item) {
+            if (!item) return '';
+            if (item.estudiante && String(item.estudiante).trim()) return String(item.estudiante).trim();
+            const txt = String(item.cuerpo || '');
+            const patterns = [
+                /Estudiante:\s*([^\n•|]+)/i,
+                /Nombre del estudiante:\s*([^\n•|]+)/i,
+                /(?:de la alumna|del alumno|del estudiante|la alumna|el alumno|el estudiante)\s+([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ\s]{3,60}?)(?=[,.\n;(]|$)/
+            ];
+            for (const rx of patterns) {
+                const m = txt.match(rx);
+                if (m && m[1] && m[1].trim().length >= 4) {
+                    return m[1].replace(/\s+/g, ' ').trim();
+                }
+            }
+            return '';
+        },
+
+        _expandedHistGroups: {},
+
+        toggleHistGroup: function (key) {
+            this._expandedHistGroups[key] = !this._expandedHistGroups[key];
+            this.render();
+        },
+
         _renderHistory: function (hist) {
             const q = (this.histQuery || '').trim().toLowerCase();
+            const enriched = hist.map((item, idx) => ({
+                item,
+                idx,
+                studentName: this._getItemStudentName(item)
+            }));
             const filtered = q
-                ? hist.map((item, idx) => ({ item, idx })).filter(({ item }) =>
+                ? enriched.filter(({ item, studentName }) =>
                     String(item.asunto || '').toLowerCase().includes(q) ||
+                    String(studentName || '').toLowerCase().includes(q) ||
                     String(item.cuerpo || '').toLowerCase().includes(q) ||
                     String(item.tono || '').toLowerCase().includes(q) ||
                     String(item.idioma || '').toLowerCase().includes(q)
                 )
-                : hist.map((item, idx) => ({ item, idx }));
+                : enriched;
 
             const searchBar = `
                 <div class="cm-hist-bar">
                     <div class="cm-hist-search-wrap">
-                        <input type="text" class="cm-hist-search-inp" placeholder="Buscar en comunicados guardados..." value="${this._esc(this.histQuery)}" oninput="Views.ComunicadosPadres.setHistQuery(this.value)">
+                        <input type="text" class="cm-hist-search-inp" placeholder="Buscar por estudiante o documento..." value="${this._esc(this.histQuery)}" oninput="Views.ComunicadosPadres.setHistQuery(this.value)">
                         <button type="button" class="cm-hist-search-btn" title="Buscar" aria-label="Buscar" onclick="Views.ComunicadosPadres.render()">
                             <i data-lucide="search" style="width:15px;height:15px;"></i>
                         </button>
@@ -953,45 +989,118 @@
                             ${hist.length ? 'Sin resultados para tu búsqueda' : 'No hay comunicados guardados'}
                         </div>
                         <div style="font-size:13px;color:#64748b;">
-                            ${hist.length ? 'Prueba con otro asunto o palabra clave.' : 'Los comunicados que generes aparecerán organizados aquí.'}
+                            ${hist.length ? 'Prueba con otro nombre o palabra clave.' : 'Los comunicados que generes aparecerán organizados aquí.'}
                         </div>
                     </div>
                 `;
             }
 
+            // Agrupar por estudiante cuando hay múltiples documentos del mismo alumno
+            const groups = [];
+            const studentGroupMap = new Map();
+            filtered.forEach(entry => {
+                const stKey = entry.studentName ? entry.studentName.toLowerCase() : '';
+                if (stKey) {
+                    if (studentGroupMap.has(stKey)) {
+                        studentGroupMap.get(stKey).entries.push(entry);
+                    } else {
+                        const grp = { type: 'student', key: stKey, studentName: entry.studentName, entries: [entry] };
+                        studentGroupMap.set(stKey, grp);
+                        groups.push(grp);
+                    }
+                } else {
+                    groups.push({ type: 'general', key: 'gen_' + entry.idx, entries: [entry] });
+                }
+            });
+
+            const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('es-HN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+
+            const renderActions = (idx) => `
+                <div class="cm-hist-actions">
+                    <div class="cm-hist-act-group">
+                        <button type="button" class="cm-hist-btn cp" onclick="Views.ComunicadosPadres.reuseHistory(${idx})">
+                            <i data-lucide="pencil" style="width:12px;height:12px;"></i>
+                            <span>Editar</span>
+                        </button>
+                        <button type="button" class="cm-hist-btn wa" onclick="Views.ComunicadosPadres.sendHistoryWA(${idx})">
+                            <i data-lucide="share-2" style="width:12px;height:12px;"></i>
+                            <span>WhatsApp</span>
+                        </button>
+                        <button type="button" class="cm-hist-btn pr" onclick="Views.ComunicadosPadres.printHistory(${idx})">
+                            <i data-lucide="printer" style="width:12px;height:12px;"></i>
+                            <span>PDF</span>
+                        </button>
+                    </div>
+                    <button type="button" class="cm-hist-btn del" title="Eliminar" aria-label="Eliminar" onclick="Views.ComunicadosPadres.deleteHistory(${idx})">
+                        <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                    </button>
+                </div>
+            `;
+
             return `
                 ${searchBar}
-                ${filtered.map(({ item, idx }) => {
-                    const fechaStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString('es-HN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+                ${groups.map(grp => {
+                    if (grp.type === 'student' && grp.entries.length > 1) {
+                        const isOpen = Boolean(this._expandedHistGroups[grp.key]);
+                        const latest = grp.entries[0];
+                        const latestDoc = this._findDocMeta(latest.item.tipo).doc;
+                        const safeKey = grp.key.replace(/'/g, "\\'");
+                        return `
+                            <div class="cm-hist-item">
+                                <div onclick="Views.ComunicadosPadres.toggleHistGroup('${safeKey}')" style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; cursor:pointer;">
+                                    <div style="min-width:0; flex:1;">
+                                        <div class="cm-hist-title">${this._esc(grp.studentName)}</div>
+                                        <div class="cm-hist-meta">
+                                            <span class="cm-meta-pill">${this._esc((latestDoc && latestDoc.label) || latest.item.asunto || 'Documento')}</span>
+                                            <span>${this._esc(fmtDate(latest.item.createdAt))}</span>
+                                        </div>
+                                    </div>
+                                    <span class="cm-clip-badge" title="${grp.entries.length} documentos vinculados">
+                                        <i data-lucide="paperclip" style="width:12px;height:12px;"></i>
+                                        <span>${grp.entries.length}</span>
+                                        <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" style="width:12px;height:12px;"></i>
+                                    </span>
+                                </div>
+                                ${isOpen ? `
+                                    <div style="margin-top:6px;">
+                                        ${grp.entries.map(({ item, idx }) => {
+                                            const { doc } = this._findDocMeta(item.tipo);
+                                            return `
+                                                <div class="cm-hist-subitem">
+                                                    <div style="font-size:12.5px; font-weight:800; color:#0f172a; line-height:1.3;">${this._esc((doc && doc.label) || item.asunto || 'Comunicado')}</div>
+                                                    <div class="cm-hist-meta" style="margin-bottom:8px;">
+                                                        ${item.tono ? `<span class="cm-meta-pill">${this._esc(item.tono)}</span>` : ''}
+                                                        ${item.createdAt ? `<span>${this._esc(fmtDate(item.createdAt))}</span>` : ''}
+                                                    </div>
+                                                    ${renderActions(idx)}
+                                                </div>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+
+                    const { item, idx, studentName } = grp.entries[0];
                     const { doc } = this._findDocMeta(item.tipo);
+                    const fechaStr = fmtDate(item.createdAt);
+                    const docTitle = (doc && doc.label) || item.asunto || 'Comunicado';
                     return `
                         <div class="cm-hist-item">
-                            <div class="cm-hist-title">${this._esc(item.asunto || 'Comunicado')}</div>
-                            <div class="cm-hist-meta">
-                                ${doc ? `<span class="cm-meta-pill">${this._esc(doc.label)}</span>` : ''}
-                                ${item.tono ? `<span class="cm-meta-pill">${this._esc(item.tono)}</span>` : ''}
-                                ${fechaStr ? `<span>${this._esc(fechaStr)}</span>` : ''}
-                            </div>
-                            <div class="cm-hist-preview">${this._esc(item.cuerpo)}</div>
-                            <div class="cm-hist-actions">
-                                <div class="cm-hist-act-group">
-                                    <button type="button" class="cm-hist-btn cp" onclick="Views.ComunicadosPadres.reuseHistory(${idx})">
-                                        <i data-lucide="pencil" style="width:12px;height:12px;"></i>
-                                        <span>Editar</span>
-                                    </button>
-                                    <button type="button" class="cm-hist-btn wa" onclick="Views.ComunicadosPadres.sendHistoryWA(${idx})">
-                                        <i data-lucide="share-2" style="width:12px;height:12px;"></i>
-                                        <span>WhatsApp</span>
-                                    </button>
-                                    <button type="button" class="cm-hist-btn pr" onclick="Views.ComunicadosPadres.printHistory(${idx})">
-                                        <i data-lucide="printer" style="width:12px;height:12px;"></i>
-                                        <span>PDF</span>
-                                    </button>
+                            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                                <div style="min-width:0; flex:1;">
+                                    <div class="cm-hist-title">${this._esc(docTitle)}</div>
+                                    ${studentName ? `<div class="cm-hist-student"><i data-lucide="user" style="width:13px;height:13px;flex-shrink:0;"></i><span>${this._esc(studentName)}</span></div>` : ''}
+                                    <div class="cm-hist-meta" style="margin-bottom:8px;">
+                                        ${!studentName && item.grado ? `<span class="cm-meta-pill">${this._esc(item.grado)}</span>` : ''}
+                                        ${item.tono ? `<span class="cm-meta-pill">${this._esc(item.tono)}</span>` : ''}
+                                        ${fechaStr ? `<span>${this._esc(fechaStr)}</span>` : ''}
+                                    </div>
                                 </div>
-                                <button type="button" class="cm-hist-btn del" title="Eliminar" aria-label="Eliminar" onclick="Views.ComunicadosPadres.deleteHistory(${idx})">
-                                    <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
-                                </button>
+                                ${studentName ? `<span class="cm-clip-badge" title="1 documento vinculado"><i data-lucide="paperclip" style="width:12px;height:12px;"></i><span>1</span></span>` : ''}
                             </div>
+                            ${renderActions(idx)}
                         </div>
                     `;
                 }).join('')}
@@ -1239,6 +1348,7 @@
                 tono: f.tono,
                 idioma: f.idioma,
                 grado: f.grado,
+                estudiante: String(f.estudiante || '').trim(),
                 lugar: f.lugar,
                 centroRaw: meta.rawNombre,
                 centro: meta.nombre,
