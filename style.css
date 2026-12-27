@@ -16412,12 +16412,12 @@ input.emg-grade-input {
         opacity: 1;
         transition: max-height 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
     }
-    body.a360-header-compact header.gdhn-header {
+    body.a360-route-home.a360-header-compact header.gdhn-header {
         padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 8px !important;
         border-radius: 0 0 14px 14px !important;
         row-gap: 5px !important;
     }
-    body.a360-header-compact header.gdhn-header #a360-shell-hero.a360-shell-hero {
+    body.a360-route-home.a360-header-compact header.gdhn-header #a360-shell-hero.a360-shell-hero {
         max-height: 0 !important;
         opacity: 0 !important;
         padding: 0 !important;
@@ -16425,16 +16425,16 @@ input.emg-grade-input {
         overflow: hidden !important;
         pointer-events: none !important;
     }
-    body.a360-header-compact header.gdhn-header .a360-header-module-wrap,
-    body.a360-header-compact header.gdhn-header .sidebar-toggle-btn {
+    body.a360-route-home.a360-header-compact header.gdhn-header .a360-header-module-wrap,
+    body.a360-route-home.a360-header-compact header.gdhn-header .sidebar-toggle-btn {
         display: none !important;
     }
-    body.a360-header-compact header.gdhn-header .course-selector {
+    body.a360-route-home.a360-header-compact header.gdhn-header .course-selector {
         order: 1 !important;
         flex: 1 1 0% !important;
         width: auto !important;
     }
-    body.a360-header-compact header.gdhn-header .a360-header-tools-wrap {
+    body.a360-route-home.a360-header-compact header.gdhn-header .a360-header-tools-wrap {
         order: 2 !important;
     }
 }

@@ -12405,135 +12405,92 @@ ${st.observaciones}`;
             const diasNoLectCount = Array.isArray(Store.data.calendarioEscolar) ? Store.data.calendarioEscolar.length : (Array.isArray(Store.data.diasNoLectivos) ? Store.data.diasNoLectivos.length : 0);
             const initials = Views.Config._getInitials(nombreDoc);
             const nombreDocFmt = String(nombreDoc || 'Docente').replace(/^(Licdo|Licda|Lic|Prof|Profa|Ing|Dr|Dra|Msc)\.(?=\S)/i, '$1. ');
-            const driveStatusLbl = (pd.googleDriveUrl && String(pd.googleDriveUrl).trim())
-                ? 'Conectada · Carpeta configurada'
-                : 'Sin carpeta vinculada';
+            const hasDrive = Boolean(pd.googleDriveUrl && String(pd.googleDriveUrl).trim());
+            const driveStatusBadge = hasDrive
+                ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:2px 8px;border-radius:999px;">Conectada</span>`
+                : `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;padding:2px 8px;border-radius:999px;">Sin vincular</span>`;
 
             return `
             <style>
-                .a360-cfg-wrap { max-width: 560px; margin: 0 auto; padding: 4px 2px 32px; display: flex; flex-direction: column; gap: 14px; font-family: var(--a360-font-sans); }
-                .a360-cfg-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 12px 4px; }
-                .a360-cfg-avatar-wrap { position: relative; width: 82px; height: 82px; margin-bottom: 10px; }
-                .a360-cfg-avatar { width: 82px; height: 82px; border-radius: 50%; background: #0b4fa3; color: #fff; font-size: 27px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(11,79,163,0.18); overflow: hidden; }
+                .a360-cfg-wrap { max-width: 560px; margin: 0 auto; padding: 4px 2px 32px; display: flex; flex-direction: column; gap: 10px; font-family: var(--a360-font-sans); }
+                .a360-cfg-sheet { background: #ffffff; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.035); overflow: hidden; }
+                .a360-cfg-profile-bar { display: flex; align-items: center; gap: 13px; padding: 14px 16px; border-bottom: 1px solid #e2e8f0; background: #ffffff; }
+                .a360-cfg-avatar-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
+                .a360-cfg-avatar { width: 54px; height: 54px; border-radius: 50%; background: #0b4fa3; color: #fff; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; }
                 .a360-cfg-avatar img { width: 100%; height: 100%; object-fit: cover; }
-                .a360-cfg-cam { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; border-radius: 50%; background: #0b4fa3; color: #fff; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(11,79,163,0.28); padding: 0; }
-                .a360-cfg-name { font-size: 17px; font-weight: 700; color: #0f172a; letter-spacing: -0.015em; line-height: 1.25; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-                .a360-cfg-role { font-size: 12.5px; color: #475569; font-weight: 500; margin-top: 2px; cursor: pointer; }
-                .a360-cfg-group { background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.035); overflow: hidden; }
-                .a360-cfg-group-h { font-size: var(--a360-fs-section, 13.5px); font-weight: 800; color: #0b4fa3; padding: 14px 18px 6px; letter-spacing: -0.01em; }
-                .a360-cfg-row { width: 100%; background: #fff; border: none; padding: 12px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left; font-family: inherit; transition: background 0.14s ease; -webkit-tap-highlight-color: transparent; }
+                .a360-cfg-cam { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: #0b4fa3; color: #fff; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+                .a360-cfg-profile-info { flex: 1; min-width: 0; }
+                .a360-cfg-name { font-size: 15.5px; font-weight: 800; color: #0f172a; letter-spacing: -0.015em; line-height: 1.25; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+                .a360-cfg-role { font-size: 12px; color: #64748b; font-weight: 600; margin-top: 2px; cursor: pointer; }
+                .a360-cfg-sec-h { font-size: 11px; font-weight: 800; color: #0b4fa3; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px 6px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+                .a360-cfg-row { width: 100%; background: #ffffff; border: none; border-bottom: 1px solid #f1f5f9 !important; padding: 11px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; font-family: inherit; transition: background 0.14s ease; -webkit-tap-highlight-color: transparent; }
                 .a360-cfg-row:hover { background: #f8fafc; }
                 .a360-cfg-row:active { background: #f1f5f9; }
-                .a360-cfg-row-ico { width: 22px; height: 22px; color: #475569; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-                .a360-cfg-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-                .a360-cfg-row-lbl { font-size: var(--a360-fs-label, 12px); font-weight: 600; color: #64748b; line-height: 1.2; }
-                .a360-cfg-row-val { font-size: var(--a360-fs-body, 14px); font-weight: 600; color: #0f172a; line-height: 1.35; overflow-wrap: anywhere; word-break: normal; }
+                .a360-cfg-row-ico { width: 20px; height: 20px; color: #475569; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+                .a360-cfg-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+                .a360-cfg-row-lbl { font-size: 11.5px; font-weight: 600; color: #64748b; line-height: 1.2; }
+                .a360-cfg-row-val { font-size: 13.5px; font-weight: 600; color: #0f172a; line-height: 1.3; overflow-wrap: anywhere; word-break: normal; }
                 .a360-cfg-chev { color: #64748b; flex-shrink: 0; }
-                .a360-cfg-support-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 6px 16px 16px; }
-                .a360-cfg-sup-card { border-radius: 12px; padding: 14px 13px; border: 1px solid #e2e8f0; background: #ffffff; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font-family: inherit; transition: background 0.14s ease, border-color 0.14s ease; }
-                .a360-cfg-sup-card:hover { background: #f8fafc; border-color: #cbd5e1; }
             </style>
 
             <div class="a360-cfg-wrap">
-                <!-- Cabecera de Perfil (editable directamente) -->
-                <div class="a360-cfg-hero">
-                    <div class="a360-cfg-avatar-wrap">
-                        <div class="a360-cfg-avatar">
-                            ${pd.foto ? `<img src="${pd.foto}" alt="Foto de perfil">` : Views.Config._escCfg(initials)}
+                <div class="a360-cfg-sheet">
+                    <!-- Franja Horizontal de Perfil -->
+                    <div class="a360-cfg-profile-bar">
+                        <div class="a360-cfg-avatar-wrap">
+                            <div class="a360-cfg-avatar">
+                                ${pd.foto ? `<img src="${pd.foto}" alt="Foto de perfil">` : Views.Config._escCfg(initials)}
+                            </div>
+                            <input type="file" id="cfg-photo-input" accept="image/*" style="display:none;" onchange="Views.Config.uploadPerfilPhoto(this)">
+                            <button type="button" class="a360-cfg-cam" title="Cambiar foto" onclick="document.getElementById('cfg-photo-input').click()">
+                                <i data-lucide="camera" style="width:11px;height:11px;"></i>
+                            </button>
                         </div>
-                        <input type="file" id="cfg-photo-input" accept="image/*" style="display:none;" onchange="Views.Config.uploadPerfilPhoto(this)">
-                        <button type="button" class="a360-cfg-cam" title="Cambiar foto" onclick="document.getElementById('cfg-photo-input').click()">
-                            <i data-lucide="camera" style="width:13px;height:13px;"></i>
-                        </button>
+                        <div class="a360-cfg-profile-info">
+                            <div class="a360-cfg-name" title="Toca para editar tu nombre" onclick="Views.Config.openPerfilFieldModal('nombre')">
+                                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${Views.Config._escCfg(nombreDocFmt)}</span>
+                                <i data-lucide="pencil" style="width:12px;height:12px;color:#64748b;flex-shrink:0;"></i>
+                            </div>
+                            <div class="a360-cfg-role" onclick="Views.Config.openPerfilFieldModal('titulo')">${Views.Config._escCfg(tituloDoc)}</div>
+                        </div>
                     </div>
-                    <div class="a360-cfg-name" title="Toca para editar tu nombre" onclick="Views.Config.openPerfilFieldModal('nombre')">
-                        <span>${Views.Config._escCfg(nombreDocFmt)}</span>
-                        <i data-lucide="pencil" style="width:13px;height:13px;color:#64748b;"></i>
-                    </div>
-                    <div class="a360-cfg-role" onclick="Views.Config.openPerfilFieldModal('titulo')">${Views.Config._escCfg(tituloDoc)}</div>
-                </div>
 
-                <!-- 1. Perfil del Docente -->
-                <div class="a360-cfg-group">
-                    <div class="a360-cfg-group-h">Contacto del docente</div>
+                    <!-- 1. Contacto y Respaldo -->
+                    <div class="a360-cfg-sec-h">Contacto y Respaldo</div>
                     ${Views.Config._renderChevronRow({ icon: 'mail', label: 'Correo electrónico', value: Views.Config._escCfg(correoDoc), onclick: "Views.Config.openPerfilFieldModal('correo')" })}
-                    ${Views.Config._renderChevronRow({ icon: 'phone', label: 'Teléfono', value: Views.Config._escCfg(telDoc), onclick: "Views.Config.openPerfilFieldModal('telefono')", last: true })}
-                </div>
+                    ${Views.Config._renderChevronRow({ icon: 'phone', label: 'Teléfono', value: Views.Config._escCfg(telDoc), onclick: "Views.Config.openPerfilFieldModal('telefono')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'graduation-cap', label: 'Maestro(a) Guía', value: Views.Config._escCfg(guiasSub), onclick: "Views.Config.openSectionModal('guias')" })}
+                    <button type="button" class="a360-cfg-row" onclick="Views.Config.openPerfilFieldModal('googleDriveUrl')">
+                        <span class="a360-cfg-row-ico"><i data-lucide="cloud" style="width:18px;height:18px;stroke-width:1.8;"></i></span>
+                        <span class="a360-cfg-row-body">
+                            <span class="a360-cfg-row-lbl">Respaldo en Google Drive</span>
+                            <span class="a360-cfg-row-val" style="margin-top:2px;">${driveStatusBadge}</span>
+                        </span>
+                        <i data-lucide="chevron-right" class="a360-cfg-chev" style="width:17px;height:17px;"></i>
+                    </button>
 
-                <!-- 1b. Maestro(a) Guía -->
-                <div class="a360-cfg-group">
-                    <div class="a360-cfg-group-h">Maestro(a) Guía</div>
-                    ${Views.Config._renderChevronRow({ icon: 'graduation-cap', label: 'Asignación de guía', value: Views.Config._escCfg(guiasSub), onclick: "Views.Config.openSectionModal('guias')", last: true })}
-                </div>
-
-                <!-- 1c. Respaldo en la Nube -->
-                <div class="a360-cfg-group">
-                    <div class="a360-cfg-group-h">Respaldo en la nube</div>
-                    ${Views.Config._renderChevronRow({ icon: 'cloud', label: 'Carpeta de Google Drive', value: driveStatusLbl, onclick: "Views.Config.openPerfilFieldModal('googleDriveUrl')", last: true })}
-                </div>
-
-                <!-- 2. Configuración Académica -->
-                <div class="a360-cfg-group">
-                    <div class="a360-cfg-group-h">Configuración académica</div>
+                    <!-- 2. Configuración Académica -->
+                    <div class="a360-cfg-sec-h">Configuración Académica</div>
                     ${Views.Config._renderChevronRow({ icon: 'school', label: 'Centros educativos', value: Views.Config._escCfg(centrosSub), onclick: "Views.Config.openSectionModal('centros')" })}
                     ${Views.Config._renderChevronRow({ icon: 'percent', label: 'Dimensiones de evaluación', value: Views.Config._escCfg(dimSub), onclick: "Views.Config.openSectionModal('dimensiones')" })}
                     ${Views.Config._renderChevronRow({ icon: 'calendar-check', label: 'Actividades extraordinarias', value: Views.Config._escCfg(extraSub), onclick: "Views.Config.openSectionModal('extraordinarias')" })}
                     ${Views.Config._renderChevronRow({ icon: 'calendar', label: 'Periodos y parciales', value: Views.Config._escCfg(cfg.parcialActivo || 'I Parcial'), onclick: "Views.Config.openSectionModal('parciales')" })}
                     ${Views.Config._renderChevronRow({ icon: 'calendar-days', label: 'Días no lectivos', value: diasNoLectCount ? `${diasNoLectCount} fechas registradas` : 'Gestionar calendario', onclick: "Views.Config.openSectionModal('calendario')" })}
-                    ${Views.Config._renderChevronRow({ icon: 'rotate-ccw', label: 'Ciclo escolar y cierre de año', value: `Año lectivo ${cfg.anioLectivo || new Date().getFullYear()}`, onclick: "Views.Config.openSectionModal('ciclo')", last: true })}
-                </div>
+                    ${Views.Config._renderChevronRow({ icon: 'rotate-ccw', label: 'Ciclo escolar y cierre de año', value: `Año lectivo ${cfg.anioLectivo || new Date().getFullYear()}`, onclick: "Views.Config.openSectionModal('ciclo')" })}
 
-                <!-- 3. Preferencias -->
-                <div class="a360-cfg-group">
-                    <div class="a360-cfg-group-h">Preferencias</div>
+                    <!-- 3. Preferencias -->
+                    <div class="a360-cfg-sec-h">Preferencias</div>
                     ${Views.Config._renderChevronRow({ icon: 'sliders', label: 'Interfaz, alertas y módulos', value: presetLbl, onclick: "Views.Config.openSectionModal('fluidez')" })}
                     ${Views.Config._renderChevronRow({ icon: 'lock', label: 'Contraseña de seguridad', value: 'Configurada · Cambiar', onclick: "Views.Config.openSectionModal('seguridad')" })}
                     ${Views.Config._renderChevronRow({ icon: 'user-check', label: 'Cuenta y licencia', value: 'Ver plan y estado', onclick: "window.AuthService && AuthService.openAccountOrLicense()" })}
-                    ${Views.Config._renderChevronRow({ icon: 'compass', label: 'Asistente de inicio', value: 'Guía rápida', onclick: "Views.Onboarding.start()", last: true })}
-                </div>
+                    ${Views.Config._renderChevronRow({ icon: 'compass', label: 'Asistente de inicio', value: 'Guía rápida', onclick: "Views.Onboarding.start()" })}
 
-                <!-- 4. Recomienda a un colega -->
-                <div class="a360-cfg-group">
-                    <button type="button" class="a360-cfg-row" onclick="Views.Config.shareAppWithColleague()">
-                        <span style="width:36px;height:36px;border-radius:10px;background:#eff6ff;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
-                            <i data-lucide="user-plus" style="width:17px;height:17px;"></i>
-                        </span>
-                        <span class="a360-cfg-row-body">
-                            <span class="a360-cfg-row-val" style="font-size:13.5px;">Recomienda Aula 360 HN a un colega</span>
-                            <span class="a360-cfg-row-lbl">Comparte con otros maestros</span>
-                        </span>
-                        <i data-lucide="share-2" style="width:17px;height:17px;color:#475569;flex-shrink:0;"></i>
-                    </button>
-                </div>
-
-                <!-- 5. Ayuda y Soporte -->
-                <div class="a360-cfg-group">
-                    <div class="a360-cfg-group-h">Ayuda y Soporte</div>
-                    <div class="a360-cfg-support-grid">
-                        <button type="button" class="a360-cfg-sup-card" onclick="Views.Config.openSoporteModal('sugerencias')">
-                            <span style="width:32px;height:32px;border-radius:9px;background:#eff6ff;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;">
-                                <i data-lucide="lightbulb" style="width:16px;height:16px;"></i>
-                            </span>
-                            <span style="font-size:13px;font-weight:700;color:#0f172a;">Enviar Sugerencias</span>
-                            <span style="font-size:11.5px;color:#64748b;">Cuéntanos qué mejorar</span>
-                        </button>
-                        <button type="button" class="a360-cfg-sup-card" onclick="Views.Config.openSoporteModal('soporte')">
-                            <span style="width:32px;height:32px;border-radius:9px;background:#eff6ff;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;">
-                                <i data-lucide="mail" style="width:16px;height:16px;"></i>
-                            </span>
-                            <span style="font-size:13px;font-weight:700;color:#0f172a;">Centro de Soporte</span>
-                            <span style="font-size:11.5px;color:#64748b;">Atención al docente</span>
-                        </button>
-                        <button type="button" class="a360-cfg-sup-card" style="grid-column:span 2;flex-direction:row;align-items:center;gap:12px;" onclick="Views.Config.openSoporteModal('tutoriales')">
-                            <span style="width:32px;height:32px;border-radius:9px;background:#eff6ff;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
-                                <i data-lucide="help-circle" style="width:16px;height:16px;"></i>
-                            </span>
-                            <span>
-                                <span style="display:block;font-size:13px;font-weight:700;color:#0f172a;">Ayuda y Tutoriales</span>
-                                <span style="display:block;font-size:11.5px;color:#64748b;">Guías y preguntas frecuentes</span>
-                            </span>
-                        </button>
-                    </div>
+                    <!-- 4. Ayuda y Soporte -->
+                    <div class="a360-cfg-sec-h">Ayuda y Soporte</div>
+                    ${Views.Config._renderChevronRow({ icon: 'user-plus', label: 'Recomienda Aula 360 HN', value: 'Compartir con un colega', onclick: "Views.Config.shareAppWithColleague()" })}
+                    ${Views.Config._renderChevronRow({ icon: 'lightbulb', label: 'Enviar sugerencias', value: 'Cuéntanos qué mejorar', onclick: "Views.Config.openSoporteModal('sugerencias')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'mail', label: 'Centro de soporte', value: 'Atención al docente', onclick: "Views.Config.openSoporteModal('soporte')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'help-circle', label: 'Ayuda y tutoriales', value: 'Guías y preguntas frecuentes', onclick: "Views.Config.openSoporteModal('tutoriales')", last: true })}
                 </div>
 
                 <!-- Cerrar sesión y pie -->
