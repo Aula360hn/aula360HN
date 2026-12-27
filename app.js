@@ -19008,10 +19008,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 </div>
             `;
             const footer = `
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; width:100%;">
-                    <button type="button" onclick="Views.Asistencia._shareCurrentDocWhatsApp()" title="Compartir PDF por WhatsApp" style="height:40px; border-radius:10px; border:none; background:#16a34a; color:#ffffff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; padding:0 6px;">
-                        <i data-lucide="message-circle" style="width:15px; height:15px; flex-shrink:0;"></i>
-                        <span>WhatsApp</span>
+                <div style="display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:7px; width:100%;">
+                    <button type="button" id="a360-doc-wa-btn" onclick="Views.Asistencia._shareCurrentDocWhatsApp()" title="Enviar archivo PDF por WhatsApp" style="height:40px; border-radius:10px; border:none; background:#16a34a; color:#ffffff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; padding:0 6px;">
+                        <i data-lucide="share-2" style="width:15px; height:15px; flex-shrink:0;"></i>
+                        <span id="a360-doc-wa-lbl">Preparando...</span>
                     </button>
                     <button type="button" onclick="Views.Asistencia._directDownloadCurrentDocPdf()" title="Descargar archivo PDF" style="height:40px; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; padding:0 6px;">
                         <i data-lucide="download" style="width:15px; height:15px; flex-shrink:0;"></i>
@@ -19025,8 +19025,16 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             `;
             UI.modal(title || 'Vista previa del documento', body, footer, { dialog: true, maxWidth: '640px', bodyPadding: '12px' });
             if (window.lucide) window.lucide.createIcons();
-            // Pre-generar el PDF en segundo plano para que WhatsApp y Descargar respondan al instante
-            setTimeout(() => { this._ensureCurrentDocPdfBlob().catch(() => {}); }, 120);
+            // Pre-generar el PDF en segundo plano para compartir el archivo real al primer toque
+            setTimeout(() => {
+                this._ensureCurrentDocPdfBlob().then(blob => {
+                    const lbl = document.getElementById('a360-doc-wa-lbl');
+                    if (lbl) lbl.textContent = blob ? 'Enviar PDF' : 'WhatsApp';
+                }).catch(() => {
+                    const lbl = document.getElementById('a360-doc-wa-lbl');
+                    if (lbl) lbl.textContent = 'Enviar PDF';
+                });
+            }, 60);
         },
 
         async _ensureCurrentDocPdfBlob() {
@@ -19082,45 +19090,50 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             if (!meta) return;
             const fileName = meta.fileName || 'Documento_Aula360.pdf';
 
-            // Si ya está pre-generado en memoria, compartir de forma inmediata preservando el gesto en móvil
-            if (this._cachedDocPdfBlob && navigator.share && navigator.canShare) {
-                try {
-                    const file = new File([this._cachedDocPdfBlob], fileName, { type: 'application/pdf', lastModified: Date.now() });
-                    if (navigator.canShare({ files: [file] })) {
-                        await navigator.share({ title: meta.title || 'Documento Oficial', text: meta.shareText || '', files: [file] });
+            // 1. Si el PDF ya está listo en memoria, compartir SOLO el archivo (sin text) para que WhatsApp reciba el PDF real
+            if (this._cachedDocPdfBlob) {
+                const file = new File([this._cachedDocPdfBlob], fileName, { type: 'application/pdf', lastModified: Date.now() });
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file] });
                         return;
+                    } catch (e) {
+                        if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
                     }
-                } catch (e) {
-                    if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
                 }
+                // Si el navegador no soporta compartir archivos (ej. PC), descargar el PDF real
+                this._triggerBlobDownload(this._cachedDocPdfBlob, fileName);
+                UI.toast('Archivo PDF descargado; adjúntalo en WhatsApp', 'success');
+                return;
             }
 
+            // 2. Si aún se estaba generando, terminar de generarlo y compartir el archivo
             try {
-                if (typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Preparando PDF...');
+                if (typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Generando archivo PDF...');
                 const blob = await this._ensureCurrentDocPdfBlob();
                 if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
+                const lbl = document.getElementById('a360-doc-wa-lbl');
+                if (lbl) lbl.textContent = 'Enviar PDF';
                 if (!blob) {
-                    window.open(`https://wa.me/?text=${encodeURIComponent(meta.shareText || meta.title || '')}`, '_blank');
+                    UI.toast('No se pudo generar el archivo PDF', 'warning');
                     return;
                 }
-                if (navigator.share && navigator.canShare) {
-                    const file = new File([blob], fileName, { type: 'application/pdf', lastModified: Date.now() });
-                    if (navigator.canShare({ files: [file] })) {
-                        try {
-                            await navigator.share({ title: meta.title || 'Documento Oficial', text: meta.shareText || '', files: [file] });
-                            return;
-                        } catch (e) {
-                            if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
-                        }
+                const file = new File([blob], fileName, { type: 'application/pdf', lastModified: Date.now() });
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file] });
+                        return;
+                    } catch (e) {
+                        if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
+                        UI.toast('PDF listo; toca "Enviar PDF" nuevamente para compartir el archivo', 'info');
+                        return;
                     }
                 }
-                // Respaldo directo: descargar PDF y abrir WhatsApp
                 this._triggerBlobDownload(blob, fileName);
-                UI.toast('PDF descargado; adjúntalo en WhatsApp', 'success');
-                window.open(`https://wa.me/?text=${encodeURIComponent(meta.shareText || meta.title || '')}`, '_blank');
+                UI.toast('Archivo PDF descargado; adjúntalo en WhatsApp', 'success');
             } catch (err) {
                 if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                UI.toast('No se pudo compartir el PDF', 'error');
+                UI.toast('No se pudo preparar el archivo PDF', 'error');
             }
         },
 
