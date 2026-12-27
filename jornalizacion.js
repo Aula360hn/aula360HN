@@ -599,11 +599,11 @@
                 .jn-prog-title { font-size: 13px; font-weight: 800; color: #0b4fa3; }
                 .jn-prog-num { font-size: 11.5px; font-weight: 700; color: #64748b; }
                 .jn-prog-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-                .jn-prog-fill { height: 100%; background: linear-gradient(90deg, #0b4fa3 0%, #00b49c 100%); border-radius: 999px; transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+                .jn-prog-fill { height: 100%; background: #0b4fa3; border-radius: 999px; transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
                 .jn-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
                 .jn-tab { background: #ffffff !important; border: 1.5px solid #e2e8f0 !important; border-radius: 12px; padding: 9px 6px; font-size: 11.5px; font-weight: 800; color: #475569 !important; cursor: pointer; text-align: center; line-height: 1.2; display: flex; align-items: center; justify-content: center; gap: 4px; }
                 .jn-tab.done { background: #f0f9ff !important; border-color: #bae6fd !important; color: #0369a1 !important; }
-                .jn-tab.active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%) !important; color: #ffffff !important; border-color: transparent !important; box-shadow: 0 4px 12px rgba(11,79,163,0.22); }
+                .jn-tab.active { background: #0b4fa3 !important; color: #ffffff !important; border-color: transparent !important; box-shadow: 0 4px 12px rgba(11,79,163,0.22); }
                 .jn-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 15px; margin-bottom: 12px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
                 .jn-lbl { display: block; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 4px; }
                 .jn-inp, .jn-sel, .jn-ta { width: 100%; box-sizing: border-box; background: #f8fafc !important; border: 1.5px solid #e2e8f0 !important; border-radius: 10px !important; padding: 7px 10px !important; font-size: 13px !important; color: #0f172a !important; font-family: inherit; outline: none; }
@@ -646,7 +646,7 @@
                 .jn-ta { resize: none !important; overflow: hidden !important; line-height: 1.48 !important; }
                 .jn-tbl tr.row-act { background: #fff7ed; }
                 .jn-tbl tr.row-exam { background: #fef3c7; }
-                .jn-btn-p { background: linear-gradient(135deg, #0b4fa3 0%, #00b49c 100%) !important; color: #ffffff !important; border: none !important; border-radius: 12px; padding: 11px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+                .jn-btn-p { background: #0b4fa3 !important; color: #ffffff !important; border: none !important; border-radius: 12px; padding: 11px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
                 .jn-btn-s { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; border-radius: 9px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
                 .jn-badge-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
                 .jn-badge-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
@@ -700,11 +700,11 @@
                 .jn-hist-pills { display: flex; align-items: center; gap: 7px; overflow-x: auto; flex: 1; padding: 2px 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
                 .jn-hist-pills::-webkit-scrollbar { display: none; }
                 .jn-hist-pill { border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; font-family: inherit; transition: all 0.15s ease; }
-                .jn-hist-pill.active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); border-color: transparent; color: #ffffff; box-shadow: 0 3px 10px rgba(11,79,163,0.22); }
+                .jn-hist-pill.active { background: #0b4fa3; border-color: transparent; color: #ffffff; box-shadow: 0 3px 10px rgba(11,79,163,0.22); }
                 .jn-hist-search-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; max-width: 34px !important; min-height: 34px !important; max-height: 34px !important; aspect-ratio: 1 / 1; padding: 0 !important; box-sizing: border-box !important; border-radius: 50% !important; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0b4fa3; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: 0 0 34px !important; }
                 .jn-hist-empty { text-align: center; padding: 48px 20px 36px; display: flex; flex-direction: column; align-items: center; }
                 .jn-hist-empty-ico { width: 72px !important; height: 72px !important; min-width: 72px !important; max-width: 72px !important; min-height: 72px !important; max-height: 72px !important; aspect-ratio: 1 / 1; padding: 0 !important; box-sizing: border-box !important; flex: 0 0 72px !important; border-radius: 50% !important; background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important; border: 1.5px solid #fed7aa !important; color: #ea580c !important; display: flex !important; align-items: center !important; justify-content: center !important; margin: 0 auto 16px !important; box-shadow: 0 6px 18px rgba(234,88,12,0.10); }
-                .jn-hist-cta { margin-top: 20px; border: none; border-radius: 999px; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color: #ffffff; padding: 12px 26px; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 0 6px 18px rgba(11,79,163,0.26); }
+                .jn-hist-cta { margin-top: 20px; border: none; border-radius: 999px; background: #0b4fa3; color: #ffffff; padding: 12px 26px; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 0 6px 18px rgba(11,79,163,0.26); }
             `;
             document.head.appendChild(st);
         },
@@ -889,7 +889,7 @@
                         <span style="color:#475569;">${this._esc(unidadLbl)} · 9 semanas listas</span>
                     </div>
                     <div class="jn-gen-actions">
-                        <button type="button" class="jn-gen-act-btn" style="background:linear-gradient(135deg,#0b4fa3 0%,#00b49c 100%);color:#ffffff;border:none;grid-column:span 2;" onclick="Views.Jornalizacion.closeGenModal(); Views.Jornalizacion.openPreview();">
+                        <button type="button" class="jn-gen-act-btn" style="background:#0b4fa3;color:#ffffff;border:none;grid-column:span 2;" onclick="Views.Jornalizacion.closeGenModal(); Views.Jornalizacion.openPreview();">
                             <i data-lucide="eye" style="width:16px;height:16px;"></i><span>Vista Previa</span>
                         </button>
                         <button type="button" class="jn-gen-act-btn" style="background:#f0f9ff;color:#0b4fa3;border:1.5px solid #bae6fd;" onclick="Views.Jornalizacion.closeGenModal(); Views.Jornalizacion.saveCurrent();">
@@ -4978,7 +4978,7 @@
             ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(15,23,42,0.62);backdrop-filter:blur(4px);display:flex;flex-direction:column;padding:10px;box-sizing:border-box;font-family:\'Outfit\',-apple-system,BlinkMacSystemFont,sans-serif;';
             ov.innerHTML = `
                 <div style="width:100%;max-width:1060px;height:100%;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(15,23,42,0.32);">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%);color:#ffffff;flex-shrink:0;flex-wrap:wrap;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#0b4fa3;color:#ffffff;flex-shrink:0;flex-wrap:wrap;">
                         <button type="button" onclick="Views.Jornalizacion.closePdfPreviewModal()" style="border:1px solid rgba(255,255,255,0.34);background:rgba(255,255,255,0.18);color:#ffffff;border-radius:9px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;">← Volver</button>
                         <div style="display:flex;align-items:center;gap:8px;">
                             <span style="font-size:13px;font-weight:800;color:#ffffff;">Vista previa PDF · Jornalización</span>

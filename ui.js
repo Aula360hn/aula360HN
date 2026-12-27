@@ -278,7 +278,7 @@ const UI = {
 
                     ${hasBlob ? `
                     <!-- Opción 2: Descargar archivo localmente -->
-                    <button type="button" onclick="UI.downloadSharedFile()" style="background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; border:none; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:14px; cursor:pointer; text-align:left; box-shadow:0 3px 10px rgba(37,99,235,0.25); transition:all 0.15s;" onmouseover="this.style.boxShadow='0 6px 16px rgba(37,99,235,0.35)'" onmouseout="this.style.boxShadow='0 3px 10px rgba(37,99,235,0.25)'">
+                    <button type="button" onclick="UI.downloadSharedFile()" style="background:#0b4fa3; color:#ffffff; border:none; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:14px; cursor:pointer; text-align:left; box-shadow:0 3px 10px rgba(37,99,235,0.25); transition:all 0.15s;" onmouseover="this.style.boxShadow='0 6px 16px rgba(37,99,235,0.35)'" onmouseout="this.style.boxShadow='0 3px 10px rgba(37,99,235,0.25)'">
                         <div style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.2); display:grid; place-items:center; flex-shrink:0;">
                             <i data-lucide="download" style="width:20px; height:20px;"></i>
                         </div>
@@ -591,7 +591,7 @@ const UI = {
 
             overlay.innerHTML = `
                 <div class="modal modal-dialog" style="${dialogBoxStyle}">
-                    ${showTopBar ? '<div style="height:3px; width:100%; background:linear-gradient(90deg, #0b4fa3 0%, #008ca8 54%, #00b49c 100%); flex-shrink:0;"></div>' : ''}
+                    ${showTopBar ? '<div style="height:3px; width:100%; background:#0b4fa3; flex-shrink:0;"></div>' : ''}
                     ${hasHeader ? `
                     <div class="modal-header" style="padding:16px 20px 13px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0; background:#ffffff;">
                         <div class="text-xl font-bold" style="font-size:var(--a360-fs-modal, 16px); font-weight:700; color:#0f172a; letter-spacing:-0.015em; flex:1 1 auto; min-width:0; padding-right:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${title}</div>
@@ -1694,36 +1694,36 @@ const UI = {
             {
                 label: 'NÚCLEO OPERATIVO',
                 items: [
-                    { id: 'panel', icon: 'layout-dashboard', label: 'Centro de Control', color: '#38bdf8', locked: !course },
-                    { id: 'personalidad-menu', icon: 'heart-handshake', label: 'Personalidad', color: '#10b981', locked: !course,
+                    { id: 'panel', icon: 'home', label: 'Inicio', color: '#0b4fa3', locked: !course },
+                    { id: 'personalidad-menu', icon: 'heart-handshake', label: 'Personalidad', color: '#0b4fa3', locked: !course,
                         subItems: [
-                            { id: 'asistencia', label: 'Asistencia', icon: 'user-check', color: '#10b981' },
-                            { id: 'conducta', label: 'Conducta', icon: 'gavel', customIcon: 'stargavel', color: '#f59e0b' }
+                            { id: 'asistencia', label: 'Asistencia', icon: 'clipboard-check', color: '#0b4fa3' },
+                            { id: 'conducta', label: 'Conducta', icon: 'heart-handshake', color: '#d97706' }
                         ]
                     },
-                    { id: 'evaluacion-menu', icon: 'clipboard-check', label: 'Evaluación', color: '#f59e0b', locked: !course,
+                    { id: 'evaluacion-menu', icon: 'shield-check', label: 'Evaluación', color: '#0b4fa3', locked: !course,
                         subItems: [
-                            { id: 'evaluacion', label: 'Actividades de Evaluación', icon: 'pie-chart', color: '#a855f7' },
-                            { id: 'evaluacion-hn', label: 'Instrumentos de Evaluación', icon: 'clipboard-check', color: '#0f766e' },
-                            { id: 'cuadro', label: 'Cuadro Controlador', icon: 'sheet', color: '#06b6d4' },
-                            { id: 'pruebas-diagnosticas', label: 'Pruebas Diagnósticas', icon: 'microscope', color: '#ec4899' },
-                            { id: 'pruebas-formativas', label: 'Pruebas Formativas', icon: 'file-text', color: '#3b82f6' },
-                            { id: 'cuadro1', label: 'Cuadro #1', icon: 'table', color: '#10b981' },
-                            { id: 'sace', label: 'Módulo SACE', icon: 'server', color: '#0ea5e9' }
+                            { id: 'evaluacion', label: 'Actividades de Evaluación', icon: 'sliders-horizontal', color: '#0b4fa3' },
+                            { id: 'evaluacion-hn', label: 'Instrumentos de Evaluación', icon: 'file-check-2', color: '#0f766e' },
+                            { id: 'cuadro', label: 'Cuadro Controlador', icon: 'table-2', color: '#0b4fa3' },
+                            { id: 'pruebas-diagnosticas', label: 'Pruebas Diagnósticas', icon: 'compass', color: '#d97706' },
+                            { id: 'pruebas-formativas', label: 'Pruebas Formativas', icon: 'trending-up', color: '#7c3aed' },
+                            { id: 'cuadro1', label: 'Cuadro #1', icon: 'file-spreadsheet', color: '#0284c7' },
+                            { id: 'sace', label: 'Módulo SACE', icon: 'shield-alert', color: '#0b4fa3' }
                         ]
                     },
-                    { id: 'clase-menu', icon: 'presentation', label: 'Gestión de Clase', color: '#f97316', locked: false,
+                    { id: 'clase-menu', icon: 'presentation', label: 'Gestión de Clase', color: '#0b4fa3', locked: false,
                         subItems: [
-                            { id: 'agenda', label: 'Agenda Escolar', icon: 'calendar', color: '#0284c7' },
-                            { id: 'equipos-trabajo', label: 'Equipos de Trabajo', icon: 'users', color: '#14b8a6' },
-                            { id: 'horario-aseo', label: 'Rol de Aseo', icon: 'calendar-check', color: '#06b6d4' },
-                            { id: 'organizacion-grado', label: 'Organización de Grado', icon: 'shield-check', color: '#8b5cf6' },
-                            { id: 'libreria-todas', label: 'Librería Digital', icon: 'book-open', color: '#8b5cf6' },
-                            { id: 'pizarra', label: 'Pizarra Digital', icon: 'pen-tool', color: '#008ca8' },
+                            { id: 'agenda', label: 'Agenda Escolar', icon: 'calendar-clock', color: '#0b4fa3' },
+                            { id: 'equipos-trabajo', label: 'Equipos de Trabajo', icon: 'users', color: '#ea580c' },
+                            { id: 'horario-aseo', label: 'Rol de Aseo', icon: 'list-todo', color: '#0284c7' },
+                            { id: 'organizacion-grado', label: 'Organización de Grado', icon: 'network', color: '#d97706' },
+                            { id: 'libreria-todas', label: 'Librería Digital', icon: 'folder-open', color: '#4f46e5' },
+                            { id: 'pizarra', label: 'Pizarra Digital', icon: 'presentation', color: '#0f766e' },
                             { id: 'jornalizacion-hn', label: 'Jornalización HN', icon: 'calendar-range', color: '#0284c7' },
-                            { id: 'planificacion-hn', label: 'Planificación HN', icon: 'sparkles', color: '#0b4fa3' },
-                            { id: 'evaluacion-hn', label: 'Instrumentos de Evaluación', icon: 'clipboard-check', color: '#0f766e' },
-                            { id: 'enlace-familiar', label: 'Comunicados', icon: 'message-square-heart', color: '#10b981' }
+                            { id: 'planificacion-hn', label: 'Planificación HN', icon: 'notebook-pen', color: '#0b4fa3' },
+                            { id: 'evaluacion-hn', label: 'Instrumentos de Evaluación', icon: 'file-check-2', color: '#0f766e' },
+                            { id: 'enlace-familiar', label: 'Comunicados', icon: 'mail-open', color: '#059669' }
                         ]
                     }
                 ]
@@ -1731,27 +1731,27 @@ const UI = {
             {
                 label: 'GESTIÓN ACADÉMICA',
                 items: [
-                    { id: 'cursos-menu', icon: 'users', label: 'Cursos y Matrícula', color: '#818cf8', locked: false,
+                    { id: 'cursos-menu', icon: 'book-open', label: 'Cursos y Matrícula', color: '#0b4fa3', locked: false,
                         subItems: [
-                            { id: 'cursos', label: 'Mis Cursos', icon: 'book-open', color: '#818cf8' },
-                            { id: 'estudiantes', label: 'Control de Matrícula', icon: 'users', color: '#38bdf8' },
-                            { id: 'horario', label: 'Horario', icon: 'clock', color: '#fb923c' }
+                            { id: 'cursos', label: 'Mis Cursos', icon: 'book-open', color: '#0b4fa3' },
+                            { id: 'estudiantes', label: 'Control de Matrícula', icon: 'user-check', color: '#4338ca' },
+                            { id: 'horario', label: 'Horario', icon: 'clock', color: '#7c3aed' }
                         ]
                     },
-                    { id: 'reportes', icon: 'file-bar-chart', label: 'Reportes y Estadísticas', color: '#f43f5e', locked: !course },
-                    { id: 'sart', icon: 'alert-triangle', label: 'SART', color: '#ef4444', locked: !course },
-                    { id: 'bitacora', icon: 'book', label: 'Bitácora', color: '#10b981', locked: !course }
+                    { id: 'reportes', icon: 'file-text', label: 'Reportes y Estadísticas', color: '#0284c7', locked: !course },
+                    { id: 'sart', icon: 'shield-alert', label: 'SART', color: '#0b4fa3', locked: !course },
+                    { id: 'bitacora', icon: 'book-text', label: 'Bitácora', color: '#059669', locked: !course }
                 ]
             },
             {
                 label: 'SISTEMA Y HERRAMIENTAS',
                 items: [
-                    { id: 'onboarding', icon: 'compass', label: 'Asistente de Inicio', color: '#10b981', locked: false },
-                    { id: 'periodos-academicos', icon: 'calendar-range', label: 'Períodos Académicos', color: '#f59e0b', locked: false },
-                    { id: 'banco-rubricas', icon: 'folder-check', label: 'Banco de Rúbricas', color: '#06b6d4', locked: false },
-                    { id: 'respaldo', icon: 'database-backup', label: 'Respaldo de Datos', color: '#c084fc', locked: false },
-                    { id: 'redes-sociales', icon: 'share-2', label: 'Redes Sociales', color: '#ec4899', locked: false },
-                    { id: 'config', icon: 'settings', label: 'Ajustes Generales', color: '#94a3b8', locked: false }
+                    { id: 'onboarding', icon: 'compass', label: 'Asistente de Inicio', color: '#059669', locked: false },
+                    { id: 'periodos-academicos', icon: 'calendar-days', label: 'Períodos Académicos', color: '#d97706', locked: false },
+                    { id: 'banco-rubricas', icon: 'list-checks', label: 'Banco de Rúbricas', color: '#0284c7', locked: false },
+                    { id: 'respaldo', icon: 'cloud-upload', label: 'Respaldo de Datos', color: '#7c3aed', locked: false },
+                    { id: 'redes-sociales', icon: 'share-2', label: 'Redes Sociales', color: '#0b4fa3', locked: false },
+                    { id: 'config', icon: 'settings', label: 'Ajustes Generales', color: '#475569', locked: false }
                 ]
             }
         ];
@@ -3962,7 +3962,7 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
                 var iso = formatISO(viewYear, viewMonth, d);
                 var isSel = iso === selIso;
                 var isToday = iso === todayIso;
-                cells += '<button type="button" data-date-iso="' + iso + '" style="height:36px; border-radius:10px; border:1.5px solid ' + (isSel ? '#008ca8' : (isToday ? '#67e8f9' : 'transparent')) + '; background:' + (isSel ? 'linear-gradient(135deg,#0b4fa3,#008ca8,#00b49c)' : (isToday ? '#ecfeff' : '#ffffff')) + '; color:' + (isSel ? '#ffffff' : (isToday ? '#0e7490' : '#0f172a')) + '; font-size:13px; font-weight:' + (isSel || isToday ? '800' : '600') + '; cursor:pointer; display:grid; place-items:center;">' + d + '</button>';
+                cells += '<button type="button" data-date-iso="' + iso + '" style="height:36px; border-radius:10px; border:1.5px solid ' + (isSel ? '#008ca8' : (isToday ? '#67e8f9' : 'transparent')) + '; background:' + (isSel ? '#0b4fa3' : (isToday ? '#ecfeff' : '#ffffff')) + '; color:' + (isSel ? '#ffffff' : (isToday ? '#0e7490' : '#0f172a')) + '; font-size:13px; font-weight:' + (isSel || isToday ? '800' : '600') + '; cursor:pointer; display:grid; place-items:center;">' + d + '</button>';
             }
 
             overlay.innerHTML =
@@ -4214,7 +4214,7 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
         overlay.innerHTML =
             '<div class="a360-select-card" style="background:#ffffff; width:100%; max-width:326px; border-radius:24px; box-shadow:0 24px 60px rgba(15,23,42,0.34); border:1px solid rgba(255,255,255,0.3); display:flex; flex-direction:column; overflow:hidden; font-family:\'Outfit\', -apple-system, BlinkMacSystemFont, sans-serif;">' +
                 // Branded Aula 360 HN curved hero header
-                '<div style="position:relative; overflow:hidden; padding:12px 16px 14px; background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%); color:#ffffff;">' +
+                '<div style="position:relative; overflow:hidden; padding:12px 16px 14px; background:#0b4fa3; color:#ffffff;">' +
                     '<svg aria-hidden="true" viewBox="0 0 180 120" style="position:absolute; right:-18px; top:-16px; width:150px; height:110px; pointer-events:none; opacity:0.18;">' +
                         '<circle cx="130" cy="40" r="68" fill="none" stroke="#ffffff" stroke-width="14"/>' +
                         '<circle cx="130" cy="40" r="42" fill="none" stroke="#ffffff" stroke-width="9"/>' +
@@ -4246,7 +4246,7 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
                     '<button type="button" id="a360-time-now" style="height:35px; padding:0 12px; border-radius:10px; border:1px solid #a5f3fc; background:#ecfeff; color:#0e7490; font-size:11.5px; font-weight:800; cursor:pointer;">Ahora</button>' +
                     '<div style="display:flex; align-items:center; gap:7px;">' +
                         '<button type="button" id="a360-time-cancel" style="height:35px; padding:0 13px; border-radius:10px; border:none; background:#f1f5f9; color:#475569; font-size:12px; font-weight:700; cursor:pointer;">Cancelar</button>' +
-                        '<button type="button" id="a360-time-apply" style="height:35px; padding:0 16px; border-radius:10px; border:none; background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%); color:#ffffff; font-size:12px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(0,140,168,0.26);">Aplicar</button>' +
+                        '<button type="button" id="a360-time-apply" style="height:35px; padding:0 16px; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(0,140,168,0.26);">Aplicar</button>' +
                     '</div>' +
                 '</div>' +
             '</div>';

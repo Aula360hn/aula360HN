@@ -1285,7 +1285,7 @@ const Views_Conducta = {
                 <i data-lucide="message-square" style="width:14px; height:14px; color:#64748b; flex-shrink:0;"></i>
                 <input type="text" id="conducta-comentario-input" placeholder="Comentario opcional (acuerdos, aviso al encargado...)">
             </div>
-            <button type="button" onclick="Views.Conducta._saveRecord('${student.id}')" style="width:100%; height:44px; border:none; border-radius:12px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; box-shadow:0 4px 12px rgba(0,140,168,0.22);">
+            <button type="button" onclick="Views.Conducta._saveRecord('${student.id}')" style="width:100%; height:44px; border:none; border-radius:12px; background:#0b4fa3; color:#ffffff; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; box-shadow:0 4px 12px rgba(0,140,168,0.22);">
                 <i data-lucide="check" style="width:16px; height:16px;"></i>
                 <span>Guardar anotación</span>
             </button>

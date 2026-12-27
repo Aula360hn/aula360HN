@@ -495,7 +495,7 @@
                 .cm-lvl-Merito { background: #dcfce7; color: #15803d; }
                 .cm-logo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 9px 12px; margin-bottom: 14px; flex-wrap: wrap; }
                 .cm-logo-thumb { width: 38px; height: 38px; border-radius: 10px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; padding: 2px; }
-                .cm-gen-btn { width: 100%; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color: #ffffff; border: none; border-radius: 14px; padding: 13px 16px; font-size: 14.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 16px rgba(11,79,163,0.2); }
+                .cm-gen-btn { width: 100%; background: #0b4fa3; color: #ffffff; border: none; border-radius: 14px; padding: 13px 16px; font-size: 14.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 16px rgba(11,79,163,0.2); }
                 .cm-gen-btn:disabled { opacity: 0.65; cursor: wait; }
                 .cm-result-card { background: #ffffff; border: 1px solid #bae6fd; border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(11,79,163,0.06); }
                 .cm-result-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -992,7 +992,7 @@
                             ${hist.length ? 'Prueba con otro nombre o palabra clave.' : 'Los comunicados que generes y guardes aparecerán aquí.'}
                         </div>
                         ${!hist.length ? `
-                        <button type="button" onclick="Views.ComunicadosPadres.viewMode='create'; Views.ComunicadosPadres.step='categories'; Views.ComunicadosPadres.render();" style="margin-top:14px; height:38px; padding:0 18px; border:none; border-radius:10px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color:#ffffff; font-size:13px; font-weight:800; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 4px 12px rgba(11,79,163,0.2);">
+                        <button type="button" onclick="Views.ComunicadosPadres.viewMode='create'; Views.ComunicadosPadres.step='categories'; Views.ComunicadosPadres.render();" style="margin-top:14px; height:38px; padding:0 18px; border:none; border-radius:10px; background:#0b4fa3; color:#ffffff; font-size:13px; font-weight:800; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 4px 12px rgba(11,79,163,0.2);">
                             <i data-lucide="sparkles" style="width:15px;height:15px;"></i>
                             <span>Generar comunicado</span>
                         </button>` : ''}

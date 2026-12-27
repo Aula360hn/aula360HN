@@ -2942,7 +2942,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                                 onmouseover="this.style.background='#eff6ff'; this.style.borderColor='#0b4fa3';"
                                 onmouseout="this.style.background='#eff6ff'; this.style.borderColor='#008ca8';"
                                 onclick="Store.setActiveCourse(null, 'agenda'); UI.closeModal()">
-                                <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; box-shadow: 0 3px 8px rgba(0, 140, 168, 0.3);">
+                                <div style="width: 38px; height: 38px; border-radius: 50%; background: #0b4fa3; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; box-shadow: 0 3px 8px rgba(0, 140, 168, 0.3);">
                                     <i data-lucide="layers" style="width: 19px; height: 19px; stroke: #fff;"></i>
                                 </div>
                                 <div>
@@ -3263,7 +3263,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             }
             
             if (isAdding) {
-                el.style.background = 'linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%)';
+                el.style.background = '#0b4fa3';
                 el.style.boxShadow = '0 3px 8px rgba(0, 140, 168, 0.28)';
                 el.style.borderColor = '#0b4fa3';
                 el.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -3370,7 +3370,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                                          data-day="${day}" data-start="${slot.start}" data-end="${slot.end}"
                                          onclick="Views.Cursos.toggleMiniSlot(this)"
                                          title="${isSelected ? 'Asignado (toca para quitar)' : 'Libre (toca para asignar)'}"
-                                         style="height: 36px; border-radius: 9px; border: 1.5px solid ${isSelected ? '#0b4fa3' : '#cbd5e1'}; cursor: pointer; display: flex; align-items: center; justify-content: center; box-sizing: border-box; transition: all 0.15s; background: ${isSelected ? 'linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%)' : '#ffffff'}; ${isSelected ? 'box-shadow: 0 3px 8px rgba(0, 140, 168, 0.28);' : ''}"
+                                         style="height: 36px; border-radius: 9px; border: 1.5px solid ${isSelected ? '#0b4fa3' : '#cbd5e1'}; cursor: pointer; display: flex; align-items: center; justify-content: center; box-sizing: border-box; transition: all 0.15s; background: ${isSelected ? '#0b4fa3' : '#ffffff'}; ${isSelected ? 'box-shadow: 0 3px 8px rgba(0, 140, 168, 0.28);' : ''}"
                                          onmouseover="if(!this.classList.contains('selected') && !this.classList.contains('occupied')) this.style.background='#eff6ff'"
                                          onmouseout="if(!this.classList.contains('selected') && !this.classList.contains('occupied')) this.style.background='#ffffff'">
                                          ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
@@ -3381,7 +3381,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     </div>
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 6px 8px; background: #f8fafc; border-radius: 9px; border: 1px solid #e2e8f0;">
                         <div style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
-                            <span style="width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); display: inline-block;"></span>
+                            <span style="width: 10px; height: 10px; border-radius: 3px; background: #0b4fa3; display: inline-block;"></span>
                             <span style="font-size: 10.5px; color: #334155; font-weight: 700;">Seleccionado</span>
                         </div>
                         <div style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
@@ -3495,7 +3495,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     .cm-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; }
                     .cm-grid-2-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
                     .cm-card-hdr-stack { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-                    .cm-save-icon-btn { width: 38px; height: 38px; min-width: 38px; padding: 0; border-radius: 50%; border: none; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0, 140, 168, 0.3); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+                    .cm-save-icon-btn { width: 38px; height: 38px; min-width: 38px; padding: 0; border-radius: 50%; border: none; background: #0b4fa3; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0, 140, 168, 0.3); transition: transform 0.15s ease, box-shadow 0.15s ease; }
                     .cm-save-icon-btn:hover { transform: scale(1.06); box-shadow: 0 5px 14px rgba(0, 140, 168, 0.4); }
                     .cm-save-icon-btn:active { transform: scale(0.94); }
                     @media (max-width: 768px) {
@@ -3515,7 +3515,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     <!-- Top Action Header Strip -->
                     <div class="cm-top-strip" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.03); flex-wrap: wrap; gap: 12px;">
                         <div style="display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1;">
-                            <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 50%; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 16px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0, 140, 168, 0.28);">
+                            <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 50%; background: #0b4fa3; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 16px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0, 140, 168, 0.28);">
                                 ${isEdit ? (course.asignatura ? course.asignatura.substring(0, 2).toUpperCase() : 'CU') : '<i data-lucide="book-plus" style="width:19px;height:19px;"></i>'}
                             </div>
                             <div style="min-width: 0; flex: 1;">
@@ -4669,7 +4669,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                         height: 38px;
                         padding: 0 12px;
                         border-radius: 10px;
-                        background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
+                        background: #0b4fa3;
                         border: 1.5px solid #0b4fa3;
                         color: #ffffff;
                         font-size: 12px;
@@ -4800,7 +4800,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                                 </button>
                             </div>
 
-                            <button class="btn btn-primary shadow-sm e-desktop-only" onclick="Views.Estudiantes.showModal()" style="border-radius:10px; font-weight:800; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border-color:#0b4fa3;">
+                            <button class="btn btn-primary shadow-sm e-desktop-only" onclick="Views.Estudiantes.showModal()" style="border-radius:10px; font-weight:800; background:#0b4fa3; border-color:#0b4fa3;">
                                 <i data-lucide="plus" style="width:16px"></i> Nuevo Estudiante
                             </button>
                         </div>
@@ -5315,7 +5315,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                         border:2px solid #008ca8; background:#eff6ff; color:#0b4fa3; box-shadow:0 4px 12px rgba(0, 140, 168,0.18);
                     }
                     .gender-chip input:checked + .gender-chip-box.m .gender-chip-ico {
-                        background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff;
+                        background:#0b4fa3; color:#ffffff;
                     }
                     .est-sec-card {
                         background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:13px 14px; display:flex; flex-direction:column; gap:11px; box-shadow:0 2px 8px rgba(15,23,42,0.03);
@@ -5332,7 +5332,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                         <div style="font-size:14.5px; font-weight:900; color:#0f172a; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isEdit ? 'Editar Estudiante' : 'Nuevo Registro de Estudiante'}</div>
                     </div>
                     <button type="button" onclick="const f=document.getElementById('student-form'); if(f) f.requestSubmit();" title="${isEdit ? 'Actualizar Datos' : 'Guardar Estudiante'}" aria-label="${isEdit ? 'Actualizar Datos' : 'Guardar Estudiante'}"
-                        style="width:34px; height:34px; min-width:34px; padding:0; border-radius:50%; border:none; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; box-shadow:0 3px 10px rgba(0, 140, 168,0.28);">
+                        style="width:34px; height:34px; min-width:34px; padding:0; border-radius:50%; border:none; background:#0b4fa3; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; box-shadow:0 3px 10px rgba(0, 140, 168,0.28);">
                         <i data-lucide="save" style="width:16px; height:16px; stroke-width:2.4;"></i>
                     </button>
                 </div>
@@ -6992,7 +6992,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     padding: 0 13px;
                     border-radius: 9px;
                     border: 1.5px solid #0b4fa3;
-                    background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
+                    background: #0b4fa3;
                     color: #ffffff;
                     font-size: 12px;
                     font-weight: 800;
@@ -7314,7 +7314,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     height: 40px;
                     padding: 0 20px;
                     border-radius: 10px;
-                    background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
+                    background: #0b4fa3;
                     border: 1.5px solid #0b4fa3;
                     color: #ffffff;
                     font-size: 12.5px;
@@ -8869,7 +8869,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
           transition: all 0.16s ease;
       }
       .ficha-mob-tab-btn.active {
-          background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
+          background: #0b4fa3;
           border-color: #0b4fa3;
           color: #ffffff;
           box-shadow: 0 2px 6px rgba(0, 140, 168, 0.25);
@@ -8912,7 +8912,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
       /* Selector de cursos en Ficha: cuadrícula simétrica (cero cortes en el 2do curso) */
       .course-tabs-container { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important; gap: 6px !important; margin: 0 0 10px !important; padding-bottom: 8px !important; overflow: visible !important; white-space: normal !important; border-bottom: 1px solid #e2e8f0 !important; }
       .course-tab-btn { width: 100% !important; justify-content: center !important; padding: 7px 8px !important; font-size: 11px !important; border-radius: 10px !important; gap: 5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; box-sizing: border-box !important; }
-      .course-tab-btn.active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%) !important; box-shadow: 0 2px 8px rgba(0, 140, 168,0.25) !important; }
+      .course-tab-btn.active { background: #0b4fa3 !important; box-shadow: 0 2px 8px rgba(0, 140, 168,0.25) !important; }
 
       /* Bitácora y Asistencia nunca lado a lado en móvil */
       .ficha-bitacora-asist-grid { grid-template-columns: 1fr !important; gap: 10px !important; margin-bottom: 10px !important; }
@@ -9854,7 +9854,7 @@ ${st.observaciones}`;
             const isCompactAge = (typeof window !== 'undefined' && window.innerWidth <= 768);
             let html = `
                 <div class="e-table-card" style="margin-bottom:12px; border:1.5px solid #008ca8; box-shadow:0 2px 8px rgba(0, 140, 168,0.08); border-radius:12px; overflow:hidden; width:100%; max-width:100%; box-sizing:border-box; background:#ffffff;">
-                    <div style="background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; padding:9px 12px; display:flex; flex-direction:column; gap:7px; width:100%; box-sizing:border-box;">
+                    <div style="background:#0b4fa3; color:#ffffff; padding:9px 12px; display:flex; flex-direction:column; gap:7px; width:100%; box-sizing:border-box;">
                         <div role="button" tabindex="0"
                              onclick="const b=document.getElementById('e-age-table-body'); const ch=document.getElementById('e-age-chevron'); const open=b && b.style.display!=='none'; if(b) b.style.display=open?'none':'block'; if(ch) ch.style.transform=open?'rotate(0deg)':'rotate(180deg)';"
                              style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; cursor:pointer;">
@@ -10418,7 +10418,7 @@ ${st.observaciones}`;
 
             const stepLabels = ['Perfil', 'Centro', 'SACE', 'Parciales', 'Curso'];
             const stepperHtml = `
-                <div style="background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); border-radius:18px; padding:14px 16px 16px; color:#ffffff; margin-bottom:16px; box-shadow:0 8px 20px rgba(11,79,163,0.18);">
+                <div style="background:#0b4fa3; border-radius:18px; padding:14px 16px 16px; color:#ffffff; margin-bottom:16px; box-shadow:0 8px 20px rgba(11,79,163,0.18);">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                         <div style="font-size:13px; font-weight:800; letter-spacing:0.01em;">Configuración Guiada</div>
                         <span style="font-size:11px; font-weight:800; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:999px;">Paso ${step} de 5</span>
@@ -10502,7 +10502,7 @@ ${st.observaciones}`;
                     </div>
 
                     <div style="display:flex; justify-content:flex-end; gap:10px; padding-bottom:10px;">
-                        <button class="btn btn-primary" onclick="Views.Onboarding.goToStep(2)" style="width:100%; padding:12px 22px; min-height:44px; font-weight:800; border:none; border-radius:13px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); box-shadow:0 6px 16px rgba(11,79,163,0.22); display:inline-flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap;">
+                        <button class="btn btn-primary" onclick="Views.Onboarding.goToStep(2)" style="width:100%; padding:12px 22px; min-height:44px; font-weight:800; border:none; border-radius:13px; background:#0b4fa3; box-shadow:0 6px 16px rgba(11,79,163,0.22); display:inline-flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap;">
                             <span>Continuar al Paso 2</span> <i data-lucide="arrow-right" style="width:16px; flex-shrink:0;"></i>
                         </button>
                     </div>
@@ -10604,7 +10604,7 @@ ${st.observaciones}`;
                             <button type="button" onclick="Views.Onboarding.addNewCentro()" title="Cancelar / Limpiar" aria-label="Cancelar" style="width:44px; height:42px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                                 <i data-lucide="x" style="width:17px; height:17px;"></i>
                             </button>
-                            <button type="button" onclick="Views.Onboarding.saveCentroActual()" title="Guardar y continuar" aria-label="Guardar y continuar" style="flex:1; height:42px; border-radius:12px; border:none; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color:#ffffff; box-shadow:0 6px 16px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                            <button type="button" onclick="Views.Onboarding.saveCentroActual()" title="Guardar y continuar" aria-label="Guardar y continuar" style="flex:1; height:42px; border-radius:12px; border:none; background:#0b4fa3; color:#ffffff; box-shadow:0 6px 16px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                                 <i data-lucide="save" style="width:18px; height:18px;"></i>
                             </button>
                         </div>
@@ -10729,7 +10729,7 @@ ${st.observaciones}`;
                             <button type="button" onclick="Views.Onboarding.cancelParcialesFechas()" title="Cancelar cambios" aria-label="Cancelar cambios" style="width:44px; height:42px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                                 <i data-lucide="x" style="width:17px; height:17px;"></i>
                             </button>
-                            <button type="button" onclick="Views.Onboarding.saveParcialesFechas()" title="Guardar y continuar" aria-label="Guardar y continuar" style="flex:1; height:42px; border-radius:12px; border:none; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color:#ffffff; box-shadow:0 6px 16px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                            <button type="button" onclick="Views.Onboarding.saveParcialesFechas()" title="Guardar y continuar" aria-label="Guardar y continuar" style="flex:1; height:42px; border-radius:12px; border:none; background:#0b4fa3; color:#ffffff; box-shadow:0 6px 16px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                                 <i data-lucide="save" style="width:18px; height:18px;"></i>
                             </button>
                         </div>
@@ -11999,7 +11999,7 @@ ${st.observaciones}`;
                     </div>
                     <div style="display:flex;justify-content:flex-end;gap:8px;">
                         <button type="button" onclick="UI.closeModal()" style="padding:9px 16px;border-radius:11px;border:1px solid #e2e8f0;background:#ffffff;color:#475569;font-size:13px;font-weight:600;cursor:pointer;">Cancelar</button>
-                        <button type="submit" style="padding:9px 18px;border-radius:11px;border:none;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#ffffff;font-size:13px;font-weight:700;cursor:pointer;">Guardar</button>
+                        <button type="submit" style="padding:9px 18px;border-radius:11px;border:none;background:#0b4fa3;color:#ffffff;font-size:13px;font-weight:700;cursor:pointer;">Guardar</button>
                     </div>
                 </form>
             `, '', { dialog: true, maxWidth: '430px' });
@@ -12066,7 +12066,7 @@ ${st.observaciones}`;
                         <div style="padding:13px 14px;background:#f8fafc;border:1px solid #eef2f6;border-radius:14px;">
                             <div style="font-weight:700;color:#0b4fa3;margin-bottom:4px;">1. Asistente de Inicio</div>
                             <div>Configura tu centro educativo, cursos y parcial activo paso a paso.</div>
-                            <button type="button" style="margin-top:10px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;" onclick="UI.closeModal(); Views.Onboarding.start();">Abrir Asistente</button>
+                            <button type="button" style="margin-top:10px;background:#0b4fa3;color:#fff;border:none;border-radius:10px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;" onclick="UI.closeModal(); Views.Onboarding.start();">Abrir Asistente</button>
                         </div>
                         <div style="padding:13px 14px;background:#f8fafc;border:1px solid #eef2f6;border-radius:14px;">
                             <div style="font-weight:700;color:#0b4fa3;margin-bottom:4px;">2. Respaldo en la Nube</div>
@@ -12100,7 +12100,7 @@ ${st.observaciones}`;
                         <input type="hidden" id="prof-drive" value="${Views.Config._escCfg(Store.data.perfilDocente?.googleDriveUrl || '')}">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
                             <div style="font-size:12.5px;color:#475569;flex:1;min-width:180px;">Indica en qué grados eres maestro(a) guía para habilitar Parte Mensual, Rol de Aseo, Conducta y Directivas.</div>
-                            <button type="button" onclick="Views.Config.addGuiaRow()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(11,79,163,0.22);">
+                            <button type="button" onclick="Views.Config.addGuiaRow()" style="display:inline-flex;align-items:center;gap:6px;background:#0b4fa3;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(11,79,163,0.22);">
                                 <i data-lucide="plus" style="width:14px;height:14px;"></i> Agregar grado
                             </button>
                         </div>
@@ -12115,7 +12115,7 @@ ${st.observaciones}`;
                         </div>
                         <div style="display:flex;justify-content:flex-end;gap:8px;">
                             <button type="button" onclick="UI.closeModal()" style="padding:9px 15px;border-radius:11px;border:1px solid #e2e8f0;background:#fff;color:#475569;font-size:13px;font-weight:600;cursor:pointer;">Cerrar</button>
-                            <button type="submit" style="background:linear-gradient(135deg,#0b4fa3,#008ca8);border:none;color:#fff;font-size:13px;font-weight:700;border-radius:11px;padding:9px 18px;cursor:pointer;">Guardar cambios</button>
+                            <button type="submit" style="background:#0b4fa3;border:none;color:#fff;font-size:13px;font-weight:700;border-radius:11px;padding:9px 18px;cursor:pointer;">Guardar cambios</button>
                         </div>
                     </form>
                 `, '', { dialog: true, maxWidth: '540px' });
@@ -12142,7 +12142,7 @@ ${st.observaciones}`;
                                 <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Requerida para eliminar cursos y estudiantes.</div>
                             </div>
                         </div>
-                        <button onclick="Views.Config.changeSecurityPassword()" style="background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;padding:9px 15px;border-radius:10px;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                        <button onclick="Views.Config.changeSecurityPassword()" style="background:#0b4fa3;color:#fff;border:none;padding:9px 15px;border-radius:10px;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
                             <i data-lucide="key" style="width:14px;height:14px;"></i> Cambiar
                         </button>
                     </div>
@@ -12463,7 +12463,7 @@ ${st.observaciones}`;
             <div style="display:flex;flex-direction:column;gap:12px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
                     <span style="font-size:12.5px;color:#64748b;">Centros educativos registrados para tus cursos.</span>
-                    <button type="button" onclick="Views.Config.showCentroModal()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                    <button type="button" onclick="Views.Config.showCentroModal()" style="display:inline-flex;align-items:center;gap:6px;background:#0b4fa3;color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;">
                         <i data-lucide="plus" style="width:14px;height:14px;"></i> Agregar centro
                     </button>
                 </div>
@@ -13400,7 +13400,7 @@ ${st.observaciones}`;
                 </div>
             `, `<div style="display:flex;gap:10px;">
                 <button class="btn btn-secondary" onclick="UI.closeModal()" style="flex:1;border-radius:10px;height:44px;font-weight:700;">Cancelar</button>
-                <button class="btn btn-primary" id="sp-save-btn" onclick="Views.Config._saveSecurityPassword()" style="flex:1;border-radius:10px;height:44px;font-weight:700;background:linear-gradient(135deg,#0b4fa3,#008ca8);border:none;">
+                <button class="btn btn-primary" id="sp-save-btn" onclick="Views.Config._saveSecurityPassword()" style="flex:1;border-radius:10px;height:44px;font-weight:700;background:#0b4fa3;border:none;">
                     <i data-lucide="save" style="width:14px;height:14px;"></i> Guardar contraseña
                 </button>
             </div>`);
@@ -13602,7 +13602,7 @@ ${st.observaciones}`;
                         </button>
                         <div style="display:flex; align-items:center; gap:8px; justify-content:flex-end;">
                             <button type="button" onclick="UI.closeModal()" style="height:40px; padding:0 14px; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
-                            <button type="button" onclick="Views.Config._submitParcialesModal()" title="Guardar fechas de parciales" aria-label="Guardar" style="width:42px; height:40px; padding:0; border-radius:12px; border:none; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color:#ffffff; box-shadow:0 4px 12px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                            <button type="button" onclick="Views.Config._submitParcialesModal()" title="Guardar fechas de parciales" aria-label="Guardar" style="width:42px; height:40px; padding:0; border-radius:12px; border:none; background:#0b4fa3; color:#ffffff; box-shadow:0 4px 12px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                                 <i data-lucide="save" style="width:18px; height:18px;"></i>
                             </button>
                         </div>
@@ -14168,7 +14168,7 @@ ${st.observaciones}`;
             <div style="display:flex;flex-direction:column;gap:12px;">
                 ${this.renderParcialesFechasCards(map, { prefix: 'cfg-inline-pm' })}
                 <div style="display:flex;justify-content:flex-end;">
-                    <button type="button" onclick="Views.Config.openParcialesModal()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;">
+                    <button type="button" onclick="Views.Config.openParcialesModal()" style="display:inline-flex;align-items:center;gap:6px;background:#0b4fa3;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;">
                         <i data-lucide="edit-3" style="width:14px;height:14px;"></i> Editar fechas
                     </button>
                 </div>
@@ -14271,14 +14271,14 @@ ${st.observaciones}`;
                     <span style="font-size:12.5px;font-weight:600;color:#64748b;">${hasCalendar ? `${courseDays.length} días registrados` : 'Sin días registrados'}</span>
                     <div style="display:flex;align-items:center;gap:6px;">
                         ${!hasCalendar ? `
-                            <button type="button" onclick="Views.Config.createCalendario(); Views.Config.openSectionModal('calendario');" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;">
+                            <button type="button" onclick="Views.Config.createCalendario(); Views.Config.openSectionModal('calendario');" style="display:inline-flex;align-items:center;gap:6px;background:#0b4fa3;color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;">
                                 <i data-lucide="plus" style="width:14px;height:14px;"></i> Cargar Calendario 2026
                             </button>
                         ` : `
                             <button type="button" onclick="UI.closeModal(); Router.navigate('agenda');" style="display:inline-flex;align-items:center;gap:5px;background:#f8fafc;color:#475569;border:1px solid #e2e8f0;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;">
                                 <i data-lucide="calendar" style="width:13px;height:13px;"></i> Agenda
                             </button>
-                            <button type="button" onclick="Views.Config.addDiaNoLectivo()" style="display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#0b4fa3,#008ca8);color:#fff;border:none;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;">
+                            <button type="button" onclick="Views.Config.addDiaNoLectivo()" style="display:inline-flex;align-items:center;gap:5px;background:#0b4fa3;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;">
                                 <i data-lucide="plus" style="width:13px;height:13px;"></i> Agregar día
                             </button>
                         `}
@@ -19817,7 +19817,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     </div>
                 ` : `
                     <button type="button" onclick="Views.Asistencia.openDailyAttendance('${selectedDate}')"
-                        style="width:100%; height:44px; border:none; border-radius:13px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; box-shadow:0 4px 12px rgba(0, 140, 168,0.24);">
+                        style="width:100%; height:44px; border:none; border-radius:13px; background:#0b4fa3; color:#ffffff; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; box-shadow:0 4px 12px rgba(0, 140, 168,0.24);">
                         <i data-lucide="clipboard-check" style="width:18px; height:18px;"></i>
                         <span>Pasar Lista (${takenSt}/${totalSt})</span>
                     </button>
@@ -20638,17 +20638,17 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .modal-body { padding: 0 !important; margin: 0 !important; max-height: none !important; overflow: hidden !important; overflow-y: hidden !important; overflow-x: hidden !important; flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; min-height: 0 !important; }
                     .modal { background: transparent !important; box-shadow: none !important; margin: auto !important; max-width: 680px !important; width: 96% !important; max-height: 92vh !important; height: 92vh !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; overflow-y: hidden !important; }
                     .att-wrapper { font-family: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif; color: #1e293b; background: #fff; border-radius: 22px; overflow: hidden !important; box-shadow: 0 25px 60px -12px rgba(0,0,0,0.28), 0 0 0 1px rgba(226,232,240,0.85); animation: modalAppears 0.2s cubic-bezier(0.16, 1, 0.3, 1); display: flex !important; flex-direction: column !important; height: 100% !important; max-height: 92vh !important; width: 100% !important; }
-                    .att-brand-bar { height: 3px; width: 100%; flex-shrink: 0; background: linear-gradient(90deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); }
+                    .att-brand-bar { height: 3px; width: 100%; flex-shrink: 0; background: #0b4fa3; }
                     @keyframes modalAppears { 0% { opacity: 0; transform: scale(0.96) translateY(10px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
                     .att-sticky-header { flex-shrink: 0 !important; background: #fff !important; z-index: 20 !important; border-bottom: 1px solid #e2e8f0 !important; box-shadow: 0 2px 8px rgba(15,23,42,0.04) !important; }
                     .att-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid #f1f5f9; background: #fff; flex-shrink: 0; }
-                    .att-save-pill { width: 34px; height: 34px; min-width: 34px; padding: 0; border-radius: 50%; border: none; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 140, 168, 0.28); transition: transform 0.15s ease, box-shadow 0.15s ease; flex-shrink: 0; }
+                    .att-save-pill { width: 34px; height: 34px; min-width: 34px; padding: 0; border-radius: 50%; border: none; background: #0b4fa3; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 140, 168, 0.28); transition: transform 0.15s ease, box-shadow 0.15s ease; flex-shrink: 0; }
                     .att-save-pill:hover { box-shadow: 0 5px 14px rgba(0, 140, 168, 0.38); transform: scale(1.06); }
                     .att-save-pill:active { transform: scale(0.94); }
                     .att-config-bar { background: #f8fafc; padding: 9px 16px; border-bottom: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; flex-shrink: 0; }
                     .segmented-control { background: #eef2f6; padding: 3px; border-radius: 10px; display: flex; gap: 3px; border: 1px solid #e2e8f0; }
                     .seg-btn { border: none; background: transparent; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 11.5px; font-weight: 700; color: #64748b; letter-spacing: 0.1px; }
-                    .seg-btn.active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color: #fff; box-shadow: 0 2px 8px rgba(0, 140, 168, 0.26); }
+                    .seg-btn.active { background: #0b4fa3; color: #fff; box-shadow: 0 2px 8px rgba(0, 140, 168, 0.26); }
                     .seg-btn:hover:not(.active) { background: rgba(255,255,255,0.85); color: #0f172a; }
                     .att-summary-bar { padding: 7px 16px; background: #fff; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; flex-shrink: 0; }
                     .att-content { flex: 1 1 auto !important; min-height: 0 !important; max-height: none !important; overflow-y: auto !important; padding: 10px 16px 16px !important; background: #f8fafc; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; display: flex; flex-direction: column; }
@@ -20675,7 +20675,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .p-btn.p-active.active { background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important; box-shadow: 0 3px 9px rgba(5, 150, 105, 0.30); }
                     .p-btn.a-active.active { background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important; box-shadow: 0 3px 9px rgba(220, 38, 38, 0.28); }
                     .p-btn.t-active.active { background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important; color: #ffffff !important; box-shadow: 0 3px 9px rgba(217, 119, 6, 0.28); }
-                    .p-btn.j-active.active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%) !important; box-shadow: 0 3px 9px rgba(0, 140, 168, 0.30); }
+                    .p-btn.j-active.active { background: #0b4fa3 !important; box-shadow: 0 3px 9px rgba(0, 140, 168, 0.30); }
                     .att-ind-btn { height: 54px !important; border-radius: 13px !important; font-size: 13px !important; font-weight: 800 !important; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 9px !important; padding: 0 12px !important; width: 100% !important; box-sizing: border-box !important; }
                     .att-ind-btn .att-badge-letter { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 900; flex-shrink: 0; transition: all 0.18s; }
                     .att-ind-btn.p-active { background: #f0fdf4; border-color: #a7f3d0; color: #065f46; }
@@ -20692,9 +20692,9 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .att-dock { background: #fff; padding: 0; display: flex; align-items: center; gap: 8px; border: none; }
                     .dock-btn { background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 5px; }
                     .dock-btn:hover { background: #e2e8f0; }
-                    .dock-btn.primary { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color: white; border-color: transparent; font-size: 12px; font-weight: 800; box-shadow: 0 2px 8px rgba(0, 140, 168, 0.25); }
+                    .dock-btn.primary { background: #0b4fa3; color: white; border-color: transparent; font-size: 12px; font-weight: 800; box-shadow: 0 2px 8px rgba(0, 140, 168, 0.25); }
                     .att-prog-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; width: 100%; position: relative; }
-                    .att-prog-fill { height: 100%; background: linear-gradient(90deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 999px; }
+                    .att-prog-fill { height: 100%; background: #0b4fa3; transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 999px; }
                     .nav-side-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #e2e8f0; background: #fff; color: #64748b; cursor: pointer; transition: all 0.2s; }
                     .nav-side-btn:hover:not(:disabled) { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
                     .nav-side-btn:disabled { opacity: 0.3; cursor: not-allowed; }
@@ -20702,7 +20702,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .bulk-wrapper { padding: 0; background: transparent; border: none; }
                     .bulk-bar { background: #f1f5f9; padding: 3px; border-radius: 10px; display: inline-flex; gap: 3px; border: 1px solid #e2e8f0; }
                     .bulk-btn { border: none; background: transparent; color: #475569; padding: 4px 10px; border-radius: 7px; font-size: 10.5px; font-weight: 700; cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 4px; letter-spacing: 0.1px; }
-                    .bulk-btn.active { background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color: #fff; box-shadow: 0 2px 6px rgba(0, 140, 168, 0.26); }
+                    .bulk-btn.active { background: #0b4fa3; color: #fff; box-shadow: 0 2px 6px rgba(0, 140, 168, 0.26); }
                     .bulk-btn.active i, .bulk-btn.active svg { color: rgba(255,255,255,0.95) !important; }
                     .bulk-btn:hover:not(.active) { background: rgba(255,255,255,0.85); color: #0f172a; }
                     .att-foot-nav-btn { height: 40px; border-radius: 11px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; width: 100%; box-sizing: border-box; transition: all 0.15s; white-space: nowrap; }
@@ -23367,7 +23367,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         </div>
 
         <div style="display:flex; align-items:center; gap:6px; width:100%; padding-top:8px; border-top:1px solid #f1f5f9;">
-            <button type="button" onclick="Views.Evaluacion.gradeActivity('${a.id}')" style="flex:1 1 auto; min-width:0; height:36px; border-radius:9px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; border:none; font-weight:800; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px;">
+            <button type="button" onclick="Views.Evaluacion.gradeActivity('${a.id}')" style="flex:1 1 auto; min-width:0; height:36px; border-radius:9px; background:#0b4fa3; color:#ffffff; border:none; font-weight:800; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px;">
                 <i data-lucide="edit-2" style="width:13px; height:13px;"></i> Calificar
             </button>
             <button type="button" onclick="Views.Evaluacion.editActivity('${a.id}')" style="width:36px; height:36px; flex-shrink:0; border-radius:9px; background:#f8fafc; color:#334155; border:1px solid #cbd5e1; display:grid; place-items:center; cursor:pointer;" title="Editar Actividad">
@@ -24814,7 +24814,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             ?
                         </button>
                         <button type="button" onclick="Views.Evaluacion.saveEmergencyGradesModal()" title="Guardar y Aplicar al Cuadro Controlador" aria-label="Guardar y Aplicar al Cuadro Controlador"
-                            style="width:32px; height:32px; min-width:32px; padding:0; border-radius:50%; border:none; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; box-shadow:0 3px 10px rgba(0, 140, 168,0.28);">
+                            style="width:32px; height:32px; min-width:32px; padding:0; border-radius:50%; border:none; background:#0b4fa3; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; box-shadow:0 3px 10px rgba(0, 140, 168,0.28);">
                             <i data-lucide="save" style="width:15px; height:15px; stroke-width:2.4;"></i>
                         </button>
                     </div>
@@ -26567,7 +26567,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             const photo = s.fotoDataUrl || s.foto || '';
                             const searchData = `${s.nombreCompleto} ${s.identidad || ''}`.toLowerCase();
                             const clickAction = isFicha ? `Views.Estudiantes.showFicha('${s.id}', window._gdhnNavList)` : `Views.Cuadro.showStudentGradeCard('${s.id}', '${parcialId}')`;
-                            const avatarGrad = isFicha ? 'linear-gradient(135deg, #3b82f6 0%, #008ca8 100%)' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                            const avatarGrad = isFicha ? '#0b4fa3' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
                             const hoverBg = isFicha ? '#f8fafc' : '#f0fdf4';
                             const hoverBorder = isFicha ? '#93c5fd' : '#6ee7b7';
 
@@ -26790,7 +26790,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                         return `
                                             <button onclick="document.getElementById('content').innerHTML = Views.Cuadro.render('${p.id}'); if (window.lucide) window.lucide.createIcons();"
                                                     style="border: none; border-radius: 6px; padding: 5px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer; transition: all 0.18s;
-                                                           ${isSelected ? 'background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color: white; box-shadow: 0 2px 8px rgba(0, 140, 168,0.28);' : 'background: transparent; color: #64748b;'}"
+                                                           ${isSelected ? 'background: #0b4fa3; color: white; box-shadow: 0 2px 8px rgba(0, 140, 168,0.28);' : 'background: transparent; color: #64748b;'}"
                                                     onmouseover="if (!${isSelected}) this.style.background='rgba(0,0,0,0.05)';"
                                                     onmouseout="if (!${isSelected}) this.style.background='transparent';">
                                                 ${label}
@@ -27933,7 +27933,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .a360-ext-btn:active { transform:scale(0.98); }
                     .a360-ext-btn-sec { background:#f1f5f9; color:#475569; }
                     .a360-ext-btn-sec:hover { background:#e2e8f0; color:#1e293b; }
-                    .a360-ext-btn-pri { background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; box-shadow:0 4px 14px rgba(0, 140, 168, 0.24); }
+                    .a360-ext-btn-pri { background:#0b4fa3; color:#ffffff; box-shadow:0 4px 14px rgba(0, 140, 168, 0.24); }
                     .a360-ext-btn-pri:hover { filter:brightness(1.05); box-shadow:0 6px 18px rgba(0, 140, 168, 0.32); }
                     .a360-ext-btn-ghost-danger { background:transparent; border:none; color:#94a3b8; font-size:12px; font-weight:600; padding:6px 12px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; transition:color 0.15s ease, background 0.15s ease; margin:0 auto; }
                     .a360-ext-btn-ghost-danger:hover { color:#dc2626; background:#fef2f2; }
@@ -28318,7 +28318,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             ${ev.estudiantes.map(e => `<span style="background:#fff; border:1px solid #cbd5e1; color:#0f172a; font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:6px;">${e.nombre} <b style="color:${e.estado==='NSP'?'#008ca8':'#d97706'}">(${e.estado})</b></span>`).join('')}
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                            <button class="btn btn-sm btn-primary" onclick="Views.Cuadro.openExtemporaneousGradingModal('${ev.id}')" style="background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border:1.5px solid #0b4fa3; font-weight:800; border-radius:9px; padding:6px 14px; display:inline-flex; align-items:center; gap:6px; color:#fff; cursor:pointer;">
+                            <button class="btn btn-sm btn-primary" onclick="Views.Cuadro.openExtemporaneousGradingModal('${ev.id}')" style="background:#0b4fa3; border:1.5px solid #0b4fa3; font-weight:800; border-radius:9px; padding:6px 14px; display:inline-flex; align-items:center; gap:6px; color:#fff; cursor:pointer;">
                                 Calificar Pendientes Ahora
                             </button>
                             <button class="btn btn-sm btn-secondary" onclick="Views.Cuadro.dismissExtemporaneousReminder('${ev.id}')" style="background:#fff; border:1.5px solid #1e293b; color:#0f172a; font-weight:800; border-radius:9px; padding:6px 12px; cursor:pointer;">
@@ -28375,7 +28375,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     </div>
                     <div style="padding:14px 18px 16px; background:#ffffff; border-top:1px solid #f1f5f9; display:grid; grid-template-columns:1fr 1.3fr; gap:10px;">
                         <button onclick="document.getElementById('${modalId}').remove()" style="background:#f1f5f9; border:none; border-radius:12px; height:42px; font-weight:700; font-size:13px; color:#475569; cursor:pointer;">Cancelar</button>
-                        <button onclick="Views.Cuadro.saveExtemporaneousGrades('${eventId}')" style="background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#fff; border:none; border-radius:12px; height:42px; font-weight:700; font-size:13px; cursor:pointer; box-shadow:0 4px 14px rgba(0, 140, 168, 0.24);">Guardar Calificaciones</button>
+                        <button onclick="Views.Cuadro.saveExtemporaneousGrades('${eventId}')" style="background:#0b4fa3; color:#fff; border:none; border-radius:12px; height:42px; font-weight:700; font-size:13px; cursor:pointer; box-shadow:0 4px 14px rgba(0, 140, 168, 0.24);">Guardar Calificaciones</button>
                     </div>
                 </div>
             </div>
@@ -29409,8 +29409,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .gc-foot-btn { background:#ffffff; border:1.5px solid #1e293b; color:#0f172a; height:38px; padding:0 10px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; transition:all 0.18s; display:inline-flex; align-items:center; gap:5px; justify-content:center; box-sizing:border-box; white-space:nowrap; width:100%; }
                     .gc-foot-btn:hover:not(:disabled) { background:#f1f5f9; border-color:#008ca8; color:#008ca8; }
                     .gc-foot-btn:disabled { opacity:0.32; border-color:#cbd5e1; color:#64748b; cursor:not-allowed; }
-                    .gc-foot-btn.primary { background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; border:1.5px solid #0b4fa3; font-size:12.5px; box-shadow:0 3px 10px rgba(0, 140, 168, 0.28); }
-                    .gc-foot-btn.primary:hover { background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); border-color:#002470; color:#ffffff; }
+                    .gc-foot-btn.primary { background:#0b4fa3; color:#ffffff; border:1.5px solid #0b4fa3; font-size:12.5px; box-shadow:0 3px 10px rgba(0, 140, 168, 0.28); }
+                    .gc-foot-btn.primary:hover { background:#0b4fa3; border-color:#002470; color:#ffffff; }
 
                     /* Responsive Adaptations: Teléfono (<=640px), Tablet (641px-1024px), Laptop (>1024px) */
                     @media (min-width: 1025px) {
@@ -32294,7 +32294,7 @@ Agenda: {
                     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
                 }
                 .list-date-header.is-today .date-badge {
-                    background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
+                    background: #0b4fa3;
                     border-color: #0b4fa3;
                     color: #ffffff;
                 }
@@ -32533,7 +32533,7 @@ Agenda: {
                         transition: all 0.15s ease;
                     }
                     .agenda-mob-fchip.active {
-                        background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%);
+                        background: #0b4fa3;
                         border-color: #0b4fa3;
                         color: #ffffff;
                         font-weight: 800;
@@ -33450,7 +33450,7 @@ Agenda: {
             <div style="background:#ffffff; overflow:hidden; display:flex; flex-direction:column; width:100%;">
                 
                 <!-- Header Luminoso Homologado Aula 360 HN (Cobalto -> Turquesa -> Esmeralda) -->
-                <div style="background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 52%, #00b49c 100%); color:#fff; padding:${isPhone ? '18px 16px 16px' : '22px 20px 18px'}; position:relative; display:flex; flex-direction:column; align-items:center; flex-shrink:0; overflow:hidden;">
+                <div style="background:#0b4fa3; color:#fff; padding:${isPhone ? '18px 16px 16px' : '22px 20px 18px'}; position:relative; display:flex; flex-direction:column; align-items:center; flex-shrink:0; overflow:hidden;">
                     <svg viewBox="0 0 180 180" fill="none" aria-hidden="true" style="position:absolute; top:-28px; right:-24px; width:150px; height:150px; pointer-events:none; opacity:0.85;">
                         <circle cx="112" cy="86" r="64" stroke="rgba(255,255,255,0.14)" stroke-width="14" stroke-dasharray="280 110" stroke-linecap="round"/>
                         <circle cx="112" cy="86" r="40" stroke="rgba(255,255,255,0.09)" stroke-width="8" stroke-dasharray="190 70" stroke-linecap="round"/>
@@ -35159,7 +35159,7 @@ Horario: {
                         color: #334155 !important;
                     }
                     .h-module-tab.active {
-                        background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%) !important;
+                        background: #0b4fa3 !important;
                         color: #ffffff !important;
                         box-shadow: 0 1px 4px rgba(0, 140, 168, 0.25) !important;
                     }
@@ -35453,7 +35453,7 @@ Horario: {
                     <button type="button" onclick="UI.closeModal()" style="height:40px; border-radius:10px; background:#ffffff; color:#1e293b; border:1.5px solid #1e293b; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                         Cancelar
                     </button>
-                    <button type="button" onclick="Views.Horario.saveAssignment('${dayId}', ${startM}, ${endM})" style="height:40px; border-radius:10px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; border:none; font-size:12.5px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 3px 10px rgba(0, 140, 168,0.25);">
+                    <button type="button" onclick="Views.Horario.saveAssignment('${dayId}', ${startM}, ${endM})" style="height:40px; border-radius:10px; background:#0b4fa3; color:#ffffff; border:none; font-size:12.5px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 3px 10px rgba(0, 140, 168,0.25);">
                         <i data-lucide="check" style="width:15px; height:15px;"></i>
                         <span>Asignar Bloque</span>
                     </button>
@@ -35686,7 +35686,7 @@ Horario: {
                 </div>
                 <h3 style="font-size:1.25rem;font-weight:900;color:#0F172A;margin:0 0 6px;">¡Es fin de semana!</h3>
                 <p style="font-size:0.88rem;color:#64748B;max-width:280px;margin:0 0 18px;line-height:1.4;">Desconecta de tus labores, descansa y recarga energías para la próxima semana.</p>
-                <button type="button" onclick="Views.Horario.activeView='semana'; Views.Horario._portraitOverride=true; Router.navigate('horario')" style="background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 58%, #00b49c 100%); color:#ffffff; border:none; border-radius:10px; padding:10px 18px; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:7px; box-shadow:0 3px 10px rgba(0, 140, 168,0.25);">
+                <button type="button" onclick="Views.Horario.activeView='semana'; Views.Horario._portraitOverride=true; Router.navigate('horario')" style="background:#0b4fa3; color:#ffffff; border:none; border-radius:10px; padding:10px 18px; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:7px; box-shadow:0 3px 10px rgba(0, 140, 168,0.25);">
                     <i data-lucide="calendar-range" style="width:15px; height:15px;"></i>
                     <span>Ver Horario Semanal</span>
                 </button>
