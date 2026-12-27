@@ -18079,9 +18079,15 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const absDates = allAtt.filter(a => a.estado === 'A').map(a => a.fecha).sort();
             const tarDates = allAtt.filter(a => a.estado === 'T').map(a => a.fecha).sort();
 
+            const diasCorto = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
             const fmtDate = (iso) => {
-                const pts = String(iso).split('-');
-                return pts.length === 3 ? `${pts[2]}/${pts[1]}/${pts[0]}` : iso;
+                const pts = String(iso).split('-').map(Number);
+                if (pts.length !== 3) return iso;
+                const dt = new Date(pts[0], (pts[1] || 1) - 1, pts[2] || 1);
+                const dNom = diasCorto[dt.getDay()] || '';
+                const dd = String(pts[2]).padStart(2, '0');
+                const mm = String(pts[1]).padStart(2, '0');
+                return `${dNom} ${dd}/${mm}/${pts[0]}`;
             };
             const rawEscuela = String(c.centroEducativo || 'Centro Educativo').trim();
             const desdeEscuela = /^(centro|escuela|instituto|colegio|jard[ií]n|c\.?e\.?b\.?)/i.test(rawEscuela)
@@ -18089,10 +18095,14 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 : `el centro educativo *${rawEscuela}*`;
             const encargado = st.contactoResponsable || st.datosPadre || 'Estimado(a) padre, madre o encargado(a)';
             const detalle = [];
-            if (absDates.length) detalle.push(`• *Inasistencias injustificadas (${absDates.length}):* ${absDates.map(fmtDate).join(', ')}`);
-            if (tarDates.length) detalle.push(`• *Llegadas tarde (${tarDates.length}):* ${tarDates.map(fmtDate).join(', ')}`);
+            if (absDates.length) {
+                detalle.push(`*Inasistencias injustificadas (${absDates.length}):*\n${absDates.map(d => `  • ${fmtDate(d)}`).join('\n')}`);
+            }
+            if (tarDates.length) {
+                detalle.push(`*Llegadas tarde (${tarDates.length}):*\n${tarDates.map(d => `  • ${fmtDate(d)}`).join('\n')}`);
+            }
 
-            const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde ${desdeEscuela} para informarle sobre el registro de asistencia de *${st.nombreCompleto}*:\n\n${detalle.length ? detalle.join('\n') : '• Se solicita seguimiento de asistencia.'}\n\nAgradecemos presentar comprobante médico o justificante por fuerza mayor a más tardar dentro de los tres (3) días posteriores a la inasistencia para actualizar su registro.\n\nAtentamente,\n${(Store.data?.perfilDocente?.nombre || 'Docente Guía')}`;
+            const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde ${desdeEscuela} para informarle sobre el registro de asistencia de *${st.nombreCompleto}*:\n\n${detalle.length ? detalle.join('\n\n') : '• Se solicita seguimiento de asistencia.'}\n\nAgradecemos presentar comprobante médico o justificante por fuerza mayor a más tardar dentro de los tres (3) días posteriores a la inasistencia para actualizar su registro.\n\nAtentamente,\n${(Store.data?.perfilDocente?.nombre || 'Docente Guía')}`;
 
             const url = phone
                 ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
@@ -18218,18 +18228,22 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     if (scope === 'mes') return a.fecha.startsWith(monthPrefix);
                     return true;
                 })
-                .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+                .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
 
             const risk = this._getStudentAbsenceRisk(studentId, c.id);
             const monthNamesFull = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-            const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-            const diasFull = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+            const diasCorto = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
             const periodTitle = scope === 'mes'
                 ? `${monthNamesFull[this.currentMonth] || ''} ${this.currentYear}`
                 : (scope === 'anio' ? `Año ${this.currentYear}` : 'Historial');
             const fmtD = (iso) => {
-                const p = String(iso).split('-');
-                return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+                const p = String(iso).split('-').map(Number);
+                if (p.length !== 3) return iso;
+                const dt = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+                const dNom = diasCorto[dt.getDay()] || '';
+                const dd = String(p[2]).padStart(2, '0');
+                const mm = String(p[1]).padStart(2, '0');
+                return `${dNom} ${dd}/${mm}/${p[0]}`;
             };
             const stMeta = {
                 A: { lbl: 'Ausente', bg: '#fee2e2', fg: '#b91c1c' },
