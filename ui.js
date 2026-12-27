@@ -283,8 +283,8 @@ const UI = {
                             <i data-lucide="download" style="width:20px; height:20px;"></i>
                         </div>
                         <div style="flex:1; min-width:0;">
-                            <div style="font-size:13.5px; font-weight:800; line-height:1.2;">Descargar Archivo en PC</div>
-                            <div style="font-size:11px; opacity:0.9; font-weight:500; margin-top:2px;">Guarda el PDF en Descargas para adjuntarlo con el clip 📎 o imprimirlo</div>
+                            <div style="font-size:13.5px; font-weight:800; line-height:1.2;">Guardar PDF en dispositivo</div>
+                            <div style="font-size:11px; opacity:0.9; font-weight:500; margin-top:2px;">Guarda el archivo en Descargas para compartirlo o imprimirlo</div>
                         </div>
                     </button>
                     ` : ''}
@@ -296,7 +296,7 @@ const UI = {
                         </div>
                         <div style="flex:1; min-width:0;">
                             <div style="font-size:13px; font-weight:800; line-height:1.2;">Abrir Chat de WhatsApp (con texto)</div>
-                            <div style="font-size:11px; color:#64748b; font-weight:500; margin-top:2px;">Descarga el PDF y abre la app para que lo arrastres al chat</div>
+                            <div style="font-size:11px; color:#64748b; font-weight:500; margin-top:2px;">Guarda el PDF y abre WhatsApp para adjuntarlo al chat</div>
                         </div>
                     </button>
 

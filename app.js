@@ -16469,13 +16469,13 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
 
                     <!-- Alertas SEDUC -->
                     <label style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:12px; border:1px solid #E2E8F0; background:#F8FAFC; cursor:pointer;">
-                        <input type="checkbox" id="att_rule_alert_omission" ${currentAlert ? 'checked' : ''} style="margin-top:2px; accent-color:#EF4444;">
-                        <div>
-                            <div style="font-size:12.5px; font-weight:800; color:#0F172A; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <input type="checkbox" id="att_rule_alert_omission" ${currentAlert ? 'checked' : ''} style="margin-top:2px; width:16px; height:16px; accent-color:#059669; cursor:pointer;">
+                        <div style="flex:1;">
+                            <div style="font-size:12.5px; font-weight:800; color:#0F172A; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
                                 <span>Avisos Normativos SEDUC</span>
-                                <span style="font-size:10px; font-weight:800; background:#FEE2E2; color:#991B1B; padding:2px 7px; border-radius:6px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Estatuto</span>
+                                <span style="font-size:10px; font-weight:800; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; padding:1px 7px; border-radius:999px; white-space:nowrap;">Opcional</span>
                             </div>
-                            <div style="font-size:11px; color:#64748B; line-height:1.35; margin-top:2px;">Recordatorio si una clase termina su horario sin registrar asistencia.</div>
+                            <div style="font-size:11px; color:#64748B; line-height:1.35; margin-top:2px;">Activa un recordatorio si una clase termina su horario sin registrar asistencia.</div>
                         </div>
                     </label>
 
@@ -16485,12 +16485,13 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
             const ruleFooterHtml = `
                 <div style="display:flex; gap:8px; width:100%;">
                     <button class="btn btn-secondary" onclick="UI.closeModal()" style="flex:1; height:40px; font-size:12.5px; font-weight:700; border-radius:10px;">Cancelar</button>
-                    <button class="btn btn-primary" onclick="Views.Asistencia._saveRuleModalFromForm()" style="flex:1; height:40px; font-size:12.5px; font-weight:800; background:#10B981; border-color:#10B981; border-radius:10px;">Guardar</button>
+                    <button class="btn btn-primary" onclick="Views.Asistencia._saveRuleModalFromForm()" style="flex:1; height:40px; font-size:12.5px; font-weight:800; background:#059669; border-color:#059669; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; gap:6px;"><i data-lucide="check" style="width:15px; height:15px; stroke-width:2.6;"></i><span>Guardar</span></button>
                 </div>
             `;
 
             if (typeof UI !== 'undefined' && UI.modal) {
                 UI.modal('Regla de Asistencia', modalHtml, ruleFooterHtml, { dialog: true, maxWidth: '460px', bodyPadding: '14px' });
+                if (window.lucide) window.lucide.createIcons();
             }
         },
 
@@ -17280,10 +17281,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
     ${window.innerWidth <= 768 ? `
     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); display:flex; flex-direction:column; gap:8px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <span style="font-size:11.5px; font-weight:800; color:#334155;">Resumen de ${monthNames[month]}</span>
+        <div style="min-width:0;">
+          <span style="font-size:11.5px; font-weight:800; color:#334155; display:block; line-height:1.15;">Resumen de ${monthNames[month]}</span>
+          <span style="font-size:10px; font-weight:600; color:#64748b; display:block; line-height:1.15;">Tabla y Estadísticas</span>
+        </div>
         <div style="display:inline-flex; align-items:center; gap:6px; flex-shrink:0;">
-          <button type="button" onclick="Views.Asistencia.openDailyAttendance()" style="height:30px; padding:0 10px; border-radius:9px; border:1px solid ${smartBorder}; background:${smartBg}; color:#ffffff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
-            <i data-lucide="${smartIcon}" style="width:13px; height:13px;"></i>
+          <button type="button" onclick="Views.Asistencia.openDailyAttendance()" style="height:30px; padding:0 10px; border-radius:9px; border:1px solid #0b4fa3; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
+            <i data-lucide="clipboard-check" style="width:13px; height:13px;"></i>
             <span>Pasar lista</span>
           </button>
           <button type="button" onclick="Views.Asistencia.openMobileOptionsModal()" title="Opciones de asistencia" aria-label="Opciones de asistencia" style="width:30px; height:30px; border-radius:9px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;">
@@ -19589,7 +19593,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
                     <div style="display:flex;gap:8px;margin-top:4px;">
                         <button type="button" onclick="UI.closeModal();" style="flex:1;height:40px;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;color:#475569;font-size:12.5px;font-weight:700;cursor:pointer;">Cancelar</button>
-                        <button type="button" onclick="Views.Asistencia._saveJustificationForm('${studentId}', '${dateStr}')" style="flex:1.5;height:40px;border:none;border-radius:10px;background:#0b4fa3;color:#ffffff;font-size:12.5px;font-weight:800;cursor:pointer;">Guardar justificación</button>
+                        <button type="button" onclick="Views.Asistencia._saveJustificationForm('${studentId}', '${dateStr}')" style="flex:1.5;height:40px;border:none;border-radius:10px;background:#059669;color:#ffffff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;"><i data-lucide="check" style="width:15px;height:15px;stroke-width:2.6;"></i><span>Guardar</span></button>
                     </div>
                 </div>
             `;
@@ -20238,6 +20242,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             const modalBody = `
                 <div id="att-mobile-month-grid" style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="font-size:11px; color:#64748b; font-weight:600; text-align:center; line-height:1.3;">Afecta la vista de Tabla y Estadísticas (no cambia la fecha de Hoy).</div>
                     <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1px solid #e2e8f0; border-radius:11px; padding:5px 8px;">
                         <button type="button" onclick="Views.Asistencia._changeTempYear(-1, event)" aria-label="Año anterior" style="width:32px; height:32px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; display:grid; place-items:center; cursor:pointer;">
                             <i data-lucide="chevron-left" style="width:16px; height:16px;"></i>
@@ -20681,8 +20686,11 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .att-flat-counters { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 700; color: #475569; font-variant-numeric: tabular-nums; }
                     .att-flat-cnt { display: inline-flex; align-items: center; gap: 3px; }
                     .att-flat-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-                    .att-ctrl-row { padding: 6px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-                    .att-ctrl-row::-webkit-scrollbar { display: none; }
+                    .att-ctrl-row { padding: 6px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; position: relative; z-index: 20; }
+                    .att-bulk-menu { position: absolute; right: 0; top: calc(100% + 5px); min-width: 172px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 11px; box-shadow: 0 10px 25px rgba(15,23,42,0.14); padding: 4px; display: none; flex-direction: column; gap: 2px; z-index: 40; }
+                    .att-bulk-menu.open { display: flex; }
+                    .att-bulk-item { width: 100%; border: none; background: transparent; padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; font-family: inherit; }
+                    .att-bulk-item:hover { background: #f1f5f9; }
                     .att-ind-btn { height: 54px !important; border-radius: 13px !important; font-size: 13px !important; font-weight: 800 !important; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 9px !important; padding: 0 12px !important; width: 100% !important; box-sizing: border-box !important; }
                     .att-ind-btn .att-badge-letter { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 900; flex-shrink: 0; transition: all 0.18s; }
                     .att-ind-btn.p-active { background: #f0fdf4; border-color: #a7f3d0; color: #065f46; }
@@ -20793,10 +20801,25 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                 <button type="button" class="seg-btn ${this.attendanceMode === 'individual' ? 'active' : ''}" onclick="Views.Asistencia.switchMode('individual')" style="height:26px; padding:0 9px; font-size:11px; font-weight:800; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">Individual</button>
                             </div>
                             ${this.attendanceMode === 'grupal' ? `
-                            <div style="display:inline-flex; align-items:center; gap:4px; margin-left:auto; flex-shrink:0;" id="bulk-attendance-bar">
-                                <button type="button" class="bulk-btn ${this._lastBulkAction === 'P' ? 'active' : ''}" onclick="Views.Asistencia.executeBulkAttendance('P', this)" style="height:30px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700;">Todos P</button>
-                                <button type="button" class="bulk-btn ${this._lastBulkAction === 'A' ? 'active' : ''}" onclick="Views.Asistencia.executeBulkAttendance('A', this)" style="height:30px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700;">Todos A</button>
-                                <button type="button" class="bulk-btn" onclick="Views.Asistencia.executeBulkAttendance(null, this)" title="Limpiar" aria-label="Limpiar" style="height:30px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; font-size:11px; font-weight:700;">Limpiar</button>
+                            <div style="position:relative; margin-left:auto; flex-shrink:0;" id="bulk-attendance-bar">
+                                <button type="button" onclick="const m=document.getElementById('att-bulk-menu'); if(m) m.classList.toggle('open');" style="height:32px; padding:0 10px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer; white-space:nowrap;">
+                                    <span>Acciones</span>
+                                    <i data-lucide="chevron-down" style="width:13px; height:13px; color:#64748b;"></i>
+                                </button>
+                                <div id="att-bulk-menu" class="att-bulk-menu">
+                                    <button type="button" class="att-bulk-item" onclick="document.getElementById('att-bulk-menu').classList.remove('open'); Views.Asistencia.executeBulkAttendance('P', this);">
+                                        <span style="width:8px; height:8px; border-radius:50%; background:#059669; flex-shrink:0;"></span>
+                                        <span>Todos Presentes (P)</span>
+                                    </button>
+                                    <button type="button" class="att-bulk-item" onclick="document.getElementById('att-bulk-menu').classList.remove('open'); Views.Asistencia.executeBulkAttendance('A', this);">
+                                        <span style="width:8px; height:8px; border-radius:50%; background:#dc2626; flex-shrink:0;"></span>
+                                        <span>Todos Ausentes (A)</span>
+                                    </button>
+                                    <button type="button" class="att-bulk-item" onclick="document.getElementById('att-bulk-menu').classList.remove('open'); Views.Asistencia.executeBulkAttendance(null, this);" style="color:#64748b;">
+                                        <i data-lucide="rotate-ccw" style="width:13px; height:13px; flex-shrink:0;"></i>
+                                        <span>Limpiar lista</span>
+                                    </button>
+                                </div>
                             </div>` : ''}
                         </div>
 
@@ -20834,7 +20857,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                 <i data-lucide="chevron-left" style="width:15px; height:15px;"></i><span>Anterior</span>
                             </button>
                             <button type="button" id="att-foot-next" class="att-foot-nav-btn" onclick="Views.Asistencia.navigateIndividual(1)">
-                                <span>Siguiente</span><i data-lucide="chevron-right" style="width:15px; height:15px;"></i>
+                                <span>Omitir</span><i data-lucide="chevron-right" style="width:15px; height:15px;"></i>
                             </button>
                         </div>
                     </div>
@@ -21388,26 +21411,24 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .tdz-hdr-btn:active { transform: scale(0.92); }
                     .tdz-hdr-btn.is-save { background: #ffffff; color: #c2410c !important; border-color: #ffffff; box-shadow: 0 3px 10px rgba(67, 20, 7, 0.25); }
                     .tdz-hdr-btn.is-save:hover { background: #fff7ed; }
-                    .tdz-body { padding: 13px 14px 15px; display: flex; flex-direction: column; gap: 11px; background: #ffffff; }
-                    .tdz-grid-2 { display: grid; grid-template-columns: 114px minmax(0, 1fr); gap: 9px; }
+                    .tdz-body { padding: 13px 14px 12px; display: flex; flex-direction: column; gap: 11px; background: #ffffff; }
+                    .tdz-grid-2 { display: grid; grid-template-columns: 102px minmax(0, 1fr); gap: 8px; }
                     .tdz-field-lbl { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.025em; display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; white-space: nowrap; }
-                    .tdz-input { width: 100%; height: 38px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #e2e8f0; background: #ffffff; color: #0f172a; font-size: 13px; font-weight: 600; box-sizing: border-box; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; min-width: 0; }
+                    .tdz-input { width: 100%; height: 38px; padding: 0 9px; border-radius: 10px; border: 1.5px solid #e2e8f0; background: #ffffff; color: #0f172a; font-size: 13px; font-weight: 600; box-sizing: border-box; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; min-width: 0; }
                     .tdz-input:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14); }
                     .tdz-textarea { width: 100%; height: 68px; min-height: 68px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid #e2e8f0; background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 500; line-height: 1.4; resize: none; box-sizing: border-box; outline: none; font-family: inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
                     .tdz-textarea:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14); }
+                    .tdz-footer { padding: 10px 14px 14px; background: #ffffff; border-top: 1px solid #f1f5f9; display: flex; align-items: center; gap: 8px; }
                 </style>
                 <div class="tdz-shell">
                     <div class="tdz-header">
                         <div class="tdz-hdr-top">
                             <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
                                 <i data-lucide="clock" style="width:18px; height:18px; color:#ffffff; flex-shrink:0;"></i>
-                                <h2 class="tdz-hdr-title">Registro de Tardanza</h2>
+                                <h2 class="tdz-hdr-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Registro de Tardanza</h2>
                             </div>
                             <div class="tdz-hdr-actions">
                                 ${onSaveCallback ? `
-                                <button type="button" class="tdz-hdr-btn is-save" onclick="Views.Asistencia.saveTardanzaFicha('${sId}', '${dateStr}', false)" title="Guardar tardanza" aria-label="Guardar tardanza">
-                                    <i data-lucide="save" style="width:15px; height:15px;"></i>
-                                </button>
                                 <button type="button" class="tdz-hdr-btn" onclick="Views.Asistencia.saveTardanzaFicha('${sId}', '${dateStr}', true)" title="Guardar y compartir" aria-label="Guardar y compartir">
                                     <i data-lucide="share-2" style="width:15px; height:15px;"></i>
                                 </button>` : ''}
@@ -21445,7 +21466,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         <div>
                             <label class="tdz-field-lbl" for="tardanza-motivo-select">Motivo de la tardanza</label>
                             <select id="tardanza-motivo-select" class="tdz-input" onchange="Views.Asistencia.handleTardanzaMotivoChange(this.value)">
-                                <option value="" disabled ${!t.motivo?'selected':''}>Seleccione un motivo...</option>
+                                <option value="" disabled hidden ${!t.motivo?'selected':''}>Seleccione un motivo...</option>
                                 <option value="Transporte o tráfico" ${t.motivo==='Transporte o tráfico'?'selected':''}>Transporte o tráfico</option>
                                 <option value="Situación familiar" ${t.motivo==='Situación familiar'?'selected':''}>Situación familiar</option>
                                 <option value="Motivo de salud o cita médica" ${t.motivo==='Motivo de salud o cita médica'?'selected':''}>Motivo de salud o cita médica</option>
@@ -21471,6 +21492,11 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             <textarea id="tardanza-obs" maxlength="500" oninput="document.getElementById('t-obs-counter').innerText = this.value.length + '/500'" class="tdz-textarea" placeholder="Contexto o justificación adicional (opcional)...">${t.obs||''}</textarea>
                         </div>
                     </div>
+                    ${onSaveCallback ? `
+                    <div class="tdz-footer">
+                        <button type="button" onclick="Views.Asistencia.closeTardanzaFicha()" style="flex:1; height:40px; border:1px solid #cbd5e1; border-radius:10px; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
+                        <button type="button" onclick="Views.Asistencia.saveTardanzaFicha('${sId}', '${dateStr}', false)" style="flex:1.5; height:40px; border:none; border-radius:10px; background:#059669; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;"><i data-lucide="check" style="width:15px; height:15px; stroke-width:2.6;"></i><span>Guardar</span></button>
+                    </div>` : ''}
                 </div>
             `;
             
@@ -21701,7 +21727,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 <div style="text-align: center; padding: 10px;">
                     <br>
                     <i data-lucide="check-circle-2" style="width: 56px; height: 56px; color: #10B981; margin: 0 auto 15px auto;"></i>
-                    <h3 style="margin-top:0; font-weight:800;">PDF Generado con 0xito</h3>
+                    <h3 style="margin-top:0; font-weight:800;">PDF Generado con Éxito</h3>
                     <p style="font-size: 14px; margin-bottom: 24px; color: var(--text-soft);">El comprobante se ha descargado en tu dispositivo. Además, se copió un resumen al portapapeles.<br><br><b>Adjunte este archivo en WhatsApp y utilice el resumen copiado si lo desea.</b></p>
                     <div style="display: flex; gap: 12px; justify-content: center;">
                         <button class="btn btn-secondary" style="border-radius: 10px; font-weight:bold;" onclick="UI.closeModal()">Entendido</button>
