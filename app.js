@@ -18828,7 +18828,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const escuela = c.centroEducativo || 'Centro Educativo';
             const docenteCorto = this._formatTeacherShortName(docente);
             const fechaEmisionLinea = `${lugarEmision}, ${now.getDate()} de ${mesesMin[now.getMonth()]} de ${anio}.`;
-            const saludo = encargadoInput ? `Señor(a) ${encargadoInput}:` : 'A los padres de familia:';
+            const saludo = encargadoInput ? `Señor(a) ${encargadoInput}:` : 'Señor padre de familia:';
 
             const motivosTexto = {
                 asistencia: 'seguimiento de asistencia',
@@ -18855,7 +18855,6 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             const prevSameCount = this._getConvocatoriasHistory(studentId, motivo).length;
             const numeroLlamado = prevSameCount + 1;
-            const ordinalTag = numeroLlamado > 1 ? ` (${numeroLlamado}.ª convocatoria)` : '';
 
             const sheetHtml = `
                 <div style="font-family:Arial,Helvetica,sans-serif; color:#111827; padding:24px 26px; font-size:13px; line-height:1.65; background:#ffffff;">
@@ -18869,7 +18868,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <p style="margin:0 0 16px; font-size:13px;">${saludo}</p>
 
                     <p style="margin:0 0 14px; text-align:justify;">
-                        Con la presente, y con base en el Artículo 36 del Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), se le hace la cordial convocatoria correspondiente al <strong>${motivoFrase}</strong>${ordinalTag} del estudiante <strong>${st.nombreCompleto}</strong>, con el propósito de ${propositoTexto}.
+                        Con la presente se le hace la cordial convocatoria correspondiente al <strong>${motivoFrase}</strong> del estudiante <strong>${st.nombreCompleto}</strong>, con el propósito de ${propositoTexto}.
                     </p>
 
                     <p style="margin:0 0 16px; text-align:justify;">
@@ -18912,7 +18911,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 })()
                 : `Agradecemos coordinar fecha y hora de atención en ${lugarCita}.`;
 
-            const fullWhatsAppText = `*CONVOCATORIA*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\nCon la presente, y con base en el Artículo 36 del Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), se le hace la cordial convocatoria correspondiente al *${motivoFrase}*${ordinalTag} del estudiante *${st.nombreCompleto}*, con el propósito de ${propositoTexto}.\n\n${citaPlain}\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\nDocente Guía · ${escuela}\nVo. Bo. ${director} (Dirección)`;
+            const fullWhatsAppText = `*CONVOCATORIA*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\nCon la presente se le hace la cordial convocatoria correspondiente al *${motivoFrase}* del estudiante *${st.nombreCompleto}*, con el propósito de ${propositoTexto}.\n\n${citaPlain}\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\nDocente Guía · ${escuela}\nVo. Bo. ${director} (Dirección)`;
 
             // Registrar en historial persistente con copia lista para reabrir
             if (!Array.isArray(Store.data.convocatorias)) Store.data.convocatorias = [];
@@ -18955,7 +18954,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const director = c.director || Store.data?.configCentro?.director || 'Dirección';
             const escuela = c.centroEducativo || 'Centro Educativo';
             const motTxt = cv.motivo === 'academico' ? 'seguimiento académico' : (cv.motivo === 'disciplinario' ? 'seguimiento disciplinario' : 'seguimiento de asistencia');
-            const fallbackShareText = `*CONVOCATORIA*\n${cv.nomenclatura || ''}\n${cv.lugarEmision || (Store.data?.configCentro?.lugarConvocatoria || 'Honduras')}, ${cv.fecha || ''}.\n\nA los padres de familia:\n\nCon la presente, y con base en el Artículo 36 del Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), se le convoca para *${motTxt}* del estudiante *${stNom}*.\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\nDocente Guía · ${escuela}\nVo. Bo. ${director} (Dirección)`;
+            const fallbackShareText = `*CONVOCATORIA*\n${cv.nomenclatura || ''}\n${cv.lugarEmision || (Store.data?.configCentro?.lugarConvocatoria || 'Honduras')}, ${cv.fecha || ''}.\n\nSeñor padre de familia:\n\nCon la presente se le convoca para *${motTxt}* del estudiante *${stNom}*.\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\nDocente Guía · ${escuela}\nVo. Bo. ${director} (Dirección)`;
             if (cv.sheetHtml) {
                 this._openPrintableDocModal({
                     title: `Convocatoria ${cv.nomenclatura || ''}`,
@@ -18972,8 +18971,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         <div style="font-weight:700;">${cv.nomenclatura || ''}</div>
                         <div>${cv.lugarEmision || (Store.data?.configCentro?.lugarConvocatoria || 'Honduras')}, ${cv.fecha || ''}.</div>
                     </div>
-                    <p>A los padres de familia:</p>
-                    <p style="text-align:justify;">Con base en el Artículo 36 del Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), se le convoca para seguimiento del estudiante <strong>${stNom}</strong>.</p>
+                    <p>Señor padre de familia:</p>
+                    <p style="text-align:justify;">Con la presente se le convoca para ${motTxt} del estudiante <strong>${stNom}</strong>.</p>
                     <p style="margin-top:28px;">Atentamente,<br><strong>${docente}</strong> · Docente Guía (${escuela})<br>Vo. Bo. ${director}</p>
                 </div>`;
             this._openPrintableDocModal({
@@ -18988,97 +18987,117 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             if (!Array.isArray(Store.data?.convocatorias)) return;
             const idx = Store.data.convocatorias.findIndex(x => x && x.id === convId);
             if (idx === -1) return;
-            Store.data.convocatorias.splice(idx, 1);
-            Store.save();
-            UI.toast('Convocatoria eliminada del archivo', 'info');
-            Router.navigate('asistencia');
+            const cv = Store.data.convocatorias[idx];
+            const doDelete = () => {
+                const curIdx = Store.data.convocatorias.findIndex(x => x && x.id === convId);
+                if (curIdx === -1) return;
+                Store.data.convocatorias.splice(curIdx, 1);
+                Store.save();
+                UI.toast('Convocatoria eliminada del archivo', 'info');
+                Router.navigate('asistencia');
+            };
+            if (typeof UI !== 'undefined' && typeof UI.confirm === 'function') {
+                UI.confirm('¿Eliminar esta convocatoria?', `Se eliminará ${cv.nomenclatura || 'el registro'} del archivo de forma permanente.`, doDelete);
+            } else {
+                doDelete();
+            }
         },
 
         _activePrintDocMeta: null,
         _cachedDocPdfBlob: null,
         _cachedDocPdfPromise: null,
 
+        closePrintableDocOverlay() {
+            const ov = document.getElementById('a360-doc-print-overlay');
+            if (ov) ov.remove();
+            document.body.classList.remove('a360-doc-printing');
+        },
+
         _openPrintableDocModal({ title, fileName, shareText, sheetHtml }) {
+            this.closePrintableDocOverlay();
+            if (typeof UI !== 'undefined' && UI.closeModal) UI.closeModal();
             this._activePrintDocMeta = { title, fileName, shareText, sheetHtml };
             this._cachedDocPdfBlob = null;
             this._cachedDocPdfPromise = null;
-            const body = `
-                <div style="border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#ffffff; max-height:66vh; overflow-y:auto; -webkit-overflow-scrolling:touch;">
-                    <div id="a360-doc-sheet">${sheetHtml}</div>
+
+            if (!document.getElementById('a360-doc-print-css')) {
+                const st = document.createElement('style');
+                st.id = 'a360-doc-print-css';
+                st.textContent = `
+                    #a360-doc-print-overlay { position: fixed; inset: 0; z-index: 100050; background: #f1f5f9; overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: 'Outfit', Arial, sans-serif; }
+                    #a360-doc-print-overlay .a360-dp-bar { position: sticky; top: 0; z-index: 20; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+                    #a360-doc-print-overlay .a360-dp-actions { display: inline-flex; align-items: center; gap: 6px; }
+                    #a360-doc-print-overlay .a360-dp-btn { height: 36px; padding: 0 11px; border-radius: 10px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; white-space: nowrap; }
+                    #a360-doc-print-overlay .a360-dp-btn.wa { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+                    #a360-doc-print-overlay .a360-dp-btn.pdf { background: #0b4fa3; border-color: #0b4fa3; color: #ffffff; }
+                    #a360-doc-print-overlay .a360-dp-sheet { max-width: 780px; margin: 14px auto 40px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 4px 18px rgba(15,23,42,0.06); overflow: hidden; }
+                    @media print {
+                        body.a360-doc-printing > *:not(#a360-doc-print-overlay) { display: none !important; }
+                        #a360-doc-print-overlay { position: static !important; background: #ffffff !important; overflow: visible !important; }
+                        #a360-doc-print-overlay .a360-dp-bar { display: none !important; }
+                        #a360-doc-print-overlay .a360-dp-sheet { margin: 0 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; max-width: 100% !important; }
+                    }
+                `;
+                document.head.appendChild(st);
+            }
+
+            const ov = document.createElement('div');
+            ov.id = 'a360-doc-print-overlay';
+            ov.innerHTML = `
+                <div class="a360-dp-bar">
+                    <button type="button" class="a360-dp-btn" onclick="Views.Asistencia.closePrintableDocOverlay()">
+                        <i data-lucide="arrow-left" style="width:15px;height:15px;"></i>
+                        <span>Regresar</span>
+                    </button>
+                    <div class="a360-dp-actions">
+                        <button type="button" id="a360-doc-wa-btn" class="a360-dp-btn wa" onclick="Views.Asistencia._shareCurrentDocWhatsApp()">
+                            <i data-lucide="share-2" style="width:14px;height:14px;"></i>
+                            <span id="a360-doc-wa-lbl">Enviar PDF</span>
+                        </button>
+                        <button type="button" class="a360-dp-btn pdf" onclick="Views.Asistencia._directDownloadCurrentDocPdf()">
+                            <i data-lucide="download" style="width:14px;height:14px;"></i>
+                            <span>PDF</span>
+                        </button>
+                        <button type="button" class="a360-dp-btn" onclick="window.print()">
+                            <i data-lucide="printer" style="width:14px;height:14px;"></i>
+                            <span>Imprimir</span>
+                        </button>
+                    </div>
                 </div>
+                <div id="a360-doc-print-sheet" class="a360-dp-sheet">${sheetHtml}</div>
             `;
-            const footer = `
-                <div style="display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:7px; width:100%;">
-                    <button type="button" id="a360-doc-wa-btn" onclick="Views.Asistencia._shareCurrentDocWhatsApp()" title="Enviar archivo PDF por WhatsApp" style="height:40px; border-radius:10px; border:none; background:#16a34a; color:#ffffff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; padding:0 6px;">
-                        <i data-lucide="share-2" style="width:15px; height:15px; flex-shrink:0;"></i>
-                        <span id="a360-doc-wa-lbl">Preparando...</span>
-                    </button>
-                    <button type="button" onclick="Views.Asistencia._directDownloadCurrentDocPdf()" title="Descargar archivo PDF" style="height:40px; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; padding:0 6px;">
-                        <i data-lucide="download" style="width:15px; height:15px; flex-shrink:0;"></i>
-                        <span>PDF</span>
-                    </button>
-                    <button type="button" onclick="Views.Asistencia._printCurrentDocSheet()" title="Imprimir documento" style="height:40px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; padding:0 6px;">
-                        <i data-lucide="printer" style="width:15px; height:15px; flex-shrink:0;"></i>
-                        <span>Imprimir</span>
-                    </button>
-                </div>
-            `;
-            UI.modal(title || 'Vista previa del documento', body, footer, { dialog: true, maxWidth: '640px', bodyPadding: '12px' });
-            if (window.lucide) window.lucide.createIcons();
-            // Pre-generar el PDF en segundo plano para compartir el archivo real al primer toque
-            setTimeout(() => {
-                this._ensureCurrentDocPdfBlob().then(blob => {
-                    const lbl = document.getElementById('a360-doc-wa-lbl');
-                    if (lbl) lbl.textContent = blob ? 'Enviar PDF' : 'WhatsApp';
-                }).catch(() => {
-                    const lbl = document.getElementById('a360-doc-wa-lbl');
-                    if (lbl) lbl.textContent = 'Enviar PDF';
-                });
-            }, 60);
+            document.body.classList.add('a360-doc-printing');
+            document.body.appendChild(ov);
+            if (window.lucide) lucide.createIcons();
+            setTimeout(() => { this._ensureCurrentDocPdfBlob().catch(() => {}); }, 80);
         },
 
         async _ensureCurrentDocPdfBlob() {
             if (this._cachedDocPdfBlob) return this._cachedDocPdfBlob;
             if (this._cachedDocPdfPromise) return this._cachedDocPdfPromise;
             const meta = this._activePrintDocMeta;
-            if (!meta || !meta.sheetHtml) return null;
+            const sheetEl = document.getElementById('a360-doc-print-sheet');
+            if (!meta || !sheetEl) return null;
 
             this._cachedDocPdfPromise = (async () => {
-                let tempWrap = null;
                 try {
                     if (typeof window.html2pdf !== 'function' && window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
                         await window.Aula360Libs.ensure('html2pdf');
                     }
                     if (typeof window.html2pdf !== 'function') return null;
 
-                    const captureW = 794;
-                    tempWrap = document.createElement('div');
-                    tempWrap.style.cssText = `position:fixed; left:0; top:0; width:${captureW}px; background:#ffffff; z-index:-9999; opacity:0.01; pointer-events:none; box-sizing:border-box;`;
-                    tempWrap.innerHTML = meta.sheetHtml;
-                    document.body.appendChild(tempWrap);
-
                     const opt = {
                         margin: [10, 10, 10, 10],
                         filename: meta.fileName || 'Documento_Aula360.pdf',
                         image: { type: 'jpeg', quality: 0.98 },
-                        html2canvas: {
-                            scale: 2,
-                            width: captureW,
-                            windowWidth: captureW,
-                            scrollX: 0,
-                            scrollY: 0,
-                            useCORS: true,
-                            logging: false,
-                            backgroundColor: '#ffffff'
-                        },
+                        html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
                         jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
                     };
-                    const pdf = await window.html2pdf().set(opt).from(tempWrap).toPdf().get('pdf');
+                    const pdf = await window.html2pdf().set(opt).from(sheetEl).toPdf().get('pdf');
                     const blob = pdf.output('blob');
                     this._cachedDocPdfBlob = blob;
                     return blob;
                 } finally {
-                    if (tempWrap && tempWrap.parentNode) tempWrap.parentNode.removeChild(tempWrap);
                     this._cachedDocPdfPromise = null;
                 }
             })();
@@ -19090,7 +19109,6 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             if (!meta) return;
             const fileName = meta.fileName || 'Documento_Aula360.pdf';
 
-            // 1. Si el PDF ya está listo en memoria, compartir SOLO el archivo (sin text) para que WhatsApp reciba el PDF real
             if (this._cachedDocPdfBlob) {
                 const file = new File([this._cachedDocPdfBlob], fileName, { type: 'application/pdf', lastModified: Date.now() });
                 if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -19101,20 +19119,17 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
                     }
                 }
-                this._triggerBlobDownload(this._cachedDocPdfBlob, fileName, true);
-                UI.toast('Archivo PDF descargado; adjúntalo en WhatsApp', 'success');
+                this._triggerBlobDownload(this._cachedDocPdfBlob, fileName, false);
+                UI.toast('PDF descargado; adjunta el archivo en WhatsApp', 'success');
                 return;
             }
 
-            // 2. Si aún se estaba generando, terminar de generarlo y compartir el archivo
             try {
                 if (typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Generando archivo PDF...');
                 const blob = await this._ensureCurrentDocPdfBlob();
                 if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                const lbl = document.getElementById('a360-doc-wa-lbl');
-                if (lbl) lbl.textContent = 'Enviar PDF';
                 if (!blob) {
-                    UI.toast('No se pudo generar el archivo PDF', 'warning');
+                    UI.toast('No se pudo generar el PDF; usa el botón Imprimir', 'warning');
                     return;
                 }
                 const file = new File([blob], fileName, { type: 'application/pdf', lastModified: Date.now() });
@@ -19124,12 +19139,12 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         return;
                     } catch (e) {
                         if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
-                        UI.toast('PDF listo; toca "Enviar PDF" nuevamente para compartir el archivo', 'info');
+                        UI.toast('PDF listo; toca "Enviar PDF" una vez más para adjuntarlo', 'info');
                         return;
                     }
                 }
-                this._triggerBlobDownload(blob, fileName, true);
-                UI.toast('Archivo PDF descargado; adjúntalo en WhatsApp', 'success');
+                this._triggerBlobDownload(blob, fileName, false);
+                UI.toast('PDF descargado; adjunta el archivo en WhatsApp', 'success');
             } catch (err) {
                 if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
                 UI.toast('No se pudo preparar el archivo PDF', 'error');
@@ -19138,22 +19153,32 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
         async _directDownloadCurrentDocPdf() {
             const meta = this._activePrintDocMeta;
-            if (!meta) return;
+            const sheetEl = document.getElementById('a360-doc-print-sheet');
+            if (!meta || !sheetEl) return;
             const fileName = meta.fileName || 'Documento_Aula360.pdf';
-            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
             try {
-                if (!this._cachedDocPdfBlob && typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Generando PDF...');
-                const blob = await this._ensureCurrentDocPdfBlob();
-                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                if (!blob) {
-                    UI.toast('No se pudo generar el PDF', 'warning');
+                if (typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Guardando PDF...');
+                if (typeof window.html2pdf !== 'function' && window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
+                    await window.Aula360Libs.ensure('html2pdf');
+                }
+                if (typeof window.html2pdf === 'function') {
+                    const opt = {
+                        margin: [10, 10, 10, 10],
+                        filename: fileName,
+                        image: { type: 'jpeg', quality: 0.98 },
+                        html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+                        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+                    };
+                    await window.html2pdf().set(opt).from(sheetEl).save();
+                    if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
+                    UI.toast('PDF guardado correctamente', 'success');
                     return;
                 }
-                this._triggerBlobDownload(blob, fileName, isMobile);
-                UI.toast('PDF listo', 'success');
+                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
+                window.print();
             } catch (err) {
                 if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                UI.toast('Error al generar el PDF', 'error');
+                window.print();
             }
         },
 
@@ -19176,47 +19201,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             return this._directDownloadCurrentDocPdf();
         },
 
-        async _printCurrentDocSheet() {
-            const meta = this._activePrintDocMeta;
-            if (!meta || !meta.sheetHtml) return window.print();
-            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
-            let styleEl = document.getElementById('a360-direct-print-style');
-            if (!styleEl) {
-                styleEl = document.createElement('style');
-                styleEl.id = 'a360-direct-print-style';
-                styleEl.textContent = `@media print { body > *:not(#a360-direct-print-host) { display: none !important; } #a360-direct-print-host { display: block !important; position: static !important; width: 100% !important; background: #ffffff !important; } } @media screen { #a360-direct-print-host { display: none !important; } }`;
-                document.head.appendChild(styleEl);
-            }
-            let host = document.getElementById('a360-direct-print-host');
-            if (!host) {
-                host = document.createElement('div');
-                host.id = 'a360-direct-print-host';
-                document.body.appendChild(host);
-            }
-            host.innerHTML = meta.sheetHtml;
-            const cleanup = () => {
-                if (host) host.innerHTML = '';
-                window.removeEventListener('afterprint', cleanup);
-            };
-            window.addEventListener('afterprint', cleanup);
-            const t0 = Date.now();
-            let printBlocked = false;
-            try {
-                window.print();
-            } catch (e) {
-                printBlocked = true;
-            }
-            // En PWA móvil (iOS/Android), window.print() a veces retorna al instante sin abrir diálogo: abrir el PDF nativo para imprimir
-            if (printBlocked || (isMobile && (Date.now() - t0) < 150)) {
-                const blob = this._cachedDocPdfBlob || await this._ensureCurrentDocPdfBlob();
-                if (blob) {
-                    const url = URL.createObjectURL(blob);
-                    const win = window.open(url, '_blank');
-                    if (!win) this._triggerBlobDownload(blob, meta.fileName || 'Documento_Aula360.pdf', false);
-                    setTimeout(() => URL.revokeObjectURL(url), 15000);
-                }
-            }
-            setTimeout(cleanup, 4000);
+        _printCurrentDocSheet() {
+            window.print();
         },
 
         _justTempAttachment: null,
@@ -19460,20 +19446,27 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         deleteJustification(studentId, dateStr, reopenDetailName = null) {
             const c = Store.getActiveCourse();
             if (!c) return;
-            const collection = Store.get('asistencia') || [];
-            const rec = collection.find(a => a && a.cursoId === c.id && a.fecha === dateStr && a.estudianteId === studentId);
-            if (!rec) return UI.toast('Registro no encontrado', 'warning');
-            rec.estado = 'A';
-            delete rec.justificacion;
-            Store.save();
-            if (typeof Logic !== 'undefined' && Logic.syncAttendance) {
-                Logic.syncAttendance(studentId, dateStr, 'A', c.id);
-            }
-            UI.toast('Excusa eliminada; la fecha volvió a Ausente', 'info');
-            if (reopenDetailName) {
-                this.openAlertStudentDetail(studentId, reopenDetailName);
+            const doDelete = () => {
+                const collection = Store.get('asistencia') || [];
+                const rec = collection.find(a => a && a.cursoId === c.id && a.fecha === dateStr && a.estudianteId === studentId);
+                if (!rec) return UI.toast('Registro no encontrado', 'warning');
+                rec.estado = 'A';
+                delete rec.justificacion;
+                Store.save();
+                if (typeof Logic !== 'undefined' && Logic.syncAttendance) {
+                    Logic.syncAttendance(studentId, dateStr, 'A', c.id);
+                }
+                UI.toast('Excusa eliminada; la fecha volvió a Ausente', 'info');
+                if (reopenDetailName) {
+                    this.openAlertStudentDetail(studentId, reopenDetailName);
+                } else {
+                    Router.navigate('asistencia');
+                }
+            };
+            if (typeof UI !== 'undefined' && typeof UI.confirm === 'function') {
+                UI.confirm('¿Eliminar esta excusa?', `La asistencia del ${dateStr} volverá a marcarse como Ausente.`, doDelete);
             } else {
-                Router.navigate('asistencia');
+                doDelete();
             }
         },
 

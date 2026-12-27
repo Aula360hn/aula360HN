@@ -1679,9 +1679,20 @@
 
         deleteHistory: function (idx) {
             const hist = this._loadHistory();
-            hist.splice(idx, 1);
-            this._saveHistory(hist);
-            this.render();
+            if (!hist[idx]) return;
+            const itemTitle = hist[idx].asunto || 'este comunicado';
+            const doDelete = () => {
+                const list = this._loadHistory();
+                list.splice(idx, 1);
+                this._saveHistory(list);
+                this.render();
+                if (window.UI && UI.toast) UI.toast('Comunicado eliminado del historial', 'info');
+            };
+            if (window.UI && typeof UI.confirm === 'function') {
+                UI.confirm('¿Eliminar del historial?', `¿Estás seguro de eliminar "${itemTitle}"? Esta acción no se puede deshacer.`, doDelete);
+            } else {
+                doDelete();
+            }
         },
 
         printDoc: function () {
