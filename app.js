@@ -20686,11 +20686,12 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .att-flat-counters { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 700; color: #475569; font-variant-numeric: tabular-nums; }
                     .att-flat-cnt { display: inline-flex; align-items: center; gap: 3px; }
                     .att-flat-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-                    .att-ctrl-row { padding: 6px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; position: relative; z-index: 20; }
-                    .att-bulk-menu { position: absolute; right: 0; top: calc(100% + 5px); min-width: 172px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 11px; box-shadow: 0 10px 25px rgba(15,23,42,0.14); padding: 4px; display: none; flex-direction: column; gap: 2px; z-index: 40; }
+                    .att-ctrl-row { padding: 6px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; position: relative; z-index: 20; }
+                    .att-bulk-menu { position: absolute; right: 0; top: calc(100% + 5px); min-width: 176px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 11px; box-shadow: 0 10px 25px rgba(15,23,42,0.16); padding: 4px; display: none; flex-direction: column; gap: 2px; z-index: 40; }
                     .att-bulk-menu.open { display: flex; }
                     .att-bulk-item { width: 100%; border: none; background: transparent; padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; font-family: inherit; }
                     .att-bulk-item:hover { background: #f1f5f9; }
+                    @media (max-width: 395px) { .att-bulk-lbl { display: none !important; } }
                     .att-ind-btn { height: 54px !important; border-radius: 13px !important; font-size: 13px !important; font-weight: 800 !important; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 9px !important; padding: 0 12px !important; width: 100% !important; box-sizing: border-box !important; }
                     .att-ind-btn .att-badge-letter { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 900; flex-shrink: 0; transition: all 0.18s; }
                     .att-ind-btn.p-active { background: #f0fdf4; border-color: #a7f3d0; color: #065f46; }
@@ -20766,45 +20767,44 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             let html = modalStyle + `
                 <div class="att-wrapper">
-                    <div class="att-brand-bar"></div>
-                    <!-- ENCABEZADO FIJO COMPACTO -->
+                    <!-- ENCABEZADO FIJO COMPACTO EN AZUL INSTITUCIONAL -->
                     <div class="att-sticky-header">
                         <!-- Row 1: Título + Curso + Botón Guardar (Check Esmeralda) + Cerrar -->
-                        <div class="att-header" style="padding:8px 12px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#ffffff;">
+                        <div class="att-header" style="padding:10px 12px; border-bottom:none; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#0b4fa3; color:#ffffff;">
                             <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
-                                <div style="width:30px; height:30px; border-radius:9px; background:#eff6ff; color:#0b4fa3; display:grid; place-items:center; flex-shrink:0;">
-                                    <i data-lucide="clipboard-check" style="width:16px; height:16px;"></i>
+                                <div style="width:32px; height:32px; border-radius:9px; background:rgba(255,255,255,0.16); color:#ffffff; display:grid; place-items:center; flex-shrink:0;">
+                                    <i data-lucide="clipboard-check" style="width:17px; height:17px;"></i>
                                 </div>
                                 <div style="min-width:0; flex:1;">
-                                    <h2 class="att-header-title" style="font-weight:800; font-size:14px; margin:0; color:#0f172a; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pasar Lista</h2>
-                                    <span style="font-size:11px; font-weight:600; color:#64748b; display:block; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${attCourseSub}</span>
+                                    <h2 class="att-header-title" style="font-weight:800; font-size:14.5px; margin:0; color:#ffffff; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pasar Lista</h2>
+                                    <span style="font-size:11px; font-weight:600; color:rgba(255,255,255,0.82); display:block; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${attCourseSub}</span>
                                 </div>
                             </div>
 
                             <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-                                <button type="button" class="att-save-emerald" onclick="Views.Asistencia.saveDailyAttendance()" title="Guardar asistencia" aria-label="Guardar asistencia">
+                                <button type="button" class="att-save-emerald" onclick="Views.Asistencia.saveDailyAttendance()" title="Guardar asistencia" aria-label="Guardar asistencia" style="box-shadow:0 2px 6px rgba(0,0,0,0.18);">
                                     <i data-lucide="check" style="width:15px; height:15px; stroke-width:2.6;"></i>
                                     <span>Guardar</span>
                                 </button>
-                                <button type="button" class="modal-close" onclick="UI.closeModal()" title="Cerrar (Esc)" aria-label="Cerrar" style="flex-shrink:0;">✕</button>
+                                <button type="button" class="modal-close" onclick="UI.closeModal()" title="Cerrar (Esc)" aria-label="Cerrar" style="flex-shrink:0; width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.18); color:#ffffff; border:1px solid rgba(255,255,255,0.28); display:inline-flex; align-items:center; justify-content:center;">✕</button>
                             </div>
                         </div>
 
-                        <!-- Row 2: Una sola fila compacta (Fecha + Toggle Grupal/Individual + Acciones Masivas) -->
+                        <!-- Row 2: Una sola fila compacta sin desbordes (Fecha + Toggle Grupal/Individual + Acciones) -->
                         <div class="att-ctrl-row">
-                            <div style="background:#ffffff; height:32px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; display:flex; align-items:center; gap:4px; flex:0 0 auto;">
+                            <div style="background:#ffffff; height:32px; padding:0 7px; border-radius:8px; border:1px solid #cbd5e1; display:flex; align-items:center; flex:1 1 0; min-width:0; max-width:136px;">
                                 <input type="date" id="daily-att-date" value="${dateStr}" onchange="Views.Asistencia.renderDailyStudents(this.value)"
-                                       style="border:none; outline:none; font-size:11.5px; font-weight:700; color:#0f172a; background:transparent; height:100%; cursor:pointer; width:108px;">
+                                       style="border:none; outline:none; font-size:11px; font-weight:700; color:#0f172a; background:transparent; height:100%; cursor:pointer; width:100%; min-width:0;">
                             </div>
                             <div class="segmented-control" style="height:32px; padding:2px; border-radius:8px; display:inline-flex; align-items:center; gap:2px; flex-shrink:0; background:#e2e8f0;">
-                                <button type="button" class="seg-btn ${this.attendanceMode === 'grupal' ? 'active' : ''}" onclick="Views.Asistencia.switchMode('grupal')" style="height:26px; padding:0 9px; font-size:11px; font-weight:800; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">Grupal</button>
-                                <button type="button" class="seg-btn ${this.attendanceMode === 'individual' ? 'active' : ''}" onclick="Views.Asistencia.switchMode('individual')" style="height:26px; padding:0 9px; font-size:11px; font-weight:800; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">Individual</button>
+                                <button type="button" class="seg-btn ${this.attendanceMode === 'grupal' ? 'active' : ''}" onclick="Views.Asistencia.switchMode('grupal')" style="height:26px; padding:0 8px; font-size:11px; font-weight:800; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">Grupal</button>
+                                <button type="button" class="seg-btn ${this.attendanceMode === 'individual' ? 'active' : ''}" onclick="Views.Asistencia.switchMode('individual')" style="height:26px; padding:0 8px; font-size:11px; font-weight:800; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">Individual</button>
                             </div>
                             ${this.attendanceMode === 'grupal' ? `
                             <div style="position:relative; margin-left:auto; flex-shrink:0;" id="bulk-attendance-bar">
-                                <button type="button" onclick="const m=document.getElementById('att-bulk-menu'); if(m) m.classList.toggle('open');" style="height:32px; padding:0 10px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer; white-space:nowrap;">
-                                    <span>Acciones</span>
-                                    <i data-lucide="chevron-down" style="width:13px; height:13px; color:#64748b;"></i>
+                                <button type="button" onclick="const m=document.getElementById('att-bulk-menu'); if(m) m.classList.toggle('open');" title="Acciones masivas" aria-label="Acciones masivas" style="height:32px; min-width:34px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; white-space:nowrap;">
+                                    <i data-lucide="more-vertical" style="width:14px; height:14px; color:#334155; flex-shrink:0;"></i>
+                                    <span class="att-bulk-lbl">Acciones</span>
                                 </button>
                                 <div id="att-bulk-menu" class="att-bulk-menu">
                                     <button type="button" class="att-bulk-item" onclick="document.getElementById('att-bulk-menu').classList.remove('open'); Views.Asistencia.executeBulkAttendance('P', this);">
