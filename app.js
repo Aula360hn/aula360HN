@@ -18933,103 +18933,168 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         },
 
         _activePrintDocMeta: null,
+        _cachedDocPdfBlob: null,
+        _cachedDocPdfPromise: null,
 
         _openPrintableDocModal({ title, fileName, shareText, sheetHtml }) {
             this._activePrintDocMeta = { title, fileName, shareText, sheetHtml };
+            this._cachedDocPdfBlob = null;
+            this._cachedDocPdfPromise = null;
             const body = `
                 <div style="border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#ffffff; max-height:66vh; overflow-y:auto; -webkit-overflow-scrolling:touch;">
                     <div id="a360-doc-sheet">${sheetHtml}</div>
                 </div>
             `;
             const footer = `
-                <div style="display:flex; gap:8px; width:100%; flex-wrap:wrap;">
-                    <button type="button" onclick="Views.Asistencia._downloadCurrentDocPdf()" style="flex:2; min-width:150px; height:40px; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
-                        <i data-lucide="file-down" style="width:15px; height:15px;"></i>
-                        <span>Guardar / Compartir PDF</span>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; width:100%;">
+                    <button type="button" onclick="Views.Asistencia._shareCurrentDocWhatsApp()" title="Compartir PDF por WhatsApp" style="height:40px; border-radius:10px; border:none; background:#16a34a; color:#ffffff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; padding:0 6px;">
+                        <i data-lucide="message-circle" style="width:15px; height:15px; flex-shrink:0;"></i>
+                        <span>WhatsApp</span>
                     </button>
-                    <button type="button" onclick="Views.Asistencia._printCurrentDocSheet()" style="flex:1; min-width:100px; height:40px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
-                        <i data-lucide="printer" style="width:15px; height:15px;"></i>
+                    <button type="button" onclick="Views.Asistencia._directDownloadCurrentDocPdf()" title="Descargar archivo PDF" style="height:40px; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; padding:0 6px;">
+                        <i data-lucide="download" style="width:15px; height:15px; flex-shrink:0;"></i>
+                        <span>PDF</span>
+                    </button>
+                    <button type="button" onclick="Views.Asistencia._printCurrentDocSheet()" title="Imprimir documento" style="height:40px; border-radius:10px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; padding:0 6px;">
+                        <i data-lucide="printer" style="width:15px; height:15px; flex-shrink:0;"></i>
                         <span>Imprimir</span>
                     </button>
                 </div>
             `;
             UI.modal(title || 'Vista previa del documento', body, footer, { dialog: true, maxWidth: '640px', bodyPadding: '12px' });
             if (window.lucide) window.lucide.createIcons();
+            // Pre-generar el PDF en segundo plano para que WhatsApp y Descargar respondan al instante
+            setTimeout(() => { this._ensureCurrentDocPdfBlob().catch(() => {}); }, 120);
         },
 
-        async _downloadCurrentDocPdf() {
+        async _ensureCurrentDocPdfBlob() {
+            if (this._cachedDocPdfBlob) return this._cachedDocPdfBlob;
+            if (this._cachedDocPdfPromise) return this._cachedDocPdfPromise;
             const meta = this._activePrintDocMeta;
-            if (!meta || !meta.sheetHtml) return UI.toast('No se encontró el documento para exportar', 'warning');
+            if (!meta || !meta.sheetHtml) return null;
 
-            let tempWrap = null;
-            try {
-                if (typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Generando PDF...');
-                if (typeof window.html2pdf !== 'function' && window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
-                    await window.Aula360Libs.ensure('html2pdf');
+            this._cachedDocPdfPromise = (async () => {
+                let tempWrap = null;
+                try {
+                    if (typeof window.html2pdf !== 'function' && window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
+                        await window.Aula360Libs.ensure('html2pdf');
+                    }
+                    if (typeof window.html2pdf !== 'function') return null;
+
+                    const captureW = 760;
+                    tempWrap = document.createElement('div');
+                    tempWrap.style.cssText = `position:fixed; left:-99999px; top:0; width:${captureW}px; background:#ffffff; z-index:-1; pointer-events:none;`;
+                    tempWrap.innerHTML = meta.sheetHtml;
+                    document.body.appendChild(tempWrap);
+
+                    const opt = {
+                        margin: [10, 10, 10, 10],
+                        filename: meta.fileName || 'Documento_Aula360.pdf',
+                        image: { type: 'jpeg', quality: 0.98 },
+                        html2canvas: {
+                            scale: 2,
+                            width: captureW,
+                            windowWidth: captureW,
+                            scrollX: 0,
+                            scrollY: 0,
+                            useCORS: true,
+                            logging: false,
+                            backgroundColor: '#ffffff'
+                        },
+                        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+                    };
+                    const pdf = await window.html2pdf().set(opt).from(tempWrap).toPdf().get('pdf');
+                    const blob = pdf.output('blob');
+                    this._cachedDocPdfBlob = blob;
+                    return blob;
+                } finally {
+                    if (tempWrap && tempWrap.parentNode) tempWrap.parentNode.removeChild(tempWrap);
+                    this._cachedDocPdfPromise = null;
                 }
-                if (typeof window.html2pdf !== 'function') {
-                    if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                    UI.toast('Librería PDF no disponible; abriendo impresión...', 'warning');
-                    this._printCurrentDocSheet();
+            })();
+            return this._cachedDocPdfPromise;
+        },
+
+        async _shareCurrentDocWhatsApp() {
+            const meta = this._activePrintDocMeta;
+            if (!meta) return;
+            const fileName = meta.fileName || 'Documento_Aula360.pdf';
+
+            // Si ya está pre-generado en memoria, compartir de forma inmediata preservando el gesto en móvil
+            if (this._cachedDocPdfBlob && navigator.share && navigator.canShare) {
+                try {
+                    const file = new File([this._cachedDocPdfBlob], fileName, { type: 'application/pdf', lastModified: Date.now() });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({ title: meta.title || 'Documento Oficial', text: meta.shareText || '', files: [file] });
+                        return;
+                    }
+                } catch (e) {
+                    if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
+                }
+            }
+
+            try {
+                if (typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Preparando PDF...');
+                const blob = await this._ensureCurrentDocPdfBlob();
+                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
+                if (!blob) {
+                    window.open(`https://wa.me/?text=${encodeURIComponent(meta.shareText || meta.title || '')}`, '_blank');
                     return;
                 }
-
-                // Clonar en contenedor dedicado fuera de pantalla (igual que reportes.js) para evitar recortes del modal
-                const captureW = 760;
-                tempWrap = document.createElement('div');
-                tempWrap.style.cssText = `position:fixed; left:-99999px; top:0; width:${captureW}px; background:#ffffff; z-index:-1; pointer-events:none;`;
-                tempWrap.innerHTML = meta.sheetHtml;
-                document.body.appendChild(tempWrap);
-
-                const opt = {
-                    margin: [10, 10, 10, 10],
-                    filename: meta.fileName || 'Documento_Aula360.pdf',
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: {
-                        scale: 2,
-                        width: captureW,
-                        windowWidth: captureW,
-                        scrollX: 0,
-                        scrollY: 0,
-                        useCORS: true,
-                        logging: false,
-                        backgroundColor: '#ffffff'
-                    },
-                    jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
-                };
-
-                const pdfWorker = window.html2pdf().set(opt).from(tempWrap).toPdf();
-                const pdf = await pdfWorker.get('pdf');
-                const pdfBlob = pdf.output('blob');
-
-                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-
-                // Abrir el modal nativo de compartir/descargar de Aula 360 (garantiza gesto de usuario real en móvil y PC)
-                if (typeof UI !== 'undefined' && typeof UI.showShareModal === 'function') {
-                    UI.showShareModal({
-                        title: meta.title || 'Documento Oficial',
-                        text: meta.shareText || '',
-                        blob: pdfBlob,
-                        fileName: opt.filename
-                    });
-                } else {
-                    const blobUrl = URL.createObjectURL(pdfBlob);
-                    const a = document.createElement('a');
-                    a.href = blobUrl;
-                    a.download = opt.filename;
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-                    UI.toast('PDF descargado correctamente', 'success');
+                if (navigator.share && navigator.canShare) {
+                    const file = new File([blob], fileName, { type: 'application/pdf', lastModified: Date.now() });
+                    if (navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({ title: meta.title || 'Documento Oficial', text: meta.shareText || '', files: [file] });
+                            return;
+                        } catch (e) {
+                            if (e && (e.name === 'AbortError' || e.message === 'Share canceled')) return;
+                        }
+                    }
                 }
+                // Respaldo directo: descargar PDF y abrir WhatsApp
+                this._triggerBlobDownload(blob, fileName);
+                UI.toast('PDF descargado; adjúntalo en WhatsApp', 'success');
+                window.open(`https://wa.me/?text=${encodeURIComponent(meta.shareText || meta.title || '')}`, '_blank');
             } catch (err) {
-                console.error('Error al generar PDF:', err);
                 if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                UI.toast('Error al generar el PDF: ' + (err && err.message ? err.message : 'intenta Imprimir'), 'error');
-            } finally {
-                if (tempWrap && tempWrap.parentNode) tempWrap.parentNode.removeChild(tempWrap);
+                UI.toast('No se pudo compartir el PDF', 'error');
             }
+        },
+
+        async _directDownloadCurrentDocPdf() {
+            const meta = this._activePrintDocMeta;
+            if (!meta) return;
+            const fileName = meta.fileName || 'Documento_Aula360.pdf';
+            try {
+                if (!this._cachedDocPdfBlob && typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Generando PDF...');
+                const blob = await this._ensureCurrentDocPdfBlob();
+                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
+                if (!blob) {
+                    UI.toast('No se pudo generar el PDF', 'warning');
+                    return;
+                }
+                this._triggerBlobDownload(blob, fileName);
+                UI.toast('PDF descargado correctamente', 'success');
+            } catch (err) {
+                if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
+                UI.toast('Error al descargar el PDF', 'error');
+            }
+        },
+
+        _triggerBlobDownload(blob, fileName) {
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 6000);
+        },
+
+        _downloadCurrentDocPdf() {
+            return this._directDownloadCurrentDocPdf();
         },
 
         _printCurrentDocSheet() {
@@ -19054,12 +19119,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 window.removeEventListener('afterprint', cleanup);
             };
             window.addEventListener('afterprint', cleanup);
-            // Llamada síncrona para preservar el gesto de usuario en móviles
             try {
                 window.print();
             } catch (e) {
-                console.error('Print error:', e);
-                this._downloadCurrentDocPdf();
+                if (this._cachedDocPdfBlob) {
+                    const url = URL.createObjectURL(this._cachedDocPdfBlob);
+                    window.open(url, '_blank');
+                }
             }
             setTimeout(cleanup, 4000);
         },
