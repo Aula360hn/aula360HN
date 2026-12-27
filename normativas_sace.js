@@ -82,10 +82,10 @@
         'media_bch': {
             id: 'media_bch',
             categoria: 'media',
-            nombre: 'Media BCH 10° y 11° (Fundamentación y Orientación)',
-            grados: '10° (Fundamentación) y 11° (Orientación) BCH',
+            nombre: 'Educación Media — BCH / Formación de Fundamento (10° y 11°)',
+            grados: '10° Fundamento, 11° BCH y Formación Orientada BTP',
             icono: 'graduation-cap',
-            descripcion: 'Bachillerato en Ciencias y Humanidades: 50 pts Acumulativo (Aula 35, Extra 10, Valores 5) + 50 pts Exámenes.',
+            descripcion: 'Acuerdo 0158-SE-2025: 50 pts Acumulativo (Aula 35, Extra Aula 10, Valores y Actitudes 5) + 50 pts Examen.',
             resumenAcumulado: 'Acumulativo 50% + Examen 50%',
             gradosSugeridos: ['10° BCH', '11° BCH'],
             dimensions: [
@@ -98,10 +98,10 @@
         'media_btp_especializacion': {
             id: 'media_btp_especializacion',
             categoria: 'media',
-            nombre: 'Media BTP 12° Grado (Año de Especialización)',
-            grados: '12° Grado Bachillerato Técnico Profesional',
+            nombre: 'Educación Media — BTP Formación Específica (10°, 11° y 12°)',
+            grados: '10°, 11° y 12° BTP Jornada Extendida / BCH Música y Militar',
             icono: 'award',
-            descripcion: 'BTP 12° Especialización: 80 pts Acumulativo (Taller/Laboratorio 60, Extra 10, Valores 10) + 20 pts Exámenes.',
+            descripcion: 'Acuerdo 0158-SE-2025: 80 pts Acumulativo (Taller/Laboratorio 60, Extra Aula 10, Valores y Actitudes 10) + 20 pts Examen.',
             resumenAcumulado: 'Acumulativo 80% + Examen 20%',
             gradosSugeridos: ['12° BTP Informática', '12° BTP Contaduría', '12° BTP Electricidad', '12° BTP Mecánica', '12° BTP'],
             dimensions: [

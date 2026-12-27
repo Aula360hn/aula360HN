@@ -12198,24 +12198,64 @@ ${st.observaciones}`;
             }
 
             if (sectionKey === 'dimensiones') {
-                UI.modal('Dimensiones de Evaluación', `
+                const isB1 = cfg.nivelEducativo === 'basica_1_ciclo';
+                const isB2 = cfg.nivelEducativo === 'basica_2_ciclo';
+                const isB3 = (!cfg.nivelEducativo || cfg.nivelEducativo === 'basica_3_ciclo' || cfg.nivelEducativo === 'basica_3');
+                const isBT = cfg.nivelEducativo === 'tecnica_talleres';
+                const isMBch = cfg.nivelEducativo === 'media_bch';
+                const isMBtp = cfg.nivelEducativo === 'media_btp_especializacion';
+                const lvlBtn = (active) => `background:${active ? '#0b4fa3' : '#f8fafc'};color:${active ? '#fff' : '#334155'};border:1px solid ${active ? '#0b4fa3' : '#e2e8f0'};font-weight:700;border-radius:10px;font-size:12px;padding:8px 8px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:1px;`;
+                UI.modal('Niveles Educativos', `
                     <div style="display:flex;flex-direction:column;gap:14px;">
                         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                            <span style="font-size:12.5px;color:#475569;font-weight:500;">Ponderación por parcial según Acuerdo N.º 0158-SE-2025.</span>
+                            <span style="font-size:12px;color:#475569;font-weight:500;">Acuerdo N.º 0158-SE-2025 · Evaluación progresiva</span>
                             <span style="padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;background:${isValid ? '#ecfdf5' : '#fef2f2'};color:${isValid ? '#059669' : '#dc2626'};border:1px solid ${isValid ? '#a7f3d0' : '#fecaca'};">Total: ${total}%</span>
                         </div>
-                        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
-                            <button type="button" onclick="Views.Config.applyNivelPreset('basica_1_ciclo'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'basica_1_ciclo' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'basica_1_ciclo' ? '#fff' : '#334155'};border:1px solid ${cfg.nivelEducativo === 'basica_1_ciclo' ? '#0b4fa3' : '#e2e8f0'};font-weight:600;border-radius:10px;font-size:12px;padding:7px 8px;cursor:pointer;">I Ciclo (1°-3°) · 70/30</button>
-                            <button type="button" onclick="Views.Config.applyNivelPreset('basica_2_ciclo'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'basica_2_ciclo' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'basica_2_ciclo' ? '#fff' : '#334155'};border:1px solid ${cfg.nivelEducativo === 'basica_2_ciclo' ? '#0b4fa3' : '#e2e8f0'};font-weight:600;border-radius:10px;font-size:12px;padding:7px 8px;cursor:pointer;">II Ciclo (4°-6°) · 60/40</button>
-                            <button type="button" onclick="Views.Config.applyNivelPreset('basica_3_ciclo'); Views.Config.openSectionModal('dimensiones');" style="background:${(!cfg.nivelEducativo || cfg.nivelEducativo === 'basica_3_ciclo' || cfg.nivelEducativo === 'basica_3') ? '#0b4fa3' : '#f8fafc'};color:${(!cfg.nivelEducativo || cfg.nivelEducativo === 'basica_3_ciclo' || cfg.nivelEducativo === 'basica_3') ? '#fff' : '#334155'};border:1px solid ${(!cfg.nivelEducativo || cfg.nivelEducativo === 'basica_3_ciclo' || cfg.nivelEducativo === 'basica_3') ? '#0b4fa3' : '#e2e8f0'};font-weight:600;border-radius:10px;font-size:12px;padding:7px 8px;cursor:pointer;">III Ciclo (7°-9°) · 50/50</button>
-                            <button type="button" onclick="Views.Config.applyNivelPreset('tecnica_talleres'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'tecnica_talleres' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'tecnica_talleres' ? '#fff' : '#334155'};border:1px solid ${cfg.nivelEducativo === 'tecnica_talleres' ? '#0b4fa3' : '#e2e8f0'};font-weight:600;border-radius:10px;font-size:12px;padding:7px 8px;cursor:pointer;">III Técnico · 50/50</button>
-                            <button type="button" onclick="Views.Config.applyNivelPreset('media_bch'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'media_bch' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'media_bch' ? '#fff' : '#334155'};border:1px solid ${cfg.nivelEducativo === 'media_bch' ? '#0b4fa3' : '#e2e8f0'};font-weight:600;border-radius:10px;font-size:12px;padding:7px 8px;cursor:pointer;">Media BCH · 50/50</button>
-                            <button type="button" onclick="Views.Config.applyNivelPreset('media_btp_especializacion'); Views.Config.openSectionModal('dimensiones');" style="background:${cfg.nivelEducativo === 'media_btp_especializacion' ? '#0b4fa3' : '#f8fafc'};color:${cfg.nivelEducativo === 'media_btp_especializacion' ? '#fff' : '#334155'};border:1px solid ${cfg.nivelEducativo === 'media_btp_especializacion' ? '#0b4fa3' : '#e2e8f0'};font-weight:600;border-radius:10px;font-size:12px;padding:7px 8px;cursor:pointer;">Media BTP 12° · 80/20</button>
+
+                        <!-- NIVEL 1: EDUCACIÓN BÁSICA -->
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <div style="font-size:11px;font-weight:800;color:#0b4fa3;text-transform:uppercase;letter-spacing:0.05em;">Educación Básica</div>
+                            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+                                <button type="button" onclick="Views.Config.applyNivelPreset('basica_1_ciclo'); Views.Config.openSectionModal('dimensiones');" style="${lvlBtn(isB1)}">
+                                    <span>I Ciclo (1°–3°)</span>
+                                    <span style="font-size:10.5px;font-weight:600;opacity:${isB1 ? '0.88' : '0.7'};">Acum. 70 · Exam. 30</span>
+                                </button>
+                                <button type="button" onclick="Views.Config.applyNivelPreset('basica_2_ciclo'); Views.Config.openSectionModal('dimensiones');" style="${lvlBtn(isB2)}">
+                                    <span>II Ciclo (4°–6°)</span>
+                                    <span style="font-size:10.5px;font-weight:600;opacity:${isB2 ? '0.88' : '0.7'};">Acum. 60 · Exam. 40</span>
+                                </button>
+                                <button type="button" onclick="Views.Config.applyNivelPreset('basica_3_ciclo'); Views.Config.openSectionModal('dimensiones');" style="${lvlBtn(isB3)}">
+                                    <span>III Ciclo (7°–9°)</span>
+                                    <span style="font-size:10.5px;font-weight:600;opacity:${isB3 ? '0.88' : '0.7'};">Acum. 50 · Exam. 50</span>
+                                </button>
+                                <button type="button" onclick="Views.Config.applyNivelPreset('tecnica_talleres'); Views.Config.openSectionModal('dimensiones');" style="${lvlBtn(isBT)}">
+                                    <span>III Ciclo Técnico</span>
+                                    <span style="font-size:10.5px;font-weight:600;opacity:${isBT ? '0.88' : '0.7'};">Talleres · 50 / 50</span>
+                                </button>
+                            </div>
                         </div>
-                        <div style="display:flex;flex-direction:column;">
+
+                        <!-- NIVEL 2: EDUCACIÓN MEDIA -->
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <div style="font-size:11px;font-weight:800;color:#0b4fa3;text-transform:uppercase;letter-spacing:0.05em;">Educación Media</div>
+                            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+                                <button type="button" onclick="Views.Config.applyNivelPreset('media_bch'); Views.Config.openSectionModal('dimensiones');" style="${lvlBtn(isMBch)}">
+                                    <span>BCH / Fundamento</span>
+                                    <span style="font-size:10.5px;font-weight:600;opacity:${isMBch ? '0.88' : '0.7'};">10°–11° · 50 / 50</span>
+                                </button>
+                                <button type="button" onclick="Views.Config.applyNivelPreset('media_btp_especializacion'); Views.Config.openSectionModal('dimensiones');" style="${lvlBtn(isMBtp)}">
+                                    <span>BTP Específica</span>
+                                    <span style="font-size:10.5px;font-weight:600;opacity:${isMBtp ? '0.88' : '0.7'};">10°–12° · 80 / 20</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- DIMENSIONES DE EVALUACIÓN DEL CICLO/MODALIDAD -->
+                        <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;flex-direction:column;">
+                            <div style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Dimensiones de Evaluación</div>
                             ${cfg.dimensions.map((d, idx) => `
-                                <div style="display:flex;flex-direction:column;gap:8px;padding:12px 2px;border-bottom:${idx === cfg.dimensions.length - 1 ? 'none' : '1px solid #f1f5f9'};">
-                                    <input style="width:100%;background:transparent;border:none;font-weight:700;color:#0f172a;font-size:14px;outline:none;padding:0;" value="${Views.Config._escCfg(d.nombre)}" onchange="Views.Config.update(${idx}, 'nombre', this.value); Views.Config.openSectionModal('dimensiones');">
+                                <div style="display:flex;flex-direction:column;gap:8px;padding:10px 2px;border-bottom:${idx === cfg.dimensions.length - 1 ? 'none' : '1px solid #f1f5f9'};">
+                                    <input style="width:100%;background:transparent;border:none;font-weight:700;color:#0f172a;font-size:13.5px;outline:none;padding:0;" value="${Views.Config._escCfg(d.nombre)}" onchange="Views.Config.update(${idx}, 'nombre', this.value); Views.Config.openSectionModal('dimensiones');">
                                     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
                                         <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#64748b;font-weight:500;">
                                             Peso
@@ -12321,15 +12361,15 @@ ${st.observaciones}`;
             const centrosSub = centros.length ? `${centros[0].nombre}${centros.length > 1 ? ` (+${centros.length - 1})` : ''}` : 'Sin centros registrados';
             const total = (cfg.dimensions || []).reduce((s, d) => s + Number(d.porcentaje || 0), 0);
             const nivelMap = {
-                basica_1_ciclo: 'I Ciclo 70/30',
-                basica_2_ciclo: 'II Ciclo 60/40',
-                basica_3_ciclo: 'III Ciclo 50/50',
-                basica_3: 'III Ciclo 50/50',
-                tecnica_talleres: 'III Técnico 50/50',
-                media_bch: 'Media BCH 50/50',
-                media_btp_especializacion: 'Media BTP 80/20'
+                basica_1_ciclo: 'Educación Básica · I Ciclo (1°–3°)',
+                basica_2_ciclo: 'Educación Básica · II Ciclo (4°–6°)',
+                basica_3_ciclo: 'Educación Básica · III Ciclo (7°–9°)',
+                basica_3: 'Educación Básica · III Ciclo (7°–9°)',
+                tecnica_talleres: 'Educación Básica · III Ciclo Técnico',
+                media_bch: 'Educación Media · BCH / Fundamento',
+                media_btp_especializacion: 'Educación Media · BTP Específica'
             };
-            const dimSub = `${nivelMap[cfg.nivelEducativo] || 'III Ciclo 50/50'} · Suma ${total}%`;
+            const dimSub = `${nivelMap[cfg.nivelEducativo] || 'Educación Básica · III Ciclo (7°–9°)'} · ${total}%`;
             const activeCourse = Store.getActiveCourse ? Store.getActiveCourse() : null;
             const extraCfg = Store.getExtraordinarySettings
                 ? Store.getExtraordinarySettings(activeCourse ? activeCourse.centroEducativo : (cfg.centroEducativo || 'default_center'), cfg.anioLectivo || new Date().getFullYear(), cfg.parcialActivo || 'I Parcial')
@@ -12414,7 +12454,7 @@ ${st.observaciones}`;
                     <!-- 2. Configuración Académica -->
                     <div class="a360-cfg-sec-h">Configuración Académica</div>
                     ${Views.Config._renderChevronRow({ icon: 'school', label: 'Centros educativos', value: Views.Config._escCfg(centrosSub), onclick: "Views.Config.openSectionModal('centros')" })}
-                    ${Views.Config._renderChevronRow({ icon: 'percent', label: 'Dimensiones de evaluación', value: Views.Config._escCfg(dimSub), onclick: "Views.Config.openSectionModal('dimensiones')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'layers', label: 'Niveles educativos', value: Views.Config._escCfg(dimSub), onclick: "Views.Config.openSectionModal('dimensiones')" })}
                     ${Views.Config._renderChevronRow({ icon: 'calendar-check', label: 'Actividades extraordinarias', value: Views.Config._escCfg(extraSub), onclick: "Views.Config.openSectionModal('extraordinarias')" })}
                     ${Views.Config._renderChevronRow({ icon: 'calendar', label: 'Periodos y parciales', value: Views.Config._escCfg(cfg.parcialActivo || 'I Parcial'), onclick: "Views.Config.openSectionModal('parciales')" })}
                     ${Views.Config._renderChevronRow({ icon: 'calendar-days', label: 'Días no lectivos', value: diasNoLectCount ? `${diasNoLectCount} fechas registradas` : 'Gestionar calendario', onclick: "Views.Config.openSectionModal('calendario')" })}
