@@ -17662,11 +17662,14 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 const p = String(iso || '').split('-');
                 return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
             };
-            const escuela = c.centroEducativo || 'Centro Educativo';
+            const rawEscuela = String(c.centroEducativo || 'Centro Educativo').trim();
+            const desdeEscuela = /^(centro|escuela|instituto|colegio|jard[ií]n|c\.?e\.?b\.?)/i.test(rawEscuela)
+                ? `el *${rawEscuela}*`
+                : `el centro educativo *${rawEscuela}*`;
             const encargado = st.contactoResponsable || st.datosPadre || 'Estimado(a) padre, madre o encargado(a)';
             const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
 
-            const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde *${escuela}* (${c.grado} "${c.seccion}" — ${c.asignatura}) para recordarle amablemente que el plazo legal de tres (3) días para presentar el justificante médico o excusa por la inasistencia de *${st.nombreCompleto}* del día *${fmtD(absDateIso)}* vence el *${fmtD(deadlineIso)}* (Acuerdo Ministerial No. 0766-SE-2019, Art. 36).\n\nAgradecemos enviarnos la constancia o fotografía del justificante para actualizar su registro de asistencia.\n\nAtentamente,\n${docente}`;
+            const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde ${desdeEscuela} para recordarle amablemente que el plazo legal de tres (3) días para presentar el justificante médico o excusa por la inasistencia de *${st.nombreCompleto}* del día *${fmtD(absDateIso)}* vence el *${fmtD(deadlineIso)}*.\n\nAgradecemos enviarnos la constancia o fotografía del justificante para actualizar su registro de asistencia.\n\nAtentamente,\n${docente}`;
             const url = phone
                 ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
                 : `https://wa.me/?text=${encodeURIComponent(msg)}`;
@@ -17740,6 +17743,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     tardies ? `${tardies} tardanza(s)` : ''
                 ].filter(Boolean).join(' · ');
 
+                const prevConvs = this._getConvocatoriasHistory(s.id, 'asistencia').length;
+                const convBtnLbl = prevConvs > 0 ? `Convocatoria (${prevConvs} previa${prevConvs === 1 ? '' : 's'})` : 'Convocatoria';
                 return `
                     <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:8px;">
                         <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
@@ -17750,7 +17755,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             <span style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeColor}33; white-space:nowrap; flex-shrink:0;">${badgeTxt}</span>
                         </div>
                         <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                            <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('${s.id}')" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:${level === 3 ? '#dc2626' : '#0b4fa3'}; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Citatorio / Acta</button>
+                            <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('${s.id}', 'asistencia')" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:${level === 3 ? '#dc2626' : '#0b4fa3'}; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">${convBtnLbl}</button>
                             <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${s.id}')" style="height:30px; padding:0 10px; border-radius:8px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:11px; font-weight:800; cursor:pointer;">WhatsApp</button>
                             <button type="button" onclick="Views.Asistencia.openAlertStudentDetail('${s.id}', '${safeNm}')" style="height:30px; padding:0 10px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:700; cursor:pointer;">Ver detalle</button>
                         </div>
@@ -17892,13 +17897,16 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 const pts = String(iso).split('-');
                 return pts.length === 3 ? `${pts[2]}/${pts[1]}/${pts[0]}` : iso;
             };
-            const escuela = c.centroEducativo || 'Centro Educativo';
+            const rawEscuela = String(c.centroEducativo || 'Centro Educativo').trim();
+            const desdeEscuela = /^(centro|escuela|instituto|colegio|jard[ií]n|c\.?e\.?b\.?)/i.test(rawEscuela)
+                ? `el *${rawEscuela}*`
+                : `el centro educativo *${rawEscuela}*`;
             const encargado = st.contactoResponsable || st.datosPadre || 'Estimado(a) padre, madre o encargado(a)';
             const detalle = [];
             if (absDates.length) detalle.push(`• *Inasistencias injustificadas (${absDates.length}):* ${absDates.map(fmtDate).join(', ')}`);
             if (tarDates.length) detalle.push(`• *Llegadas tarde (${tarDates.length}):* ${tarDates.map(fmtDate).join(', ')}`);
 
-            const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde *${escuela}* (${c.grado} "${c.seccion}" — ${c.asignatura}) para informarle sobre el registro de asistencia de *${st.nombreCompleto}*:\n\n${detalle.length ? detalle.join('\n') : '• Se solicita seguimiento de asistencia.'}\n\nConforme al *Acuerdo Ministerial No. 0766-SE-2019* (Art. 15 lit. b–c y Art. 36 num. 1), agradecemos presentar comprobante médico o justificante por fuerza mayor a más tardar dentro de los tres (3) días posteriores a la inasistencia.\n\nAtentamente,\n${(Store.data?.perfilDocente?.nombre || 'Docente Guía')}`;
+            const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde ${desdeEscuela} para informarle sobre el registro de asistencia de *${st.nombreCompleto}*:\n\n${detalle.length ? detalle.join('\n') : '• Se solicita seguimiento de asistencia.'}\n\nAgradecemos presentar comprobante médico o justificante por fuerza mayor a más tardar dentro de los tres (3) días posteriores a la inasistencia para actualizar su registro.\n\nAtentamente,\n${(Store.data?.perfilDocente?.nombre || 'Docente Guía')}`;
 
             const url = phone
                 ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
@@ -18098,10 +18106,11 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         <i data-lucide="alert-octagon" style="width:15px;height:15px;flex-shrink:0;"></i>
                         <span>Alerta Temprana de Deserción Escolar</span>
                     </div>
-                    <div style="font-size:11px;color:#7f1d1d;line-height:1.35;">${risk.reasonText}. Se recomienda emitir el Acta / Citatorio oficial al encargado (Código de la Niñez y Acuerdo 0766-SE-2019).</div>
+                    <div style="font-size:11px;color:#7f1d1d;line-height:1.35;">${risk.reasonText}. Se recomienda emitir una Convocatoria oficial al encargado (Código de la Niñez y Acuerdo 0766-SE-2019, Art. 36).</div>
                 </div>
             ` : '';
 
+            const prevConvsDetail = this._getConvocatoriasHistory(studentId, 'asistencia').length;
             const body = `
                 ${dropoutBanner}
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;margin-bottom:10px;">
@@ -18112,10 +18121,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     ${rowsHtml}
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
-                    <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('${studentId}');"
+                    <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('${studentId}', 'asistencia');"
                         style="grid-column:1 / -1;height:40px;padding:0 12px;border-radius:10px;border:${risk.triggered ? 'none' : '1px solid #fecaca'};background:${risk.triggered ? '#dc2626' : '#fff5f5'};color:${risk.triggered ? '#ffffff' : '#b91c1c'};font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
-                        <i data-lucide="file-warning" style="width:15px;height:15px;"></i>
-                        <span>Generar Acta / Citatorio al Encargado</span>
+                        <i data-lucide="file-text" style="width:15px;height:15px;"></i>
+                        <span>Generar Convocatoria${prevConvsDetail > 0 ? ` (${prevConvsDetail} previa${prevConvsDetail === 1 ? '' : 's'})` : ''}</span>
                     </button>
                     <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${studentId}');"
                         style="height:38px;padding:0 10px;border-radius:10px;border:1px solid #bbf7d0;background:#f0fdf4;color:#15803d;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
@@ -18257,7 +18266,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     items: [
                         'No aplica reprobación por inasistencia, pero el control diario es obligatorio.',
                         'Alerta temprana SART: 3 faltas consecutivas o 5 alternas en el mes.',
-                        'Acción obligatoria: contacto familiar inmediato, citatorio y seguimiento de bienestar.'
+                        'Acción obligatoria: contacto familiar inmediato, convocatoria y seguimiento de bienestar.'
                     ]
                 },
                 {
@@ -18270,7 +18279,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     items: [
                         'Calendario oficial: mínimo 200 días lectivos anuales (Decreto 262-2011).',
                         'Límite normativo: máximo 25% de inasistencias injustificadas; mínimo 75% de asistencia efectiva.',
-                        'Alerta temprana de deserción: 3 faltas consecutivas o 5 alternas al mes (citatorio formal).',
+                        'Alerta temprana de deserción: 3 faltas consecutivas o 5 alternas al mes (convocatoria formal).',
                         'Justificación: presentar constancia dentro de los 3 días hábiles posteriores (Art. 36 Acuerdo 0766-SE-2019).'
                     ]
                 },
@@ -18284,7 +18293,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     items: [
                         'Registro estricto por asignatura y hora clase en SACE (Acuerdo 1361-SE-2014).',
                         'Pérdida de derecho a examen o reprobación por inasistencia al superar el 25% de horas clase injustificadas en la materia.',
-                        'Alerta temprana: 3 faltas consecutivas o 5 alternas en el mes con Acta / Citatorio al encargado.',
+                        'Alerta temprana: 3 faltas consecutivas o 5 alternas en el mes con Convocatoria al encargado.',
                         'Prohibición de exclusión: nunca dejar fuera del aula por llegar tarde; registrar como Tardanza (T).'
                     ]
                 }
@@ -18441,13 +18450,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         <div>${risk.absDates.map(fmtD).join(', ')}</div>
                     </div>
                     <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:9px 11px;font-size:11.5px;color:#1e3a8a;line-height:1.4;">
-                        <strong>Respaldo Legal:</strong> Conforme al <strong>Código de la Niñez y la Adolescencia</strong> y el <strong>Acuerdo Ministerial No. 0766-SE-2019 (Art. 15 y 36)</strong>, emite el citatorio formal para respaldar tu gestión preventiva ante Dirección y la familia.
+                        <strong>Respaldo Legal:</strong> Conforme al <strong>Código de la Niñez y la Adolescencia</strong> y el <strong>Acuerdo Ministerial No. 0766-SE-2019 (Art. 15 y 36)</strong>, emite la convocatoria formal para respaldar tu gestión preventiva ante Dirección y la familia.
                     </div>
                     <div style="display:flex;flex-direction:column;gap:8px;">
-                        <button type="button" onclick="UI.closeModal(); Views.Asistencia.openCitatorioDesercion('${studentId}');"
+                        <button type="button" onclick="UI.closeModal(); Views.Asistencia.openCitatorioDesercion('${studentId}', 'asistencia');"
                             style="height:42px;border:none;border-radius:10px;background:#dc2626;color:#ffffff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;">
-                            <i data-lucide="file-warning" style="width:16px;height:16px;"></i>
-                            <span>Generar Acta / Citatorio Oficial</span>
+                            <i data-lucide="file-text" style="width:16px;height:16px;"></i>
+                            <span>Generar Convocatoria Oficial</span>
                         </button>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                             <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${studentId}');"
@@ -18467,104 +18476,287 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             if (window.lucide) window.lucide.createIcons();
         },
 
-        openCitatorioDesercion(studentId) {
+        _getConvocatoriasHistory(studentId, motivo = null) {
+            const list = Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [];
+            return list.filter(item => item && item.estudianteId === studentId && (!motivo || item.motivo === motivo));
+        },
+
+        _getNextConvocatoriaNumber(codigoCentro, anio) {
+            const list = Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [];
+            let maxNum = 0;
+            list.forEach(item => {
+                if (!item) return;
+                if (Number(item.anio) === Number(anio) && (!codigoCentro || !item.codigoCentro || item.codigoCentro === codigoCentro)) {
+                    const n = parseInt(item.correlativo, 10);
+                    if (!isNaN(n) && n > maxNum) maxNum = n;
+                }
+            });
+            return maxNum + 1;
+        },
+
+        _formatTeacherShortName(fullName) {
+            const parts = String(fullName || 'Docente').trim().split(/\s+/).filter(Boolean);
+            if (parts.length === 0) return 'Docente';
+            if (parts.length === 1) return parts[0];
+            return `${parts[0]} ${parts[1].charAt(0).toUpperCase()}.`;
+        },
+
+        openConvocatoria(studentId, defaultMotivo = 'asistencia') {
+            return this.openCitatorioDesercion(studentId, defaultMotivo);
+        },
+
+        openCitatorioDesercion(studentId, defaultMotivo = 'asistencia') {
             const c = Store.getActiveCourse();
             if (!c) return;
             const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
             if (!st) return UI.toast('Estudiante no encontrado', 'warning');
 
-            const risk = this._getStudentAbsenceRisk(studentId, c.id);
-            const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-            const monthLabel = `${monthNames[this.currentMonth] || ''} ${this.currentYear}`;
-            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
-            const director = c.director || Store.data?.configCentro?.director || 'Director(a) del Centro Educativo';
-            const escuela = c.centroEducativo || 'Centro Educativo';
-            const encargado = st.contactoResponsable || st.datosPadre || 'Padre, Madre o Encargado(a)';
-            const nivelMap = { prebasica: 'Educación Prebásica', basica: 'Educación Básica', media: 'Educación Media' };
-            const nivelLbl = nivelMap[this._detectCourseLevel(c)] || 'Educación Básica';
-            const fmtD = (iso) => {
-                const p = String(iso).split('-');
-                return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
-            };
-            const fechasStr = risk.absDates.length ? risk.absDates.map(fmtD).join(', ') : 'Sin fechas injustificadas en el mes actual';
-            const motivoAlerta = risk.reasonText || `${risk.totalMonthA} inasistencia(s) injustificada(s) en ${monthLabel}`;
+            const anio = new Date().getFullYear();
+            const codigoCentro = String(c.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
+            const nextNum = this._getNextConvocatoriaNumber(codigoCentro, anio);
+            const corrStr = String(nextNum).padStart(4, '0');
+            const nomenclaturaPreview = `CONVC - ${corrStr} - ${codigoCentro} - ${anio}`;
+            const encargadoDefault = String(st.contactoResponsable || st.datosPadre || '').trim();
+            const lugarDefault = c.centroEducativo ? `Dirección / Aula — ${c.centroEducativo}` : 'Centro Educativo';
 
-            const printHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Acta y Citatorio — ${st.nombreCompleto}</title>
+            const motivosMap = {
+                asistencia: 'seguimiento de asistencia',
+                academico: 'seguimiento académico',
+                disciplinario: 'seguimiento disciplinario'
+            };
+            const curMotivo = motivosMap[defaultMotivo] ? defaultMotivo : 'asistencia';
+            const prevSame = this._getConvocatoriasHistory(studentId, curMotivo);
+            const prevAll = this._getConvocatoriasHistory(studentId);
+            const ordinal = prevSame.length + 1;
+
+            const historyBanner = prevSame.length > 0
+                ? `<div id="conv-history-banner" style="padding:9px 11px;border-radius:9px;background:#fffbeb;border:1px solid #fcd34d;font-size:11.5px;color:#92400e;line-height:1.4;">
+                    <strong>Control de convocatorias:</strong> Este estudiante ya registra <strong>${prevSame.length}</strong> convocatoria(s) previa(s) por <strong>${motivosMap[curMotivo]}</strong>. Esta será la <strong>${ordinal}.ª convocatoria</strong>.
+                </div>`
+                : `<div id="conv-history-banner" style="padding:9px 11px;border-radius:9px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:11.5px;color:#166534;line-height:1.4;">
+                    <strong>Primera convocatoria</strong> por <strong>${motivosMap[curMotivo]}</strong> para este estudiante${prevAll.length > 0 ? ` (${prevAll.length} previa(s) por otros motivos)` : ''}.
+                </div>`;
+
+            const body = `
+                <div style="display:flex;flex-direction:column;gap:11px;font-family:'Outfit','Inter',system-ui,sans-serif;">
+                    <div style="padding:9px 12px;border-radius:9px;background:#f8fafc;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                        <div>
+                            <div style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;">Nomenclatura oficial</div>
+                            <div style="font-size:13px;font-weight:800;color:#0f172a;letter-spacing:.02em;">${nomenclaturaPreview}</div>
+                        </div>
+                        <span style="font-size:11px;font-weight:800;color:#0b4fa3;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:6px;">${st.nombreCompleto}</span>
+                    </div>
+                    ${historyBanner}
+                    <div>
+                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Motivo de la convocatoria (Art. 36)</label>
+                        <select id="conv-motivo" onchange="Views.Asistencia._updateConvocatoriaHistoryPreview('${studentId}')" style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;font-weight:700;color:#0f172a;background:#ffffff;">
+                            <option value="asistencia" ${curMotivo === 'asistencia' ? 'selected' : ''}>Seguimiento de asistencia</option>
+                            <option value="academico" ${curMotivo === 'academico' ? 'selected' : ''}>Seguimiento académico</option>
+                            <option value="disciplinario" ${curMotivo === 'disciplinario' ? 'selected' : ''}>Seguimiento disciplinario</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Dirigido a (Padre, madre o encargado)</label>
+                        <input id="conv-encargado" type="text" value="${encargadoDefault.replace(/"/g, '&quot;')}" placeholder="Nombre del padre, madre o encargado (opcional)" style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Fecha de reunión (opcional)</label>
+                            <input id="conv-fecha-cita" type="date" style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Hora (opcional)</label>
+                            <input id="conv-hora-cita" type="time" style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
+                        </div>
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Lugar de atención</label>
+                        <input id="conv-lugar" type="text" value="${lugarDefault.replace(/"/g, '&quot;')}" style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
+                    </div>
+                </div>
+            `;
+            const footer = `
+                <div style="display:flex;gap:8px;width:100%;">
+                    <button type="button" onclick="UI.closeModal()" style="flex:1;height:40px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#475569;font-size:12.5px;font-weight:700;cursor:pointer;">Cancelar</button>
+                    <button type="button" onclick="Views.Asistencia._confirmAndPrintConvocatoria('${studentId}')" style="flex:2;height:40px;border-radius:10px;border:none;background:#0b4fa3;color:#ffffff;font-size:12.5px;font-weight:800;cursor:pointer;">Generar Convocatoria</button>
+                </div>
+            `;
+            UI.modal('Generar Convocatoria Oficial', body, footer, { dialog: true, maxWidth: '460px', bodyPadding: '14px' });
+        },
+
+        _updateConvocatoriaHistoryPreview(studentId) {
+            const sel = document.getElementById('conv-motivo');
+            const banner = document.getElementById('conv-history-banner');
+            if (!sel || !banner) return;
+            const motivo = sel.value || 'asistencia';
+            const motivosMap = {
+                asistencia: 'seguimiento de asistencia',
+                academico: 'seguimiento académico',
+                disciplinario: 'seguimiento disciplinario'
+            };
+            const prevSame = this._getConvocatoriasHistory(studentId, motivo);
+            const prevAll = this._getConvocatoriasHistory(studentId);
+            if (prevSame.length > 0) {
+                banner.style.background = '#fffbeb';
+                banner.style.borderColor = '#fcd34d';
+                banner.style.color = '#92400e';
+                banner.innerHTML = `<strong>Control de convocatorias:</strong> Este estudiante ya registra <strong>${prevSame.length}</strong> convocatoria(s) previa(s) por <strong>${motivosMap[motivo]}</strong>. Esta será la <strong>${prevSame.length + 1}.ª convocatoria</strong>.`;
+            } else {
+                banner.style.background = '#f0fdf4';
+                banner.style.borderColor = '#bbf7d0';
+                banner.style.color = '#166534';
+                banner.innerHTML = `<strong>Primera convocatoria</strong> por <strong>${motivosMap[motivo]}</strong> para este estudiante${prevAll.length > 0 ? ` (${prevAll.length} previa(s) por otros motivos)` : ''}.`;
+            }
+        },
+
+        _confirmAndPrintConvocatoria(studentId) {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
+            if (!st) return UI.toast('Estudiante no encontrado', 'warning');
+
+            const motivo = (document.getElementById('conv-motivo')?.value) || 'asistencia';
+            const encargadoInput = String(document.getElementById('conv-encargado')?.value || '').trim();
+            const fechaCitaIso = String(document.getElementById('conv-fecha-cita')?.value || '').trim();
+            const horaCita = String(document.getElementById('conv-hora-cita')?.value || '').trim();
+            const lugarCita = String(document.getElementById('conv-lugar')?.value || '').trim() || (c.centroEducativo || 'el centro educativo');
+
+            const now = new Date();
+            const anio = now.getFullYear();
+            const mesesMin = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+            const diasSem = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+            const codigoCentro = String(c.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
+            const municipio = String(c.municipio || Store.data?.configCentro?.municipio || 'Honduras').trim() || 'Honduras';
+            const nextNum = this._getNextConvocatoriaNumber(codigoCentro, anio);
+            const corrStr = String(nextNum).padStart(4, '0');
+            const nomenclatura = `CONVC - ${corrStr} - ${codigoCentro} - ${anio}`;
+            const archivoCode = `ARCH. CV - ${corrStr} - CE${codigoCentro} - ${anio}`;
+
+            // Registrar en historial persistente del estudiante
+            if (!Array.isArray(Store.data.convocatorias)) Store.data.convocatorias = [];
+            const prevSameCount = this._getConvocatoriasHistory(studentId, motivo).length;
+            const numeroLlamado = prevSameCount + 1;
+            Store.data.convocatorias.push({
+                id: 'conv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                correlativo: nextNum,
+                nomenclatura,
+                codigoCentro,
+                cursoId: c.id,
+                estudianteId: studentId,
+                motivo,
+                llamadoNumero: numeroLlamado,
+                fecha: this._todayLocalStr(),
+                anio
+            });
+            Store.save();
+            UI.closeModal();
+
+            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
+            const director = c.director || Store.data?.configCentro?.director || 'Dirección';
+            const escuela = c.centroEducativo || 'Centro Educativo';
+            const docenteCorto = this._formatTeacherShortName(docente);
+            const fechaEmisionLinea = `${now.getDate()} de ${mesesMin[now.getMonth()]} de ${anio}, ${municipio}.`;
+            const saludo = encargadoInput ? `Señor(a) ${encargadoInput}:` : 'A los padres de familia:';
+
+            const motivosTexto = {
+                asistencia: 'seguimiento de asistencia',
+                academico: 'seguimiento académico',
+                disciplinario: 'seguimiento disciplinario'
+            };
+            const motivoFrase = motivosTexto[motivo] || 'seguimiento de asistencia';
+            const propositoTexto = {
+                asistencia: 'dialogar conjuntamente sobre su asistencia y fortalecer su permanencia y aprovechamiento escolar',
+                academico: 'conversar sobre su avance académico y acordar acciones de acompañamiento pedagógico',
+                disciplinario: 'dialogar de manera constructiva sobre su convivencia escolar y fortalecer su proceso formativo'
+            }[motivo] || 'dialogar conjuntamente sobre su proceso escolar';
+
+            let citaDetalle = '';
+            if (fechaCitaIso) {
+                const pts = fechaCitaIso.split('-').map(Number);
+                const dtCita = new Date(pts[0], (pts[1] || 1) - 1, pts[2] || 1);
+                const diaTxt = `${diasSem[dtCita.getDay()]} ${pts[2]} de ${mesesMin[(pts[1] || 1) - 1]} de ${pts[0]}`;
+                const horaTxt = horaCita ? ` a las ${horaCita}` : '';
+                citaDetalle = `La reunión se realizará el día <strong>${diaTxt}</strong>${horaTxt} en <strong>${lugarCita}</strong>.`;
+            } else {
+                citaDetalle = `La reunión se realizará el día _______________________, a las _____________ en <strong>${lugarCita}</strong>.`;
+            }
+
+            const ordinalTag = numeroLlamado > 1 ? ` (${numeroLlamado}.ª convocatoria)` : '';
+
+            const printHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Convocatoria ${nomenclatura} — ${st.nombreCompleto}</title>
             <style>
-                @page { size: letter portrait; margin: 14mm; }
-                body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 16px; font-size: 12px; line-height: 1.5; }
-                .hdr { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
-                .hdr .top { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #334155; }
-                .hdr h2 { margin: 3px 0; font-size: 15px; text-transform: uppercase; }
-                .hdr h3 { margin: 4px 0 0; font-size: 13px; color: #b91c1c; text-transform: uppercase; }
-                .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: #f8fafc; }
-                .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
-                .legal { border: 1px solid #93c5fd; background: #eff6ff; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 11.5px; }
-                .lines { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; min-height: 76px; margin-bottom: 12px; }
-                .signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 46px; text-align: center; }
-                .sline { border-top: 1px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 700; }
-                .no-print { margin-bottom: 14px; text-align: right; }
+                @page { size: letter portrait; margin: 22mm 22mm 20mm 22mm; }
+                body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 28px 36px; font-size: 13px; line-height: 1.65; }
+                .title { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: .04em; margin: 0 0 10px; text-transform: uppercase; }
+                .nom-block { text-align: right; margin-bottom: 24px; }
+                .nom-code { font-size: 13px; font-weight: 700; color: #111827; }
+                .nom-date { font-size: 13px; color: #111827; margin-top: 2px; }
+                .salutation { margin: 0 0 18px; font-size: 13.5px; }
+                .para { margin: 0 0 16px; text-align: justify; }
+                .closing { margin: 24px 0 8px; }
+                .att { margin: 0 0 56px; }
+                .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 54px; }
+                .sign-col { font-size: 13px; line-height: 1.45; }
+                .sign-line { border-top: 1px solid #111827; padding-top: 6px; margin-bottom: 2px; font-weight: 700; max-width: 260px; }
+                .archive { font-size: 11.5px; line-height: 1.5; color: #1f2937; margin-top: 20px; }
+                .no-print { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; }
                 @media print { .no-print { display: none; } body { padding: 0; } }
             </style></head><body>
                 <div class="no-print">
-                    <button onclick="window.print()" style="background:#b91c1c;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Guardar PDF</button>
-                </div>
-                <div class="hdr">
-                    <div class="top">Secretaría de Educación de Honduras · Sistema de Alerta y Respuesta Temprana (SART)</div>
-                    <h2>${escuela}</h2>
-                    <h3>Acta de Alerta Temprana de Deserción y Citatorio Oficial</h3>
-                    <div style="font-size:11px;color:#475569;margin-top:2px;">Período: <strong>${monthLabel}</strong> · Fecha de emisión: <strong>${new Date().toLocaleDateString('es-HN')}</strong></div>
+                    <span style="font-size:12px;color:#475569;font-weight:600;">${nomenclatura} · ${motivoFrase}${ordinalTag}</span>
+                    <button onclick="window.print()" style="background:#0b4fa3;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Imprimir / Guardar PDF</button>
                 </div>
 
-                <div class="box grid2">
-                    <div><strong>Estudiante:</strong> ${st.nombreCompleto}</div>
-                    <div><strong>Nivel Educativo:</strong> ${nivelLbl}</div>
-                    <div><strong>Grado / Sección:</strong> ${c.grado} "${c.seccion}"</div>
-                    <div><strong>Asignatura:</strong> ${c.asignatura}</div>
-                    <div><strong>Padre / Madre / Encargado:</strong> ${encargado}</div>
-                    <div><strong>Teléfono registrado:</strong> ${st.telefono || '—'}</div>
+                <h1 class="title">CONVOCATORIA</h1>
+
+                <div class="nom-block">
+                    <div class="nom-code">${nomenclatura}</div>
+                    <div class="nom-date">${fechaEmisionLinea}</div>
                 </div>
 
-                <p style="margin:0 0 10px;">
-                    Por medio de la presente, se deja constancia oficial y se <strong>CITA con carácter urgente</strong> al padre, madre o encargado(a) del estudiante arriba mencionado, debido a que se ha activado la <strong>Alerta Temprana de Riesgo de Deserción Escolar</strong> al registrar: <strong>${motivoAlerta}</strong>.
+                <p class="salutation">${saludo}</p>
+
+                <p class="para">
+                    Con la presente, y con base en el Artículo 36 del Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), se le hace la cordial convocatoria correspondiente al <strong>${motivoFrase}</strong>${ordinalTag} del estudiante <strong>${st.nombreCompleto}</strong>, con el propósito de ${propositoTexto}.
                 </p>
 
-                <div class="box">
-                    <div><strong>Fechas de inasistencias injustificadas registradas (${risk.totalMonthA}):</strong></div>
-                    <div style="margin-top:4px;color:#991b1b;font-weight:700;">${fechasStr}</div>
-                </div>
+                <p class="para">
+                    ${citaDetalle}
+                </p>
 
-                <div class="legal">
-                    <strong>Fundamento Legal (República de Honduras):</strong><br>
-                    • <strong>Código de la Niñez y la Adolescencia:</strong> Deber de los padres, madres o encargados de garantizar la permanencia y asistencia regular del menor al centro educativo, y deber institucional de notificación y protección preventiva.<br>
-                    • <strong>Acuerdo Ministerial No. 0766-SE-2019 (Art. 15 lit. b–c y Art. 36 num. 1):</strong> Obligación de asistencia diaria y plazo máximo de tres (3) días para presentar constancia médica o justificante por fuerza mayor.<br>
-                    • <strong>Ley Fundamental de Educación (Decreto 262-2011):</strong> Cumplimiento de asistencia efectiva mínima (75%) para la continuidad y promoción escolar.
-                </div>
-
-                <div class="box grid2">
-                    <div><strong>Fecha de comparecencia:</strong> _____ / _____ / ${this.currentYear}</div>
-                    <div><strong>Hora:</strong> _____ : _____ a.m. / p.m.</div>
-                    <div style="grid-column:1 / -1;"><strong>Lugar:</strong> Dirección / Aula de ${c.grado} "${c.seccion}" — ${escuela}</div>
-                </div>
-
-                <div class="lines">
-                    <strong>Acuerdos, compromisos de la familia y medidas de acompañamiento pedagógico:</strong>
-                </div>
+                <p class="closing">Esperamos su puntual participación,</p>
+                <p class="att">Atentamente,</p>
 
                 <div class="signs">
-                    <div><div class="sline">${docente}<br><span style="font-weight:400;color:#475569;">Docente Guía</span></div></div>
-                    <div><div class="sline">${encargado}<br><span style="font-weight:400;color:#475569;">Padre / Madre / Encargado</span></div></div>
-                    <div><div class="sline">${director}<br><span style="font-weight:400;color:#475569;">Vo. Bo. Dirección</span></div></div>
+                    <div class="sign-col">
+                        <div class="sign-line">${docente}</div>
+                        <div>Docente Guía</div>
+                        <div>${escuela}</div>
+                    </div>
+                    <div class="sign-col">
+                        <div class="sign-line">Vo. Bo. ${director}</div>
+                        <div>Dirección</div>
+                        <div>${escuela}</div>
+                    </div>
+                </div>
+
+                <div class="archive">
+                    <div>Cc: Archivo</div>
+                    <div>${archivoCode}</div>
+                    <div>/ ${docenteCorto}</div>
                 </div>
             </body></html>`;
 
-            const win = window.open('', '_blank', 'width=860,height=800');
+            const win = window.open('', '_blank', 'width=840,height=780');
             if (win) {
                 win.document.open();
                 win.document.write(printHtml);
                 win.document.close();
             } else {
-                UI.toast('Permite ventanas emergentes para abrir el citatorio imprimible', 'warning');
+                UI.toast('Permite ventanas emergentes para abrir la convocatoria imprimible', 'warning');
+            }
+            if (typeof Router !== 'undefined' && Router.currentRoute === 'asistencia') {
+                Router.navigate('asistencia');
             }
         },
 

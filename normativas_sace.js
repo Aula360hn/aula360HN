@@ -343,6 +343,15 @@
                 ]
             },
             {
+                ley: 'Acuerdo Ministerial No. 0583-SE-2018 (Archivo y Documentación Escolar)',
+                articulos: [
+                    {
+                        ref: 'Artículo 17 — Respaldo y archivo de registros de asistencia',
+                        texto: 'Los libros y registros de asistencia diaria constituyen documentos oficiales del archivo escolar del centro educativo, debiendo el personal docente llevarlos al día, resguardarlos y ponerlos a disposición de la dirección y supervisión educativa como respaldo administrativo.'
+                    }
+                ]
+            },
+            {
                 ley: 'Constitución de la República de Honduras',
                 articulos: [
                     {
@@ -371,7 +380,7 @@
                             { ref: `${n.art36.ref} — ${n.art36.titulo}`, texto: n.art36.texto, incisos: n.art36.incisos }
                         ]
                     },
-                    this.asistencia[2]
+                    this.asistencia.find(s => s.ley.includes('Niñez')) || this.asistencia[2]
                 ];
             } else {
                 sections = this.asistencia;
@@ -383,7 +392,7 @@
                     <div style="font-size:11.5px; color:#64748b; margin-top:2px; margin-bottom:10px;">Normas Generales de Evaluación de los Aprendizajes y protocolo SART (SEDUC Honduras)</div>
                     <div style="display:flex; flex-direction:column; gap:10px;">
                         ${[
-                            { id: 'prebasica', name: 'Educación Prebásica', detail: 'Enfoque formativo; sin reprobación por inasistencia. Control diario obligatorio. Alerta temprana SART a las 3 faltas consecutivas o 5 alternas al mes con citatorio familiar.' },
+                            { id: 'prebasica', name: 'Educación Prebásica', detail: 'Enfoque formativo; sin reprobación por inasistencia. Control diario obligatorio. Alerta temprana SART a las 3 faltas consecutivas o 5 alternas al mes con convocatoria familiar.' },
                             { id: 'basica', name: 'Educación Básica (1.º a 9.º grado)', detail: 'Mínimo 200 días lectivos anuales. Mínimo 75% de asistencia efectiva (límite 25% inasistencias injustificadas). Alerta temprana a 3 faltas consecutivas o 5 alternas/mes. Plazo de 3 días para justificar (Art. 36).' },
                             { id: 'media', name: 'Educación Media (10.º a 12.º / Bachillerato)', detail: 'Control estricto por hora clase y asignatura en SACE. Pérdida de derecho a evaluación al superar 25% de inasistencias injustificadas. Alerta temprana a 3 consecutivas o 5 alternas/mes. Prohibido excluir del aula por tardanza.' }
                         ].map(lv => {
