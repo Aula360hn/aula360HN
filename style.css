@@ -16088,34 +16088,34 @@ input.emg-grade-input {
     }
     #a360-mobile-bottom-nav .bottom-nav-item:active .bnav-icon {
         transform: scale(0.9);
-        background: rgba(255, 122, 0, 0.14);
-        color: #ea580c;
+        background: rgba(11, 79, 163, 0.12);
+        color: #0b4fa3;
     }
     #a360-mobile-bottom-nav .bnav-label {
         font-size: 9.5px;
         font-weight: 700;
         line-height: 1.1;
         white-space: nowrap;
-        letter-spacing: -0.35px;
+        letter-spacing: -0.25px;
         max-width: 100%;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     #a360-mobile-bottom-nav .bottom-nav-item.active {
-        color: #ea580c;
+        color: #0b4fa3;
     }
     #a360-mobile-bottom-nav .bottom-nav-item.active .bnav-icon {
         width: 32px;
         height: 32px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #ff7a00 0%, #ea580c 100%);
+        background: #0b4fa3;
         color: #ffffff;
-        box-shadow: 0 4px 12px rgba(234, 88, 12, 0.34), 0 0 0 2px rgba(255, 122, 0, 0.16);
+        box-shadow: 0 3px 10px rgba(11, 79, 163, 0.28);
         transform: translateY(-1px);
     }
     #a360-mobile-bottom-nav .bottom-nav-item.active .bnav-label {
         font-weight: 800;
-        color: #ea580c;
+        color: #0b4fa3;
     }
     /* Dejar espacio inferior para que el contenido y los FABs nunca queden tapados */
     #content.gdhn-content {
@@ -16477,8 +16477,15 @@ input.emg-grade-input {
 }
 /* Eliminar botones flotantes que obstruyen tarjetas y contenido */
 .tutor360-widget-container,
-body.a360-route-home #a360-scroll-down-fab {
+body.a360-route-home #a360-scroll-down-fab,
+body[data-a360-route="config"] #a360-scroll-down-fab,
+body[data-a360-route="config"] .course-selector {
     display: none !important;
+}
+@media (max-width: 640px) {
+    #a360-scroll-down-fab {
+        display: none !important;
+    }
 }
 
 /* ============================================================

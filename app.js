@@ -1734,16 +1734,16 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 { id: 'horario', cat: 'cursos', label: 'Horario', sub: 'Jornada y clases', accent: '#7c3aed', circleBg: '#ede9fe', saceIcon: 'horarios', badge: agendaPend > 0 ? (agendaPend + ' hoy') : 'Semanal', badgeColor: agendaPend > 0 ? '#6d28d9' : '#475569', badgeBg: agendaPend > 0 ? '#f5f3ff' : '#f1f5f9' },
                 { id: 'equipos-trabajo', cat: 'gestion', label: 'Equipos de Trabajo', sub: 'Plano y equipos', accent: '#ea580c', circleBg: '#ffedd5', saceIcon: 'equipos', badge: 'Interactivo', badgeColor: '#c2410c', badgeBg: '#fff7ed' }
             ];
-            const evalDimTool = { id: 'evaluacion', cat: 'evaluacion', label: 'Actividades de Evaluación', sub: 'Dimensiones, criterios y rúbricas', accent: '#0d9488', circleBg: '#ccfbf1', saceIcon: 'rubricas', badge: '100%', badgeColor: '#0f766e', badgeBg: '#f0fdfa' };
-            const saceModTool = { id: 'sace', cat: 'evaluacion', label: 'Módulo SACE', sub: 'Macros oficiales SACE', accent: sartActiveCount > 0 ? '#dc2626' : '#0b4fa3', circleBg: '#dbeafe', saceIcon: 'sace_macro', badge: sartActiveCount > 0 ? (sartActiveCount + ' SART') : 'Oficial', badgeColor: sartActiveCount > 0 ? '#b91c1c' : '#0b4fa3', badgeBg: sartActiveCount > 0 ? '#fee2e2' : '#eff6ff' };
+            const evalDimTool = { id: 'evaluacion', cat: 'evaluacion', label: 'Actividades', sub: 'Dimensiones y criterios', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'sliders-horizontal' };
+            const saceModTool = { id: 'sace', cat: 'evaluacion', label: 'Módulo SACE', sub: 'Macros oficiales SACE', accent: sartActiveCount > 0 ? '#dc2626' : '#0b4fa3', circleBg: sartActiveCount > 0 ? '#fef2f2' : '#eff6ff', lucideIcon: 'shield-alert', badge: sartActiveCount > 0 ? (sartActiveCount + ' SART') : '', badgeColor: '#b91c1c', badgeBg: '#fee2e2' };
             const catSpecificTools = {
                 evaluacion: [
                     evalDimTool,
-                    ecoTools.find(t => t.id === 'evaluacion-hn'),
-                    ecoTools.find(t => t.id === 'cuadro'),
-                    { id: 'pruebas-diagnosticas', cat: 'evaluacion', label: 'Pruebas Diagnósticas', sub: 'Evaluación inicial', accent: '#ea580c', circleBg: '#ffedd5', saceIcon: 'formativas', badge: 'Inicio', badgeColor: '#c2410c', badgeBg: '#fff7ed' },
-                    ecoTools.find(t => t.id === 'pruebas-formativas'),
-                    { id: 'cuadro1', cat: 'evaluacion', label: 'Cuadro #1', sub: 'Consolidado oficial', accent: '#0284c7', circleBg: '#e0f2fe', saceIcon: 'notas', badge: 'SACE', badgeColor: '#0369a1', badgeBg: '#f0f9ff' },
+                    { id: 'evaluacion-hn', cat: 'evaluacion', label: 'Instrumentos', sub: 'Rúbricas y exámenes', accent: '#0f766e', circleBg: '#f0fdfa', lucideIcon: 'file-check-2' },
+                    { id: 'cuadro', cat: 'evaluacion', label: 'Cuadro Controlador', sub: 'Notas y parciales', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'table-2', badge: ptsAsigActive + ' pts', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
+                    { id: 'pruebas-diagnosticas', cat: 'evaluacion', label: 'Diagnósticas', sub: 'Evaluación inicial', accent: '#d97706', circleBg: '#fffbeb', lucideIcon: 'compass' },
+                    { id: 'pruebas-formativas', cat: 'evaluacion', label: 'Formativas', sub: 'Seguimiento mensual', accent: '#7c3aed', circleBg: '#f5f3ff', lucideIcon: 'trending-up' },
+                    { id: 'cuadro1', cat: 'evaluacion', label: 'Cuadro #1', sub: 'Consolidado oficial', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'file-spreadsheet' },
                     saceModTool
                 ],
                 personalidad: [
@@ -1798,14 +1798,20 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             const sectionHeadingLabel = catTitleMap[activeCat] || 'Resumen del Curso';
             const isPairGrid = !isSummaryHome && visibleTools.length <= 2;
 
-            const ecoHtml = visibleTools.map(t =>
-                '<button type="button" class="sace-portal-tile" onclick="Router.navigate(\'' + t.id + '\')" title="' + (t.title || t.label) + '" style="position:relative; width:100%; min-height:122px; background:#ffffff; border:1px solid #e2e8f0; color:#1e293b; font-weight:700; font-size:12px; padding:26px 8px 11px; border-radius:16px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:7px; box-sizing:border-box; text-align:center; transition:border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease; box-shadow:0 2px 8px rgba(15,23,42,0.04); touch-action:manipulation;">' +
-                    (t.badge ? '<span class="sace-tile-badge" style="position:absolute; top:7px; right:7px; font-size:8.5px; font-weight:800; color:' + t.badgeColor + '; background:' + t.badgeBg + '; padding:2px 6px; border-radius:999px; line-height:1.15; letter-spacing:0.01em; pointer-events:none;">' + t.badge + '</span>' : '') +
-                    '<div class="sace-tile-icon" style="width:52px; height:52px; border-radius:50%; background:' + t.circleBg + '; border:none; display:flex; align-items:center; justify-content:center; flex-shrink:0; pointer-events:none;">' + (UI.getSaceIconSvg ? UI.getSaceIconSvg(t.saceIcon, t.saceIcon === 'sart' ? 36 : 28) : UI.getModuleIconHtml(t.id, false, 24)) + '</div>' +
-                    '<span class="sace-tile-label" style="line-height:1.2; color:#0f172a; font-weight:800; font-size:12px; pointer-events:none;">' + t.label + '</span>' +
-                    (t.sub ? '<span class="sace-tile-sub" style="line-height:1.15; color:#64748b; font-weight:600; font-size:9.8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:96%; pointer-events:none;">' + t.sub + '</span>' : '') +
-                '</button>'
-            ).join('');
+            const ecoHtml = visibleTools.map((t, idx) => {
+                const isLastOrphan = (visibleTools.length % 2 === 1) && (idx === visibleTools.length - 1);
+                const iconInner = t.lucideIcon
+                    ? '<i data-lucide="' + t.lucideIcon + '" style="width:22px; height:22px; color:' + (t.accent || '#0b4fa3') + ';"></i>'
+                    : (UI.getSaceIconSvg ? UI.getSaceIconSvg(t.saceIcon, t.saceIcon === 'sart' ? 32 : 26) : UI.getModuleIconHtml(t.id, false, 22));
+                return '<button type="button" class="sace-portal-tile" onclick="Router.navigate(\'' + t.id + '\')" title="' + (t.title || t.label) + '" style="position:relative; width:100%; ' + (isLastOrphan ? 'grid-column:1 / -1; flex-direction:row; justify-content:flex-start; text-align:left; padding:14px 16px; gap:14px; min-height:74px;' : 'flex-direction:column; justify-content:center; text-align:center; padding:16px 10px 14px; gap:8px; min-height:112px;') + ' background:#ffffff; border:1px solid #e2e8f0; color:#1e293b; font-weight:700; font-size:12.5px; border-radius:14px; cursor:pointer; display:flex; align-items:center; box-sizing:border-box; transition:border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease; box-shadow:0 2px 6px rgba(15,23,42,0.04); touch-action:manipulation;">' +
+                    (t.badge ? '<span class="sace-tile-badge" style="position:absolute; top:8px; right:8px; font-size:9px; font-weight:800; color:' + t.badgeColor + '; background:' + t.badgeBg + '; padding:2px 7px; border-radius:999px; line-height:1.15; pointer-events:none;">' + t.badge + '</span>' : '') +
+                    '<div class="sace-tile-icon" style="width:44px; height:44px; border-radius:12px; background:' + (t.circleBg || '#eff6ff') + '; border:none; display:flex; align-items:center; justify-content:center; flex-shrink:0; pointer-events:none;">' + iconInner + '</div>' +
+                    '<div style="display:flex; flex-direction:column; gap:2px; min-width:0;' + (isLastOrphan ? 'align-items:flex-start;' : 'align-items:center;') + ' pointer-events:none;">' +
+                        '<span class="sace-tile-label" style="line-height:1.2; color:#0f172a; font-weight:800; font-size:12.5px; white-space:normal;">' + t.label + '</span>' +
+                        (t.sub ? '<span class="sace-tile-sub" style="line-height:1.2; color:#64748b; font-weight:500; font-size:10.5px; white-space:normal;">' + t.sub + '</span>' : '') +
+                    '</div>' +
+                '</button>';
+            }).join('');
 
             const activeCourseChipText = c
                 ? (activeCourseLabel + (c.grado ? ' · ' + c.grado + (c.seccion ? ' "' + c.seccion + '"' : '') : ''))
@@ -12398,34 +12404,38 @@ ${st.observaciones}`;
             const presetLbl = presetActivo === 'esencial' ? 'Modo Esencial' : (presetActivo === 'concentracion' ? 'Modo Enfoque' : 'Modo Completo');
             const diasNoLectCount = Array.isArray(Store.data.calendarioEscolar) ? Store.data.calendarioEscolar.length : (Array.isArray(Store.data.diasNoLectivos) ? Store.data.diasNoLectivos.length : 0);
             const initials = Views.Config._getInitials(nombreDoc);
+            const nombreDocFmt = String(nombreDoc || 'Docente').replace(/^(Licdo|Licda|Lic|Prof|Profa|Ing|Dr|Dra|Msc)\.(?=\S)/i, '$1. ');
+            const driveStatusLbl = (pd.googleDriveUrl && String(pd.googleDriveUrl).trim())
+                ? 'Conectada · Carpeta configurada'
+                : 'Sin carpeta vinculada';
 
             return `
             <style>
                 .a360-cfg-wrap { max-width: 560px; margin: 0 auto; padding: 4px 2px 32px; display: flex; flex-direction: column; gap: 14px; font-family: var(--a360-font-sans); }
                 .a360-cfg-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 12px 4px; }
                 .a360-cfg-avatar-wrap { position: relative; width: 82px; height: 82px; margin-bottom: 10px; }
-                .a360-cfg-avatar { width: 82px; height: 82px; border-radius: 50%; background: linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color: #fff; font-size: 27px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 3.5px solid #fff; box-shadow: 0 6px 18px rgba(11,79,163,0.18); overflow: hidden; }
+                .a360-cfg-avatar { width: 82px; height: 82px; border-radius: 50%; background: #0b4fa3; color: #fff; font-size: 27px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(11,79,163,0.18); overflow: hidden; }
                 .a360-cfg-avatar img { width: 100%; height: 100%; object-fit: cover; }
-                .a360-cfg-cam { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; border-radius: 50%; background: #0b4fa3; color: #fff; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(11,79,163,0.3); padding: 0; }
-                .a360-cfg-name { font-size: 17px; font-weight: 700; color: #0f172a; letter-spacing: -0.015em; line-height: 1.25; }
-                .a360-cfg-role { font-size: 12.5px; color: #64748b; font-weight: 500; margin-top: 2px; cursor: pointer; }
-                .a360-cfg-group { background: #ffffff; border-radius: 18px; border: 1px solid #eef2f6; box-shadow: 0 2px 10px rgba(15,23,42,0.035); overflow: hidden; }
-                .a360-cfg-group-h { font-size: var(--a360-fs-section, 13.5px); font-weight: 700; color: #0b4fa3; padding: 14px 18px 6px; letter-spacing: -0.01em; }
+                .a360-cfg-cam { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; border-radius: 50%; background: #0b4fa3; color: #fff; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(11,79,163,0.28); padding: 0; }
+                .a360-cfg-name { font-size: 17px; font-weight: 700; color: #0f172a; letter-spacing: -0.015em; line-height: 1.25; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+                .a360-cfg-role { font-size: 12.5px; color: #475569; font-weight: 500; margin-top: 2px; cursor: pointer; }
+                .a360-cfg-group { background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.035); overflow: hidden; }
+                .a360-cfg-group-h { font-size: var(--a360-fs-section, 13.5px); font-weight: 800; color: #0b4fa3; padding: 14px 18px 6px; letter-spacing: -0.01em; }
                 .a360-cfg-row { width: 100%; background: #fff; border: none; padding: 12px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left; font-family: inherit; transition: background 0.14s ease; -webkit-tap-highlight-color: transparent; }
                 .a360-cfg-row:hover { background: #f8fafc; }
                 .a360-cfg-row:active { background: #f1f5f9; }
-                .a360-cfg-row-ico { width: 22px; height: 22px; color: #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+                .a360-cfg-row-ico { width: 22px; height: 22px; color: #475569; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
                 .a360-cfg-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-                .a360-cfg-row-lbl { font-size: var(--a360-fs-label, 12px); font-weight: 500; color: #94a3b8; line-height: 1.2; }
-                .a360-cfg-row-val { font-size: var(--a360-fs-body, 14px); font-weight: 600; color: #1e293b; line-height: 1.35; overflow-wrap: anywhere; word-break: normal; }
-                .a360-cfg-chev { color: #cbd5e1; flex-shrink: 0; }
+                .a360-cfg-row-lbl { font-size: var(--a360-fs-label, 12px); font-weight: 600; color: #64748b; line-height: 1.2; }
+                .a360-cfg-row-val { font-size: var(--a360-fs-body, 14px); font-weight: 600; color: #0f172a; line-height: 1.35; overflow-wrap: anywhere; word-break: normal; }
+                .a360-cfg-chev { color: #64748b; flex-shrink: 0; }
                 .a360-cfg-support-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 6px 16px 16px; }
-                .a360-cfg-sup-card { border-radius: 14px; padding: 13px 12px; border: 1px solid #eef2f6; background: #f8fafc; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font-family: inherit; }
-                .a360-cfg-sup-card:hover { filter: brightness(0.985); }
+                .a360-cfg-sup-card { border-radius: 12px; padding: 14px 13px; border: 1px solid #e2e8f0; background: #ffffff; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font-family: inherit; transition: background 0.14s ease, border-color 0.14s ease; }
+                .a360-cfg-sup-card:hover { background: #f8fafc; border-color: #cbd5e1; }
             </style>
 
             <div class="a360-cfg-wrap">
-                <!-- Cabecera de Perfil -->
+                <!-- Cabecera de Perfil (editable directamente) -->
                 <div class="a360-cfg-hero">
                     <div class="a360-cfg-avatar-wrap">
                         <div class="a360-cfg-avatar">
@@ -12436,14 +12446,16 @@ ${st.observaciones}`;
                             <i data-lucide="camera" style="width:13px;height:13px;"></i>
                         </button>
                     </div>
-                    <div class="a360-cfg-name">${Views.Config._escCfg(nombreDoc)}</div>
+                    <div class="a360-cfg-name" title="Toca para editar tu nombre" onclick="Views.Config.openPerfilFieldModal('nombre')">
+                        <span>${Views.Config._escCfg(nombreDocFmt)}</span>
+                        <i data-lucide="pencil" style="width:13px;height:13px;color:#64748b;"></i>
+                    </div>
                     <div class="a360-cfg-role" onclick="Views.Config.openPerfilFieldModal('titulo')">${Views.Config._escCfg(tituloDoc)}</div>
                 </div>
 
                 <!-- 1. Perfil del Docente -->
                 <div class="a360-cfg-group">
-                    <div class="a360-cfg-group-h">Perfil del docente</div>
-                    ${Views.Config._renderChevronRow({ icon: 'user', label: 'Nombre completo', value: Views.Config._escCfg(nombreDoc), onclick: "Views.Config.openPerfilFieldModal('nombre')" })}
+                    <div class="a360-cfg-group-h">Contacto del docente</div>
                     ${Views.Config._renderChevronRow({ icon: 'mail', label: 'Correo electrónico', value: Views.Config._escCfg(correoDoc), onclick: "Views.Config.openPerfilFieldModal('correo')" })}
                     ${Views.Config._renderChevronRow({ icon: 'phone', label: 'Teléfono', value: Views.Config._escCfg(telDoc), onclick: "Views.Config.openPerfilFieldModal('telefono')", last: true })}
                 </div>
@@ -12457,7 +12469,7 @@ ${st.observaciones}`;
                 <!-- 1c. Respaldo en la Nube -->
                 <div class="a360-cfg-group">
                     <div class="a360-cfg-group-h">Respaldo en la nube</div>
-                    ${Views.Config._renderChevronRow({ icon: 'cloud', label: 'Carpeta de Google Drive', value: Views.Config._escCfg(driveDoc), onclick: "Views.Config.openPerfilFieldModal('googleDriveUrl')", last: true })}
+                    ${Views.Config._renderChevronRow({ icon: 'cloud', label: 'Carpeta de Google Drive', value: driveStatusLbl, onclick: "Views.Config.openPerfilFieldModal('googleDriveUrl')", last: true })}
                 </div>
 
                 <!-- 2. Configuración Académica -->
@@ -12475,7 +12487,7 @@ ${st.observaciones}`;
                 <div class="a360-cfg-group">
                     <div class="a360-cfg-group-h">Preferencias</div>
                     ${Views.Config._renderChevronRow({ icon: 'sliders', label: 'Interfaz, alertas y módulos', value: presetLbl, onclick: "Views.Config.openSectionModal('fluidez')" })}
-                    ${Views.Config._renderChevronRow({ icon: 'lock', label: 'Contraseña de seguridad', value: '••••••••', onclick: "Views.Config.openSectionModal('seguridad')" })}
+                    ${Views.Config._renderChevronRow({ icon: 'lock', label: 'Contraseña de seguridad', value: 'Configurada · Cambiar', onclick: "Views.Config.openSectionModal('seguridad')" })}
                     ${Views.Config._renderChevronRow({ icon: 'user-check', label: 'Cuenta y licencia', value: 'Ver plan y estado', onclick: "window.AuthService && AuthService.openAccountOrLicense()" })}
                     ${Views.Config._renderChevronRow({ icon: 'compass', label: 'Asistente de inicio', value: 'Guía rápida', onclick: "Views.Onboarding.start()", last: true })}
                 </div>
@@ -12483,14 +12495,14 @@ ${st.observaciones}`;
                 <!-- 4. Recomienda a un colega -->
                 <div class="a360-cfg-group">
                     <button type="button" class="a360-cfg-row" onclick="Views.Config.shareAppWithColleague()">
-                        <span style="width:36px;height:36px;border-radius:50%;background:#eff6ff;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <span style="width:36px;height:36px;border-radius:10px;background:#eff6ff;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
                             <i data-lucide="user-plus" style="width:17px;height:17px;"></i>
                         </span>
                         <span class="a360-cfg-row-body">
                             <span class="a360-cfg-row-val" style="font-size:13.5px;">Recomienda Aula 360 HN a un colega</span>
                             <span class="a360-cfg-row-lbl">Comparte con otros maestros</span>
                         </span>
-                        <i data-lucide="share-2" style="width:17px;height:17px;color:#94a3b8;flex-shrink:0;"></i>
+                        <i data-lucide="share-2" style="width:17px;height:17px;color:#475569;flex-shrink:0;"></i>
                     </button>
                 </div>
 
@@ -12498,26 +12510,26 @@ ${st.observaciones}`;
                 <div class="a360-cfg-group">
                     <div class="a360-cfg-group-h">Ayuda y Soporte</div>
                     <div class="a360-cfg-support-grid">
-                        <button type="button" class="a360-cfg-sup-card" style="background:#f8fafc;border-color:#eef2f6;" onclick="Views.Config.openSoporteModal('sugerencias')">
-                            <span style="width:32px;height:32px;border-radius:50%;background:#dbeafe;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;">
-                                <i data-lucide="lightbulb" style="width:15px;height:15px;"></i>
+                        <button type="button" class="a360-cfg-sup-card" onclick="Views.Config.openSoporteModal('sugerencias')">
+                            <span style="width:32px;height:32px;border-radius:9px;background:#eff6ff;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;">
+                                <i data-lucide="lightbulb" style="width:16px;height:16px;"></i>
                             </span>
-                            <span style="font-size:13px;font-weight:700;color:#1e293b;">Enviar Sugerencias</span>
+                            <span style="font-size:13px;font-weight:700;color:#0f172a;">Enviar Sugerencias</span>
                             <span style="font-size:11.5px;color:#64748b;">Cuéntanos qué mejorar</span>
                         </button>
-                        <button type="button" class="a360-cfg-sup-card" style="background:#fffbeb;border-color:#fef3c7;" onclick="Views.Config.openSoporteModal('soporte')">
-                            <span style="width:32px;height:32px;border-radius:50%;background:#fef3c7;color:#d97706;display:inline-flex;align-items:center;justify-content:center;">
-                                <i data-lucide="mail" style="width:15px;height:15px;"></i>
+                        <button type="button" class="a360-cfg-sup-card" onclick="Views.Config.openSoporteModal('soporte')">
+                            <span style="width:32px;height:32px;border-radius:9px;background:#eff6ff;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;">
+                                <i data-lucide="mail" style="width:16px;height:16px;"></i>
                             </span>
-                            <span style="font-size:13px;font-weight:700;color:#1e293b;">Centro de Soporte</span>
+                            <span style="font-size:13px;font-weight:700;color:#0f172a;">Centro de Soporte</span>
                             <span style="font-size:11.5px;color:#64748b;">Atención al docente</span>
                         </button>
-                        <button type="button" class="a360-cfg-sup-card" style="grid-column:span 2;background:#f5f3ff;border-color:#ede9fe;flex-direction:row;align-items:center;gap:12px;" onclick="Views.Config.openSoporteModal('tutoriales')">
-                            <span style="width:32px;height:32px;border-radius:50%;background:#ede9fe;color:#7c3aed;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <button type="button" class="a360-cfg-sup-card" style="grid-column:span 2;flex-direction:row;align-items:center;gap:12px;" onclick="Views.Config.openSoporteModal('tutoriales')">
+                            <span style="width:32px;height:32px;border-radius:9px;background:#eff6ff;color:#0b4fa3;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <i data-lucide="help-circle" style="width:16px;height:16px;"></i>
                             </span>
                             <span>
-                                <span style="display:block;font-size:13px;font-weight:700;color:#1e293b;">Ayuda y Tutoriales</span>
+                                <span style="display:block;font-size:13px;font-weight:700;color:#0f172a;">Ayuda y Tutoriales</span>
                                 <span style="display:block;font-size:11.5px;color:#64748b;">Guías y preguntas frecuentes</span>
                             </span>
                         </button>
