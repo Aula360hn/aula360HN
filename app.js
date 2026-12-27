@@ -18902,6 +18902,18 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             const safeFile = `Convocatoria_${corrStr}_${String(st.nombreCompleto || 'Estudiante').replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
 
+            const citaPlain = fechaCitaIso
+                ? (() => {
+                    const pts = fechaCitaIso.split('-').map(Number);
+                    const dtCita = new Date(pts[0], (pts[1] || 1) - 1, pts[2] || 1);
+                    const diaTxt = `${diasSem[dtCita.getDay()]} ${pts[2]} de ${mesesMin[(pts[1] || 1) - 1]} de ${pts[0]}`;
+                    const horaTxt = horaCita ? ` a las ${horaCita}` : '';
+                    return `La reunión se realizará el día ${diaTxt}${horaTxt} en ${lugarCita}.`;
+                })()
+                : `Agradecemos coordinar fecha y hora de atención en ${lugarCita}.`;
+
+            const fullWhatsAppText = `*CONVOCATORIA*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\nCon la presente, y con base en el Artículo 36 del Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), se le hace la cordial convocatoria correspondiente al *${motivoFrase}*${ordinalTag} del estudiante *${st.nombreCompleto}*, con el propósito de ${propositoTexto}.\n\n${citaPlain}\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\nDocente Guía · ${escuela}\nVo. Bo. ${director} (Dirección)`;
+
             // Registrar en historial persistente con copia lista para reabrir
             if (!Array.isArray(Store.data.convocatorias)) Store.data.convocatorias = [];
             Store.data.convocatorias.push({
@@ -18918,6 +18930,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 anio,
                 lugarEmision,
                 fileName: safeFile,
+                shareText: fullWhatsAppText,
                 sheetHtml
             });
             Store.save();
@@ -18926,7 +18939,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             this._openPrintableDocModal({
                 title: `Convocatoria ${nomenclatura}`,
                 fileName: safeFile,
-                shareText: `Convocatoria oficial (${nomenclatura}) — ${st.nombreCompleto}.`,
+                shareText: fullWhatsAppText,
                 sheetHtml
             });
         },
@@ -18937,19 +18950,21 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             if (!cv) return UI.toast('Convocatoria no encontrada en el archivo', 'warning');
             const st = (Store.get('estudiantes') || []).find(s => s.id === cv.estudianteId);
             const stNom = (st && st.nombreCompleto) || cv.estudianteNombre || 'Estudiante';
-            if (cv.sheetHtml) {
-                this._openPrintableDocModal({
-                    title: `Convocatoria ${cv.nomenclatura || ''}`,
-                    fileName: cv.fileName || `Convocatoria_${cv.correlativo || '0001'}.pdf`,
-                    shareText: `Convocatoria oficial (${cv.nomenclatura || ''}) — ${stNom}.`,
-                    sheetHtml: cv.sheetHtml
-                });
-                return;
-            }
             const c = Store.getActiveCourse() || {};
             const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
             const director = c.director || Store.data?.configCentro?.director || 'Dirección';
             const escuela = c.centroEducativo || 'Centro Educativo';
+            const motTxt = cv.motivo === 'academico' ? 'seguimiento académico' : (cv.motivo === 'disciplinario' ? 'seguimiento disciplinario' : 'seguimiento de asistencia');
+            const fallbackShareText = `*CONVOCATORIA*\n${cv.nomenclatura || ''}\n${cv.lugarEmision || (Store.data?.configCentro?.lugarConvocatoria || 'Honduras')}, ${cv.fecha || ''}.\n\nA los padres de familia:\n\nCon la presente, y con base en el Artículo 36 del Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), se le convoca para *${motTxt}* del estudiante *${stNom}*.\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\nDocente Guía · ${escuela}\nVo. Bo. ${director} (Dirección)`;
+            if (cv.sheetHtml) {
+                this._openPrintableDocModal({
+                    title: `Convocatoria ${cv.nomenclatura || ''}`,
+                    fileName: cv.fileName || `Convocatoria_${cv.correlativo || '0001'}.pdf`,
+                    shareText: cv.shareText || fallbackShareText,
+                    sheetHtml: cv.sheetHtml
+                });
+                return;
+            }
             const fallbackHtml = `
                 <div style="font-family:Arial,Helvetica,sans-serif; color:#111827; padding:24px 26px; font-size:13px; line-height:1.65; background:#ffffff;">
                     <h1 style="text-align:center; font-size:19px; font-weight:700; margin:0 0 10px;">CONVOCATORIA</h1>
@@ -18964,7 +18979,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             this._openPrintableDocModal({
                 title: `Convocatoria ${cv.nomenclatura || ''}`,
                 fileName: `Convocatoria_${cv.correlativo || '0001'}.pdf`,
-                shareText: `Convocatoria oficial (${cv.nomenclatura || ''}) — ${stNom}.`,
+                shareText: cv.shareText || fallbackShareText,
                 sheetHtml: fallbackHtml
             });
         },
