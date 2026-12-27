@@ -12198,19 +12198,35 @@ ${st.observaciones}`;
             }
 
             if (sectionKey === 'dimensiones') {
-                const isB1 = cfg.nivelEducativo === 'basica_1_ciclo';
-                const isB2 = cfg.nivelEducativo === 'basica_2_ciclo';
-                const isB3 = (!cfg.nivelEducativo || cfg.nivelEducativo === 'basica_3_ciclo' || cfg.nivelEducativo === 'basica_3');
-                const isBT = cfg.nivelEducativo === 'tecnica_talleres';
-                const isMBch = cfg.nivelEducativo === 'media_bch';
-                const isMBtp = cfg.nivelEducativo === 'media_btp_especializacion';
+                const activePresetKey = cfg.nivelEducativo === 'basica_3' ? 'basica_3_ciclo' : (cfg.nivelEducativo || 'basica_3_ciclo');
+                const isB1 = activePresetKey === 'basica_1_ciclo';
+                const isB2 = activePresetKey === 'basica_2_ciclo';
+                const isB3 = activePresetKey === 'basica_3_ciclo';
+                const isBT = activePresetKey === 'tecnica_talleres';
+                const isMBch = activePresetKey === 'media_bch';
+                const isMBtp = activePresetKey === 'media_btp_especializacion';
+                const officialNorm = (window.NormativasSACE && window.NormativasSACE[activePresetKey]) || null;
+                const differsFromOfficial = Boolean(
+                    officialNorm &&
+                    Array.isArray(officialNorm.dimensions) &&
+                    (
+                        officialNorm.dimensions.length !== (cfg.dimensions || []).length ||
+                        officialNorm.dimensions.some((od, i) => Number((cfg.dimensions[i] || {}).porcentaje) !== Number(od.porcentaje))
+                    )
+                );
                 const lvlBtn = (active) => `background:${active ? '#0b4fa3' : '#f8fafc'};color:${active ? '#fff' : '#334155'};border:1px solid ${active ? '#0b4fa3' : '#e2e8f0'};font-weight:700;border-radius:10px;font-size:12px;padding:8px 8px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:1px;`;
+                const dimFooterHtml = `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;flex-wrap:wrap;">
+                        <span id="cfg-dim-total-pill" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:${isValid ? '#ecfdf5' : '#fef2f2'};color:${isValid ? '#059669' : '#dc2626'};border:1px solid ${isValid ? '#a7f3d0' : '#fecaca'};white-space:nowrap;">Total: ${total}%</span>
+                        <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;">
+                            <button type="button" onclick="UI.closeModal()" style="height:38px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#475569;font-size:12.5px;font-weight:700;cursor:pointer;">Cerrar</button>
+                            <button type="button" onclick="if((Store.data.configAcademica.dimensions||[]).reduce((s,d)=>s+Number(d.porcentaje||0),0)!==100){ UI.toast('La suma de pesos debe ser 100%', 'warning'); return; } Store.save(); UI.toast('Niveles y dimensiones guardados', 'success'); UI.closeModal(); Router.navigate('config');" style="height:38px;padding:0 16px;border-radius:10px;border:none;background:#059669;color:#ffffff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="check" style="width:15px;height:15px;stroke-width:2.6;"></i><span>Guardar</span></button>
+                        </div>
+                    </div>
+                `;
                 UI.modal('Niveles Educativos', `
                     <div style="display:flex;flex-direction:column;gap:14px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                            <span style="font-size:12px;color:#475569;font-weight:500;">Acuerdo N.º 0158-SE-2025 · Evaluación progresiva</span>
-                            <span style="padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;background:${isValid ? '#ecfdf5' : '#fef2f2'};color:${isValid ? '#059669' : '#dc2626'};border:1px solid ${isValid ? '#a7f3d0' : '#fecaca'};">Total: ${total}%</span>
-                        </div>
+                        <div style="font-size:12px;color:#475569;font-weight:500;">Acuerdo N.º 0158-SE-2025 · Evaluación progresiva por nivel y ciclo.</div>
 
                         <!-- NIVEL 1: EDUCACIÓN BÁSICA -->
                         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -12251,27 +12267,31 @@ ${st.observaciones}`;
                         </div>
 
                         <!-- DIMENSIONES DE EVALUACIÓN DEL CICLO/MODALIDAD -->
-                        <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;flex-direction:column;">
-                            <div style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Dimensiones de Evaluación</div>
+                        <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;flex-direction:column;gap:6px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                                <div style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;">Dimensiones de Evaluación</div>
+                                ${differsFromOfficial ? `
+                                <button type="button" onclick="Views.Config.applyNivelPreset('${activePresetKey}'); Views.Config.openSectionModal('dimensiones');" style="font-size:11px;font-weight:700;color:#0b4fa3;background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;padding:3px 9px;cursor:pointer;">Restablecer oficial 0158</button>
+                                ` : ''}
+                            </div>
                             ${cfg.dimensions.map((d, idx) => `
-                                <div style="display:flex;flex-direction:column;gap:8px;padding:10px 2px;border-bottom:${idx === cfg.dimensions.length - 1 ? 'none' : '1px solid #f1f5f9'};">
+                                <div style="display:flex;flex-direction:column;gap:7px;padding:10px 2px;border-bottom:${idx === cfg.dimensions.length - 1 ? 'none' : '1px solid #f1f5f9'};">
                                     <input style="width:100%;background:transparent;border:none;font-weight:700;color:#0f172a;font-size:13.5px;outline:none;padding:0;" value="${Views.Config._escCfg(d.nombre)}" onchange="Views.Config.update(${idx}, 'nombre', this.value); Views.Config.openSectionModal('dimensiones');">
-                                    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-                                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#64748b;font-weight:500;">
-                                            Peso
-                                            <input type="number" min="0" max="100" style="width:58px;text-align:center;background:#f8fafc;border:1px solid #dbe2ea;border-radius:8px;padding:5px 4px;font-size:13.5px;font-weight:700;color:#0f172a;" value="${d.porcentaje}" onchange="Views.Config.update(${idx}, 'porcentaje', this.value); Views.Config.openSectionModal('dimensiones');">
-                                            %
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;">
+                                        <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#64748b;font-weight:600;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:5px 8px;">
+                                            <span>Peso (%)</span>
+                                            <input type="number" min="0" max="100" style="width:52px;text-align:center;background:#ffffff;border:1px solid #cbd5e1;border-radius:7px;padding:4px 4px;font-size:13px;font-weight:700;color:#0f172a;" value="${d.porcentaje}" onchange="Views.Config.update(${idx}, 'porcentaje', this.value); Views.Config.openSectionModal('dimensiones');">
                                         </label>
-                                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#64748b;font-weight:500;">
-                                            Máx. actividades
-                                            <input type="number" min="1" max="50" style="width:52px;text-align:center;background:#f8fafc;border:1px solid #dbe2ea;border-radius:8px;padding:5px 4px;font-size:13px;font-weight:600;color:#334155;" value="${d.max || 5}" onchange="Views.Config.update(${idx}, 'max', this.value); Views.Config.openSectionModal('dimensiones');">
+                                        <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#64748b;font-weight:600;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:5px 8px;">
+                                            <span>Máx. act.</span>
+                                            <input type="number" min="1" max="50" style="width:48px;text-align:center;background:#ffffff;border:1px solid #cbd5e1;border-radius:7px;padding:4px 4px;font-size:13px;font-weight:700;color:#334155;" value="${d.max || 5}" onchange="Views.Config.update(${idx}, 'max', this.value); Views.Config.openSectionModal('dimensiones');">
                                         </label>
                                     </div>
                                 </div>
                             `).join('')}
                         </div>
                     </div>
-                `, '', { dialog: true, maxWidth: '500px' });
+                `, dimFooterHtml, { dialog: true, maxWidth: '500px' });
                 if (window.lucide) lucide.createIcons();
                 return;
             }

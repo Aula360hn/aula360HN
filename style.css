@@ -17188,3 +17188,98 @@ body.a360-drawer-mode .sidebar-backdrop.active {
         animation: none !important;
     }
 }
+
+/* =========================================================================
+   MENÚ HAMBURGUESA / BARRA LATERAL INSTITUCIONAL (BLANCO + HEADER #0b4fa3)
+   ========================================================================= */
+.gdhn-sidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #e2e8f0 !important;
+    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.12) !important;
+}
+.gdhn-sidebar .gdhn-brand {
+    background: #0b4fa3 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+.gdhn-sidebar .gdhn-brand:hover {
+    background: #09428a !important;
+}
+.gdhn-sidebar .gdhn-brand .title,
+.gdhn-sidebar .gdhn-brand .brand-hl-aula,
+.gdhn-sidebar .gdhn-brand .brand-hl-360,
+.gdhn-sidebar .gdhn-brand .brand-hl-hn {
+    color: #ffffff !important;
+}
+.gdhn-sidebar .sidebar-close-btn {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.26) !important;
+}
+.gdhn-sidebar .nav-group-label {
+    color: #64748b !important;
+}
+.gdhn-sidebar .nav-group-header:hover {
+    background: #f1f5f9 !important;
+}
+.gdhn-sidebar .nav-group-icon {
+    color: #94a3b8 !important;
+}
+.gdhn-sidebar .nav-group-header.active .nav-group-icon {
+    color: #0b4fa3 !important;
+}
+.gdhn-sidebar .gdhn-nav-item {
+    color: #1e293b !important;
+    font-weight: 600 !important;
+}
+.gdhn-sidebar .gdhn-nav-item:hover,
+.gdhn-sidebar:not(.collapsed) .gdhn-nav-item:hover,
+.gdhn-sidebar:not(.collapsed) .sidebar-submenu-wrapper button.gdhn-nav-item:hover,
+.gdhn-sidebar.collapsed .gdhn-nav-item:hover {
+    background: #f1f5f9 !important;
+    color: #0b4fa3 !important;
+    box-shadow: none !important;
+}
+.gdhn-sidebar .gdhn-nav-item.active,
+.gdhn-sidebar:not(.collapsed) .gdhn-nav-item.active,
+.gdhn-sidebar:not(.collapsed) .sidebar-submenu-wrapper button.gdhn-nav-item.active,
+.gdhn-sidebar.collapsed .gdhn-nav-item.active {
+    background: #eff6ff !important;
+    color: #0b4fa3 !important;
+    font-weight: 800 !important;
+    box-shadow: none !important;
+}
+.gdhn-sidebar .sidebar-submenu-wrapper button.gdhn-nav-item.submenu-child-btn {
+    color: #475569 !important;
+}
+.gdhn-sidebar .sidebar-submenu-wrapper button.gdhn-nav-item.submenu-child-btn:hover {
+    background: #f1f5f9 !important;
+    color: #0b4fa3 !important;
+}
+.gdhn-sidebar .sidebar-submenu-wrapper button.gdhn-nav-item.submenu-child-btn.active {
+    background: #eff6ff !important;
+    color: #0b4fa3 !important;
+}
+.gdhn-sidebar .sidebar-scroll-bar {
+    background: #f8fafc !important;
+    border-top: 1px solid #e2e8f0 !important;
+    color: #64748b !important;
+}
+.gdhn-sidebar .sidebar-scroll-btn {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+.gdhn-sidebar .sidebar-scroll-btn:hover {
+    background: #0b4fa3 !important;
+    border-color: #0b4fa3 !important;
+    color: #ffffff !important;
+}
+@media (max-width: 768px) {
+    .gdhn-sidebar .sidebar-scroll-btn {
+        display: none !important;
+    }
+    .gdhn-sidebar .sidebar-scroll-bar {
+        justify-content: center !important;
+        padding: 8px 12px !important;
+    }
+}
