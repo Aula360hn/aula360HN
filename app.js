@@ -17726,12 +17726,33 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             }).filter(x => x.level > 0).sort((a, b) => b.level - a.level || b.risk.totalMonthA - a.risk.totalMonthA);
 
             if (flagged.length === 0 && urgentArt36.length === 0) {
-                return `
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:24px 16px; text-align:center;">
+                const stMapConv0 = new Map((Store.get('estudiantes') || []).map(s => [s.id, s]));
+                const courseConvs0 = (Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [])
+                    .filter(cv => cv && (!cv.cursoId || cv.cursoId === c.id))
+                    .slice()
+                    .reverse();
+                const emptyBanner = `
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:24px 16px; text-align:center; margin-bottom:12px;">
                         <div style="font-size:14px; font-weight:800; color:#15803d;">Sin alertas activas en ${monthLabel}</div>
                         <div style="font-size:12px; color:#64748b; margin-top:4px;">No hay plazos Art. 36 por vencer ni estudiantes en riesgo de deserción en este mes.</div>
                     </div>
                 `;
+                if (!courseConvs0.length) return emptyBanner;
+                const motLbls0 = { asistencia: 'Seguimiento de asistencia', academico: 'Seguimiento académico', disciplinario: 'Seguimiento disciplinario' };
+                return emptyBanner + `
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
+                        <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                            <span style="font-size:13px; font-weight:800; color:#0f172a;">Archivo de Convocatorias Emitidas</span>
+                            <span style="font-size:11px; font-weight:800; color:#0b4fa3;">${courseConvs0.length}</span>
+                        </div>
+                        ${courseConvs0.map(cv => {
+                            const stNom = (stMapConv0.get(cv.estudianteId)?.nombreCompleto) || cv.estudianteNombre || 'Estudiante';
+                            return `<div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:7px;">
+                                <div><div style="font-size:12.5px; font-weight:800; color:#0f172a;">${stNom}</div><div style="font-size:11px; color:#0b4fa3; font-weight:700;">${cv.nomenclatura || 'CONVC'}</div><div style="font-size:11px; color:#64748b;">${motLbls0[cv.motivo] || 'Seguimiento de asistencia'}${cv.fecha ? ` · ${cv.fecha}` : ''}</div></div>
+                                <div style="display:flex; gap:6px;"><button type="button" onclick="Views.Asistencia.reopenConvocatoria('${cv.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver / PDF</button><button type="button" onclick="Views.Asistencia.deleteConvocatoria('${cv.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:800; cursor:pointer;">Eliminar</button></div>
+                            </div>`;
+                        }).join('')}
+                    </div>`;
             }
 
             const rows = flagged.map(({ s, risk, tardies, level }) => {
@@ -17766,7 +17787,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             }).join('');
 
             const sartHtml = flagged.length ? `
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; margin-bottom:12px;">
                     <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
                         <span style="font-size:13px; font-weight:800; color:#0f172a;">Riesgo de Deserción y Seguimiento · ${monthLabel}</span>
                         <span style="font-size:11px; font-weight:800; color:#dc2626;">${flagged.length} ${flagged.length === 1 ? 'caso' : 'casos'}</span>
@@ -17775,7 +17796,46 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 </div>
             ` : '';
 
-            return art36Html + sartHtml;
+            // Bloque 3: Archivo de Convocatorias Emitidas (historial visible con Ver/PDF y Eliminar)
+            const stMapConv = new Map((Store.get('estudiantes') || []).map(s => [s.id, s]));
+            const courseConvs = (Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [])
+                .filter(cv => cv && (!cv.cursoId || cv.cursoId === c.id))
+                .slice()
+                .reverse();
+            const motivoLabels = {
+                asistencia: 'Seguimiento de asistencia',
+                academico: 'Seguimiento académico',
+                disciplinario: 'Seguimiento disciplinario'
+            };
+            const convArchiveHtml = courseConvs.length ? `
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
+                    <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <span style="font-size:13px; font-weight:800; color:#0f172a;">Archivo de Convocatorias Emitidas</span>
+                        <span style="font-size:11px; font-weight:800; color:#0b4fa3;">${courseConvs.length} ${courseConvs.length === 1 ? 'registro' : 'registros'}</span>
+                    </div>
+                    ${courseConvs.map(cv => {
+                        const stObj = stMapConv.get(cv.estudianteId);
+                        const stNom = (stObj && stObj.nombreCompleto) || cv.estudianteNombre || 'Estudiante';
+                        const motLbl = motivoLabels[cv.motivo] || 'Seguimiento de asistencia';
+                        return `
+                        <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:7px;">
+                            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                                <div style="min-width:0; flex:1;">
+                                    <div style="font-size:12.5px; font-weight:800; color:#0f172a; line-height:1.25;">${stNom}</div>
+                                    <div style="font-size:11px; color:#0b4fa3; font-weight:700; margin-top:2px;">${cv.nomenclatura || 'CONVC'}</div>
+                                    <div style="font-size:11px; color:#64748b; margin-top:1px;">${motLbl}${cv.llamadoNumero ? ` · ${cv.llamadoNumero}.ª convocatoria` : ''}${cv.fecha ? ` · ${cv.fecha}` : ''}</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                                <button type="button" onclick="Views.Asistencia.reopenConvocatoria('${cv.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver / PDF</button>
+                                <button type="button" onclick="Views.Asistencia.deleteConvocatoria('${cv.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:800; cursor:pointer;">Eliminar</button>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            ` : '';
+
+            return art36Html + sartHtml + convArchiveHtml;
         },
 
         _renderExcusesView(c, activeStudents) {
@@ -18495,6 +18555,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const nomenclaturaPreview = `CONVC - ${corrStr} - ${codigoCentro} - ${anio}`;
             const encargadoDefault = String(st.contactoResponsable || st.datosPadre || '').trim();
             const lugarDefault = c.centroEducativo ? `Dirección / Aula — ${c.centroEducativo}` : 'Centro Educativo';
+            const sysCfg = Store.data?.configCentro || {};
+            const lugarParts = [
+                c.comunidad || sysCfg.comunidad || '',
+                c.municipio || sysCfg.municipio || '',
+                c.departamento || sysCfg.departamento || ''
+            ].map(x => String(x || '').trim()).filter(Boolean);
+            const lugarEmisionDefault = String(sysCfg.lugarConvocatoria || lugarParts.join(', ') || 'Honduras').trim();
 
             const motivosMap = {
                 asistencia: 'seguimiento de asistencia',
@@ -18531,6 +18598,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             <option value="academico" ${curMotivo === 'academico' ? 'selected' : ''}>Seguimiento académico</option>
                             <option value="disciplinario" ${curMotivo === 'disciplinario' ? 'selected' : ''}>Seguimiento disciplinario</option>
                         </select>
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Lugar de emisión (Comunidad, Municipio, Departamento)</label>
+                        <input id="conv-lugar-emision" type="text" value="${lugarEmisionDefault.replace(/"/g, '&quot;')}" placeholder="Ej. Corinto, Omoa, Cortés" style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
                     </div>
                     <div>
                         <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Dirigido a (Padre, madre o encargado)</label>
@@ -18594,6 +18665,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             const motivo = (document.getElementById('conv-motivo')?.value) || 'asistencia';
             const encargadoInput = String(document.getElementById('conv-encargado')?.value || '').trim();
+            const lugarEmisionInput = String(document.getElementById('conv-lugar-emision')?.value || '').trim();
             const fechaCitaIso = String(document.getElementById('conv-fecha-cita')?.value || '').trim();
             const horaCita = String(document.getElementById('conv-hora-cita')?.value || '').trim();
             const lugarCita = String(document.getElementById('conv-lugar')?.value || '').trim() || (c.centroEducativo || 'el centro educativo');
@@ -18603,36 +18675,27 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const mesesMin = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
             const diasSem = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
             const codigoCentro = String(c.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
-            const municipio = String(c.municipio || Store.data?.configCentro?.municipio || 'Honduras').trim() || 'Honduras';
+            const sysCfg = Store.data?.configCentro || {};
+            const fallbackLugar = [
+                c.comunidad || sysCfg.comunidad || '',
+                c.municipio || sysCfg.municipio || '',
+                c.departamento || sysCfg.departamento || ''
+            ].map(x => String(x || '').trim()).filter(Boolean).join(', ') || 'Honduras';
+            const lugarEmision = lugarEmisionInput || fallbackLugar;
+            if (lugarEmisionInput) {
+                if (!Store.data.configCentro) Store.data.configCentro = {};
+                Store.data.configCentro.lugarConvocatoria = lugarEmisionInput;
+            }
             const nextNum = this._getNextConvocatoriaNumber(codigoCentro, anio);
             const corrStr = String(nextNum).padStart(4, '0');
             const nomenclatura = `CONVC - ${corrStr} - ${codigoCentro} - ${anio}`;
             const archivoCode = `ARCH. CV - ${corrStr} - CE${codigoCentro} - ${anio}`;
 
-            // Registrar en historial persistente del estudiante
-            if (!Array.isArray(Store.data.convocatorias)) Store.data.convocatorias = [];
-            const prevSameCount = this._getConvocatoriasHistory(studentId, motivo).length;
-            const numeroLlamado = prevSameCount + 1;
-            Store.data.convocatorias.push({
-                id: 'conv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                correlativo: nextNum,
-                nomenclatura,
-                codigoCentro,
-                cursoId: c.id,
-                estudianteId: studentId,
-                motivo,
-                llamadoNumero: numeroLlamado,
-                fecha: this._todayLocalStr(),
-                anio
-            });
-            Store.save();
-            UI.closeModal();
-
             const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
             const director = c.director || Store.data?.configCentro?.director || 'Dirección';
             const escuela = c.centroEducativo || 'Centro Educativo';
             const docenteCorto = this._formatTeacherShortName(docente);
-            const fechaEmisionLinea = `${now.getDate()} de ${mesesMin[now.getMonth()]} de ${anio}, ${municipio}.`;
+            const fechaEmisionLinea = `${lugarEmision}, ${now.getDate()} de ${mesesMin[now.getMonth()]} de ${anio}.`;
             const saludo = encargadoInput ? `Señor(a) ${encargadoInput}:` : 'A los padres de familia:';
 
             const motivosTexto = {
@@ -18658,6 +18721,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 citaDetalle = `La reunión se realizará el día _______________________, a las _____________ en <strong>${lugarCita}</strong>.`;
             }
 
+            const prevSameCount = this._getConvocatoriasHistory(studentId, motivo).length;
+            const numeroLlamado = prevSameCount + 1;
             const ordinalTag = numeroLlamado > 1 ? ` (${numeroLlamado}.ª convocatoria)` : '';
 
             const sheetHtml = `
@@ -18704,12 +18769,82 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             `;
 
             const safeFile = `Convocatoria_${corrStr}_${String(st.nombreCompleto || 'Estudiante').replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
+
+            // Registrar en historial persistente con copia lista para reabrir
+            if (!Array.isArray(Store.data.convocatorias)) Store.data.convocatorias = [];
+            Store.data.convocatorias.push({
+                id: 'conv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                correlativo: nextNum,
+                nomenclatura,
+                codigoCentro,
+                cursoId: c.id,
+                estudianteId: studentId,
+                estudianteNombre: st.nombreCompleto,
+                motivo,
+                llamadoNumero: numeroLlamado,
+                fecha: this._todayLocalStr(),
+                anio,
+                lugarEmision,
+                fileName: safeFile,
+                sheetHtml
+            });
+            Store.save();
+            UI.closeModal();
+
             this._openPrintableDocModal({
                 title: `Convocatoria ${nomenclatura}`,
                 fileName: safeFile,
                 shareText: `Convocatoria oficial (${nomenclatura}) — ${st.nombreCompleto}.`,
                 sheetHtml
             });
+        },
+
+        reopenConvocatoria(convId) {
+            const list = Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [];
+            const cv = list.find(x => x && x.id === convId);
+            if (!cv) return UI.toast('Convocatoria no encontrada en el archivo', 'warning');
+            const st = (Store.get('estudiantes') || []).find(s => s.id === cv.estudianteId);
+            const stNom = (st && st.nombreCompleto) || cv.estudianteNombre || 'Estudiante';
+            if (cv.sheetHtml) {
+                this._openPrintableDocModal({
+                    title: `Convocatoria ${cv.nomenclatura || ''}`,
+                    fileName: cv.fileName || `Convocatoria_${cv.correlativo || '0001'}.pdf`,
+                    shareText: `Convocatoria oficial (${cv.nomenclatura || ''}) — ${stNom}.`,
+                    sheetHtml: cv.sheetHtml
+                });
+                return;
+            }
+            const c = Store.getActiveCourse() || {};
+            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
+            const director = c.director || Store.data?.configCentro?.director || 'Dirección';
+            const escuela = c.centroEducativo || 'Centro Educativo';
+            const fallbackHtml = `
+                <div style="font-family:Arial,Helvetica,sans-serif; color:#111827; padding:24px 26px; font-size:13px; line-height:1.65; background:#ffffff;">
+                    <h1 style="text-align:center; font-size:19px; font-weight:700; margin:0 0 10px;">CONVOCATORIA</h1>
+                    <div style="text-align:right; margin-bottom:20px;">
+                        <div style="font-weight:700;">${cv.nomenclatura || ''}</div>
+                        <div>${cv.lugarEmision || (Store.data?.configCentro?.lugarConvocatoria || 'Honduras')}, ${cv.fecha || ''}.</div>
+                    </div>
+                    <p>A los padres de familia:</p>
+                    <p style="text-align:justify;">Con base en el Artículo 36 del Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), se le convoca para seguimiento del estudiante <strong>${stNom}</strong>.</p>
+                    <p style="margin-top:28px;">Atentamente,<br><strong>${docente}</strong> · Docente Guía (${escuela})<br>Vo. Bo. ${director}</p>
+                </div>`;
+            this._openPrintableDocModal({
+                title: `Convocatoria ${cv.nomenclatura || ''}`,
+                fileName: `Convocatoria_${cv.correlativo || '0001'}.pdf`,
+                shareText: `Convocatoria oficial (${cv.nomenclatura || ''}) — ${stNom}.`,
+                sheetHtml: fallbackHtml
+            });
+        },
+
+        deleteConvocatoria(convId) {
+            if (!Array.isArray(Store.data?.convocatorias)) return;
+            const idx = Store.data.convocatorias.findIndex(x => x && x.id === convId);
+            if (idx === -1) return;
+            Store.data.convocatorias.splice(idx, 1);
+            Store.save();
+            UI.toast('Convocatoria eliminada del archivo', 'info');
+            Router.navigate('asistencia');
         },
 
         _activePrintDocMeta: null,
