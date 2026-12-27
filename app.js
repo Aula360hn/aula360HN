@@ -17332,14 +17332,16 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         </div>`;
     })() : ''}
     ${window.innerWidth > 768 && this._desktopTab === 'alertas' ? this._renderAlertsView(c, activeStudents) : (window.innerWidth > 768 && this._desktopTab === 'excusas' ? this._renderExcusesView(c, activeStudents) : (window.innerWidth > 768 && this._desktopTab === 'legal' ? (window.BibliotecaLegalHN ? BibliotecaLegalHN.render('asistencia', this._detectCourseLevel(c)) : '') : `
-    ${window.innerWidth <= 768 ? `
-    <div style="display:flex; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:nowrap;">
+    ${window.innerWidth <= 768 ? (() => {
+        const mobMode = this._getMobileViewMode();
+        return `
+    <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:nowrap;">
       <div style="display:inline-flex; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:11px; padding:3px; gap:3px; flex-shrink:0;">
-        <button type="button" onclick="Views.Asistencia.setMobileViewMode('list')" style="height:32px; padding:0 9px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:${this._mobileViewMode !== 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode !== 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode !== 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+        <button type="button" onclick="Views.Asistencia.setMobileViewMode('list')" style="height:32px; padding:0 9px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:${mobMode !== 'table' ? '#ffffff' : 'transparent'}; color:${mobMode !== 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${mobMode !== 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
           <i data-lucide="layout-grid" style="width:13px; height:13px;"></i>
           <span>Tarjetas</span>
         </button>
-        <button type="button" onclick="Views.Asistencia.setMobileViewMode('table')" style="height:32px; padding:0 9px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:${this._mobileViewMode === 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode === 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode === 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+        <button type="button" onclick="Views.Asistencia.setMobileViewMode('table')" style="height:32px; padding:0 9px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:${mobMode === 'table' ? '#ffffff' : 'transparent'}; color:${mobMode === 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${mobMode === 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
           <i data-lucide="table" style="width:13px; height:13px;"></i>
           <span>Tabla</span>
         </button>
@@ -17349,8 +17351,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         <span>${monthNames[month]} ${year}</span>
         <i data-lucide="chevron-down" style="width:13px; height:13px; color:#64748b; flex-shrink:0;"></i>
       </button>
-    </div>` : ''}
-    ${(window.innerWidth <= 768 && this._mobileViewMode !== 'table') ? this._renderMobileList(c, activeStudents, todayStr) : `
+    </div>
+    <div style="margin-bottom:10px;">${this._renderMobileTabsBar(c, activeStudents)}</div>`;
+    })() : ''}
+    ${(window.innerWidth <= 768 && (this._getMobileViewMode() !== 'table' || (this._mobileTab && this._mobileTab !== 'hoy' && this._mobileTab !== 'historial'))) ? this._renderMobileList(c, activeStudents, todayStr) : `
     ${window.innerWidth <= 768 ? `
     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); display:flex; flex-direction:column; gap:8px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
@@ -17524,12 +17528,61 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             }
         },
 
+        _getMobileViewMode() {
+            if (!this._mobileViewMode) {
+                try {
+                    const saved = localStorage.getItem('a360_att_mob_view_mode');
+                    this._mobileViewMode = (saved === 'table') ? 'table' : 'list';
+                } catch (_) {
+                    this._mobileViewMode = 'list';
+                }
+            }
+            return this._mobileViewMode;
+        },
+
         setMobileViewMode(mode) {
             this._mobileViewMode = (mode === 'table') ? 'table' : 'list';
+            try { localStorage.setItem('a360_att_mob_view_mode', this._mobileViewMode); } catch (_) {}
+            this._mobileTab = 'hoy';
             if (this._mobileViewMode === 'table') {
                 this.selectedWeek = 'all';
             }
             Router.navigate('asistencia');
+        },
+
+        _renderMobileTabsBar(c, activeStudents) {
+            const attRecords = (typeof Store !== 'undefined' ? Store.get('asistencia') : []) || [];
+            const activeIds = new Set(activeStudents.map(s => s.id));
+            const monthPrefixMob = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
+            const mobExcusasCount = attRecords.filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && activeIds.has(a.estudianteId)).length;
+            const mobPendingArt36 = this._getArt36PendingList(c, activeStudents).filter(x => x.remaining >= 0).length;
+            const mobSartCount = activeStudents.filter(s => {
+                const r = this._getStudentAbsenceRisk(s.id, c.id);
+                const tCnt = attRecords.filter(a => a && a.cursoId === c.id && a.estudianteId === s.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && a.estado === 'T' && !this.getNonSchoolDayInfo(a.fecha, c.id)).length;
+                return r.triggered || r.totalMonthA >= 2 || tCnt >= 3;
+            }).length;
+            const mobAlertsTotal = mobSartCount + mobPendingArt36;
+            const activeTab = this._mobileTab || 'hoy';
+            const safeActiveTab = (activeTab === 'historial') ? 'hoy' : activeTab;
+            const tabs = [
+                { id: 'hoy', label: 'Hoy' },
+                { id: 'alertas', label: mobAlertsTotal > 0 ? `Alertas (${mobAlertsTotal})` : 'Alertas' },
+                { id: 'excusas', label: mobExcusasCount > 0 ? `Excusas (${mobExcusasCount})` : 'Excusas' },
+                { id: 'estadisticas', label: 'Estadísticas' },
+                { id: 'legal', label: 'Base Legal' }
+            ];
+            return `
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; display:flex; align-items:center; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;">
+                    ${tabs.map(t => {
+                        const isAct = safeActiveTab === t.id;
+                        return `
+                        <button type="button" onclick="Views.Asistencia._mobileSetTab('${t.id}')"
+                            style="height:34px; padding:0 11px; flex:0 0 auto; white-space:nowrap; border:none; border-radius:9px; font-size:12px; font-weight:${isAct ? '800' : '700'}; cursor:pointer; transition:all 0.16s ease; background:${isAct ? '#0b4fa3' : 'transparent'}; color:${isAct ? '#ffffff' : '#475569'};">
+                            ${t.label}
+                        </button>`;
+                    }).join('')}
+                </div>
+            `;
         },
 
         _handleMobileHeaderAction(valOrSel) {
@@ -17545,12 +17598,12 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 const d = document.querySelector('.att-metrics-details');
                 if (d) { d.open = !d.open; this._metricsOpen = d.open; }
             } else if (val === 'toggle_view') {
-                this.setMobileViewMode(this._mobileViewMode === 'table' ? 'list' : 'table');
+                this.setMobileViewMode(this._getMobileViewMode() === 'table' ? 'list' : 'table');
             }
         },
 
         openMobileOptionsModal() {
-            const isTable = (window.innerWidth <= 768 && this._mobileViewMode === 'table');
+            const isTable = (window.innerWidth <= 768 && this._getMobileViewMode() === 'table');
             const items = [
                 { id: 'daily', label: 'Pasar Lista', icon: 'clipboard-check', bg: '#fef2f2', fg: '#e11d48', border: '#fecdd3' },
                 { id: 'rule', label: 'Reglas', icon: 'sliders', bg: '#f8fafc', fg: '#475569', border: '#cbd5e1' },
@@ -19461,36 +19514,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const dPctP = dayTotalRecs > 0 ? Number(Math.max(0, 100 - dPctA - dPctT - dPctJ).toFixed(1)) : 0;
             const fmtDayPct = (n) => `${Number(n.toFixed(1))}%`;
 
-            const monthPrefixMob = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
-            const mobExcusasCount = attRecords.filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && activeIds.has(a.estudianteId)).length;
-            const mobPendingArt36 = this._getArt36PendingList(c, activeStudents).filter(x => x.remaining >= 0).length;
-            const mobSartCount = activeStudents.filter(s => {
-                const r = this._getStudentAbsenceRisk(s.id, c.id);
-                const tCnt = attRecords.filter(a => a && a.cursoId === c.id && a.estudianteId === s.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && a.estado === 'T' && !this.getNonSchoolDayInfo(a.fecha, c.id)).length;
-                return r.triggered || r.totalMonthA >= 2 || tCnt >= 3;
-            }).length;
-            const mobAlertsTotal = mobSartCount + mobPendingArt36;
-
             const safeActiveTab = (activeTab === 'historial') ? 'hoy' : activeTab;
-            const tabs = [
-                { id: 'hoy', label: 'Hoy' },
-                { id: 'alertas', label: mobAlertsTotal > 0 ? `Alertas (${mobAlertsTotal})` : 'Alertas' },
-                { id: 'excusas', label: mobExcusasCount > 0 ? `Excusas (${mobExcusasCount})` : 'Excusas' },
-                { id: 'estadisticas', label: 'Estadísticas' },
-                { id: 'legal', label: 'Base Legal' }
-            ];
-            const tabsHtml = `
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; display:flex; align-items:center; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;">
-                    ${tabs.map(t => {
-                        const isAct = safeActiveTab === t.id;
-                        return `
-                        <button type="button" onclick="Views.Asistencia._mobileSetTab('${t.id}')"
-                            style="height:34px; padding:0 11px; flex:0 0 auto; white-space:nowrap; border:none; border-radius:9px; font-size:12px; font-weight:${isAct ? '800' : '700'}; cursor:pointer; transition:all 0.16s ease; background:${isAct ? '#0b4fa3' : 'transparent'}; color:${isAct ? '#ffffff' : '#475569'};">
-                            ${t.label}
-                        </button>`;
-                    }).join('')}
-                </div>
-            `;
+            const tabsHtml = '';
 
             let tabBodyHtml = '';
 
