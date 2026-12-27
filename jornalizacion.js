@@ -734,10 +734,6 @@
 
             const top = this.viewMode === 'history' ? '' : `
                 <div class="jn-top">
-                    <svg class="jn-arc-bg" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-                        <circle cx="118" cy="92" r="68" stroke="rgba(0,140,168,0.13)" stroke-width="15" stroke-dasharray="310 120" stroke-linecap="round"/>
-                        <circle cx="118" cy="92" r="44" stroke="rgba(11,79,163,0.09)" stroke-width="9" stroke-dasharray="210 80" stroke-linecap="round"/>
-                    </svg>
                     <div>
                         <div style="font-size:16px;font-weight:800;line-height:1.2;color:#0f172a;">Configuración del Parcial</div>
                     </div>
@@ -1052,31 +1048,31 @@
                             <label class="jn-lbl">Centro Educativo</label>
                             ${centers.length ? `
                                 <select class="jn-sel" onchange="Views.Jornalizacion.selectCenter(this.value)">
-                                    <option value="">Selecciona un centro...</option>
+                                    <option value="">Seleccionar...</option>
                                     ${centers.map(ct => `<option value="${this._esc(ct.nombre)}" ${d.centro === ct.nombre ? 'selected' : ''}>${this._esc(ct.nombre)}</option>`).join('')}
                                 </select>
-                            ` : `<input class="jn-inp" placeholder="Selecciona un centro..." value="${this._esc(d.centro)}" oninput="Views.Jornalizacion.draft.centro=this.value">`}
+                            ` : `<input class="jn-inp" placeholder="Seleccionar..." value="${this._esc(d.centro)}" oninput="Views.Jornalizacion.draft.centro=this.value">`}
                         </div>
                         <div>
                             <label class="jn-lbl">Grado y sección</label>
                             ${courses.length ? `
                                 <select class="jn-sel" onchange="Views.Jornalizacion.selectCourse(this.value)">
-                                    <option value="">Selecciona un grado...</option>
+                                    <option value="">Seleccionar...</option>
                                     ${courses.map(cr => `<option value="${this._esc(cr.id)}" ${d.cursoId === cr.id ? 'selected' : ''}>${this._esc(cr._label)}</option>`).join('')}
                                 </select>
-                            ` : `<input class="jn-inp" placeholder="Selecciona un grado..." value="${this._esc(d.grado)}" oninput="Views.Jornalizacion.draft.grado=this.value">`}
+                            ` : `<input class="jn-inp" placeholder="Seleccionar..." value="${this._esc(d.grado)}" oninput="Views.Jornalizacion.draft.grado=this.value">`}
                         </div>
                         <div>
                             <label class="jn-lbl">Asignatura</label>
                             <button type="button" class="jn-sel" onclick="Views.Jornalizacion.openSubjectModal()" style="display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;cursor:pointer;min-height:38px !important;">
-                                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:${d.asignatura ? '#0f172a' : '#64748b'};">${this._esc(d.asignatura || 'Selecciona una asignatura...')}</span>
+                                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:${d.asignatura ? '600' : '400'};color:${d.asignatura ? '#0f172a' : '#64748b'};">${this._esc(d.asignatura || 'Seleccionar...')}</span>
                                 <span style="font-size:11px;color:#64748b;flex-shrink:0;">▾</span>
                             </button>
                         </div>
                         <div>
                             <label class="jn-lbl">Parcial</label>
                             <select class="jn-sel" onchange="Views.Jornalizacion.selectParcial(this.value)">
-                                <option value="">Selecciona parcial...</option>
+                                <option value="">Seleccionar...</option>
                                 ${['I Parcial', 'II Parcial', 'III Parcial', 'IV Parcial'].map(p => `<option value="${p}" ${d.parcial === p ? 'selected' : ''}>${p}</option>`).join('')}
                             </select>
                         </div>

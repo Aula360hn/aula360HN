@@ -12013,7 +12013,7 @@ ${st.observaciones}`;
         },
 
         _getInitials(name) {
-            const clean = String(name || 'Docente').replace(/^(Lic|Prof|Profa|Ing|Dr|Dra|Msc)\.?\s+/i, '').trim();
+            const clean = String(name || 'Docente').replace(/^(Licdo|Licda|Lic|Prof|Profa|Ing|Dr|Dra|Msc|Mg|PhD)\.?\s*/i, '').trim();
             const parts = clean.split(/\s+/).filter(Boolean);
             if (!parts.length) return 'A3';
             if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();

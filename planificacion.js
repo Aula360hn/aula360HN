@@ -580,10 +580,6 @@
             const isWiz = this.viewMode !== 'history' && !(this.viewMode === 'result' && this.activePlan);
             const header = this.viewMode === 'history' ? '' : `
                 <div class="pl-hero">
-                    <svg class="pl-arc-bg" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-                        <circle cx="118" cy="92" r="68" stroke="rgba(0,140,168,0.13)" stroke-width="15" stroke-dasharray="310 120" stroke-linecap="round"/>
-                        <circle cx="118" cy="92" r="44" stroke="rgba(11,79,163,0.09)" stroke-width="9" stroke-dasharray="210 80" stroke-linecap="round"/>
-                    </svg>
                     <div class="pl-hero-row">
                         <div style="display:flex;align-items:center;min-width:0;">
                             <span style="font-size:14.5px;font-weight:800;line-height:1.15;color:#0f172a;">${titleLbl}</span>
@@ -1999,16 +1995,14 @@
                                 <span class="pl-mode-check">${(window.UI && UI.getCheckIconSvg) ? UI.getCheckIconSvg(17) : '✓'}</span>
                                 <div class="pl-mode-ico"><i data-lucide="file-text" style="width:15px"></i></div>
                                 <div style="min-width:0;flex:1;">
-                                    <div style="font-weight:800;font-size:12px;color:#0f172a;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Plan Diario</div>
-                                    <div style="font-size:10px;color:#475569;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">1 jornada</div>
+                                    <div style="font-weight:800;font-size:12.5px;color:#0f172a;line-height:1.2;white-space:normal;">Plan diario</div>
                                 </div>
                             </button>
                             <button type="button" class="pl-mode-card ${d.modo === 'plan_semanal' ? 'active' : ''}" onclick="Views.Planificacion.setModo('plan_semanal')">
                                 <span class="pl-mode-check">${(window.UI && UI.getCheckIconSvg) ? UI.getCheckIconSvg(17) : '✓'}</span>
                                 <div class="pl-mode-ico"><i data-lucide="layers" style="width:15px"></i></div>
                                 <div style="min-width:0;flex:1;">
-                                    <div style="font-weight:800;font-size:12px;color:#0f172a;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Plan Semanal</div>
-                                    <div style="font-size:10px;color:#475569;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">1 semana</div>
+                                    <div style="font-weight:800;font-size:12.5px;color:#0f172a;line-height:1.2;white-space:normal;">Plan semanal</div>
                                 </div>
                             </button>
                         </div>
@@ -2029,7 +2023,7 @@
                                 <label class="pl-lbl">Grado y sección</label>
                                 ${courses.length ? `
                                     <select class="pl-sel" onchange="Views.Planificacion.selectCourse(this.value)">
-                                        ${courses.length > 1 ? '<option value="">Selecciona grado...</option>' : ''}
+                                        ${courses.length > 1 ? '<option value="">Seleccionar...</option>' : ''}
                                         ${courses.map(cr => `<option value="${this._esc(cr.id)}" ${d.cursoId === cr.id ? 'selected' : ''}>${this._esc(cr._label)}</option>`).join('')}
                                     </select>
                                 ` : `<input class="pl-inp" placeholder="Ej. 8° · Sec. 1" value="${this._esc(d.grado)}" oninput="Views.Planificacion.draft.grado=this.value">`}
@@ -2124,18 +2118,18 @@
                             </button>
                         `)}
 
-                        <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:8px;margin-bottom:7px;">
-                            <div>
+                        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin-bottom:7px;">
+                            <div style="min-width:0;">
                                 <label class="pl-lbl">Asignatura</label>
                                 <button type="button" class="pl-sel" onclick="Views.Planificacion.openSubjectModal()" style="display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;cursor:pointer;">
-                                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:${hasAsig ? '700' : '600'};color:${hasAsig ? '#0f172a' : '#64748b'};">${this._esc(hasAsig ? d.asignatura : 'Seleccionar asignatura...')}</span>
+                                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:${hasAsig ? '600' : '400'};color:${hasAsig ? '#0f172a' : '#64748b'};">${this._esc(hasAsig ? d.asignatura : 'Seleccionar...')}</span>
                                     <span style="font-size:11px;color:#64748b;flex-shrink:0;">▾</span>
                                 </button>
                             </div>
-                            <div>
+                            <div style="min-width:0;">
                                 <label class="pl-lbl">Unidad</label>
                                 <select class="pl-sel" onchange="Views.Planificacion.selectUnidad(this.value)">
-                                    <option value="">Unidad...</option>
+                                    <option value="">Seleccionar...</option>
                                     ${unitsList.map(u => `<option value="${u.num}" ${Number(d.unidadNum) === u.num ? 'selected' : ''}>Unidad ${u.num}${u.jorn ? ' ✓' : ''}</option>`).join('')}
                                 </select>
                             </div>
@@ -2144,7 +2138,7 @@
                         <div style="margin-bottom:7px;">
                             <label class="pl-lbl">Lección</label>
                             <select class="pl-sel" onchange="Views.Planificacion.selectLeccion(this.value)" ${(!d.unidadNum || missingJorn) ? 'disabled' : ''}>
-                                <option value="">${!hasAsig ? 'Primero elige asignatura...' : (missingJorn ? 'Requiere jornalización...' : (!d.unidadNum ? 'Elige unidad...' : (lessonsList.length ? 'Selecciona una lección...' : (isEsp && !catEspReady ? 'Cargando...' : 'Selecciona lección...'))))}</option>
+                                <option value="">${!hasAsig ? 'Primero elige asignatura...' : (missingJorn ? 'Requiere jornalización...' : (!d.unidadNum ? 'Elige unidad...' : (lessonsList.length ? 'Seleccionar...' : (isEsp && !catEspReady ? 'Cargando...' : 'Seleccionar...'))))}</option>
                                 ${lessonsList.map(l => `<option value="${l.num}" ${Number(d.leccionNum) === l.num ? 'selected' : ''}>${this._esc(l.label)}</option>`).join('')}
                                 ${!lessonsList.length && d.unidadNum && !missingJorn && !(isEsp && !catEspReady) ? `<option value="__CUSTOM__" ${d.leccionNum === '__CUSTOM__' ? 'selected' : ''}>✎ Tema manual...</option>` : ''}
                             </select>
@@ -2156,7 +2150,7 @@
                                 <input class="pl-inp" ${missingJorn ? 'disabled' : ''} placeholder="Escribe el tema..." value="${this._esc(d.temaCustom || d.tema || '')}" oninput="Views.Planificacion.draft.temaCustom=this.value; Views.Planificacion.draft.tema=this.value;">
                             ` : `
                                 <select class="pl-sel" onchange="Views.Planificacion.selectTema(this.value)" ${(!d.leccionNum || missingJorn) ? 'disabled' : ''}>
-                                    <option value="">${missingJorn ? 'Requiere jornalización...' : (!d.leccionNum ? 'Elige lección...' : 'Selecciona un tema...')}</option>
+                                    <option value="">${missingJorn ? 'Requiere jornalización...' : (!d.leccionNum ? 'Elige lección...' : 'Seleccionar...')}</option>
                                     ${topicOpts.map(t => `<option value="${this._esc(t.key)}" ${d.temaKey === t.key ? 'selected' : ''}>${this._esc(t.label)}</option>`).join('')}
                                 </select>
                             `}
