@@ -17265,22 +17265,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
     ${window.innerWidth <= 768 ? `
     <div style="display:flex; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:nowrap;">
       <div style="display:inline-flex; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:11px; padding:3px; gap:3px; flex-shrink:0;">
-        <button type="button" onclick="Views.Asistencia.setMobileViewMode('list')" style="height:32px; padding:0 10px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:${this._mobileViewMode !== 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode !== 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode !== 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+        <button type="button" onclick="Views.Asistencia.setMobileViewMode('list')" style="height:32px; padding:0 9px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:${this._mobileViewMode !== 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode !== 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode !== 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
           <i data-lucide="layout-grid" style="width:13px; height:13px;"></i>
           <span>Tarjetas</span>
         </button>
-        <button type="button" onclick="Views.Asistencia.setMobileViewMode('table')" style="height:32px; padding:0 10px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:${this._mobileViewMode === 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode === 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode === 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+        <button type="button" onclick="Views.Asistencia.setMobileViewMode('table')" style="height:32px; padding:0 9px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:${this._mobileViewMode === 'table' ? '#ffffff' : 'transparent'}; color:${this._mobileViewMode === 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${this._mobileViewMode === 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
           <i data-lucide="table" style="width:13px; height:13px;"></i>
           <span>Tabla</span>
         </button>
       </div>
-      <button type="button" onclick="Views.Asistencia.openMonthPicker()" title="Cambiar mes" aria-label="Cambiar mes" style="flex:1; min-width:0; height:38px; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:#ffffff; border:1px solid #cbd5e1; border-radius:11px; padding:0 8px; cursor:pointer; font-size:12px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden;">
+      <button type="button" onclick="Views.Asistencia.openMonthPicker()" title="Cambiar mes" aria-label="Cambiar mes" style="flex:1; min-width:0; height:38px; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:#ffffff; border:1px solid #cbd5e1; border-radius:11px; padding:0 10px; cursor:pointer; font-size:12px; font-weight:700; color:#0f172a; white-space:nowrap;">
         <i data-lucide="calendar" style="width:14px; height:14px; color:#008ca8; flex-shrink:0;"></i>
-        <span style="overflow:hidden; text-overflow:ellipsis;">${monthNames[month]} ${year}</span>
+        <span>${monthNames[month]} ${year}</span>
         <i data-lucide="chevron-down" style="width:13px; height:13px; color:#64748b; flex-shrink:0;"></i>
-      </button>
-      <button type="button" onclick="Views.Asistencia.openMobileOptionsModal()" title="Opciones de asistencia" aria-label="Opciones de asistencia" style="width:38px; height:38px; flex-shrink:0; border-radius:11px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;">
-        <i data-lucide="sliders-horizontal" style="width:16px; height:16px;"></i>
       </button>
     </div>` : ''}
     ${(window.innerWidth <= 768 && this._mobileViewMode !== 'table') ? this._renderMobileList(c, activeStudents, todayStr) : `
@@ -17288,10 +17285,15 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); display:flex; flex-direction:column; gap:8px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
         <span style="font-size:11.5px; font-weight:800; color:#334155;">Resumen de ${monthNames[month]}</span>
-        <button type="button" onclick="Views.Asistencia.openDailyAttendance()" style="height:30px; padding:0 10px; border-radius:9px; border:1px solid ${smartBorder}; background:${smartBg}; color:#ffffff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; flex-shrink:0;">
-          <i data-lucide="${smartIcon}" style="width:13px; height:13px;"></i>
-          <span>Pasar lista</span>
-        </button>
+        <div style="display:inline-flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button type="button" onclick="Views.Asistencia.openDailyAttendance()" style="height:30px; padding:0 10px; border-radius:9px; border:1px solid ${smartBorder}; background:${smartBg}; color:#ffffff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
+            <i data-lucide="${smartIcon}" style="width:13px; height:13px;"></i>
+            <span>Pasar lista</span>
+          </button>
+          <button type="button" onclick="Views.Asistencia.openMobileOptionsModal()" title="Opciones de asistencia" aria-label="Opciones de asistencia" style="width:30px; height:30px; border-radius:9px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;">
+            <i data-lucide="sliders-horizontal" style="width:14px; height:14px;"></i>
+          </button>
+        </div>
       </div>
       <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; text-align:center;">
         <div><div style="font-size:14px; font-weight:800; color:#15803d; line-height:1.15;">${pctMonthP}</div><div style="font-size:10.5px; font-weight:800; color:#15803d; background:#f0fdf4; border-radius:6px; display:inline-block; padding:1px 7px; margin-top:2px;">P</div></div>
@@ -19090,15 +19092,20 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 { id: 'legal', label: 'Base Legal' }
             ];
             const tabsHtml = `
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; display:flex; align-items:center; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;">
-                    ${tabs.map(t => {
-                        const isAct = safeActiveTab === t.id;
-                        return `
-                        <button type="button" onclick="Views.Asistencia._mobileSetTab('${t.id}')"
-                            style="height:34px; padding:0 11px; flex:0 0 auto; white-space:nowrap; border:none; border-radius:9px; font-size:12px; font-weight:${isAct ? '800' : '700'}; cursor:pointer; transition:all 0.16s ease; background:${isAct ? '#0b4fa3' : 'transparent'}; color:${isAct ? '#ffffff' : '#475569'};">
-                            ${t.label}
-                        </button>`;
-                    }).join('')}
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <div style="flex:1; min-width:0; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; display:flex; align-items:center; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;">
+                        ${tabs.map(t => {
+                            const isAct = safeActiveTab === t.id;
+                            return `
+                            <button type="button" onclick="Views.Asistencia._mobileSetTab('${t.id}')"
+                                style="height:34px; padding:0 11px; flex:0 0 auto; white-space:nowrap; border:none; border-radius:9px; font-size:12px; font-weight:${isAct ? '800' : '700'}; cursor:pointer; transition:all 0.16s ease; background:${isAct ? '#0b4fa3' : 'transparent'}; color:${isAct ? '#ffffff' : '#475569'};">
+                                ${t.label}
+                            </button>`;
+                        }).join('')}
+                    </div>
+                    <button type="button" onclick="Views.Asistencia.openMobileOptionsModal()" title="Opciones de asistencia" aria-label="Opciones de asistencia" style="width:42px; height:42px; flex-shrink:0; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;">
+                        <i data-lucide="sliders-horizontal" style="width:16px; height:16px;"></i>
+                    </button>
                 </div>
             `;
 
