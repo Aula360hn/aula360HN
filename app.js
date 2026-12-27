@@ -18167,12 +18167,15 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 
             const risk = this._getStudentAbsenceRisk(studentId, c.id);
+            const monthNamesFull = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
             const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-            const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+            const diasFull = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+            const periodTitle = scope === 'mes'
+                ? `${monthNamesFull[this.currentMonth] || ''} ${this.currentYear}`
+                : (scope === 'anio' ? `Año ${this.currentYear}` : 'Historial');
             const fmtD = (iso) => {
-                const p = String(iso).split('-').map(Number);
-                const d = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
-                return `${dias[d.getDay()] || ''} ${p[2]} ${meses[(p[1] || 1) - 1] || ''} ${p[0]}`;
+                const p = String(iso).split('-');
+                return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
             };
             const stMeta = {
                 A: { lbl: 'Ausente', bg: '#fee2e2', fg: '#b91c1c' },
@@ -18183,51 +18186,52 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             };
             const safeNm = String(studentName || '').replace(/'/g, "\\'");
             const rowsHtml = recs.length
-                ? recs.map(r => {
-                    const m = stMeta[r.estado] || { lbl: r.estado, bg: '#f1f5f9', fg: '#334155' };
-                    const hasAdj = !!(r.justificacion && r.justificacion.adjunto && r.justificacion.adjunto.dataUrl);
-                    const subMeta = r.justificacion
-                        ? `<div style="font-size:10.5px;color:#475569;margin-top:2px;">${r.justificacion.motivo || 'Justificada'}${r.justificacion.fechaRecepcion ? ` · Recibida ${r.justificacion.fechaRecepcion}` : ''}</div>`
-                        : '';
-                    const actionMini = r.estado === 'A'
-                        ? `<button type="button" onclick="Views.Asistencia.openJustificationModal('${studentId}', '${r.fecha}', null, () => Views.Asistencia.openAlertStudentDetail('${studentId}', '${safeNm}'))" style="border:1px solid #7dd3fc;background:#f0f9ff;color:#0369a1;border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:800;cursor:pointer;">Justificar</button>`
-                        : (hasAdj
-                            ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${studentId}', '${r.fecha}')" style="border:1px solid #cbd5e1;background:#ffffff;color:#0b4fa3;border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:800;cursor:pointer;">Ver excusa</button>`
-                            : '');
-                    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;">
-                        <div style="min-width:0;flex:1;">
-                            <div style="font-weight:700;color:#0f172a;">${fmtD(r.fecha)}</div>
-                            ${subMeta}
-                        </div>
-                        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-                            ${actionMini}
-                            <span style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:${m.bg};color:${m.fg};">${m.lbl}</span>
-                        </div>
-                    </div>`;
-                }).join('')
-                : `<div style="font-size:12.5px;color:#64748b;text-align:center;padding:12px;">Sin incidencias registradas en este período.</div>`;
+                ? `<div style="border:1px solid #e2e8f0; border-radius:10px; background:#ffffff; overflow:hidden;">
+                    <div style="padding:7px 10px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <span style="font-size:11.5px; font-weight:800; color:#334155;">Incidencias · ${periodTitle}</span>
+                        <span style="font-size:11px; font-weight:800; color:#64748b;">${recs.length}</span>
+                    </div>
+                    <div style="max-height:210px; overflow-y:auto;">
+                        ${recs.map((r, i) => {
+                            const m = stMeta[r.estado] || { lbl: r.estado, bg: '#f1f5f9', fg: '#334155' };
+                            const hasAdj = !!(r.justificacion && r.justificacion.adjunto && r.justificacion.adjunto.dataUrl);
+                            const shortReason = r.justificacion && r.justificacion.motivo
+                                ? String(r.justificacion.motivo).replace(/\s*\/\s*comprobante\s*/i, ' ').trim()
+                                : '';
+                            const actionMini = r.estado === 'A'
+                                ? `<button type="button" onclick="Views.Asistencia.openJustificationModal('${studentId}', '${r.fecha}', null, () => Views.Asistencia.openAlertStudentDetail('${studentId}', '${safeNm}'))" style="border:1px solid #7dd3fc;background:#f0f9ff;color:#0369a1;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer;">Justificar</button>`
+                                : (hasAdj
+                                    ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${studentId}', '${r.fecha}')" style="border:1px solid #cbd5e1;background:#ffffff;color:#0b4fa3;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer;">Excusa</button>`
+                                    : '');
+                            return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;${i < recs.length - 1 ? 'border-bottom:1px solid #f1f5f9;' : ''}font-size:12px;">
+                                <div style="min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                    <span style="font-weight:800;color:#0f172a;">${fmtD(r.fecha)}</span>${shortReason ? `<span style="font-size:11px;color:#64748b;font-weight:600;"> · ${shortReason}</span>` : ''}
+                                </div>
+                                <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                                    ${actionMini}
+                                    <span style="font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:${m.bg};color:${m.fg};">${m.lbl}</span>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>`
+                : `<div style="font-size:12px;color:#64748b;text-align:center;padding:14px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;">Sin incidencias registradas en ${periodTitle}.</div>`;
 
             const dropoutBanner = risk.triggered ? `
-                <div style="padding:9px 11px;border-radius:10px;background:#fef2f2;border:1.5px solid #fca5a5;margin-bottom:10px;display:flex;flex-direction:column;gap:4px;">
-                    <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#991b1b;">
-                        <i data-lucide="alert-octagon" style="width:15px;height:15px;flex-shrink:0;"></i>
-                        <span>Alerta Temprana de Deserción Escolar</span>
+                <div style="padding:8px 10px;border-radius:9px;background:#fef2f2;border:1px solid #fca5a5;margin-bottom:8px;display:flex;flex-direction:column;gap:2px;">
+                    <div style="display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#991b1b;">
+                        <i data-lucide="alert-octagon" style="width:14px;height:14px;flex-shrink:0;"></i>
+                        <span>Alerta Temprana de Deserción</span>
                     </div>
-                    <div style="font-size:11px;color:#7f1d1d;line-height:1.35;">${risk.reasonText}. Se recomienda emitir una Convocatoria oficial al encargado (Código de la Niñez y Acuerdo 0766-SE-2019, Art. 36).</div>
+                    <div style="font-size:11px;color:#7f1d1d;line-height:1.35;">${risk.reasonText} (Acuerdo 0766-SE-2019, Art. 36).</div>
                 </div>
             ` : '';
 
             const prevConvsDetail = this._getConvocatoriasHistory(studentId, 'asistencia').length;
             const body = `
                 ${dropoutBanner}
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;margin-bottom:10px;">
-                    <span style="font-size:11px;font-weight:700;color:#1e3a8a;">Respaldo: Acuerdo 0766-SE-2019</span>
-                    <button type="button" onclick="Normativa0766.openModal('art36')" style="border:1px solid #93c5fd;background:#ffffff;color:#0b4fa3;border-radius:7px;padding:2px 8px;font-size:10.5px;font-weight:800;cursor:pointer;">Ver Art. 15 y 36</button>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:8px;max-height:230px;overflow-y:auto;">
-                    ${rowsHtml}
-                </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+                ${rowsHtml}
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;">
                     <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('${studentId}', 'asistencia');"
                         style="grid-column:1 / -1;height:40px;padding:0 12px;border-radius:10px;border:${risk.triggered ? 'none' : '1px solid #fecaca'};background:${risk.triggered ? '#dc2626' : '#fff5f5'};color:${risk.triggered ? '#ffffff' : '#b91c1c'};font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
                         <i data-lucide="file-text" style="width:15px;height:15px;"></i>
