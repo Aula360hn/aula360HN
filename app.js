@@ -18874,9 +18874,9 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
         async _downloadCurrentDocPdf() {
             const meta = this._activePrintDocMeta;
-            const sheetEl = document.getElementById('a360-doc-sheet');
-            if (!meta || !sheetEl) return UI.toast('No se encontró el documento para exportar', 'warning');
+            if (!meta || !meta.sheetHtml) return UI.toast('No se encontró el documento para exportar', 'warning');
 
+            let tempWrap = null;
             try {
                 if (typeof UI !== 'undefined' && UI.showSpinner) UI.showSpinner('Generando PDF...');
                 if (typeof window.html2pdf !== 'function' && window.Aula360Libs && typeof window.Aula360Libs.ensure === 'function') {
@@ -18884,29 +18884,50 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 }
                 if (typeof window.html2pdf !== 'function') {
                     if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
+                    UI.toast('Librería PDF no disponible; abriendo impresión...', 'warning');
                     this._printCurrentDocSheet();
                     return;
                 }
+
+                // Clonar en contenedor dedicado fuera de pantalla (igual que reportes.js) para evitar recortes del modal
+                const captureW = 760;
+                tempWrap = document.createElement('div');
+                tempWrap.style.cssText = `position:fixed; left:-99999px; top:0; width:${captureW}px; background:#ffffff; z-index:-1; pointer-events:none;`;
+                tempWrap.innerHTML = meta.sheetHtml;
+                document.body.appendChild(tempWrap);
+
                 const opt = {
                     margin: [10, 10, 10, 10],
                     filename: meta.fileName || 'Documento_Aula360.pdf',
                     image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                    html2canvas: {
+                        scale: 2,
+                        width: captureW,
+                        windowWidth: captureW,
+                        scrollX: 0,
+                        scrollY: 0,
+                        useCORS: true,
+                        logging: false,
+                        backgroundColor: '#ffffff'
+                    },
                     jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
                 };
-                const pdfBlob = await window.html2pdf().set(opt).from(sheetEl).output('blob');
+
+                const pdfWorker = window.html2pdf().set(opt).from(tempWrap).toPdf();
+                const pdf = await pdfWorker.get('pdf');
+                const pdfBlob = pdf.output('blob');
+
                 if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
 
-                let shared = false;
-                if (typeof UI !== 'undefined' && typeof UI.shareData === 'function') {
-                    shared = await UI.shareData({
+                // Abrir el modal nativo de compartir/descargar de Aula 360 (garantiza gesto de usuario real en móvil y PC)
+                if (typeof UI !== 'undefined' && typeof UI.showShareModal === 'function') {
+                    UI.showShareModal({
                         title: meta.title || 'Documento Oficial',
                         text: meta.shareText || '',
                         blob: pdfBlob,
                         fileName: opt.filename
                     });
-                }
-                if (!shared) {
+                } else {
                     const blobUrl = URL.createObjectURL(pdfBlob);
                     const a = document.createElement('a');
                     a.href = blobUrl;
@@ -18914,14 +18935,15 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     document.body.appendChild(a);
                     a.click();
                     a.remove();
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
                     UI.toast('PDF descargado correctamente', 'success');
                 }
             } catch (err) {
                 console.error('Error al generar PDF:', err);
                 if (typeof UI !== 'undefined' && UI.hideSpinner) UI.hideSpinner();
-                UI.toast('No se pudo generar el PDF; abriendo impresión...', 'warning');
-                this._printCurrentDocSheet();
+                UI.toast('Error al generar el PDF: ' + (err && err.message ? err.message : 'intenta Imprimir'), 'error');
+            } finally {
+                if (tempWrap && tempWrap.parentNode) tempWrap.parentNode.removeChild(tempWrap);
             }
         },
 
@@ -18947,10 +18969,14 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 window.removeEventListener('afterprint', cleanup);
             };
             window.addEventListener('afterprint', cleanup);
-            setTimeout(() => {
+            // Llamada síncrona para preservar el gesto de usuario en móviles
+            try {
                 window.print();
-                setTimeout(cleanup, 3000);
-            }, 80);
+            } catch (e) {
+                console.error('Print error:', e);
+                this._downloadCurrentDocPdf();
+            }
+            setTimeout(cleanup, 4000);
         },
 
         _justTempAttachment: null,
