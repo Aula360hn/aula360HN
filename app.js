@@ -1756,8 +1756,8 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     { id: 'pizarra', cat: 'gestion', label: 'Pizarra', sub: 'Lienzo para clase', accent: '#0f766e', circleBg: '#f0fdfa', lucideIcon: 'presentation' },
                     { id: 'agenda', cat: 'gestion', label: 'Agenda Escolar', sub: 'Eventos y recordatorios', accent: '#2563eb', circleBg: '#eff6ff', lucideIcon: 'calendar-clock', badge: agendaPend > 0 ? (agendaPend + ' hoy') : '', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
                     { id: 'equipos-trabajo', cat: 'gestion', label: 'Equipos', sub: 'Plano y grupos de aula', accent: '#ea580c', circleBg: '#fff7ed', lucideIcon: 'users' },
-                    { id: 'horario-aseo', cat: 'gestion', label: 'Rol de Aseo', sub: 'Turnos de limpieza', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'sparkles' },
-                    { id: 'organizacion-grado', cat: 'gestion', label: 'Organización', sub: 'Directiva y comités', accent: '#d97706', circleBg: '#fffbeb', lucideIcon: 'landmark' },
+                    { id: 'horario-aseo', cat: 'gestion', label: 'Rol de Aseo', sub: 'Turnos de limpieza', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'list-todo' },
+                    { id: 'organizacion-grado', cat: 'gestion', label: 'Organización', sub: 'Directiva y comités', accent: '#d97706', circleBg: '#fffbeb', lucideIcon: 'network' },
                     { id: 'libreria-todas', cat: 'gestion', label: 'Librería', sub: 'Documentos y recursos', accent: '#4f46e5', circleBg: '#eef2ff', lucideIcon: 'folder-open' },
                     { id: 'enlace-familiar', cat: 'gestion', label: 'Comunicados', sub: 'Avisos a padres', accent: '#059669', circleBg: '#ecfdf5', lucideIcon: 'mail-open' }
                 ],
@@ -2227,11 +2227,11 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     .a360-carousel .mc-tile { flex: 0 0 185px !important; width: 185px !important; min-width: 185px !important; scroll-snap-align: start; }
                     .mc-tile { position: relative; width: 100%; min-height: 124px; background: #ffffff; border: 1px solid #eef2f6; color: #1e293b; border-radius: 16px; padding: 20px 8px 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; text-align: center; transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
                     .mc-tile:hover { border-color: #cbd5e1; box-shadow: 0 6px 16px rgba(15,23,42,0.08); transform: translateY(-2px); }
-                    .mc-tile.is-active { background: #eff6ff; border: 2px solid #008ca8; box-shadow: 0 6px 16px rgba(0, 140, 168,0.16); }
-                    .mc-tile-menu-btn { position: absolute; top: 6px; left: 6px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #eef2f6; background: #f8fafc; color: #64748b; display: grid; place-items: center; cursor: pointer; z-index: 3; transition: all 0.14s; padding: 0; }
-                    .mc-tile-menu-btn:hover { background: #eff6ff; border-color: #bae6fd; color: #0b4fa3; }
+                    .mc-tile.is-active { background: #eff6ff; border: 2px solid #0b4fa3; box-shadow: 0 4px 14px rgba(11, 79, 163, 0.14); }
+                    .mc-tile-menu-btn { position: absolute; top: 6px; left: 6px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; display: grid; place-items: center; cursor: pointer; z-index: 3; transition: all 0.14s; padding: 0; }
+                    .mc-tile-menu-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #0b4fa3; }
                     .mc-tile-badge { position: absolute; top: 6px; right: 6px; font-size: 8.5px; font-weight: 800; padding: 1.5px 6px; border-radius: 999px; line-height: 1.2; display: inline-flex; align-items: center; gap: 2px; z-index: 2; max-width: calc(100% - 38px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-                    .mc-tile-ico { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+                    .mc-tile-ico { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
                     .mc-tile-title { line-height: 1.18; color: #0f172a; font-weight: 800; font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
                     .mc-tile-sub { line-height: 1.15; color: #64748b; font-weight: 600; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96%; }
                     .mc-tile-meta { font-size: 9.5px; font-weight: 600; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96%; }
@@ -2390,90 +2390,29 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             return '#e0f2fe';
         },
 
-        getSubjectSaceSvg(asignatura, size = 42) {
+        getSubjectSaceSvg(asignatura, size = 24) {
             const name = String(asignatura || '').toLowerCase();
-            let inner = '';
+            let icon = 'book-open';
+            let color = '#0b4fa3';
             if (name.includes('español') || name.includes('espanol') || name.includes('lengua') || name.includes('lectura') || name.includes('comunicaci')) {
-                inner = `
-                    <rect x="12" y="10" width="32" height="44" rx="5" fill="#ffffff" stroke="#008ca8" stroke-width="2.8"/>
-                    <path d="M19 10v44" stroke="#7F8C8D" stroke-width="2.2"/>
-                    <line x1="24" y1="20" x2="37" y2="20" stroke="#F39C12" stroke-width="2.6" stroke-linecap="round"/>
-                    <line x1="24" y1="27" x2="36" y2="27" stroke="#7F8C8D" stroke-width="2.4" stroke-linecap="round"/>
-                    <line x1="24" y1="34" x2="32" y2="34" stroke="#7F8C8D" stroke-width="2.4" stroke-linecap="round"/>
-                    <path d="M40 44l13-13a3.2 3.2 0 0 0-4.5-4.5l-13 13-1.8 6.3 6.3-1.8z" fill="#ffffff" stroke="#F39C12" stroke-width="2.6" stroke-linejoin="round"/>
-                    <path d="M47 28l4.5 4.5" stroke="#008ca8" stroke-width="2.4" stroke-linecap="round"/>
-                    <circle cx="34.5" cy="45.5" r="1.8" fill="#E74C3C"/>
-                `;
+                icon = 'book-open-text'; color = '#0b4fa3';
             } else if (name.includes('ingl') || name.includes('idioma') || name.includes('franc')) {
-                inner = `
-                    <path d="M10 16a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H22l-7 6v-6h-1a4 4 0 0 1-4-4V16z" fill="#ffffff" stroke="#008ca8" stroke-width="2.8" stroke-linejoin="round"/>
-                    <path d="M28 32h22a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4h-2v5l-6-5H28a4 4 0 0 1-4-4V36a4 4 0 0 1 4-4z" fill="#ffffff" stroke="#F39C12" stroke-width="2.8" stroke-linejoin="round"/>
-                    <line x1="17" y1="21" x2="34" y2="21" stroke="#7F8C8D" stroke-width="2.4" stroke-linecap="round"/>
-                    <line x1="17" y1="27" x2="29" y2="27" stroke="#008ca8" stroke-width="2.4" stroke-linecap="round"/>
-                    <circle cx="34" cy="41.5" r="2" fill="#008ca8"/>
-                    <circle cx="40" cy="41.5" r="2" fill="#F39C12"/>
-                    <circle cx="46" cy="41.5" r="2" fill="#E74C3C"/>
-                `;
+                icon = 'languages'; color = '#4f46e5';
             } else if (name.includes('matem') || name.includes('cálcul') || name.includes('calcul') || name.includes('álgebra') || name.includes('algebra') || name.includes('estad')) {
-                inner = `
-                    <rect x="13" y="10" width="38" height="44" rx="6" fill="#ffffff" stroke="#7F8C8D" stroke-width="2.8"/>
-                    <rect x="19" y="16" width="26" height="10" rx="2.5" fill="#eff6ff" stroke="#008ca8" stroke-width="2.2"/>
-                    <rect x="19" y="31" width="11" height="8" rx="2" fill="#ffffff" stroke="#008ca8" stroke-width="2.2"/>
-                    <rect x="34" y="31" width="11" height="8" rx="2" fill="#ffffff" stroke="#F39C12" stroke-width="2.2"/>
-                    <rect x="19" y="42" width="11" height="7" rx="2" fill="#ffffff" stroke="#F39C12" stroke-width="2.2"/>
-                    <rect x="34" y="42" width="11" height="7" rx="2" fill="#E74C3C" stroke="#E74C3C" stroke-width="2"/>
-                    <path d="M22.5 35h4M24.5 33v4M37.5 35h4" stroke="#008ca8" stroke-width="1.8" stroke-linecap="round"/>
-                `;
+                icon = 'calculator'; color = '#d97706';
             } else if (name.includes('natural') || name.includes('biolog') || name.includes('quím') || name.includes('quim') || name.includes('ciencia')) {
-                inner = `
-                    <path d="M25 12h14M27 12v14L15 47a4 4 0 0 0 3.4 6h27.2A4 4 0 0 0 49 47L37 26V12" fill="#ffffff" stroke="#008ca8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M20 39h24l4.5 8.5a2.5 2.5 0 0 1-2.2 3.5H17.7a2.5 2.5 0 0 1-2.2-3.5L20 39z" fill="#eff6ff" stroke="#008ca8" stroke-width="2"/>
-                    <circle cx="28" cy="45" r="2.2" fill="#F39C12"/>
-                    <circle cx="36" cy="43" r="1.8" fill="#E74C3C"/>
-                    <circle cx="32" cy="31" r="2" fill="#F39C12"/>
-                `;
+                icon = 'flask-conical'; color = '#0f766e';
             } else if (name.includes('social') || name.includes('histor') || name.includes('geograf') || name.includes('cívic') || name.includes('civic') || name.includes('filosof')) {
-                inner = `
-                    <circle cx="32" cy="27" r="15" fill="#ffffff" stroke="#008ca8" stroke-width="2.8"/>
-                    <ellipse cx="32" cy="27" rx="7" ry="15" fill="none" stroke="#7F8C8D" stroke-width="2.2"/>
-                    <line x1="17" y1="27" x2="47" y2="27" stroke="#F39C12" stroke-width="2.4"/>
-                    <path d="M21 44a18 18 0 0 0 22 0" fill="none" stroke="#F39C12" stroke-width="2.8" stroke-linecap="round"/>
-                    <line x1="32" y1="45" x2="32" y2="53" stroke="#7F8C8D" stroke-width="2.8" stroke-linecap="round"/>
-                    <line x1="23" y1="53" x2="41" y2="53" stroke="#008ca8" stroke-width="2.8" stroke-linecap="round"/>
-                `;
+                icon = 'globe'; color = '#c2410c';
             } else if (name.includes('art') || name.includes('músic') || name.includes('music') || name.includes('dibujo') || name.includes('plástic')) {
-                inner = `
-                    <path d="M32 12c-11 0-20 8.5-20 19s8.5 19 19 19c3 0 5-2 5-4.5 0-1.2-.5-2.3-1.2-3.2-.7-.8-.2-2.3 1-2.3h4.2c6.6 0 12-5 12-11.5C52 19 43 12 32 12z" fill="#ffffff" stroke="#7F8C8D" stroke-width="2.8" stroke-linejoin="round"/>
-                    <circle cx="22" cy="27" r="3" fill="#008ca8"/>
-                    <circle cx="28" cy="20" r="3" fill="#F39C12"/>
-                    <circle cx="38" cy="21" r="3" fill="#E74C3C"/>
-                    <circle cx="43" cy="29" r="2.8" fill="#008ca8"/>
-                `;
+                icon = 'palette'; color = '#7c3aed';
             } else if (name.includes('física') || name.includes('fisica') || name.includes('deport') || name.includes('ed. f')) {
-                inner = `
-                    <circle cx="32" cy="35" r="16" fill="#ffffff" stroke="#008ca8" stroke-width="2.8"/>
-                    <line x1="27" y1="13" x2="37" y2="13" stroke="#F39C12" stroke-width="3" stroke-linecap="round"/>
-                    <line x1="32" y1="13" x2="32" y2="19" stroke="#7F8C8D" stroke-width="2.6"/>
-                    <path d="M32 35V25M32 35l7 4" stroke="#E74C3C" stroke-width="2.8" stroke-linecap="round"/>
-                    <circle cx="32" cy="35" r="2.4" fill="#F39C12"/>
-                `;
+                icon = 'dumbbell'; color = '#15803d';
             } else if (name.includes('tecnolog') || name.includes('inform') || name.includes('comput')) {
-                inner = `
-                    <rect x="10" y="14" width="44" height="29" rx="4" fill="#ffffff" stroke="#008ca8" stroke-width="2.8"/>
-                    <path d="M23 25l-4 4 4 4M41 25l4 4-4 4M34 23l-4 12" fill="none" stroke="#F39C12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <line x1="25" y1="49" x2="39" y2="49" stroke="#7F8C8D" stroke-width="2.8" stroke-linecap="round"/>
-                    <line x1="32" y1="43" x2="32" y2="49" stroke="#7F8C8D" stroke-width="2.8"/>
-                `;
-            } else {
-                inner = `
-                    <rect x="14" y="11" width="36" height="42" rx="5" fill="#ffffff" stroke="#008ca8" stroke-width="2.8"/>
-                    <path d="M37 11v13l4-3 4 3V11" fill="#F39C12" stroke="#F39C12" stroke-width="1.5" stroke-linejoin="round"/>
-                    <line x1="21" y1="30" x2="43" y2="30" stroke="#7F8C8D" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="21" y1="37" x2="43" y2="37" stroke="#008ca8" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="21" y1="44" x2="35" y2="44" stroke="#E74C3C" stroke-width="2.5" stroke-linecap="round"/>
-                `;
+                icon = 'monitor'; color = '#0284c7';
             }
-            return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block; flex-shrink:0;">${inner}</svg>`;
+            const icoPx = Math.min(24, Math.max(20, Math.round(size * 0.65)));
+            return `<i data-lucide="${icon}" style="width:${icoPx}px; height:${icoPx}px; color:${color}; stroke-width:2; display:block; flex-shrink:0;"></i>`;
         },
 
         renderCourseCard(c) {
@@ -2486,7 +2425,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             const studentCount = Store.getStudentsByCourse(c.id).filter(s => s.estadoMatricula !== 'Traslado').length;
 
             let badgeText = isActive ? '✓ Activo' : jornadaLabel;
-            let badgeBg = isActive ? '#008ca8' : (isVesp ? '#eff6ff' : '#fef3c7');
+            let badgeBg = isActive ? '#0b4fa3' : (isVesp ? '#eff6ff' : '#fef3c7');
             let badgeFg = isActive ? '#ffffff' : (isVesp ? '#0b4fa3' : '#b45309');
             if (st === 'FINALIZADO') {
                 badgeText = 'Finalizado'; badgeBg = '#fef3c7'; badgeFg = '#b45309';
