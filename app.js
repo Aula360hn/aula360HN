@@ -18605,49 +18605,43 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             if (!risk.triggered) return;
             const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
             if (!st) return;
-            const fmtD = (iso) => {
+            const fmtShort = (iso) => {
                 const p = String(iso).split('-');
-                return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+                return p.length === 3 ? `${p[2]}/${p[1]}` : iso;
             };
+            const dateChips = risk.absDates.map(d =>
+                `<span style="font-size:11px;font-weight:700;color:#991b1b;background:#fef2f2;border:1px solid #fecaca;padding:2px 8px;border-radius:6px;">${fmtShort(d)}</span>`
+            ).join('');
             const body = `
                 <div style="display:flex;flex-direction:column;gap:12px;">
-                    <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:12px;display:flex;gap:10px;align-items:flex-start;">
-                        <div style="width:36px;height:36px;border-radius:10px;background:#dc2626;color:#ffffff;display:grid;place-items:center;flex-shrink:0;">
-                            <i data-lucide="alert-octagon" style="width:20px;height:20px;"></i>
-                        </div>
-                        <div style="min-width:0;flex:1;">
-                            <div style="font-size:13.5px;font-weight:800;color:#991b1b;">${st.nombreCompleto}</div>
-                            <div style="font-size:12px;color:#7f1d1d;margin-top:2px;line-height:1.4;">Registra <strong>${risk.reasonText}</strong>.</div>
-                        </div>
+                    <div>
+                        <div style="font-size:14.5px;font-weight:800;color:#0f172a;line-height:1.25;">${st.nombreCompleto}</div>
+                        <div style="font-size:12.5px;color:#b91c1c;font-weight:700;margin-top:3px;">${risk.reasonText}</div>
                     </div>
-                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:12px;color:#334155;">
-                        <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">Fechas de inasistencia injustificada:</div>
-                        <div>${risk.absDates.map(fmtD).join(', ')}</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                        ${dateChips}
                     </div>
-                    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:9px 11px;font-size:11.5px;color:#1e3a8a;line-height:1.4;">
-                        <strong>Respaldo Legal:</strong> Conforme al <strong>Código de la Niñez y la Adolescencia</strong> y el <strong>Acuerdo Ministerial No. 0766-SE-2019 (Art. 15 y 36)</strong>, emite la convocatoria formal para respaldar tu gestión preventiva ante Dirección y la familia.
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:8px;">
+                    <div style="display:flex;flex-direction:column;gap:8px;margin-top:2px;">
                         <button type="button" onclick="UI.closeModal(); Views.Asistencia.openCitatorioDesercion('${studentId}', 'asistencia');"
-                            style="height:42px;border:none;border-radius:10px;background:#dc2626;color:#ffffff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;">
-                            <i data-lucide="file-text" style="width:16px;height:16px;"></i>
-                            <span>Generar Convocatoria Oficial</span>
+                            style="height:40px;border:none;border-radius:10px;background:#dc2626;color:#ffffff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+                            <i data-lucide="file-text" style="width:15px;height:15px;"></i>
+                            <span>Generar Convocatoria</span>
                         </button>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                             <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${studentId}');"
-                                style="height:38px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;color:#15803d;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
-                                <i data-lucide="message-circle" style="width:15px;height:15px;"></i>
-                                <span>Avisar por WhatsApp</span>
+                                style="height:36px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;color:#15803d;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;">
+                                <i data-lucide="message-circle" style="width:14px;height:14px;"></i>
+                                <span>WhatsApp</span>
                             </button>
                             <button type="button" onclick="UI.closeModal();"
-                                style="height:38px;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;">
+                                style="height:36px;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;">
                                 Más tarde
                             </button>
                         </div>
                     </div>
                 </div>
             `;
-            UI.modal('Alerta Temprana de Deserción Escolar', body, '', { dialog: true, maxWidth: '440px', bodyPadding: '14px' });
+            UI.modal('Alerta Temprana', body, '', { dialog: true, maxWidth: '390px', bodyPadding: '14px' });
             if (window.lucide) window.lucide.createIcons();
         },
 
