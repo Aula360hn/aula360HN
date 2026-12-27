@@ -1637,7 +1637,8 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             const isNonSchoolToday = isYearEndedToday || isWeekendToday || (window.Views && Views.Asistencia && typeof Views.Asistencia.getNonSchoolDayInfo === 'function' && Boolean(Views.Asistencia.getNonSchoolDayInfo(todayISO, c ? c.id : null)));
             const attBadgeBg = asistHoyActive ? '#dcfce7' : (isNonSchoolToday ? '#f1f5f9' : '#fef3c7');
             const attBadgeFg = asistHoyActive ? '#15803d' : (isNonSchoolToday ? '#475569' : '#b45309');
-            const attBadgeTxt = asistHoyActive ? 'Lista hoy' : (isYearEndedToday ? 'Ciclo finalizado' : (isNonSchoolToday ? 'Sin clases hoy' : 'Pendiente'));
+            const attBadgeTxt = asistHoyActive ? '✓ Completada' : (isYearEndedToday ? 'Ciclo finalizado' : (isNonSchoolToday ? 'Sin clases hoy' : 'Pendiente'));
+            const pActNumCard = (m.activeParcial && m.activeParcial.numero) || 1;
 
             const pillarsHtml = '<div style="width:100%; display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px;">' +
                 '<!-- 1. HOY EN EL AULA -->' +
@@ -1667,7 +1668,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                                 pillarIconBox('#fffbeb', '#d97706', 'shield-check') +
                                 '<span style="font-size:14px; font-weight:800; color:#0f172a; line-height:1.2;">Evaluación</span>' +
                             '</div>' +
-                            '<span style="font-size:11px; font-weight:700; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">Prom ' + m.promedioAcumulado + '%</span>' +
+                            '<span style="font-size:11px; font-weight:700; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">Prom P' + pActNumCard + ': ' + m.promedioAcumulado + '%</span>' +
                         '</div>' +
                         '<div style="font-size:24px; font-weight:800; color:#0f172a; line-height:1.15;">' + ptsAsigActive + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">pts configurados</span></div>' +
                         '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">En <b style="color:#334155;">' + activeCourseLabel + '</b></div>' +
@@ -1686,10 +1687,10 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                                 pillarIconBox(sartActiveCount > 0 ? '#fef2f2' : '#eff6ff', sartActiveCount > 0 ? '#dc2626' : '#0b4fa3', 'shield-alert') +
                                 '<span style="font-size:14px; font-weight:800; color:#0f172a; line-height:1.2;">Seguimiento SART</span>' +
                             '</div>' +
-                            '<span style="font-size:11px; font-weight:700; color:#475569; background:#f1f5f9; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">' + totalSartGlobal + ' globales</span>' +
+                            '<span style="font-size:11px; font-weight:700; color:' + (sartActiveCount > 0 ? '#b91c1c' : '#047857') + '; background:' + (sartActiveCount > 0 ? '#fee2e2' : '#ecfdf5') + '; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">' + (sartActiveCount > 0 ? 'Prioritario' : 'Al día') + '</span>' +
                         '</div>' +
                         '<div style="font-size:24px; font-weight:800; color:' + (sartActiveCount > 0 ? '#dc2626' : '#0f172a') + '; line-height:1.15;">' + sartActiveCount + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">en ' + activeCourseLabel + '</span></div>' +
-                        '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">' + (sartActiveCount > 0 ? 'Estudiantes prioritarios bajo 70% o riesgo' : 'Sin alertas tempranas activas en este curso') + '</div>' +
+                        '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">' + (sartActiveCount > 0 ? 'Bajo 70% o riesgo · ' : 'Sin alertas en este curso · ') + '<span style="color:#475569; font-weight:600;">' + totalSartGlobal + ' en todos tus cursos</span></div>' +
                     '</div>' +
                     '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
                         '<button type="button" onclick="Router.navigate(\'sart\')" style="' + pillarBtnSolid(sartActiveCount > 0 ? '#dc2626' : '#0b4fa3') + '">Ver alertas SART</button>' +
@@ -1788,14 +1789,14 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 ? []
                 : (catSpecificTools[activeCat] || []).filter(Boolean);
             const catTitleMap = {
-                all: 'Resumen del Curso',
+                all: 'Accesos rápidos',
                 evaluacion: 'Evaluación',
                 personalidad: 'Personalidad',
                 gestion: 'Gestión de Clase',
                 cursos: 'Cursos y Matrícula',
                 herramientas: 'Reportes y Herramientas'
             };
-            const sectionHeadingLabel = catTitleMap[activeCat] || 'Resumen del Curso';
+            const sectionHeadingLabel = catTitleMap[activeCat] || 'Accesos rápidos';
             const isPairGrid = !isSummaryHome && visibleTools.length <= 2;
 
             const ecoHtml = visibleTools.map((t, idx) => {
@@ -1894,17 +1895,12 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     || (cfgAc.parcialesFechas && cfgAc.parcialesFechas[4] && cfgAc.parcialesFechas[4].fin)
                     || (curYear + '-11-30');
                 if (!ivFin || todayISO <= ivFin) return '';
-                return '<div style="width:100%; background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:12px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box; flex-wrap:wrap;">' +
-                    '<div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">' +
-                        '<div style="width:32px; height:32px; border-radius:50%; background:#fef3c7; color:#b45309; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
-                            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>' +
-                        '</div>' +
-                        '<div style="min-width:0;">' +
-                            '<div style="font-size:12.5px; font-weight:800; color:#92400e; line-height:1.2;">Año lectivo ' + curYear + ' finalizado</div>' +
-                            '<div style="font-size:11px; font-weight:600; color:#a16207; line-height:1.25;">Archiva este ciclo y prepara un inicio limpio para ' + (curYear + 1) + '.</div>' +
-                        '</div>' +
+                return '<div style="width:100%; background:#fffbeb; border:1px solid #fde68a; border-left:3px solid #d97706; border-radius:10px; padding:7px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-sizing:border-box;">' +
+                    '<div style="display:flex; align-items:center; gap:7px; min-width:0; flex:1;">' +
+                        '<i data-lucide="archive" style="width:15px; height:15px; color:#b45309; flex-shrink:0;"></i>' +
+                        '<span style="font-size:12px; font-weight:800; color:#92400e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Año lectivo ' + curYear + ' finalizado</span>' +
                     '</div>' +
-                    '<button type="button" onclick="if(window.Views&&Views.Config&&Views.Config.openCicloEscolarModal) Views.Config.openCicloEscolarModal();" style="height:32px; padding:0 12px; border-radius:9px; border:none; background:#d97706; color:#ffffff; font-size:11.5px; font-weight:800; cursor:pointer; white-space:nowrap; flex-shrink:0;">Cerrar ciclo →</button>' +
+                    '<button type="button" onclick="if(window.Views&&Views.Config&&Views.Config.openCicloEscolarModal) Views.Config.openCicloEscolarModal();" style="height:28px; padding:0 10px; border-radius:8px; border:none; background:#d97706; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap; flex-shrink:0;">Cerrar ciclo →</button>' +
                 '</div>';
             })();
 
@@ -1934,12 +1930,12 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 yearEndBannerHtml +
                 '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:2px 2px 0;">' +
                     '<div style="font-size:11px; font-weight:900; color:#1e293b; text-transform:uppercase; letter-spacing:0.05em; display:flex; align-items:center; gap:6px; white-space:nowrap; flex-shrink:0;">' +
-                        (!isSummaryHome ? '<button type="button" onclick="Views.Panel.setCategory(\'all\')" title="Volver al Resumen del Curso" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; border-radius:999px; padding:2px 8px; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px; text-transform:none; letter-spacing:0;">← Resumen</button>' : '<span style="width:7px; height:7px; border-radius:2px; background:#008ca8; display:inline-block; box-shadow:2.5px 2.5px 0 #F39C12;"></span>') +
+                        (!isSummaryHome ? '<button type="button" onclick="Views.Panel.setCategory(\'all\')" title="Volver al Inicio" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; border-radius:999px; padding:2px 8px; font-size:10px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px; text-transform:none; letter-spacing:0;">← Inicio</button>' : '<span style="width:7px; height:7px; border-radius:2px; background:#0b4fa3; display:inline-block;"></span>') +
                         '<span style="margin-left:2px;">' + sectionHeadingLabel + '</span>' +
                     '</div>' +
-                    '<button type="button" class="a360-panel-course-chip" onclick="var b=document.getElementById(\'active-course-btn\'); if(b) b.click(); else Router.navigate(\'cursos\');" title="Cambiar curso activo" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:999px; padding:3px 9px; font-size:10.5px; font-weight:800; color:#008ca8; cursor:pointer; display:inline-flex; align-items:center; gap:3px; min-width:0; flex-shrink:1; box-shadow:0 1px 2px rgba(0,0,0,0.03);">' +
+                    '<button type="button" class="a360-panel-course-chip" onclick="var b=document.getElementById(\'active-course-btn\'); if(b) b.click(); else Router.navigate(\'cursos\');" title="Cambiar curso activo" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:999px; padding:3px 9px; font-size:10.5px; font-weight:800; color:#0b4fa3; cursor:pointer; display:inline-flex; align-items:center; gap:3px; min-width:0; flex-shrink:1; box-shadow:0 1px 2px rgba(0,0,0,0.03);">' +
                         '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + activeCourseChipText + '</span>' +
-                        '<i data-lucide="chevron-down" style="width:12px; height:12px; color:#F39C12; flex-shrink:0;"></i>' +
+                        '<i data-lucide="chevron-down" style="width:12px; height:12px; color:#0b4fa3; flex-shrink:0;"></i>' +
                     '</button>' +
                 '</div>' +
                 (isSummaryHome
