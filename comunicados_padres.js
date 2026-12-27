@@ -514,8 +514,8 @@
                 .cm-hist-search-wrap { flex: 1; position: relative; display: flex; align-items: center; }
                 .cm-hist-search-inp { width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 11px; padding: 8px 40px 8px 12px; font-size: 13px; color: #0f172a; font-family: inherit; outline: none; }
                 .cm-hist-search-btn { position: absolute; right: 4px; width: 30px; height: 30px; min-width: 30px; min-height: 30px; flex-shrink: 0; border-radius: 8px; border: none; background: #eff6ff; color: #0b4fa3; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-                .cm-hist-empty { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 28px 16px; text-align: center; color: #64748b; }
-                .cm-hist-empty-ico { width: 48px; height: 48px; min-width: 48px; min-height: 48px; aspect-ratio: 1 / 1; flex-shrink: 0; border-radius: 50%; background: #eff6ff; color: #0b4fa3; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+                .cm-hist-empty { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 16px; padding: 30px 18px; text-align: center; color: #64748b; display: flex; flex-direction: column; align-items: center; }
+                .cm-hist-empty-ico { width: 56px !important; height: 56px !important; min-width: 56px !important; min-height: 56px !important; max-width: 56px !important; max-height: 56px !important; aspect-ratio: 1 / 1 !important; flex: 0 0 56px !important; border-radius: 50% !important; background: #eff6ff; color: #0b4fa3; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-sizing: border-box; }
                 .cm-hist-item { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 13px; padding: 11px 13px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(15,23,42,0.03); }
                 .cm-hist-title { font-weight: 800; font-size: 13.5px; color: #0f172a; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
                 .cm-hist-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; font-size: 11px; color: #64748b; }
@@ -983,14 +983,19 @@
                     ${hist.length ? searchBar : ''}
                     <div class="cm-hist-empty">
                         <div class="cm-hist-empty-ico">
-                            <i data-lucide="${hist.length ? 'search-x' : 'file-text'}" style="width:24px;height:24px;"></i>
+                            <i data-lucide="${hist.length ? 'search-x' : 'clock'}" style="width:26px;height:26px;"></i>
                         </div>
-                        <div style="font-size:15px;font-weight:700;color:#1e293b;margin-bottom:4px;">
-                            ${hist.length ? 'Sin resultados para tu búsqueda' : 'No hay comunicados guardados'}
+                        <div style="font-size:15px;font-weight:800;color:#0f172a;margin-bottom:5px;">
+                            ${hist.length ? 'Sin resultados para tu búsqueda' : 'Tu historial está vacío'}
                         </div>
-                        <div style="font-size:13px;color:#64748b;">
-                            ${hist.length ? 'Prueba con otro nombre o palabra clave.' : 'Los comunicados que generes aparecerán organizados aquí.'}
+                        <div style="font-size:13px;color:#64748b;max-width:290px;line-height:1.45;">
+                            ${hist.length ? 'Prueba con otro nombre o palabra clave.' : 'Los comunicados que generes y guardes aparecerán aquí.'}
                         </div>
+                        ${!hist.length ? `
+                        <button type="button" onclick="Views.ComunicadosPadres.viewMode='create'; Views.ComunicadosPadres.step='categories'; Views.ComunicadosPadres.render();" style="margin-top:14px; height:38px; padding:0 18px; border:none; border-radius:10px; background:linear-gradient(135deg, #0b4fa3 0%, #008ca8 100%); color:#ffffff; font-size:13px; font-weight:800; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 4px 12px rgba(11,79,163,0.2);">
+                            <i data-lucide="sparkles" style="width:15px;height:15px;"></i>
+                            <span>Generar comunicado</span>
+                        </button>` : ''}
                     </div>
                 `;
             }
