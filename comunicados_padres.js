@@ -457,12 +457,11 @@
                 document.head.appendChild(st);
             }
             st.textContent = `
-                .cm-wrap { max-width: 800px; margin: 0 auto; padding: 6px 6px 96px; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; }
-                .cm-hero { background: #ffffff; border: 1px solid #e2e8f0; color: #0f172a; border-radius: 18px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); margin-bottom: 14px; }
-                .cm-hero-title { font-size: 18px; font-weight: 800; line-height: 1.2; color: #0f172a; letter-spacing: -0.01em; }
-                .cm-hero-sub { font-size: 12.5px; color: #64748b; margin-top: 2px; }
-                .cm-hbtn { background: #eff6ff; border: 1px solid #bfdbfe; color: #0b4fa3; border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
-                .cm-hbtn:hover { background: #dbeafe; }
+                .cm-wrap { max-width: 800px; margin: 0 auto; padding: 4px 4px 88px; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; }
+                .cm-top-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(15,23,42,0.03); }
+                .cm-top-tab { height: 34px; border: none; border-radius: 9px; background: transparent; color: #475569; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: all 0.15s ease; }
+                .cm-top-tab.active { background: #0b4fa3; color: #ffffff; font-weight: 800; }
+                .cm-hero { display: none; }
                 .cm-cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 11px; margin-bottom: 14px; }
                 .cm-cat-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 15px 16px; text-align: left; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s; display: flex; flex-direction: column; gap: 6px; }
                 .cm-cat-card:hover { border-color: #93c5fd; box-shadow: 0 6px 18px rgba(15,23,42,0.06); transform: translateY(-1px); }
@@ -511,16 +510,24 @@
                 .cm-mic-btn:hover { background: #dbeafe; }
                 .cm-mic-btn.recording { background: #dc2626; border-color: #dc2626; color: #ffffff; animation: cmMicPulse 1.2s infinite; }
                 @keyframes cmMicPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.45); } 50% { box-shadow: 0 0 0 6px rgba(220,38,38,0); } }
-                .cm-hist-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+                .cm-hist-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
                 .cm-hist-search-wrap { flex: 1; position: relative; display: flex; align-items: center; }
-                .cm-hist-search-inp { width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 10px 44px 10px 16px; font-size: 13.5px; color: #0f172a; font-family: inherit; outline: none; }
-                .cm-hist-search-btn { position: absolute; right: 5px; width: 32px; height: 32px; min-width: 32px; min-height: 32px; flex-shrink: 0; border-radius: 50%; border: none; background: #eff6ff; color: #0b4fa3; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-                .cm-hist-empty { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 18px; padding: 36px 20px; text-align: center; color: #64748b; }
-                .cm-hist-empty-ico { width: 58px; height: 58px; min-width: 58px; min-height: 58px; aspect-ratio: 1 / 1; flex-shrink: 0; border-radius: 50%; background: #eff6ff; color: #0b4fa3; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
-                .cm-hist-item { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); }
-                .cm-hist-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: #64748b; }
-                .cm-meta-pill { background: #f1f5f9; color: #475569; border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 600; }
-                .cm-hist-preview { font-size: 13px; color: #334155; line-height: 1.5; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 10px 0 12px; }
+                .cm-hist-search-inp { width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 11px; padding: 8px 40px 8px 12px; font-size: 13px; color: #0f172a; font-family: inherit; outline: none; }
+                .cm-hist-search-btn { position: absolute; right: 4px; width: 30px; height: 30px; min-width: 30px; min-height: 30px; flex-shrink: 0; border-radius: 8px; border: none; background: #eff6ff; color: #0b4fa3; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+                .cm-hist-empty { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 28px 16px; text-align: center; color: #64748b; }
+                .cm-hist-empty-ico { width: 48px; height: 48px; min-width: 48px; min-height: 48px; aspect-ratio: 1 / 1; flex-shrink: 0; border-radius: 50%; background: #eff6ff; color: #0b4fa3; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+                .cm-hist-item { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 13px; padding: 11px 13px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(15,23,42,0.03); }
+                .cm-hist-title { font-weight: 800; font-size: 13.5px; color: #0f172a; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+                .cm-hist-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; font-size: 11px; color: #64748b; }
+                .cm-meta-pill { background: #f1f5f9; color: #475569; border-radius: 6px; padding: 1px 7px; font-size: 10.5px; font-weight: 700; }
+                .cm-hist-preview { font-size: 12px; color: #475569; line-height: 1.4; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 7px 0 9px; }
+                .cm-hist-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+                .cm-hist-act-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+                .cm-hist-btn { height: 29px; padding: 0 9px; border-radius: 8px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; }
+                .cm-hist-btn.cp { background: #eff6ff; border-color: #bfdbfe; color: #0b4fa3; }
+                .cm-hist-btn.wa { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+                .cm-hist-btn.pr { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+                .cm-hist-btn.del { width: 29px; padding: 0; justify-content: center; background: #fef2f2; border-color: #fecaca; color: #dc2626; }
             `;
         },
 
@@ -531,15 +538,16 @@
             if (!c) return;
             const hist = this._loadHistory();
 
+            const isHist = this.viewMode === 'history';
             const header = `
-                <div class="cm-hero">
-                    <div>
-                        <div class="cm-hero-title">Comunicados</div>
-                        <div class="cm-hero-sub">Elige una categoría y genera documentos oficiales listos para enviar</div>
-                    </div>
-                    <button type="button" class="cm-hbtn" onclick="Views.ComunicadosPadres.toggleHistory()">
-                        <i data-lucide="${this.viewMode === 'history' ? 'plus' : 'history'}" style="width:15px;height:15px;"></i>
-                        <span>${this.viewMode === 'history' ? 'Nuevo comunicado' : `Historial (${hist.length})`}</span>
+                <div class="cm-top-tabs">
+                    <button type="button" class="cm-top-tab ${!isHist ? 'active' : ''}" onclick="Views.ComunicadosPadres.viewMode='create'; Views.ComunicadosPadres.render();">
+                        <i data-lucide="plus" style="width:14px;height:14px;"></i>
+                        <span>Nuevo</span>
+                    </button>
+                    <button type="button" class="cm-top-tab ${isHist ? 'active' : ''}" onclick="Views.ComunicadosPadres.viewMode='history'; Views.ComunicadosPadres.render();">
+                        <i data-lucide="history" style="width:14px;height:14px;"></i>
+                        <span>Historial (${hist.length})</span>
                     </button>
                 </div>
             `;
@@ -958,31 +966,32 @@
                     const { doc } = this._findDocMeta(item.tipo);
                     return `
                         <div class="cm-hist-item">
-                            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-                                <div style="min-width:0;flex:1;">
-                                    <div style="font-weight:700;font-size:14.5px;color:#0f172a;line-height:1.3;">${this._esc(item.asunto || 'Comunicado')}</div>
-                                    <div class="cm-hist-meta">
-                                        ${doc ? `<span class="cm-meta-pill">${this._esc(doc.label)}</span>` : ''}
-                                        ${item.tono ? `<span class="cm-meta-pill">${this._esc(item.tono)}</span>` : ''}
-                                        ${fechaStr ? `<span>${this._esc(fechaStr)}</span>` : ''}
-                                    </div>
-                                </div>
-                                <div class="cm-icon-bar" style="flex-shrink:0;">
-                                    <button type="button" class="cm-ibtn cp" title="Abrir y editar" aria-label="Abrir y editar" onclick="Views.ComunicadosPadres.reuseHistory(${idx})">
-                                        <i data-lucide="pencil" style="width:15px;height:15px;"></i>
-                                    </button>
-                                    <button type="button" class="cm-ibtn wa" title="Compartir por WhatsApp" aria-label="Compartir por WhatsApp" onclick="Views.ComunicadosPadres.sendHistoryWA(${idx})">
-                                        <i data-lucide="share-2" style="width:15px;height:15px;"></i>
-                                    </button>
-                                    <button type="button" class="cm-ibtn pr" title="Imprimir o PDF" aria-label="Imprimir o PDF" onclick="Views.ComunicadosPadres.printHistory(${idx})">
-                                        <i data-lucide="printer" style="width:15px;height:15px;"></i>
-                                    </button>
-                                    <button type="button" class="cm-ibtn del" title="Eliminar" aria-label="Eliminar" onclick="Views.ComunicadosPadres.deleteHistory(${idx})">
-                                        <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
-                                    </button>
-                                </div>
+                            <div class="cm-hist-title">${this._esc(item.asunto || 'Comunicado')}</div>
+                            <div class="cm-hist-meta">
+                                ${doc ? `<span class="cm-meta-pill">${this._esc(doc.label)}</span>` : ''}
+                                ${item.tono ? `<span class="cm-meta-pill">${this._esc(item.tono)}</span>` : ''}
+                                ${fechaStr ? `<span>${this._esc(fechaStr)}</span>` : ''}
                             </div>
                             <div class="cm-hist-preview">${this._esc(item.cuerpo)}</div>
+                            <div class="cm-hist-actions">
+                                <div class="cm-hist-act-group">
+                                    <button type="button" class="cm-hist-btn cp" onclick="Views.ComunicadosPadres.reuseHistory(${idx})">
+                                        <i data-lucide="pencil" style="width:12px;height:12px;"></i>
+                                        <span>Editar</span>
+                                    </button>
+                                    <button type="button" class="cm-hist-btn wa" onclick="Views.ComunicadosPadres.sendHistoryWA(${idx})">
+                                        <i data-lucide="share-2" style="width:12px;height:12px;"></i>
+                                        <span>WhatsApp</span>
+                                    </button>
+                                    <button type="button" class="cm-hist-btn pr" onclick="Views.ComunicadosPadres.printHistory(${idx})">
+                                        <i data-lucide="printer" style="width:12px;height:12px;"></i>
+                                        <span>PDF</span>
+                                    </button>
+                                </div>
+                                <button type="button" class="cm-hist-btn del" title="Eliminar" aria-label="Eliminar" onclick="Views.ComunicadosPadres.deleteHistory(${idx})">
+                                    <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                                </button>
+                            </div>
                         </div>
                     `;
                 }).join('')}
