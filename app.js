@@ -18191,7 +18191,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         <span style="font-size:11.5px; font-weight:800; color:#334155;">Incidencias · ${periodTitle}</span>
                         <span style="font-size:11px; font-weight:800; color:#64748b;">${recs.length}</span>
                     </div>
-                    <div style="max-height:210px; overflow-y:auto;">
+                    <div style="max-height:240px; overflow-y:auto;">
                         ${recs.map((r, i) => {
                             const m = stMeta[r.estado] || { lbl: r.estado, bg: '#f1f5f9', fg: '#334155' };
                             const hasAdj = !!(r.justificacion && r.justificacion.adjunto && r.justificacion.adjunto.dataUrl);
@@ -18199,18 +18199,21 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                 ? String(r.justificacion.motivo).replace(/\s*\/\s*comprobante\s*/i, ' ').trim()
                                 : '';
                             const actionMini = r.estado === 'A'
-                                ? `<button type="button" onclick="Views.Asistencia.openJustificationModal('${studentId}', '${r.fecha}', null, () => Views.Asistencia.openAlertStudentDetail('${studentId}', '${safeNm}'))" style="border:1px solid #7dd3fc;background:#f0f9ff;color:#0369a1;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer;">Justificar</button>`
+                                ? `<button type="button" onclick="Views.Asistencia.openJustificationModal('${studentId}', '${r.fecha}', null, () => Views.Asistencia.openAlertStudentDetail('${studentId}', '${safeNm}'))" style="border:1px solid #7dd3fc;background:#f0f9ff;color:#0369a1;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;">Justificar</button>`
                                 : (hasAdj
-                                    ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${studentId}', '${r.fecha}')" style="border:1px solid #cbd5e1;background:#ffffff;color:#0b4fa3;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer;">Excusa</button>`
+                                    ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${studentId}', '${r.fecha}')" style="border:1px solid #cbd5e1;background:#ffffff;color:#0b4fa3;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;">Ver excusa</button>`
                                     : '');
-                            return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;${i < recs.length - 1 ? 'border-bottom:1px solid #f1f5f9;' : ''}font-size:12px;">
-                                <div style="min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                    <span style="font-weight:800;color:#0f172a;">${fmtD(r.fecha)}</span>${shortReason ? `<span style="font-size:11px;color:#64748b;font-weight:600;"> · ${shortReason}</span>` : ''}
+                            const hasSecondRow = Boolean(shortReason || actionMini);
+                            return `<div style="padding:9px 12px;${i < recs.length - 1 ? 'border-bottom:1px solid #e2e8f0;' : ''}display:flex;flex-direction:column;gap:5px;">
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                                    <span style="font-size:12.5px;font-weight:800;color:#0f172a;">${fmtD(r.fecha)}</span>
+                                    <span style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:6px;background:${m.bg};color:${m.fg};flex-shrink:0;">${m.lbl}</span>
                                 </div>
-                                <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                                ${hasSecondRow ? `
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                    <span style="font-size:11.5px;color:#64748b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${shortReason || 'Sin justificar'}</span>
                                     ${actionMini}
-                                    <span style="font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:${m.bg};color:${m.fg};">${m.lbl}</span>
-                                </div>
+                                </div>` : ''}
                             </div>`;
                         }).join('')}
                     </div>
