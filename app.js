@@ -18239,86 +18239,106 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 E: { lbl: 'Excusa', bg: '#e0f2fe', fg: '#0369a1' }
             };
             const safeNm = String(studentName || '').replace(/'/g, "\\'");
+            const groupA = recs.filter(r => r.estado === 'A');
+            const groupJ = recs.filter(r => r.estado === 'J' || r.estado === 'PM' || r.estado === 'E');
+            const groupT = recs.filter(r => r.estado === 'T');
+
+            const summaryStrip = `
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
+                    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:9px;padding:6px 8px;text-align:center;">
+                        <div style="font-size:15px;font-weight:900;color:#dc2626;line-height:1.1;">${groupA.length}</div>
+                        <div style="font-size:10px;font-weight:700;color:#991b1b;margin-top:2px;">Ausentes</div>
+                    </div>
+                    <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:9px;padding:6px 8px;text-align:center;">
+                        <div style="font-size:15px;font-weight:900;color:#0284c7;line-height:1.1;">${groupJ.length}</div>
+                        <div style="font-size:10px;font-weight:700;color:#0369a1;margin-top:2px;">Justificadas</div>
+                    </div>
+                    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:6px 8px;text-align:center;">
+                        <div style="font-size:15px;font-weight:900;color:#d97706;line-height:1.1;">${groupT.length}</div>
+                        <div style="font-size:10px;font-weight:700;color:#b45309;margin-top:2px;">Tardanzas</div>
+                    </div>
+                </div>
+            `;
+
+            const renderGroup = (title, color, list) => {
+                if (!list.length) return '';
+                return `
+                    <div style="padding:5px 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-size:10.5px;font-weight:800;color:${color};text-transform:uppercase;letter-spacing:.03em;">${title}</span>
+                        <span style="font-size:10.5px;font-weight:800;color:${color};">${list.length}</span>
+                    </div>
+                    ${list.map((r, i) => {
+                        const hasAdj = !!(r.justificacion && r.justificacion.adjunto && r.justificacion.adjunto.dataUrl);
+                        const shortReason = r.justificacion && r.justificacion.motivo
+                            ? String(r.justificacion.motivo).replace(/\s*\/\s*comprobante\s*/i, ' ').trim()
+                            : (r.tardanza && r.tardanza.motivo ? String(r.tardanza.motivo).trim() : '');
+                        const isJust = (r.estado === 'J' || r.estado === 'PM' || r.estado === 'E');
+                        const actionMini = r.estado === 'A'
+                            ? `<button type="button" onclick="Views.Asistencia.openJustificationModal('${studentId}', '${r.fecha}', null, () => Views.Asistencia.openAlertStudentDetail('${studentId}', '${safeNm}'))" style="border:1px solid #7dd3fc;background:#f0f9ff;color:#0369a1;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">Justificar</button>`
+                            : (isJust
+                                ? `<div style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
+                                    ${hasAdj ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${studentId}', '${r.fecha}')" style="border:1px solid #cbd5e1;background:#ffffff;color:#0b4fa3;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;">Ver</button>` : ''}
+                                    <button type="button" onclick="Views.Asistencia.deleteJustification('${studentId}', '${r.fecha}', '${safeNm}')" title="Eliminar excusa" aria-label="Eliminar excusa" style="border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+                                        <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
+                                    </button>
+                                </div>`
+                                : '');
+                        return `<div style="padding:8px 10px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                            <div style="min-width:0;flex:1;">
+                                <div style="font-size:12px;font-weight:800;color:#0f172a;line-height:1.2;">${fmtD(r.fecha)}${shortReason ? ` <span style="font-weight:500;color:#64748b;">· ${shortReason}</span>` : ''}</div>
+                            </div>
+                            ${actionMini}
+                        </div>`;
+                    }).join('')}
+                `;
+            };
+
             const rowsHtml = recs.length
                 ? `<div style="border:1px solid #e2e8f0; border-radius:10px; background:#ffffff; overflow:hidden;">
-                    <div style="padding:7px 10px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                        <span style="font-size:11.5px; font-weight:800; color:#334155;">Incidencias · ${periodTitle}</span>
-                        <span style="font-size:11px; font-weight:800; color:#64748b;">${recs.length}</span>
-                    </div>
-                    <div style="max-height:240px; overflow-y:auto;">
-                        ${recs.map((r, i) => {
-                            const m = stMeta[r.estado] || { lbl: r.estado, bg: '#f1f5f9', fg: '#334155' };
-                            const hasAdj = !!(r.justificacion && r.justificacion.adjunto && r.justificacion.adjunto.dataUrl);
-                            const shortReason = r.justificacion && r.justificacion.motivo
-                                ? String(r.justificacion.motivo).replace(/\s*\/\s*comprobante\s*/i, ' ').trim()
-                                : '';
-                            const isJust = (r.estado === 'J' || r.estado === 'PM' || r.estado === 'E');
-                            const actionMini = r.estado === 'A'
-                                ? `<button type="button" onclick="Views.Asistencia.openJustificationModal('${studentId}', '${r.fecha}', null, () => Views.Asistencia.openAlertStudentDetail('${studentId}', '${safeNm}'))" style="border:1px solid #7dd3fc;background:#f0f9ff;color:#0369a1;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;">Justificar</button>`
-                                : (isJust
-                                    ? `<div style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
-                                        ${hasAdj ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${studentId}', '${r.fecha}')" style="border:1px solid #cbd5e1;background:#ffffff;color:#0b4fa3;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;">Ver excusa</button>` : ''}
-                                        <button type="button" onclick="Views.Asistencia.deleteJustification('${studentId}', '${r.fecha}', '${safeNm}')" title="Eliminar excusa" aria-label="Eliminar excusa" style="border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-                                            <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
-                                            <span>Eliminar</span>
-                                        </button>
-                                    </div>`
-                                    : '');
-                            const hasSecondRow = Boolean(shortReason || actionMini);
-                            return `<div style="padding:9px 12px;${i < recs.length - 1 ? 'border-bottom:1px solid #e2e8f0;' : ''}display:flex;flex-direction:column;gap:5px;">
-                                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                                    <span style="font-size:12.5px;font-weight:800;color:#0f172a;">${fmtD(r.fecha)}</span>
-                                    <span style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:6px;background:${m.bg};color:${m.fg};flex-shrink:0;">${m.lbl}</span>
-                                </div>
-                                ${hasSecondRow ? `
-                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                                    <span style="font-size:11.5px;color:#64748b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${shortReason || 'Sin justificar'}</span>
-                                    ${actionMini}
-                                </div>` : ''}
-                            </div>`;
-                        }).join('')}
+                    <div style="max-height:230px; overflow-y:auto;">
+                        ${renderGroup('Ausencias sin justificar', '#dc2626', groupA)}
+                        ${renderGroup('Justificadas / Excusas', '#0284c7', groupJ)}
+                        ${renderGroup('Tardanzas', '#d97706', groupT)}
                     </div>
                 </div>`
                 : `<div style="font-size:12px;color:#64748b;text-align:center;padding:14px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;">Sin incidencias registradas en ${periodTitle}.</div>`;
 
             const dropoutBanner = risk.triggered ? `
-                <div style="padding:8px 10px;border-radius:9px;background:#fef2f2;border:1px solid #fca5a5;margin-bottom:8px;display:flex;flex-direction:column;gap:2px;">
-                    <div style="display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#991b1b;">
-                        <i data-lucide="alert-octagon" style="width:14px;height:14px;flex-shrink:0;"></i>
-                        <span>Alerta Temprana de Deserción</span>
-                    </div>
-                    <div style="font-size:11px;color:#7f1d1d;line-height:1.35;">${risk.reasonText} (Acuerdo 0766-SE-2019, Art. 36).</div>
+                <div style="padding:8px 10px;border-radius:9px;background:#fef2f2;border:1px solid #fca5a5;margin-bottom:8px;display:flex;align-items:center;gap:7px;">
+                    <i data-lucide="alert-octagon" style="width:15px;height:15px;color:#dc2626;flex-shrink:0;"></i>
+                    <div style="font-size:11.5px;color:#991b1b;line-height:1.3;"><strong>Alerta temprana:</strong> ${risk.reasonText}</div>
                 </div>
             ` : '';
 
             const prevConvsDetail = this._getConvocatoriasHistory(studentId, 'asistencia').length;
             const body = `
                 ${dropoutBanner}
+                ${summaryStrip}
                 ${rowsHtml}
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;">
                     <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('${studentId}', 'asistencia');"
-                        style="grid-column:1 / -1;height:40px;padding:0 12px;border-radius:10px;border:${risk.triggered ? 'none' : '1px solid #fecaca'};background:${risk.triggered ? '#dc2626' : '#fff5f5'};color:${risk.triggered ? '#ffffff' : '#b91c1c'};font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+                        style="grid-column:1 / -1;height:40px;padding:0 12px;border-radius:10px;border:none;background:${risk.triggered ? '#dc2626' : '#0b4fa3'};color:#ffffff;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
                         <i data-lucide="file-text" style="width:15px;height:15px;"></i>
                         <span>Generar Convocatoria${prevConvsDetail > 0 ? ` (${prevConvsDetail} previa${prevConvsDetail === 1 ? '' : 's'})` : ''}</span>
                     </button>
                     <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${studentId}');"
-                        style="height:38px;padding:0 10px;border-radius:10px;border:1px solid #bbf7d0;background:#f0fdf4;color:#15803d;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+                        style="height:36px;padding:0 10px;border-radius:9px;border:1px solid #bbf7d0;background:#f0fdf4;color:#15803d;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;">
                         <i data-lucide="message-circle" style="width:14px;height:14px;"></i>
                         <span>WhatsApp</span>
                     </button>
+                    <button type="button" onclick="Views.Asistencia.openQuickAbsenceReport('${studentId}');"
+                        style="height:36px;padding:0 10px;border-radius:9px;border:1px solid #bfdbfe;background:#eff6ff;color:#0b4fa3;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;">
+                        <i data-lucide="file-text" style="width:14px;height:14px;"></i>
+                        <span>Estado PDF</span>
+                    </button>
                     <button type="button" onclick="UI.closeModal(); Views.Asistencia._openVisitaDomiciliariaForStudent('${studentId}', '${safeNm}');"
-                        style="height:38px;padding:0 10px;border-radius:10px;border:1px solid #fde68a;background:#fffbeb;color:#b45309;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
-                        <i data-lucide="home" style="width:14px;height:14px;"></i>
+                        style="height:32px;padding:0 8px;border-radius:8px;border:1px solid #e2e8f0;background:#ffffff;color:#475569;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;">
+                        <i data-lucide="home" style="width:13px;height:13px;"></i>
                         <span>Visita Domiciliaria</span>
                     </button>
-                    <button type="button" onclick="Views.Asistencia.openQuickAbsenceReport('${studentId}');"
-                        style="height:38px;padding:0 10px;border-radius:10px;border:none;background:#0b4fa3;color:#ffffff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
-                        <i data-lucide="file-text" style="width:14px;height:14px;"></i>
-                        <span>Estado de asistencia</span>
-                    </button>
                     <button type="button" onclick="UI.closeModal(); Views.Asistencia._openAbsenceNoticeForStudent('${safeNm}');"
-                        style="height:38px;padding:0 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
-                        <i data-lucide="send" style="width:14px;height:14px;"></i>
+                        style="height:32px;padding:0 8px;border-radius:8px;border:1px solid #e2e8f0;background:#ffffff;color:#475569;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;">
+                        <i data-lucide="send" style="width:13px;height:13px;"></i>
                         <span>Comunicado</span>
                     </button>
                 </div>
