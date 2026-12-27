@@ -361,7 +361,16 @@ const Router = {
         const panelCatNow = (window.Views && Views.Panel && Views.Panel.activeCategory) ? Views.Panel.activeCategory : 'all';
         const isHomeHeroRoute = (routeId === 'panel' || routeId === 'inicio') && panelCatNow === 'all';
         document.body.classList.toggle('a360-route-home', isHomeHeroRoute);
+        document.body.classList.remove('a360-header-compact');
         document.body.dataset.a360Route = routeId;
+        const bnavBtns = document.querySelectorAll('#a360-mobile-bottom-nav .bottom-nav-item');
+        bnavBtns.forEach(b => {
+            const catKey = b.dataset ? b.dataset.bnavCat : '';
+            const isAct = (routeId === 'panel' || routeId === 'inicio')
+                ? (catKey === panelCatNow || (panelCatNow === 'cursos' && catKey === 'herramientas'))
+                : false;
+            b.classList.toggle('active', isAct);
+        });
         if (window.UI && typeof UI.updateShellHero === 'function') UI.updateShellHero();
 
         // Watchdog Anti-Pantalla en Blanco (Rescata al usuario si la vista se traba o queda vacía)

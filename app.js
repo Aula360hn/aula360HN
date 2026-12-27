@@ -1627,10 +1627,17 @@ var Views = window.Views = Object.assign(window.Views || {}, {
 
             const nowDay = new Date().getDay();
             const isWeekendToday = (nowDay === 0 || nowDay === 6);
-            const isNonSchoolToday = isWeekendToday || (window.Views && Views.Asistencia && typeof Views.Asistencia.getNonSchoolDayInfo === 'function' && Boolean(Views.Asistencia.getNonSchoolDayInfo(todayISO, c ? c.id : null)));
+            const cfgAcCard = (Store.data && Store.data.configAcademica) || {};
+            const curYearCard = Number(cfgAcCard.anioLectivo) || (c && Number(c.anio)) || new Date().getFullYear();
+            const ivParcialCard = (m.allParciales || []).find(p => Number(p.numero) === 4);
+            const ivFinCard = (ivParcialCard && ivParcialCard.fechaFin)
+                || (cfgAcCard.parcialesFechas && cfgAcCard.parcialesFechas[4] && cfgAcCard.parcialesFechas[4].fin)
+                || (curYearCard + '-11-30');
+            const isYearEndedToday = Boolean(ivFinCard && todayISO > ivFinCard);
+            const isNonSchoolToday = isYearEndedToday || isWeekendToday || (window.Views && Views.Asistencia && typeof Views.Asistencia.getNonSchoolDayInfo === 'function' && Boolean(Views.Asistencia.getNonSchoolDayInfo(todayISO, c ? c.id : null)));
             const attBadgeBg = asistHoyActive ? '#dcfce7' : (isNonSchoolToday ? '#f1f5f9' : '#fef3c7');
             const attBadgeFg = asistHoyActive ? '#15803d' : (isNonSchoolToday ? '#475569' : '#b45309');
-            const attBadgeTxt = asistHoyActive ? 'Lista hoy' : (isNonSchoolToday ? 'Sin clases hoy' : 'Pendiente');
+            const attBadgeTxt = asistHoyActive ? 'Lista hoy' : (isYearEndedToday ? 'Ciclo finalizado' : (isNonSchoolToday ? 'Sin clases hoy' : 'Pendiente'));
 
             const pillarsHtml = '<div style="width:100%; display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px;">' +
                 '<!-- 1. HOY EN EL AULA -->' +
@@ -1762,6 +1769,11 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     { id: 'bitacora', cat: 'cursos', label: 'Bitácora', sub: 'Incidencias y observaciones', accent: '#059669', circleBg: '#d1fae5', saceIcon: 'voucher', badge: 'Registro', badgeColor: '#047857', badgeBg: '#ecfdf5' }
                 ],
                 herramientas: [
+                    ecoTools.find(t => t.id === 'cursos'),
+                    Object.assign({}, ecoTools.find(t => t.id === 'estudiantes'), { label: 'Control de Matrícula' }),
+                    ecoTools.find(t => t.id === 'horario'),
+                    { id: 'sart', cat: 'cursos', label: 'SART', sub: 'Alerta temprana', accent: sartActiveCount > 0 ? '#dc2626' : '#16a34a', circleBg: '#f0fdf4', saceIcon: 'sart', badge: sartActiveCount > 0 ? (sartActiveCount + ' activas') : 'Sin riesgo', badgeColor: sartActiveCount > 0 ? '#b91c1c' : '#15803d', badgeBg: sartActiveCount > 0 ? '#fee2e2' : '#dcfce7' },
+                    { id: 'bitacora', cat: 'cursos', label: 'Bitácora', sub: 'Incidencias y observaciones', accent: '#059669', circleBg: '#d1fae5', saceIcon: 'voucher', badge: 'Registro', badgeColor: '#047857', badgeBg: '#ecfdf5' },
                     ecoTools.find(t => t.id === 'reportes'),
                     ecoTools.find(t => t.id === 'estadistica-condensado'),
                     { id: 'periodos-academicos', cat: 'herramientas', label: 'Períodos Académicos', sub: 'Cierre de año e historial', accent: '#d97706', circleBg: '#fef3c7', saceIcon: 'horarios', badge: 'Ciclo ' + ((Store.data && Store.data.configAcademica && Store.data.configAcademica.anioLectivo) || new Date().getFullYear()), badgeColor: '#b45309', badgeBg: '#fffbeb' },
@@ -1854,35 +1866,18 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     '</div>' +
                     '<div style="background:#ffffff; border:1px solid #d8dee6; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; gap:6px; box-shadow:0 1px 3px rgba(15,23,42,0.03);">' +
                         '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">' +
-                            '<div style="font-size:11.5px; font-weight:800; color:#0f172a;">' + pLabel + ' · <span style="color:#008ca8;">Semana ' + semAct + ' de ' + semTot + '</span>' + (diasRest !== null ? ' · <span style="color:#475569; font-weight:700;">' + diasRest + ' días lectivos restantes</span>' : '') + '</div>' +
+                            '<div style="font-size:11.5px; font-weight:800; color:#0f172a;">' + pLabel + ' · <span style="color:#0b4fa3;">Semana ' + semAct + ' de ' + semTot + '</span>' + (diasRest !== null ? ' · <span style="color:#475569; font-weight:700;">' + diasRest + ' días lectivos restantes</span>' : '') + '</div>' +
                             '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-                                '<button type="button" onclick="Router.navigate(\'evaluacion-hn\')" style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; border:none; cursor:pointer; background:' + (hasCat ? '#dcfce7' : '#f1f5f9') + '; color:' + (hasCat ? '#15803d' : '#475569') + ';">' + (hasCat ? '✓ Catálogo oficial' : 'Sin catálogo') + '</button>' +
-                                '<button type="button" onclick="Router.navigate(\'respaldo\')" style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; border:none; cursor:pointer; background:' + (bkpOk ? '#e0f2fe' : '#fef3c7') + '; color:' + (bkpOk ? '#0369a1' : '#b45309') + ';">' + bkpText + '</button>' +
+                                (hasCat ? '<button type="button" onclick="Router.navigate(\'evaluacion-hn\')" style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; border:none; cursor:pointer; background:#dcfce7; color:#15803d;">✓ Catálogo oficial</button>' : '') +
+                                '<button type="button" onclick="Router.navigate(\'respaldo\')" style="font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:999px; border:1px solid ' + (bkpOk ? '#bae6fd' : '#fcd34d') + '; cursor:pointer; background:' + (bkpOk ? '#f0f9ff' : '#fffbeb') + '; color:' + (bkpOk ? '#0369a1' : '#b45309') + ';">' + bkpText + '</button>' +
                             '</div>' +
                         '</div>' +
-                        '<div style="width:100%; height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden;"><div style="width:' + partialPct + '%; height:100%; background:linear-gradient(90deg, #008ca8, #0b4fa3); border-radius:999px;"></div></div>' +
+                        '<div style="width:100%; height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden;"><div style="width:' + partialPct + '%; height:100%; background:#0b4fa3; border-radius:999px;"></div></div>' +
                     '</div>' +
                 '</div>';
             })();
 
-            const lastAct = (isSummaryHome && typeof Router !== 'undefined' && typeof Router.getLastActivity === 'function') ? Router.getLastActivity() : null;
-            const lastActSub = lastAct ? [lastAct.title, lastAct.detail, lastAct.courseLabel].filter(Boolean).join(' · ') : '';
-            const continueCardHtml = lastAct
-                ? '<button type="button" class="a360-continue-card" onclick="Router.resumeLastActivity()" style="width:100%; background:linear-gradient(135deg, #00b49c 0%, #008ca8 48%, #0b4fa3 100%); border:none; border-radius:13px; padding:11px 14px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:11px; text-align:left; box-shadow:0 6px 16px rgba(11,79,163,0.22); transition:transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease; box-sizing:border-box;">' +
-                    '<div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">' +
-                        '<div style="width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,0.20); border:1px solid rgba(255,255,255,0.32); color:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
-                            '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>' +
-                        '</div>' +
-                        '<div style="display:flex; flex-direction:column; min-width:0; gap:2px;">' +
-                            '<span style="font-size:13.5px; font-weight:800; color:#ffffff; line-height:1.2; letter-spacing:0.01em;">Continuar</span>' +
-                            '<span style="font-size:12px; font-weight:600; color:rgba(255,255,255,0.92); line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + lastActSub + '</span>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div style="width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.20); border:1px solid rgba(255,255,255,0.30); color:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' +
-                        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
-                    '</div>' +
-                '</button>'
-                : '';
+            const continueCardHtml = '';
 
             const yearEndBannerHtml = (function() {
                 if (!isSummaryHome) return '';
@@ -2052,15 +2047,18 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 evaluacion: 'Evaluación',
                 gestion: 'Gestión',
                 cursos: 'Cursos',
-                herramientas: 'Herramientas'
+                herramientas: 'Más'
             };
             const btns = document.querySelectorAll('#a360-mobile-bottom-nav .bottom-nav-item');
             btns.forEach(b => {
-                b.classList.toggle('active', this.activeCategory !== 'all' && b.dataset && b.dataset.bnavCat === this.activeCategory);
+                const catKey = b.dataset ? b.dataset.bnavCat : '';
+                const isActive = (catKey === this.activeCategory) || (this.activeCategory === 'cursos' && catKey === 'herramientas');
+                b.classList.toggle('active', isActive);
             });
             const titleEl = document.getElementById('page-title');
             if (titleEl) titleEl.innerText = catHeaderTitles[this.activeCategory] || 'Inicio';
             document.body.classList.toggle('a360-route-home', this.activeCategory === 'all');
+            document.body.classList.remove('a360-header-compact');
             if (window.UI && typeof UI.updateShellHero === 'function') UI.updateShellHero();
 
             if (window.Router && Router.current !== 'panel') {

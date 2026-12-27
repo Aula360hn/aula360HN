@@ -16406,6 +16406,37 @@ input.emg-grade-input {
         border-radius: 18px 18px 0 0 !important;
         box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.08) !important;
     }
+    /* Encabezado colapsable a barra compacta (~56px) al hacer scroll en móvil */
+    body.a360-route-home header.gdhn-header #a360-shell-hero.a360-shell-hero {
+        max-height: 92px;
+        opacity: 1;
+        transition: max-height 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
+    }
+    body.a360-header-compact header.gdhn-header {
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 8px !important;
+        border-radius: 0 0 14px 14px !important;
+        row-gap: 5px !important;
+    }
+    body.a360-header-compact header.gdhn-header #a360-shell-hero.a360-shell-hero {
+        max-height: 0 !important;
+        opacity: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        pointer-events: none !important;
+    }
+    body.a360-header-compact header.gdhn-header .a360-header-module-wrap,
+    body.a360-header-compact header.gdhn-header .sidebar-toggle-btn {
+        display: none !important;
+    }
+    body.a360-header-compact header.gdhn-header .course-selector {
+        order: 1 !important;
+        flex: 1 1 0% !important;
+        width: auto !important;
+    }
+    body.a360-header-compact header.gdhn-header .a360-header-tools-wrap {
+        order: 2 !important;
+    }
 }
 
 /* Botón Copiloto / 360 integrado junto al título en la barra superior (nunca flotante) */

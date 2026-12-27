@@ -47,7 +47,7 @@
 
     <!-- Fonts: Outfit (Local Offline Bundle) -->
     <link rel="stylesheet" href="assets/fonts/outfit.css">
-    <link rel="stylesheet" href="style.css?v=20261227115000">
+    <link rel="stylesheet" href="style.css?v=20261227120000">
     <!-- Capa aislada exclusiva para iPhone / iPad (sin efecto en Android ni PC) -->
     <link rel="stylesheet" href="ios-compat.css?v=20261225160000">
     <script src="ios-compat.js?v=20261225160000" defer></script>
@@ -249,8 +249,14 @@
         </main>
     </div>
 
-    <!-- Barra de Navegación Inferior Móvil por Áreas (5 Grupos del Menú Lateral) -->
-    <nav class="mobile-bottom-nav" id="a360-mobile-bottom-nav" aria-label="Navegación por áreas">
+    <!-- Barra de Navegación Inferior Móvil (5 Pestañas Limpias con Inicio) -->
+    <nav class="mobile-bottom-nav" id="a360-mobile-bottom-nav" aria-label="Navegación principal">
+        <button type="button" class="bottom-nav-item active" data-bnav-cat="all" onclick="Views.Panel.setCategory('all')" aria-label="Inicio">
+            <span class="bnav-icon">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+            </span>
+            <span class="bnav-label">Inicio</span>
+        </button>
         <button type="button" class="bottom-nav-item" data-bnav-cat="personalidad" onclick="Views.Panel.setCategory('personalidad')" aria-label="Personalidad">
             <span class="bnav-icon">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2C12 20.2 3.5 14.8 3.5 8.6C3.5 5.8 5.7 3.8 8.3 3.8C10 3.8 11.3 4.7 12 5.9C12.7 4.7 14 3.8 15.7 3.8C18.3 3.8 20.5 5.8 20.5 8.6C20.5 14.8 12 20.2 12 20.2Z"/><path d="M8.5 11.5L11 14L15.8 9.2"/></svg>
@@ -263,23 +269,17 @@
             </span>
             <span class="bnav-label">Evaluación</span>
         </button>
-        <button type="button" class="bottom-nav-item" data-bnav-cat="gestion" onclick="Views.Panel.setCategory('gestion')" aria-label="Gestión de Clase">
+        <button type="button" class="bottom-nav-item" data-bnav-cat="gestion" onclick="Views.Panel.setCategory('gestion')" aria-label="Gestión">
             <span class="bnav-icon">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="12" rx="2"/><line x1="7" y1="8" x2="13" y2="8"/><line x1="7" y1="11.5" x2="17" y2="11.5" stroke-width="1.8"/><path d="M8.5 15.5L6 21M15.5 15.5L18 21M12 15.5V20"/></svg>
             </span>
             <span class="bnav-label">Gestión</span>
         </button>
-        <button type="button" class="bottom-nav-item" data-bnav-cat="cursos" onclick="Views.Panel.setCategory('cursos')" aria-label="Cursos y Matrícula">
-            <span class="bnav-icon">
-                <svg viewBox="0 0 48 48" width="22" height="22" fill="none"><circle cx="11.5" cy="19" r="5" stroke="currentColor" stroke-width="2.4"/><circle cx="19.5" cy="10" r="5" stroke="currentColor" stroke-width="2.4"/><circle cx="29" cy="10" r="5" stroke="currentColor" stroke-width="2.4"/><circle cx="36.5" cy="19" r="5" stroke="currentColor" stroke-width="2.4"/><path d="M8 38.5 L24 41.5 L40 38.5 L42 35.5 L24 38 L6 35.5 Z" fill="currentColor"/><path d="M10 34.5 C15 32.5 20 33.5 24 36.5 C28 33.5 33 32.5 38 34.5 L36.5 38.5 C32 37 27.5 37.5 24 39.5 C20.5 37.5 16 37 11.5 38.5 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
-            </span>
-            <span class="bnav-label">Cursos</span>
-        </button>
-        <button type="button" class="bottom-nav-item" data-bnav-cat="herramientas" onclick="Views.Panel.setCategory('herramientas')" aria-label="Reportes y Herramientas">
+        <button type="button" class="bottom-nav-item" data-bnav-cat="herramientas" onclick="Views.Panel.setCategory('herramientas')" aria-label="Más opciones">
             <span class="bnav-icon">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
             </span>
-            <span class="bnav-label">Herram.</span>
+            <span class="bnav-label">Más</span>
         </button>
     </nav>
 
@@ -319,9 +319,9 @@
     <script src="app_greeting.js?v=20261222144800"></script>
     <script src="demo_copilot.js?v=20261217132500"></script>
     <script src="diagnosticas_catalog.js"></script>
-    <script src="app.js?v=20261227115000"></script>
+    <script src="app.js?v=20261227120000"></script>
     <script src="reportes.js?v=20261226191500"></script>
-    <script src="router.js?v=20261227020500"></script>
+    <script src="router.js?v=20261227120000"></script>
     <script src="cuadro_sace.js?v=20261130296"></script>
     <script src="sace.js?v=20261220195000"></script>
     <script src="pruebas_diagnosticas.js?v=2026.09.29.01"></script>
@@ -359,7 +359,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261227115000';
+            window.__A360_BUILD_VERSION = 'aula360-20261227120000';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -381,7 +381,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261227115000') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261227120000') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {
@@ -629,6 +629,31 @@
                     }
                 }, 3000);
             }, { once: true });
+
+            // Colapso inteligente del encabezado móvil al hacer scroll (libera ~35% de pantalla útil)
+            (function initCompactHeaderOnScroll() {
+                var contentEl = document.getElementById('content');
+                var lastCompact = false;
+                var onScroll = function() {
+                    if (window.innerWidth > 640) {
+                        if (lastCompact) {
+                            lastCompact = false;
+                            document.body.classList.remove('a360-header-compact');
+                        }
+                        return;
+                    }
+                    var st = (contentEl ? contentEl.scrollTop : 0) || window.scrollY || 0;
+                    if (!lastCompact && st > 34) {
+                        lastCompact = true;
+                        document.body.classList.add('a360-header-compact');
+                    } else if (lastCompact && st < 12) {
+                        lastCompact = false;
+                        document.body.classList.remove('a360-header-compact');
+                    }
+                };
+                if (contentEl) contentEl.addEventListener('scroll', onScroll, { passive: true });
+                window.addEventListener('scroll', onScroll, { passive: true });
+            })();
         })();
     </script>
 </body>
