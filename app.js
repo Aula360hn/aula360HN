@@ -17933,64 +17933,67 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 .sort((a, b) => String(a.nombreCompleto || '').localeCompare(String(b.nombreCompleto || '')));
             const st = activeStudents.find(s => s.id === studentId) || (Store.get('estudiantes') || []).find(s => s.id === studentId) || null;
             const todayStr = this._todayLocalStr();
-            const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
-            let defaultHallazgos = '';
-            if (st) {
-                const allAtt = (Store.get('asistencia') || []).filter(a => a && a.cursoId === c.id && a.estudianteId === st.id && a.fecha && a.fecha.startsWith(monthPrefix) && !this.getNonSchoolDayInfo(a.fecha, c.id));
-                const absDates = allAtt.filter(a => a.estado === 'A').map(a => a.fecha).sort();
-                const tarDates = allAtt.filter(a => a.estado === 'T').map(a => a.fecha).sort();
-                defaultHallazgos = `Se registran ${absDates.length} inasistencia(s) injustificada(s)${absDates.length ? ' (' + absDates.join(', ') + ')' : ''}${tarDates.length ? ' y ' + tarDates.length + ' tardanza(s)' : ''} en ${c.asignatura}.`;
-            }
+            this._pendingSeguimientoFile = null;
 
             const studentField = st
                 ? `<input type="hidden" id="seg-doc-student" value="${st.id}"><div style="padding:9px 11px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:13px; font-weight:800; color:#0f172a;">${st.nombreCompleto}</div>`
                 : `<select id="seg-doc-student" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:13px; font-weight:700; color:#0f172a; background:#ffffff;">${activeStudents.map(s => `<option value="${s.id}">${s.nombreCompleto}</option>`).join('')}</select>`;
 
             const body = `
-                <div style="display:flex; flex-direction:column; gap:10px;">
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">Estudiante</label>
-                        ${studentField}
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;">
+                        <div style="min-width:0;">
+                            <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Estudiante</label>
+                            ${studentField}
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Fecha</label>
+                            <input type="date" id="seg-doc-fecha" value="${todayStr}" style="height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 8px; font-size:12px; font-weight:700; color:#0f172a; box-sizing:border-box;">
+                        </div>
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <div>
-                            <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">Fecha</label>
-                            <input type="date" id="seg-doc-fecha" value="${todayStr}" style="width:100%; height:36px; border-radius:9px; border:1px solid #cbd5e1; padding:0 9px; font-size:12.5px; color:#0f172a; box-sizing:border-box;">
-                        </div>
-                        <div>
-                            <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">Padre / Encargado(a)</label>
-                            <input type="text" id="seg-doc-encargado" value="${String((st && (st.contactoResponsable || st.datosPadre)) || '').replace(/"/g, '&quot;')}" placeholder="Nombre del encargado" style="width:100%; height:36px; border-radius:9px; border:1px solid #cbd5e1; padding:0 9px; font-size:12.5px; color:#0f172a; box-sizing:border-box;">
-                        </div>
+                        <label style="height:56px; border-radius:11px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
+                            <i data-lucide="camera" style="width:18px; height:18px;"></i>
+                            <span>Tomar fotografía</span>
+                            <input type="file" id="seg-doc-camera" accept="image/*" capture="environment" style="display:none;" onchange="Views.Asistencia._onSeguimientoFilePicked(this)">
+                        </label>
+                        <label style="height:56px; border-radius:11px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:12px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
+                            <i data-lucide="upload" style="width:18px; height:18px; color:#0b4fa3;"></i>
+                            <span>Subir archivo / PDF</span>
+                            <input type="file" id="seg-doc-file" accept="image/*,application/pdf" style="display:none;" onchange="Views.Asistencia._onSeguimientoFilePicked(this)">
+                        </label>
                     </div>
-                    ${isVisita ? `
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">Domicilio / Dirección</label>
-                        <input type="text" id="seg-doc-domicilio" value="${String((st && st.direccion) || '').replace(/"/g, '&quot;')}" placeholder="Barrio, colonia o referencia del domicilio" style="width:100%; height:36px; border-radius:9px; border:1px solid #cbd5e1; padding:0 9px; font-size:12.5px; color:#0f172a; box-sizing:border-box;">
-                    </div>` : ''}
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">${isVisita ? 'Hallazgos de la visita' : 'Motivo / Antecedentes del acta'}</label>
-                        <textarea id="seg-doc-hallazgos" rows="2" style="width:100%; border-radius:9px; border:1px solid #cbd5e1; padding:8px 10px; font-size:12.5px; color:#0f172a; box-sizing:border-box; font-family:inherit;">${defaultHallazgos}</textarea>
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">Acuerdos y compromisos</label>
-                        <textarea id="seg-doc-acuerdos" rows="2" placeholder="Ej. El encargado se compromete a garantizar asistencia diaria y presentar excusas en un plazo máximo de 3 días..." style="width:100%; border-radius:9px; border:1px solid #cbd5e1; padding:8px 10px; font-size:12.5px; color:#0f172a; box-sizing:border-box; font-family:inherit;"></textarea>
-                    </div>
-                    <div style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:10px; padding:10px 12px;">
-                        <label style="display:block; font-size:11.5px; font-weight:800; color:#0f172a; margin-bottom:4px;">${isVisita ? 'Subir foto / PDF del instrumento firmado (opcional ahora)' : 'Subir foto / PDF del acta firmada por el padre (opcional ahora)'}</label>
-                        <input type="file" id="seg-doc-file" accept="image/*,application/pdf" style="width:100%; font-size:11.5px; color:#475569;">
-                        <div style="font-size:10.5px; color:#64748b; margin-top:4px;">También puedes generar el PDF primero y subir la foto firmada después desde la tarjeta del estudiante.</div>
-                    </div>
+                    <div id="seg-doc-preview" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; text-align:center;"></div>
                 </div>
             `;
             const footer = `
                 <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
                 <button type="button" onclick="Views.Asistencia.saveSeguimientoDocModal('${tipo}')" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#059669; color:#ffffff; font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
                     <i data-lucide="check" style="width:15px; height:15px;"></i>
-                    <span>Guardar y ver PDF</span>
+                    <span>Guardar soporte</span>
                 </button>
             `;
-            UI.modal(isVisita ? 'Registrar Visita Domiciliaria' : 'Levantar Acta de Comparecencia', body, footer, { dialog: true, maxWidth: '470px', bodyPadding: '14px' });
+            UI.modal(isVisita ? 'Soporte de Visita Domiciliaria' : 'Soporte de Acta Firmada', body, footer, { dialog: true, maxWidth: '430px', bodyPadding: '14px' });
             if (window.lucide) window.lucide.createIcons();
+        },
+
+        async _onSeguimientoFilePicked(inputEl) {
+            const file = inputEl && inputEl.files && inputEl.files[0] ? inputEl.files[0] : null;
+            if (!file) return;
+            try {
+                const soporte = await this._readSupportFileAsync(file);
+                this._pendingSeguimientoFile = soporte;
+                const prev = document.getElementById('seg-doc-preview');
+                if (prev && soporte) {
+                    const isPdf = soporte.type === 'application/pdf' || String(soporte.dataUrl).startsWith('data:application/pdf');
+                    prev.style.display = 'block';
+                    prev.innerHTML = isPdf
+                        ? `<div style="font-size:12px; font-weight:800; color:#0b4fa3;">✓ PDF listo: ${soporte.name}</div>`
+                        : `<img src="${soporte.dataUrl}" alt="Vista previa" style="max-height:170px; max-width:100%; border-radius:8px; object-fit:contain;"><div style="font-size:11px; font-weight:700; color:#15803d; margin-top:4px;">✓ Fotografía lista para guardar</div>`;
+                }
+            } catch (_) {
+                UI.toast('No se pudo cargar la fotografía', 'error');
+            }
         },
 
         async saveSeguimientoDocModal(tipo = 'visita') {
@@ -18001,30 +18004,16 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             if (!st) return UI.toast('Selecciona un estudiante', 'warning');
 
             const fecha = document.getElementById('seg-doc-fecha')?.value || this._todayLocalStr();
-            const encargado = (document.getElementById('seg-doc-encargado')?.value || '').trim();
-            const domicilio = (document.getElementById('seg-doc-domicilio')?.value || '').trim();
-            const hallazgos = (document.getElementById('seg-doc-hallazgos')?.value || '').trim();
-            const acuerdos = (document.getElementById('seg-doc-acuerdos')?.value || '').trim();
-            const fileEl = document.getElementById('seg-doc-file');
-            const file = fileEl && fileEl.files && fileEl.files[0] ? fileEl.files[0] : null;
-            let soporte = null;
-            if (file) {
-                try { soporte = await this._readSupportFileAsync(file); } catch (_) {}
-            }
+            const soporte = this._pendingSeguimientoFile || null;
+            if (!soporte) return UI.toast('Toma una fotografía o sube el soporte primero', 'warning');
 
             if (!Array.isArray(Store.data.seguimientoAsistencia)) Store.data.seguimientoAsistencia = [];
             const sameTypeCount = Store.data.seguimientoAsistencia.filter(x => x && x.tipo === tipo).length;
             const anio = Number(String(fecha).slice(0, 4)) || new Date().getFullYear();
             const codigoCentro = String(c.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
-            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
-            const director = c.director || Store.data?.configCentro?.director || 'Dirección';
-            const escuela = c.centroEducativo || 'Centro Educativo';
-
-            const built = this._buildSeguimientoOfficialDoc({
-                tipo, correlativo: sameTypeCount + 1, codigoCentro, anio, fecha,
-                estudianteNombre: st.nombreCompleto, encargado, domicilio, hallazgos, acuerdos,
-                docente, director, escuela, asignatura: c.asignatura || c.nombre || 'Asignatura'
-            });
+            const prefix = tipo === 'visita' ? 'VIS' : 'ACT';
+            const corrStr = String(sameTypeCount + 1).padStart(3, '0');
+            const nomenclatura = `${prefix}-${corrStr}-${codigoCentro}-${anio}-DCE`;
 
             const rec = {
                 id: 'seg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -18032,44 +18021,34 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 cursoId: c.id,
                 estudianteId: st.id,
                 estudianteNombre: st.nombreCompleto,
-                nomenclatura: built.nomenclatura,
+                nomenclatura,
                 fecha,
-                encargado,
-                domicilio,
-                hallazgos,
-                acuerdos,
-                fileName: built.safeFile,
-                shareText: built.shareText,
-                sheetHtml: built.sheetHtml,
-                docData: built.docData,
                 soporte,
                 createdAt: new Date().toISOString()
             };
             Store.data.seguimientoAsistencia.push(rec);
+            this._pendingSeguimientoFile = null;
             Store.save();
             UI.closeModal();
-            UI.toast(tipo === 'visita' ? 'Visita domiciliaria registrada en el expediente' : 'Acta registrada en el expediente', 'success');
+            UI.toast(tipo === 'visita' ? 'Soporte de visita guardado' : 'Soporte de acta guardado', 'success');
             Router.navigate('asistencia');
-            this._openPrintableDocModal({
-                title: built.docData.title,
-                fileName: built.safeFile,
-                shareText: built.shareText,
-                sheetHtml: built.sheetHtml,
-                docData: built.docData
-            });
         },
 
         reopenSeguimientoPdf(recId) {
             const list = Array.isArray(Store.data?.seguimientoAsistencia) ? Store.data.seguimientoAsistencia : [];
             const rec = list.find(x => x && x.id === recId);
             if (!rec) return UI.toast('Documento no encontrado', 'warning');
-            this._openPrintableDocModal({
-                title: (rec.docData && rec.docData.title) || (rec.tipo === 'visita' ? 'ACTA DE VISITA DOMICILIARIA' : 'ACTA DE COMPARECENCIA Y COMPROMISO'),
-                fileName: rec.fileName || 'Seguimiento.pdf',
-                shareText: rec.shareText || '',
-                sheetHtml: rec.sheetHtml || '',
-                docData: rec.docData || null
-            });
+            if (rec.sheetHtml || rec.docData) {
+                this._openPrintableDocModal({
+                    title: (rec.docData && rec.docData.title) || (rec.tipo === 'visita' ? 'ACTA DE VISITA DOMICILIARIA' : 'ACTA DE COMPARECENCIA Y COMPROMISO'),
+                    fileName: rec.fileName || 'Seguimiento.pdf',
+                    shareText: rec.shareText || '',
+                    sheetHtml: rec.sheetHtml || '',
+                    docData: rec.docData || null
+                });
+            } else {
+                this.viewSeguimientoSupport(recId);
+            }
         },
 
         openUploadSeguimientoSupport(recId) {
@@ -18077,14 +18056,23 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const rec = list.find(x => x && x.id === recId);
             if (!rec) return;
             const isVisita = rec.tipo === 'visita';
+            this._pendingSeguimientoFile = null;
             const body = `
                 <div style="display:flex; flex-direction:column; gap:10px;">
                     <div style="font-size:13px; font-weight:800; color:#0f172a;">${rec.estudianteNombre}</div>
-                    <div style="font-size:11.5px; color:#64748b;">${rec.nomenclatura || ''} · ${rec.fecha || ''}</div>
-                    <div style="background:#f8fafc; border:1.5px dashed #0b4fa3; border-radius:10px; padding:14px 12px;">
-                        <label style="display:block; font-size:12px; font-weight:800; color:#0b4fa3; margin-bottom:6px;">${isVisita ? 'Selecciona foto o PDF del instrumento de visita firmado' : 'Selecciona foto o PDF del acta firmada por el padre'}</label>
-                        <input type="file" id="seg-support-file-input" accept="image/*,application/pdf" style="width:100%; font-size:12px; color:#334155;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <label style="height:56px; border-radius:11px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
+                            <i data-lucide="camera" style="width:18px; height:18px;"></i>
+                            <span>Tomar fotografía</span>
+                            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="Views.Asistencia._onSeguimientoFilePicked(this)">
+                        </label>
+                        <label style="height:56px; border-radius:11px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:12px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
+                            <i data-lucide="upload" style="width:18px; height:18px; color:#0b4fa3;"></i>
+                            <span>Subir archivo / PDF</span>
+                            <input type="file" accept="image/*,application/pdf" style="display:none;" onchange="Views.Asistencia._onSeguimientoFilePicked(this)">
+                        </label>
                     </div>
+                    <div id="seg-doc-preview" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; text-align:center;"></div>
                 </div>
             `;
             const footer = `
@@ -18094,7 +18082,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <span>Guardar soporte</span>
                 </button>
             `;
-            UI.modal(isVisita ? 'Subir Soporte de Visita' : 'Subir Foto de Acta Firmada', body, footer, { dialog: true, maxWidth: '430px', bodyPadding: '14px' });
+            UI.modal(isVisita ? 'Soporte de Visita Domiciliaria' : 'Soporte de Acta Firmada', body, footer, { dialog: true, maxWidth: '430px', bodyPadding: '14px' });
             if (window.lucide) window.lucide.createIcons();
         },
 
@@ -18102,18 +18090,14 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const list = Array.isArray(Store.data?.seguimientoAsistencia) ? Store.data.seguimientoAsistencia : [];
             const rec = list.find(x => x && x.id === recId);
             if (!rec) return;
-            const fileEl = document.getElementById('seg-support-file-input');
-            const file = fileEl && fileEl.files && fileEl.files[0] ? fileEl.files[0] : null;
-            if (!file) return UI.toast('Selecciona una fotografía o PDF primero', 'warning');
-            try {
-                rec.soporte = await this._readSupportFileAsync(file);
-                Store.save();
-                UI.closeModal();
-                UI.toast('Soporte firmado archivado correctamente', 'success');
-                Router.navigate('asistencia');
-            } catch (e) {
-                UI.toast('No se pudo procesar el archivo', 'error');
-            }
+            const soporte = this._pendingSeguimientoFile || null;
+            if (!soporte) return UI.toast('Toma una fotografía o sube un archivo primero', 'warning');
+            rec.soporte = soporte;
+            this._pendingSeguimientoFile = null;
+            Store.save();
+            UI.closeModal();
+            UI.toast('Soporte firmado archivado correctamente', 'success');
+            Router.navigate('asistencia');
         },
 
         viewSeguimientoSupport(recId) {
@@ -18215,7 +18199,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     title: sg.tipo === 'visita' ? 'Visita Domiciliaria' : 'Acta de Comparecencia',
                     code: sg.nomenclatura || (sg.tipo === 'visita' ? 'VIS' : 'ACT'),
                     date: sg.fecha || '',
-                    soporte: sg.soporte || null
+                    soporte: sg.soporte || null,
+                    hasPdf: !!(sg.sheetHtml || sg.docData)
                 });
             });
 
@@ -18284,7 +18269,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         const dotCol = isConv ? '#0b4fa3' : (it.kind === 'visita' ? '#15803d' : '#6d28d9');
                         const pdfBtn = isConv
                             ? `<button type="button" onclick="Views.Asistencia.reopenConvocatoria('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Ver PDF</button>`
-                            : `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Ver PDF</button>`;
+                            : (it.hasPdf ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Ver PDF</button>` : '');
                         const sopBtn = !isConv
                             ? (hasSop
                                 ? `<button type="button" onclick="Views.Asistencia.viewSeguimientoSupport('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:10.5px; font-weight:800; cursor:pointer;">✓ Ver soporte</button>`
@@ -18436,7 +18421,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                     ${lastVisita ? `<div style="font-size:10px; color:${lastVisita.soporte ? '#15803d' : '#b45309'}; font-weight:700;">${lastVisita.soporte ? 'Soporte firmado adjunto' : 'Falta subir foto del instrumento'}</div>` : ''}
                                 </div>
                                 <div style="display:inline-flex; gap:5px; flex-shrink:0;">
-                                    ${lastVisita ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${lastVisita.id}')" style="${miniBtn('#ffffff', '#0b4fa3', '1px solid #bfdbfe')}">PDF</button>` : ''}
+                                    ${lastVisita && (lastVisita.sheetHtml || lastVisita.docData) ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${lastVisita.id}')" style="${miniBtn('#ffffff', '#0b4fa3', '1px solid #bfdbfe')}">PDF</button>` : ''}
                                     ${lastVisita
                                         ? (lastVisita.soporte
                                             ? `<button type="button" onclick="Views.Asistencia.viewSeguimientoSupport('${lastVisita.id}')" style="${miniBtn('#f0fdf4', '#15803d', '1px solid #bbf7d0')}">Ver foto</button>`
@@ -18451,7 +18436,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                     ${lastActa ? `<div style="font-size:10px; color:${lastActa.soporte ? '#15803d' : '#b45309'}; font-weight:700;">${lastActa.soporte ? 'Acta firmada adjunta' : 'Falta subir foto del acta firmada'}</div>` : ''}
                                 </div>
                                 <div style="display:inline-flex; gap:5px; flex-shrink:0;">
-                                    ${lastActa ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${lastActa.id}')" style="${miniBtn('#ffffff', '#0b4fa3', '1px solid #bfdbfe')}">PDF</button>` : ''}
+                                    ${lastActa && (lastActa.sheetHtml || lastActa.docData) ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${lastActa.id}')" style="${miniBtn('#ffffff', '#0b4fa3', '1px solid #bfdbfe')}">PDF</button>` : ''}
                                     ${lastActa
                                         ? (lastActa.soporte
                                             ? `<button type="button" onclick="Views.Asistencia.viewSeguimientoSupport('${lastActa.id}')" style="${miniBtn('#f0fdf4', '#15803d', '1px solid #bbf7d0')}">Ver foto</button>`
