@@ -287,7 +287,7 @@ Object.assign(Views.PruebasFormativas, {
                 <div style="padding:12px 24px; background:#fff; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
                     <button class="btn btn-secondary" onclick="Views.PruebasFormativas._closeFullscreenWriting()" style="font-weight:700;">Cancelar</button>
                     <div style="display:flex; gap:12px;">
-                        <button class="btn btn-secondary" onclick="Views.PruebasFormativas._saveWritingAnd(false)" style="font-weight:700; color:#0f172a;"><i data-lucide="save" style="width:16px; margin-right:6px;"></i> Guardar y Volver</button>
+                        <button class="btn btn-secondary" onclick="Views.PruebasFormativas._saveWritingAnd(false)" style="font-weight:700; color:#0f172a;"><i data-lucide="check" style="width:16px; margin-right:6px;"></i> Guardar y Volver</button>
                         <button class="btn btn-primary" onclick="Views.PruebasFormativas._saveWritingAnd(true)" style="font-weight:700; background:#0ea5e9; border-color:#0ea5e9;"><i data-lucide="arrow-right" style="width:16px; margin-right:6px;"></i> Guardar y Siguiente</button>
                     </div>
                 </div>

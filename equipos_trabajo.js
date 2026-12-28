@@ -2599,7 +2599,7 @@ Views.EquiposTrabajo = {
                             <i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i>
                         </button>
                         <button type="button" class="btn btn-primary" onclick="Views.EquiposTrabajo.saveAseoTasks()" title="Guardar actividades" aria-label="Guardar" style="width: 42px; height: 36px; padding: 0; border-radius: 9px; display: grid; place-items: center;">
-                            <i data-lucide="save" style="width: 17px; height: 17px;"></i>
+                            <i data-lucide="check" style="width: 17px; height: 17px;"></i>
                         </button>
                     </div>
                 </div>

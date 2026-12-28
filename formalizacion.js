@@ -467,7 +467,7 @@ contenido: cEscr.join('\n\n'),
                                 <i data-lucide="plus" class="w-4 h-4"></i> Añadir fila
                             </button>
                             <button class="btn btn-secondary text-xs" onclick="Views.Formalizacion._saveToStorage()">
-                                <i data-lucide="save" class="w-4 h-4 text-teal-500"></i> Guardar
+                                <i data-lucide="check" class="w-4 h-4 text-teal-500"></i> Guardar
                             </button>
                             <button class="btn btn-secondary text-xs" onclick="Views.Formalizacion._exportJSON()">
                                 <i data-lucide="download" class="w-4 h-4"></i> Exportar JSON

@@ -833,7 +833,7 @@
                         <i data-lucide="eye" style="width:17px;height:17px;"></i><span>Previa</span>
                     </button>
                     <button type="button" class="jn-btn-p jn-icon-btn" onclick="Views.Jornalizacion.saveCurrent()" title="Guardar" aria-label="Guardar">
-                        <i data-lucide="save" style="width:18px;height:18px;"></i>
+                        <i data-lucide="check" style="width:18px;height:18px;"></i>
                     </button>
                     <button type="button" class="jn-btn-s jn-icon-btn" onclick="Views.Jornalizacion.exportPrint()" title="Imprimir / PDF" aria-label="Imprimir PDF">
                         <i data-lucide="printer" style="width:18px;height:18px;"></i><span>PDF</span>
@@ -893,7 +893,7 @@
                             <i data-lucide="eye" style="width:16px;height:16px;"></i><span>Vista Previa</span>
                         </button>
                         <button type="button" class="jn-gen-act-btn" style="background:#f0f9ff;color:#0b4fa3;border:1.5px solid #bae6fd;" onclick="Views.Jornalizacion.closeGenModal(); Views.Jornalizacion.saveCurrent();">
-                            <i data-lucide="save" style="width:15px;height:15px;"></i><span>Guardar</span>
+                            <i data-lucide="check" style="width:15px;height:15px;"></i><span>Guardar</span>
                         </button>
                         <button type="button" class="jn-gen-act-btn" style="background:#fff7ed;color:#c2410c;border:1.5px solid #fed7aa;" onclick="Views.Jornalizacion.closeGenModal(); Views.Jornalizacion.exportPrint();">
                             <i data-lucide="printer" style="width:15px;height:15px;"></i><span>PDF</span>
@@ -963,7 +963,7 @@
                         <button type="button" class="jn-btn-s" style="padding:6px 10px;font-size:11.5px;background:${exp ? '#eff6ff !important' : '#f1f5f9 !important'};color:${exp ? '#0b4fa3 !important' : '#0f172a !important'};border-color:${exp ? '#93c5fd !important' : '#cbd5e1 !important'};" onclick="Views.Jornalizacion.togglePreviewExpand()">${exp ? '⤡ Reducir' : '⤢ Expandir'}</button>
                     </div>
                     <div style="display:flex;gap:5px;">
-                        <button type="button" class="jn-btn-p" style="padding:7px 11px;" onclick="Views.Jornalizacion.saveCurrent()" title="Guardar"><i data-lucide="save" style="width:16px;height:16px;"></i></button>
+                        <button type="button" class="jn-btn-p" style="padding:7px 11px;" onclick="Views.Jornalizacion.saveCurrent()" title="Guardar"><i data-lucide="check" style="width:16px;height:16px;"></i></button>
                         <button type="button" class="jn-btn-s" style="padding:7px 10px;" onclick="Views.Jornalizacion.exportPrint()"><i data-lucide="printer" style="width:15px;height:15px;"></i><span>PDF</span></button>
                         <button type="button" class="jn-btn-s" style="padding:7px 10px;" onclick="Views.Jornalizacion.exportWord()"><i data-lucide="file-text" style="width:15px;height:15px;"></i><span>Word</span></button>
                     </div>

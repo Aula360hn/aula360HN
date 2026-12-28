@@ -988,7 +988,7 @@ window.generarRubricaAsistida = function(course, tipoActividad, nombreActividad,
     <div class="evf-icon-actions">
         ${extraButtonsHtml}
         <button type="button" class="a360-icon-btn evf-save-icon-btn" data-tip="Guardar calificaciones" title="Guardar calificaciones" onclick="Views.Evaluacion.saveCurrentGrading()" style="display:inline-flex; align-items:center; justify-content:center; border-radius:10px; height:36px; width:36px; cursor:pointer;">
-            <i data-lucide="save" style="width:16px; height:16px;"></i>
+            <i data-lucide="check" style="width:16px; height:16px;"></i>
         </button>
     </div>
 </div>
@@ -2435,7 +2435,7 @@ ${!esPFAcumulativo ? `
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:2px;">
                     <div style="display:flex; align-items:center; gap:8px;">
                         <button type="button" onclick="Views.Evaluacion.saveFollowupTaskDetails('${actId}', ${idx})" title="Guardar" aria-label="Guardar" style="width:38px; height:38px; padding:0; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
-                            <i data-lucide="save" style="width:17px; height:17px;"></i>
+                            <i data-lucide="check" style="width:17px; height:17px;"></i>
                         </button>
                         <button type="button" onclick="window.open('https://wa.me/?text=${encodeURIComponent(waMsg)}','_blank')" title="Compartir por WhatsApp" aria-label="Compartir" style="width:38px; height:38px; padding:0; border-radius:10px; border:none; background:#16a34a; color:#ffffff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                             <i data-lucide="share-2" style="width:17px; height:17px;"></i>
@@ -3914,7 +3914,7 @@ ${!esPFAcumulativo ? `
             <i data-lucide="bookmark" style="width:15px;"></i> Plantilla Global
         </button>
         <button type="button" class="btn btn-primary fcfg-footer-save" onclick="Views.Evaluacion.saveFollowupConfig()" style="height:36px; border-radius:10px; background:linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important; border:none !important; color:#ffffff !important; font-weight:800; display:flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(234, 88, 12, 0.28);">
-            <i data-lucide="save" style="width:15px;"></i> Guardar Configuración
+            <i data-lucide="check" style="width:15px;"></i> Guardar Configuración
         </button>
     </div>
 </div>
@@ -3991,7 +3991,7 @@ ${!esPFAcumulativo ? `
                     </div>
                     <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
                         <button type="button" onclick="Views.Evaluacion.saveSmartActivity('${isEdit ? actToEdit.id : ''}')" style="width:40px; height:38px; padding:0; background:#0b4fa3; border:none; color:#ffffff; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(11,79,163,0.22); cursor:pointer;" title="${isEdit ? 'Guardar cambios' : 'Guardar actividad'}" aria-label="Guardar">
-                             <i data-lucide="save" style="width:18px; height:18px;"></i>
+                             <i data-lucide="check" style="width:18px; height:18px;"></i>
                         </button>
                     </div>
                 </div>
@@ -6660,7 +6660,7 @@ console.log('[EvalSmart] Módulo Inteligente Cargado ✅');
 
                     <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
                         <button type="submit" title="Guardar" aria-label="Guardar" style="width:40px; height:38px; padding:0; background:#0b4fa3; color:#ffffff; border:none; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 3px 10px rgba(11,79,163,0.22);">
-                            <i data-lucide="save" style="width: 18px; height: 18px;"></i>
+                            <i data-lucide="check" style="width: 18px; height: 18px;"></i>
                         </button>
                     </div>
                 </div>
@@ -6859,7 +6859,7 @@ console.log('[EvalSmart] Módulo Inteligente Cargado ✅');
                             <div style="display: flex; gap: 12px;">
                                 <button type="button" class="btn btn-secondary" onclick="Views.Evaluacion.renderParcialActividadesExtraordinarias('${parcialId}')">Cancelar</button>
                                 <button type="submit" class="btn" style="background: linear-gradient(135deg, #4f46e5, #4338ca); color: white; font-weight: 900; padding: 10px 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(79,70,229,0.3); font-size: 14px;">
-                                    <i data-lucide="save" style="width: 16px; margin-right: 6px;"></i> Guardar Puntos Asignados
+                                    <i data-lucide="check" style="width: 16px; margin-right: 6px;"></i> Guardar Puntos Asignados
                                 </button>
                             </div>
                         </div>

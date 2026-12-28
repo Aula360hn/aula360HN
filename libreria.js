@@ -750,7 +750,7 @@ window.Libreria = {
                 
                 <div id="main-menu-dropdown" class="ev-dropdown-dark" style="position: absolute; width: 230px; top: 54px; left: 10px; max-height: calc(100dvh - 80px); overflow-y: auto; z-index: 3000;" onclick="if(event.target.closest('button')) Libreria.closeMainMenu();">
                     <div class="ev-section-title">Lectura y Apuntes</div>
-                    <button class="ev-dark-btn" onclick="Libreria.saveAllDrawingsManual()"><i data-lucide="save"></i> Guardar apuntes</button>
+                    <button class="ev-dark-btn" onclick="Libreria.saveAllDrawingsManual()"><i data-lucide="check"></i> Guardar apuntes</button>
                     <button id="btn-menu-darkmode" class="ev-dark-btn" onclick="Libreria.toggleDarkMode()"><i data-lucide="moon"></i> Modo nocturno</button>
                     <button class="ev-dark-btn" onclick="Libreria.toggleTTS()"><i data-lucide="volume-2"></i> Lectura en voz alta</button>
                     <button class="ev-dark-btn" onclick="Libreria.toggleAIPanel()"><i data-lucide="compass"></i> Asistente IA</button>
@@ -860,7 +860,7 @@ window.Libreria = {
                         <label class="sp-label">Tarea o Seguimiento</label>
                         <textarea class="sp-textarea" id="sp-note-homework" placeholder="Asignación..."></textarea>
                         
-                        <button class="sp-btn" onclick="Libreria.saveTeacherNotes()"><i data-lucide="save" style="width:16px; margin-right:6px; vertical-align:middle;"></i> Guardar Notas (Pág <span id="sp-note-page-num">1</span>)</button>
+                        <button class="sp-btn" onclick="Libreria.saveTeacherNotes()"><i data-lucide="check" style="width:16px; margin-right:6px; vertical-align:middle;"></i> Guardar Notas (Pág <span id="sp-note-page-num">1</span>)</button>
                     </div>
 
                     <!-- Marcadores Pedagógicos -->

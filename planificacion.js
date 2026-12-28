@@ -2680,7 +2680,7 @@
                             <i data-lucide="eye" style="width:16px;height:16px;"></i><span>Vista Previa</span>
                         </button>
                         <button type="button" class="pl-gen-act-btn" style="background:#f0f9ff;color:#0b4fa3;border:1.5px solid #bae6fd;" onclick="${saveAct}">
-                            <i data-lucide="save" style="width:15px;height:15px;"></i><span>Guardar</span>
+                            <i data-lucide="check" style="width:15px;height:15px;"></i><span>Guardar</span>
                         </button>
                         <button type="button" class="pl-gen-act-btn" style="background:#fff7ed;color:#c2410c;border:1.5px solid #fed7aa;" onclick="${pdfAct}">
                             <i data-lucide="printer" style="width:15px;height:15px;"></i><span>PDF</span>

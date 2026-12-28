@@ -3588,7 +3588,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                                 Cancelar
                             </button>
                             <button type="submit" class="cm-save-icon-btn" title="Guardar Curso" aria-label="Guardar Curso">
-                                <i data-lucide="save" style="width:18px; height:18px; stroke-width:2.3;"></i>
+                                <i data-lucide="check" style="width:18px; height:18px; stroke-width:2.3;"></i>
                             </button>
                         </div>
                     </div>
@@ -5329,7 +5329,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     </div>
                     <button type="button" onclick="const f=document.getElementById('student-form'); if(f) f.requestSubmit();" title="${isEdit ? 'Actualizar Datos' : 'Guardar Estudiante'}" aria-label="${isEdit ? 'Actualizar Datos' : 'Guardar Estudiante'}"
                         style="width:34px; height:34px; min-width:34px; padding:0; border-radius:50%; border:none; background:#0b4fa3; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; box-shadow:0 3px 10px rgba(0, 140, 168,0.28);">
-                        <i data-lucide="save" style="width:16px; height:16px; stroke-width:2.4;"></i>
+                        <i data-lucide="check" style="width:16px; height:16px; stroke-width:2.4;"></i>
                     </button>
                 </div>
             `;
@@ -10600,8 +10600,9 @@ ${st.observaciones}`;
                             <button type="button" onclick="Views.Onboarding.addNewCentro()" title="Cancelar / Limpiar" aria-label="Cancelar" style="width:44px; height:42px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                                 <i data-lucide="x" style="width:17px; height:17px;"></i>
                             </button>
-                            <button type="button" onclick="Views.Onboarding.saveCentroActual()" title="Guardar y continuar" aria-label="Guardar y continuar" style="flex:1; height:42px; border-radius:12px; border:none; background:#0b4fa3; color:#ffffff; box-shadow:0 6px 16px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
-                                <i data-lucide="save" style="width:18px; height:18px;"></i>
+                            <button type="button" onclick="Views.Onboarding.saveCentroActual()" title="Guardar y continuar" aria-label="Guardar y continuar" style="flex:1; height:42px; border-radius:12px; border:none; background:#059669; color:#ffffff; font-size:13px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                                <i data-lucide="check" style="width:16px; height:16px; stroke-width:2.6;"></i>
+                                <span>Guardar</span>
                             </button>
                         </div>
                     </div>
@@ -10725,8 +10726,9 @@ ${st.observaciones}`;
                             <button type="button" onclick="Views.Onboarding.cancelParcialesFechas()" title="Cancelar cambios" aria-label="Cancelar cambios" style="width:44px; height:42px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                                 <i data-lucide="x" style="width:17px; height:17px;"></i>
                             </button>
-                            <button type="button" onclick="Views.Onboarding.saveParcialesFechas()" title="Guardar y continuar" aria-label="Guardar y continuar" style="flex:1; height:42px; border-radius:12px; border:none; background:#0b4fa3; color:#ffffff; box-shadow:0 6px 16px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
-                                <i data-lucide="save" style="width:18px; height:18px;"></i>
+                            <button type="button" onclick="Views.Onboarding.saveParcialesFechas()" title="Guardar y continuar" aria-label="Guardar y continuar" style="flex:1; height:42px; border-radius:12px; border:none; background:#059669; color:#ffffff; font-size:13px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                                <i data-lucide="check" style="width:16px; height:16px; stroke-width:2.6;"></i>
+                                <span>Guardar</span>
                             </button>
                         </div>
                     </div>
@@ -13457,7 +13459,7 @@ ${st.observaciones}`;
             `, `<div style="display:flex;gap:10px;">
                 <button class="btn btn-secondary" onclick="UI.closeModal()" style="flex:1;border-radius:10px;height:44px;font-weight:700;">Cancelar</button>
                 <button class="btn btn-primary" id="sp-save-btn" onclick="Views.Config._saveSecurityPassword()" style="flex:1;border-radius:10px;height:44px;font-weight:700;background:#0b4fa3;border:none;">
-                    <i data-lucide="save" style="width:14px;height:14px;"></i> Guardar contraseña
+                    <i data-lucide="check" style="width:14px;height:14px;"></i> Guardar contraseña
                 </button>
             </div>`);
         },
@@ -13659,7 +13661,7 @@ ${st.observaciones}`;
                         <div style="display:flex; align-items:center; gap:8px; justify-content:flex-end;">
                             <button type="button" onclick="UI.closeModal()" style="height:40px; padding:0 14px; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
                             <button type="button" onclick="Views.Config._submitParcialesModal()" title="Guardar fechas de parciales" aria-label="Guardar" style="width:42px; height:40px; padding:0; border-radius:12px; border:none; background:#0b4fa3; color:#ffffff; box-shadow:0 4px 12px rgba(11,79,163,0.22); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
-                                <i data-lucide="save" style="width:18px; height:18px;"></i>
+                                <i data-lucide="check" style="width:18px; height:18px;"></i>
                             </button>
                         </div>
                     </div>
@@ -14810,7 +14812,7 @@ ${st.observaciones}`;
                     tmpl = tmpl.replace('{STEPPER}', renderStepper(window.ketzaiStep))
                         .replace('{SUBTITLE}', subtitles[window.ketzaiStep - 1])
                         .replace('{ACTION_PREV}', isFirst ? '' : `<button style="border:1px solid #d1d5db; background:#fff; color:#374151; font-weight:600; font-size:14px; padding:10px 20px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:8px;" onclick="window.ketzaiStep--; document.getElementById('content').innerHTML=Views.Planificador.renderKetzai(); if(window.lucide)window.lucide.createIcons();"><i data-lucide="chevron-left" style="width:16px;"></i> Anterior</button>`)
-                        .replace('{ACTION_NEXT}', isLast ? `<button style="background:#10B981; color:#ffffff; font-weight:600; font-size:14px; padding:10px 24px; border-radius:8px; border:none; cursor:pointer; display:flex; align-items:center; gap:8px;" onclick="UI.toast('Guardado con éxito'); document.getElementById('ketzai-overlay').remove();"><i data-lucide="save" style="width:16px;"></i> Guardar</button><button style="background:#ccfbf1; color:#0f766e; font-weight:600; font-size:14px; padding:10px 20px; border-radius:8px; border:none; cursor:pointer; display:flex; align-items:center; gap:8px;"><i data-lucide="download" style="width:16px;"></i> Descargar</button>` : `<button style="background:#10B981; color:#fff; font-weight:600; font-size:14px; padding:10px 24px; border-radius:8px; border:none; cursor:pointer; display:flex; align-items:center; gap:8px;" onclick="window.ketzaiStep++; document.getElementById('content').innerHTML=Views.Planificador.renderKetzai(); if(window.lucide)window.lucide.createIcons();">Siguiente <i data-lucide="chevron-right" style="width:16px;"></i></button>`)
+                        .replace('{ACTION_NEXT}', isLast ? `<button style="background:#10B981; color:#ffffff; font-weight:600; font-size:14px; padding:10px 24px; border-radius:8px; border:none; cursor:pointer; display:flex; align-items:center; gap:8px;" onclick="UI.toast('Guardado con éxito'); document.getElementById('ketzai-overlay').remove();"><i data-lucide="check" style="width:16px;"></i> Guardar</button><button style="background:#ccfbf1; color:#0f766e; font-weight:600; font-size:14px; padding:10px 20px; border-radius:8px; border:none; cursor:pointer; display:flex; align-items:center; gap:8px;"><i data-lucide="download" style="width:16px;"></i> Descargar</button>` : `<button style="background:#10B981; color:#fff; font-weight:600; font-size:14px; padding:10px 24px; border-radius:8px; border:none; cursor:pointer; display:flex; align-items:center; gap:8px;" onclick="window.ketzaiStep++; document.getElementById('content').innerHTML=Views.Planificador.renderKetzai(); if(window.lucide)window.lucide.createIcons();">Siguiente <i data-lucide="chevron-right" style="width:16px;"></i></button>`)
                         .replace('{STEP_CONTENT}', steps[window.ketzaiStep - 1]);
                         
                     return tmpl;
@@ -15049,7 +15051,7 @@ ${st.observaciones}`;
                                     </button>
                                     <button class="btn btn-primary text-xs h-9 gap-1"
                                         onclick="Views.Planificador._saveJornalizacion()">
-                                        <i data-lucide="save" class="w-4 h-4"></i> Guardar
+                                        <i data-lucide="check" class="w-4 h-4"></i> Guardar
                                     </button>
                                 </div>
                             </div>
@@ -15406,7 +15408,7 @@ ${st.observaciones}`;
                                 <i data-lucide="archive" class="w-4 h-4"></i> Mis Archivos
                             </button>
                             <button class="btn btn-primary text-xs h-10 gap-1" onclick="Views.Planificador._savePlan()">
-                                <i data-lucide="save" class="w-4 h-4"></i> Guardar
+                                <i data-lucide="check" class="w-4 h-4"></i> Guardar
                             </button>
                         </div>
                     </div>
@@ -23499,7 +23501,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             `}
 <div class="flex justify-end gap-2 mt-4">
     <button type="submit" title="Guardar" aria-label="Guardar" style="width:40px; height:38px; padding:0; background:#0b4fa3; color:#ffffff; border:none; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
-        <i data-lucide="save" style="width:18px; height:18px;"></i>
+        <i data-lucide="check" style="width:18px; height:18px;"></i>
     </button>
 </div>
                         </form>
@@ -23588,7 +23590,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 }
 <div class="flex justify-end gap-2 mt-4">
     <button type="submit" title="Guardar cambios" aria-label="Guardar" style="width:40px; height:38px; padding:0; background:#0b4fa3; color:#ffffff; border:none; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
-        <i data-lucide="save" style="width:18px; height:18px;"></i>
+        <i data-lucide="check" style="width:18px; height:18px;"></i>
     </button>
 </div>
                         </form>
@@ -24898,7 +24900,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         </button>
                         <button type="button" onclick="Views.Evaluacion.saveEmergencyGradesModal()" title="Guardar y Aplicar al Cuadro Controlador" aria-label="Guardar y Aplicar al Cuadro Controlador"
                             style="width:32px; height:32px; min-width:32px; padding:0; border-radius:50%; border:none; background:#0b4fa3; color:#ffffff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; box-shadow:0 3px 10px rgba(0, 140, 168,0.28);">
-                            <i data-lucide="save" style="width:15px; height:15px; stroke-width:2.4;"></i>
+                            <i data-lucide="check" style="width:15px; height:15px; stroke-width:2.4;"></i>
                         </button>
                     </div>
                 </div>
@@ -34086,7 +34088,7 @@ Respaldo: {
                                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                     <input type="url" id="gsheets-url-input" class="a360-input" style="flex:1 1 220px; min-width:0; font-size:13px; height:40px; box-sizing:border-box;" placeholder="https://script.google.com/macros/s/AKfycb.../exec" value="${window.GoogleSheetsSync ? GoogleSheetsSync.getUrl() : ''}">
                                     <button class="btn btn-primary" onclick="Views.Respaldo.saveGSheetsUrl()" style="height:40px; padding:0 16px; display:inline-flex; align-items:center; justify-content:center; gap:6px; flex:0 0 auto; white-space:nowrap;">
-                                        <i data-lucide="save" style="width:15px;"></i> Guardar URL
+                                        <i data-lucide="check" style="width:15px;"></i> Guardar URL
                                     </button>
                                 </div>
                             </div>
@@ -36194,7 +36196,7 @@ Horario: {
         const exam = examId ? exams.find(e => e.id === examId) : null;
         const courses = (Store.get('cursos') || []).filter(c => !c.estado || String(c.estado).toUpperCase() === 'ACTIVO');
         const coursesOpts = courses.map(c => `<option value="${c.id}" ${exam && exam.courseId === c.id ? 'selected' : ''}>${c.grado} ${c.seccion} - ${c.asignatura}</option>`).join('');
-        UI.modal(exam ? 'Editar Examen' : 'Nuevo Horario de Examen', `<div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;"><div class="form-group"><label class="form-label">Jornada</label><select id="ex-jornada" class="form-control"><option value="Matutina" ${exam && exam.jornada === 'Matutina' ? 'selected' : ''}>Matutina</option><option value="Vespertina" ${exam && exam.jornada === 'Vespertina' ? 'selected' : ''}>Vespertina</option><option value="Nocturna" ${exam && exam.jornada === 'Nocturna' ? 'selected' : ''}>Nocturna</option></select></div><div class="form-group"><label class="form-label">Día</label><select id="ex-dia" class="form-control">${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'].map(d => `<option value="${d}" ${(exam && exam.dia === d) || day === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">Bloque de Examen</label><select id="ex-bloque" class="form-control"><option value="1" ${(exam && exam.bloqueExamen == 1) || block == 1 ? 'selected' : ''}>Bloque 1</option><option value="2" ${(exam && exam.bloqueExamen == 2) || block == 2 ? 'selected' : ''}>Bloque 2</option><option value="3" ${(exam && exam.bloqueExamen == 3) || block == 3 ? 'selected' : ''}>Bloque 3</option></select></div><div class="form-group"><label class="form-label">Curso / Asignatura</label><select id="ex-curso" class="form-control"><option value="">Seleccionar curso...</option>${coursesOpts}</select></div><div class="form-group"><label class="form-label">Hora Inicio</label><input type="time" id="ex-inicio" class="form-control" value="${exam ? exam.horaInicio : ''}"></div><div class="form-group"><label class="form-label">Hora Fin</label><input type="time" id="ex-fin" class="form-control" value="${exam ? exam.horaFin : ''}"></div><div class="form-group" style="grid-column: span 2;"><label class="form-label">Docente Responsable</label><input type="text" id="ex-docente" class="form-control" value="${exam ? exam.docenteResponsable : ''}" placeholder="Nombre del docente"></div><div class="form-group" style="grid-column: span 2;"><label class="form-label">Observaciones (Opcional)</label><textarea id="ex-obs" class="form-control" rows="2">${exam ? exam.observaciones : ''}</textarea></div></div><div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">${exam ? `<button class="btn btn-secondary" style="color:#EF4444;" onclick="Views.Horario.deleteExam('${exam.id}')"><i data-lucide="trash-2"></i> Eliminar</button>` : ''}<button class="btn btn-secondary" onclick="UI.closeModal()">Cancelar</button><button class="btn btn-primary" onclick="Views.Horario.saveExam('${examId || ''}')"><i data-lucide="save"></i> Guardar Examen</button></div>`);
+        UI.modal(exam ? 'Editar Examen' : 'Nuevo Horario de Examen', `<div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;"><div class="form-group"><label class="form-label">Jornada</label><select id="ex-jornada" class="form-control"><option value="Matutina" ${exam && exam.jornada === 'Matutina' ? 'selected' : ''}>Matutina</option><option value="Vespertina" ${exam && exam.jornada === 'Vespertina' ? 'selected' : ''}>Vespertina</option><option value="Nocturna" ${exam && exam.jornada === 'Nocturna' ? 'selected' : ''}>Nocturna</option></select></div><div class="form-group"><label class="form-label">Día</label><select id="ex-dia" class="form-control">${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'].map(d => `<option value="${d}" ${(exam && exam.dia === d) || day === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">Bloque de Examen</label><select id="ex-bloque" class="form-control"><option value="1" ${(exam && exam.bloqueExamen == 1) || block == 1 ? 'selected' : ''}>Bloque 1</option><option value="2" ${(exam && exam.bloqueExamen == 2) || block == 2 ? 'selected' : ''}>Bloque 2</option><option value="3" ${(exam && exam.bloqueExamen == 3) || block == 3 ? 'selected' : ''}>Bloque 3</option></select></div><div class="form-group"><label class="form-label">Curso / Asignatura</label><select id="ex-curso" class="form-control"><option value="">Seleccionar curso...</option>${coursesOpts}</select></div><div class="form-group"><label class="form-label">Hora Inicio</label><input type="time" id="ex-inicio" class="form-control" value="${exam ? exam.horaInicio : ''}"></div><div class="form-group"><label class="form-label">Hora Fin</label><input type="time" id="ex-fin" class="form-control" value="${exam ? exam.horaFin : ''}"></div><div class="form-group" style="grid-column: span 2;"><label class="form-label">Docente Responsable</label><input type="text" id="ex-docente" class="form-control" value="${exam ? exam.docenteResponsable : ''}" placeholder="Nombre del docente"></div><div class="form-group" style="grid-column: span 2;"><label class="form-label">Observaciones (Opcional)</label><textarea id="ex-obs" class="form-control" rows="2">${exam ? exam.observaciones : ''}</textarea></div></div><div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">${exam ? `<button class="btn btn-secondary" style="color:#EF4444;" onclick="Views.Horario.deleteExam('${exam.id}')"><i data-lucide="trash-2"></i> Eliminar</button>` : ''}<button class="btn btn-secondary" onclick="UI.closeModal()">Cancelar</button><button class="btn btn-primary" onclick="Views.Horario.saveExam('${examId || ''}')"><i data-lucide="check"></i> Guardar Examen</button></div>`);
         if(window.lucide) lucide.createIcons();
     },
 
@@ -36859,7 +36861,7 @@ Views.BancoCurricular = {
                     <div class="card p-4 flex justify-end gap-3">
                         <button class="btn btn-secondary" onclick="Views.BancoCurricular.screen='home';Router.navigate('banco-curricular')">Cancelar</button>
                         <button class="btn btn-primary" onclick="Views.BancoCurricular.saveEdit('${id || ''}')">
-                            <i data-lucide="save" class="w-4 h-4"></i> Guardar Lección
+                            <i data-lucide="check" class="w-4 h-4"></i> Guardar Lección
                         </button>
                     </div>
                 </div>`;
@@ -37816,7 +37818,7 @@ contenido: cEscr.join('\n\n'),
                                 <i data-lucide="plus" class="w-4 h-4"></i> Añadir fila
                             </button>
                             <button class="btn btn-secondary text-xs" onclick="Views.Formalizacion._saveToStorage()">
-                                <i data-lucide="save" class="w-4 h-4 text-teal-500"></i> Guardar
+                                <i data-lucide="check" class="w-4 h-4 text-teal-500"></i> Guardar
                             </button>
                             <button class="btn btn-secondary text-xs" onclick="Views.Formalizacion._exportJSON()">
                                 <i data-lucide="download" class="w-4 h-4"></i> Exportar JSON
@@ -38484,7 +38486,7 @@ Views.Bitacora = {
             <button class="btn btn-secondary" onclick="UI.closeModal()" style="flex:1;">Cancelar</button>
             <button class="btn btn-primary" onclick="Views.Bitacora._guardar('${editId || ''}')"
                 style="flex:2;background:linear-gradient(135deg,#ea580c,#f97316);">
-                <i data-lucide="save" style="width:15px;height:15px;"></i>
+                <i data-lucide="check" style="width:15px;height:15px;"></i>
                 ${isEdit ? 'Actualizar' : 'Registrar'} Entrada
             </button>
         </div>`;

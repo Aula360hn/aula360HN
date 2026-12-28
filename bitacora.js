@@ -587,7 +587,7 @@ Views.Bitacora = {
             <button class="btn btn-secondary" onclick="UI.closeModal()" style="flex:1;">Cancelar</button>
             <button class="btn btn-primary" onclick="Views.Bitacora._guardar('${editId || ''}')"
                 style="flex:2;background:linear-gradient(135deg,#ea580c,#f97316);">
-                <i data-lucide="save" style="width:15px;height:15px;"></i>
+                <i data-lucide="check" style="width:15px;height:15px;"></i>
                 ${isEdit ? 'Actualizar' : 'Registrar'} Entrada
             </button>
         </div>`;

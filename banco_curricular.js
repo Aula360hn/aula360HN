@@ -338,7 +338,7 @@ Views.BancoCurricular = {
                     <div class="card p-4 flex justify-end gap-3">
                         <button class="btn btn-secondary" onclick="Views.BancoCurricular.screen='home';Router.navigate('banco-curricular')">Cancelar</button>
                         <button class="btn btn-primary" onclick="Views.BancoCurricular.saveEdit('${id || ''}')">
-                            <i data-lucide="save" class="w-4 h-4"></i> Guardar Lección
+                            <i data-lucide="check" class="w-4 h-4"></i> Guardar Lección
                         </button>
                     </div>
                 </div>`;

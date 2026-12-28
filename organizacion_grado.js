@@ -420,7 +420,7 @@ Views.OrganizacionGrado = {
                                 <button class="a360-icon-btn org-save-btn" onclick="Views.OrganizacionGrado.guardarManual()"
                                         title="Guardar cambios"
                                         style="height: 36px; width: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;">
-                                    <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                                    <i data-lucide="check" style="width: 16px; height: 16px;"></i>
                                 </button>
                             </div>
                         </div>
