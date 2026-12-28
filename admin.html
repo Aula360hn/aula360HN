@@ -861,9 +861,9 @@
 
                             <!-- Acciones secundarias uniformes (3 columnas iguales) -->
                             <div class="sec-actions-row">
-                                <button type="button" class="btn" onclick="AdminApp.editNote('${safeUid}')" style="width:100%;height:34px;background:#ffffff;font-size:11.5px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;">Nota</button>
                                 <button type="button" class="btn" onclick="AdminApp.openWhatsApp('${safeUid}')" style="width:100%;height:34px;background:#ffffff;font-size:11.5px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;">WhatsApp</button>
-                                <button type="button" class="btn btn-danger" onclick="AdminApp.setPlan('${safeUid}', 'suspended', 0)" style="width:100%;height:34px;font-size:11.5px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;">Suspender</button>
+                                <button type="button" class="btn" onclick="AdminApp.setPlan('${safeUid}', 'suspended', 0)" style="width:100%;height:34px;background:#fffbeb;color:#b45309;border:1px solid #fde68a;font-size:11.5px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;">Suspender</button>
+                                <button type="button" class="btn btn-danger" onclick="AdminApp.deleteTeacher('${safeUid}')" style="width:100%;height:34px;font-size:11.5px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;">Eliminar</button>
                             </div>
                         </div>
                     `;
@@ -926,6 +926,22 @@
                     this.toast(`Licencia actualizada (${t.name || t.email}) y sincronizada con Google Sheets`);
                 } catch (e) {
                     this.toast('Error al guardar en Firebase: ' + (e.message || e));
+                }
+            },
+
+            async deleteTeacher(uid) {
+                const t = this.teachers.find(x => x.uid === uid);
+                if (!t) return;
+                const label = `${t.name || 'Docente'} (${t.email || t.uid})`;
+                if (!confirm(`¿Eliminar permanentemente la cuenta ${label} del panel de licencias?\n\nEsta acción no se puede deshacer.`)) return;
+                try {
+                    await firebase.firestore().collection('teachers').doc(uid).delete();
+                    this.teachers = this.teachers.filter(x => x.uid !== uid);
+                    this.updateKpis();
+                    this.renderList();
+                    this.toast(`Cuenta eliminada: ${t.email || t.name || uid}`);
+                } catch (e) {
+                    this.toast('Error al eliminar en Firebase: ' + (e.message || e));
                 }
             },
 
