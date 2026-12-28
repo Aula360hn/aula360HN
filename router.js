@@ -1305,18 +1305,27 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     // Splash screen is now unified in aula360.html and closes cleanly once Router.navigate finishes rendering.
 
-    // Initial Route Check: First-run Intelligent Setup Wizard
+    // Initial Route Check: First-run Intelligent Setup Wizard (NUNCA sobrescribir la compuerta de Registro/Login)
     const courses = (typeof Store !== 'undefined' && Store.get) ? (Store.get('cursos') || []) : [];
     const onboardingDone = localStorage.getItem('aula360_onboarding_completed') === 'true';
-    const guestBypass = !(window.AuthService && AuthService.CONFIG && AuthService.CONFIG.requireAuthOnFreshInstall);
+    const requireAuth = Boolean(window.AuthService && AuthService.CONFIG && AuthService.CONFIG.requireAuthOnFreshInstall);
+    const signedUser = (window.AuthService && typeof AuthService.getCurrentUser === 'function') ? AuthService.getCurrentUser() : null;
 
-    if (courses.length === 0 && !onboardingDone && !guestBypass) {
+    if (courses.length === 0 && !onboardingDone) {
         Router.navigate('config');
-        setTimeout(() => {
-            if (typeof Views !== 'undefined' && Views.Onboarding) {
-                Views.Onboarding.start();
-            }
-        }, 1200);
+        if (requireAuth && (!signedUser || !signedUser.emailVerified)) {
+            setTimeout(() => {
+                if (window.AuthService && typeof AuthService.checkStartupGate === 'function') {
+                    AuthService.checkStartupGate();
+                }
+            }, 250);
+        } else {
+            setTimeout(() => {
+                if (typeof Views !== 'undefined' && Views.Onboarding) {
+                    Views.Onboarding.start();
+                }
+            }, 900);
+        }
     } else {
         Router.navigate('panel');
         if (window.UI && typeof UI.applyPreferences === 'function') {
