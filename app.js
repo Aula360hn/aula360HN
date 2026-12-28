@@ -17340,19 +17340,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         const mobMode = this._getMobileViewMode();
         return `
     <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:nowrap;">
-      <div style="display:inline-flex; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:11px; padding:3px; gap:3px; flex-shrink:0;">
-        <button type="button" onclick="Views.Asistencia.setMobileViewMode('list')" style="height:32px; padding:0 9px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:${mobMode !== 'table' ? '#ffffff' : 'transparent'}; color:${mobMode !== 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${mobMode !== 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+      <div style="display:inline-flex; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:11px; padding:3px; gap:2px; flex-shrink:0;">
+        <button type="button" onclick="Views.Asistencia.setMobileViewMode('list')" style="height:32px; padding:0 8px; border:none; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:${mobMode !== 'table' ? '#ffffff' : 'transparent'}; color:${mobMode !== 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${mobMode !== 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
           <i data-lucide="layout-grid" style="width:13px; height:13px;"></i>
           <span>Tarjetas</span>
         </button>
-        <button type="button" onclick="Views.Asistencia.setMobileViewMode('table')" style="height:32px; padding:0 9px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:${mobMode === 'table' ? '#ffffff' : 'transparent'}; color:${mobMode === 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${mobMode === 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+        <button type="button" onclick="Views.Asistencia.setMobileViewMode('table')" style="height:32px; padding:0 8px; border:none; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; background:${mobMode === 'table' ? '#ffffff' : 'transparent'}; color:${mobMode === 'table' ? '#0b4fa3' : '#64748b'}; box-shadow:${mobMode === 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
           <i data-lucide="table" style="width:13px; height:13px;"></i>
           <span>Tabla</span>
         </button>
       </div>
-      <button type="button" onclick="Views.Asistencia.openMonthPicker()" title="Cambiar mes" aria-label="Cambiar mes" style="flex:1; min-width:0; height:38px; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:#ffffff; border:1px solid #cbd5e1; border-radius:11px; padding:0 10px; cursor:pointer; font-size:12px; font-weight:700; color:#0f172a; white-space:nowrap;">
-        <i data-lucide="calendar" style="width:14px; height:14px; color:#008ca8; flex-shrink:0;"></i>
-        <span>${monthNames[month]} ${year}</span>
+      <button type="button" onclick="Views.Asistencia.openMonthPicker()" title="Cambiar mes" aria-label="Cambiar mes" style="flex:1; min-width:0; height:38px; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:#ffffff; border:1px solid #cbd5e1; border-radius:11px; padding:0 8px; cursor:pointer; font-size:11.5px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden;">
+        <i data-lucide="calendar" style="width:13px; height:13px; color:#0b4fa3; flex-shrink:0;"></i>
+        <span style="overflow:hidden; text-overflow:ellipsis;">${String(monthNames[month] || '').slice(0, 3)} ${year}</span>
         <i data-lucide="chevron-down" style="width:13px; height:13px; color:#64748b; flex-shrink:0;"></i>
       </button>
     </div>
@@ -17946,23 +17946,26 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     { id: 'all', label: `Todos (${historyItems.length})` },
                     { id: 'convocatoria', label: 'Convocatorias' },
                     { id: 'visita', label: 'Visitas' },
-                    { id: 'acta', label: 'Acuerdos / Actas' }
+                    { id: 'acta', label: 'Actas' }
                 ];
                 const filteredHist = flt === 'all' ? historyItems : historyItems.filter(it => it.kind === flt);
                 const filterPillsHtml = `
-                    <div class="a360-hscroll-clean" style="display:flex; align-items:center; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; margin-bottom:10px;">
+                    <div class="a360-hscroll-clean" style="display:flex; align-items:center; gap:5px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; margin-bottom:10px;">
                         ${filters.map(f => {
                             const act = flt === f.id;
                             return `<button type="button" onclick="Views.Asistencia._setAlertsHistoryFilter('${f.id}')"
-                                style="height:29px; padding:0 11px; flex:0 0 auto; white-space:nowrap; border-radius:999px; border:1px solid ${act ? '#0b4fa3' : '#cbd5e1'}; background:${act ? '#0b4fa3' : '#ffffff'}; color:${act ? '#ffffff' : '#475569'}; font-size:11.5px; font-weight:700; cursor:pointer;">${f.label}</button>`;
+                                style="height:29px; padding:0 10px; flex:0 0 auto; white-space:nowrap; border-radius:999px; border:1px solid ${act ? '#0b4fa3' : '#cbd5e1'}; background:${act ? '#0b4fa3' : '#ffffff'}; color:${act ? '#ffffff' : '#475569'}; font-size:11px; font-weight:700; cursor:pointer;">${f.label}</button>`;
                         }).join('')}
                     </div>
                 `;
 
                 const histBodyHtml = filteredHist.length === 0 ? `
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:24px 16px; text-align:center;">
-                        <div style="font-size:13.5px; font-weight:800; color:#0f172a;">Sin registros en este filtro</div>
-                        <div style="font-size:12px; color:#64748b; margin-top:4px;">Aquí aparecerán las convocatorias, visitas domiciliarias, acuerdos y actas del curso.</div>
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:32px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;">
+                        <div style="width:52px; height:52px; border-radius:50%; background:#eff6ff; color:#0b4fa3; display:flex; align-items:center; justify-content:center;">
+                            <i data-lucide="history" style="width:24px; height:24px;"></i>
+                        </div>
+                        <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Sin registros de seguimiento</div>
+                        <div style="font-size:12px; color:#64748b; max-width:260px; line-height:1.45;">Aquí aparecerán las convocatorias, visitas domiciliarias y actas del curso.</div>
                     </div>
                 ` : `
                     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
@@ -18039,10 +18042,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             if (flagged.length === 0 && urgentArt36.length === 0) {
                 return subBarHtml + `
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:24px 16px; text-align:center;">
-                        <div style="font-size:14px; font-weight:800; color:#15803d;">Sin alertas activas en ${monthLabel}</div>
-                        <div style="font-size:12px; color:#64748b; margin-top:4px;">No hay casos con 3 faltas continuas, 5 alternas en el mes ni plazos Art. 36 por vencer.</div>
-                        ${historyItems.length ? `<button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')" style="margin-top:12px; height:32px; padding:0 14px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#0b4fa3; font-size:11.5px; font-weight:800; cursor:pointer;">Ver Seguimiento (${historyItems.length})</button>` : ''}
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:32px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;">
+                        <div style="width:52px; height:52px; border-radius:50%; background:#ecfdf5; color:#059669; display:flex; align-items:center; justify-content:center;">
+                            <i data-lucide="shield-check" style="width:24px; height:24px;"></i>
+                        </div>
+                        <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Sin alertas activas en ${monthLabel}</div>
+                        <div style="font-size:12px; color:#64748b; max-width:265px; line-height:1.45;">No hay casos con 3 faltas continuas, 5 alternas en el mes ni plazos Art. 36 por vencer.</div>
+                        ${historyItems.length ? `<button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')" style="margin-top:4px; height:34px; padding:0 16px; border-radius:999px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Ver Seguimiento (${historyItems.length})</button>` : ''}
                     </div>
                 `;
             }
