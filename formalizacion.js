@@ -109,7 +109,7 @@ Views.Formalizacion = {
                             Selecciona un curso activo para que los campos se auto-detecten.
                         </div>` : `<div class="p-3 bg-teal-50 border border-teal-200 rounded-xl flex items-center gap-3 text-sm text-teal-800">
                             <i data-lucide="check-circle" class="w-5 h-5 text-teal-500 flex-shrink-0"></i>
-                            Curso activo: <b>${course.asignatura} — Grado ${course.grado}° â€¢ Sección ${course.seccion}</b>
+                            Curso activo: <b>${course.asignatura} — Grado ${course.grado}° • Sección ${course.seccion}</b>
                         </div>`}
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -459,7 +459,7 @@ contenido: cEscr.join('\n\n'),
                                 <i data-lucide="file-text" class="w-4 h-4"></i>
                                 Jornalización Formal
                                 ${parcial ? `<span class="ml-2 px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 text-[11px] font-mono">${parcial.nombre}</span>` : ''}
-                                ${sid ? `<span class="ml-1 px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px]">${subMap[sid] || sid} — ${this._grade || '?'}° â€¢ ${this._term || '?'}</span>` : ''}
+                                ${sid ? `<span class="ml-1 px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px]">${subMap[sid] || sid} — ${this._grade || '?'}° • ${this._term || '?'}</span>` : ''}
                             </span>
                         </div>
                         <div class="flex gap-2 flex-wrap">

@@ -298,9 +298,9 @@ Views.BancoCurricular = {
                         <div class="p-3 bg-teal-50 border border-teal-200 rounded-lg text-xs text-teal-700 mb-2">
                             Estos tres momentos se trasladan automáticamente a la columna <b>Descripción</b> de la Jornalización y a la Planificación de Clases.
                         </div>
-                        ${textareaHTML('ðŸŸ¢ INICIO — Activación de conocimientos previos (5-10 min)', 'bc-edit-inicio', pn.inicio, 'Ej: Pregunta generadora: ¿Qué cuentos o leyendas conocen de su región?', 3, 'play-circle', 'text-green-500')}
-                        ${textareaHTML('ðŸ”µ DESARROLLO — Actividad principal de aprendizaje (25-35 min)', 'bc-edit-desarrollo', pn.desarrollo, 'Ej: Lectura compartida de cuento hondureño. Análisis de elementos narrativos en grupos.', 4, 'activity', 'text-blue-500')}
-                        ${textareaHTML('ðŸ”´ CIERRE — Evaluación formativa / reflexión (5-10 min)', 'bc-edit-cierre', pn.cierre, 'Ej: Ticket de salida: ¿Por qué es importante preservar la tradición oral?', 3, 'flag', 'text-red-500')}
+                        ${textareaHTML('🟢 INICIO — Activación de conocimientos previos (5-10 min)', 'bc-edit-inicio', pn.inicio, 'Ej: Pregunta generadora: ¿Qué cuentos o leyendas conocen de su región?', 3, 'play-circle', 'text-green-500')}
+                        ${textareaHTML('🔵 DESARROLLO — Actividad principal de aprendizaje (25-35 min)', 'bc-edit-desarrollo', pn.desarrollo, 'Ej: Lectura compartida de cuento hondureño. Análisis de elementos narrativos en grupos.', 4, 'activity', 'text-blue-500')}
+                        ${textareaHTML('🔴 CIERRE — Evaluación formativa / reflexión (5-10 min)', 'bc-edit-cierre', pn.cierre, 'Ej: Ticket de salida: ¿Por qué es importante preservar la tradición oral?', 3, 'flag', 'text-red-500')}
                     </div>
 
                     <!-- â‘¤ EVALUACIí“N -->

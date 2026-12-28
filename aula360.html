@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Aula 360 HN - Sistema de MÃºltiples Funciones</title>
+    <title>Aula 360 HN - Sistema de Múltiples Funciones</title>
     <!-- Inject manifest dynamically to prevent CORS error on file:// protocol -->
     <script>
         if (window.location.protocol !== 'file:') {
@@ -28,7 +28,7 @@
                     return;
                 }
                 if (window.UI && typeof window.UI.toast === 'function') {
-                    window.UI.toast('Cargando tutorÃ­as...', 'info');
+                    window.UI.toast('Cargando tutorías...', 'info');
                 }
             } catch(e) {
                 console.error('[openAssistant] Error:', e);
@@ -47,10 +47,10 @@
 
     <!-- Fonts: Outfit (Local Offline Bundle) -->
     <link rel="stylesheet" href="assets/fonts/outfit.css">
-    <link rel="stylesheet" href="style.css?v=20261227205200">
+    <link rel="stylesheet" href="style.css?v=20261227213700">
     <!-- Capa aislada exclusiva para iPhone / iPad (sin efecto en Android ni PC) -->
-    <link rel="stylesheet" href="ios-compat.css?v=20261227205200">
-    <script src="ios-compat.js?v=20261227205200" defer></script>
+    <link rel="stylesheet" href="ios-compat.css?v=20261227213700">
+    <script src="ios-compat.js?v=20261227213700" defer></script>
 
 <!-- Google Identity Services (OAuth 2.0) -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -64,7 +64,7 @@
             <img src="logo-splash-full.png" alt="Aula 360 HN" style="width:100%; height:100%; object-fit:contain; display:block;" />
         </div>
         <div class="splash-info" style="margin-top:-10px; display:flex; flex-direction:column; align-items:center; width:220px;">
-            <div class="splash-sub">Tu aula. Tu gestiÃ³n. Todo en 360Â°.</div>
+            <div class="splash-sub">Tu aula. Tu gestión. Todo en 360°.</div>
             <div style="width:100%; height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:14px; box-shadow:inset 0 1px 2px rgba(15,23,42,0.08);">
                 <div id="splash-bar-fill" style="width:0%; height:100%; border-radius:999px; background:linear-gradient(90deg, #FF7A00 0%, #00b49c 50%, #0b4fa3 100%); transition:width 0.12s ease-out;"></div>
             </div>
@@ -130,10 +130,10 @@
 
         <div class="gdhn-app">
     <aside class="gdhn-sidebar" id="sidebar">
-            <div class="gdhn-brand" onclick="window.toggleSidebar(event)" style="cursor: pointer;" title="Mostrar / Ocultar MenÃº Lateral" role="button" tabindex="0">
+            <div class="gdhn-brand" onclick="window.toggleSidebar(event)" style="cursor: pointer;" title="Mostrar / Ocultar Menú Lateral" role="button" tabindex="0">
                 <!-- Contenedor con data-tooltip para evitar conflictos con ::after del boton -->
                 <div style="display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    <!-- Ãcono oficial Aula 360 HN -->
+                    <!-- Ícono oficial Aula 360 HN -->
                     <img src="logo-192.png" alt="Aula 360 HN" style="width:40px; height:40px; border-radius:11px; background:#ffffff; object-fit:contain; flex-shrink:0; box-shadow:0 2px 8px rgba(0,0,0,0.22);" />
                 </div>
                 <!-- Logotipo horizontal texto -->
@@ -142,7 +142,7 @@
                         <span class="brand-hl-aula">Aula</span><span class="brand-hl-360">360</span><span class="brand-hl-hn">HN</span>
                     </div>
                 </div>
-                <button type="button" class="sidebar-close-btn" onclick="event.stopPropagation(); window.autoCloseSidebar();" aria-label="Cerrar menÃº lateral" title="Cerrar menÃº">
+                <button type="button" class="sidebar-close-btn" onclick="event.stopPropagation(); window.autoCloseSidebar();" aria-label="Cerrar menú lateral" title="Cerrar menú">
                     <i data-lucide="x"></i>
                 </button>
             </div>
@@ -163,19 +163,19 @@
         <!-- Main -->
         <main class="gdhn-main" id="main">
             <header class="gdhn-header">
-                <!-- Fondo sÃ³lido institucional sin degradados ni aros decorativos -->
+                <!-- Fondo sólido institucional sin degradados ni aros decorativos -->
                 <div class="a360-shell-backdrop" aria-hidden="true"></div>
-                <button class="sidebar-toggle-btn" onclick="toggleSidebar(event)" title="Mostrar/Ocultar MenÃº Lateral" aria-label="Mostrar u ocultar menÃº lateral">
+                <button class="sidebar-toggle-btn" onclick="toggleSidebar(event)" title="Mostrar/Ocultar Menú Lateral" aria-label="Mostrar u ocultar menú lateral">
                     <svg class="a360-desktop-sidebar-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
                         <rect width="18" height="18" x="3" y="3" rx="2"></rect>
                         <path d="M9 3v18"></path>
                     </svg>
                     <img class="a360-mobile-brand-svg" src="logo-192.png" alt="Aula 360 HN" style="display:none; width:30px; height:30px; border-radius:8px; background:#ffffff; object-fit:contain; flex-shrink:0;" />
                 </button>
-                <button id="header-settings-btn" class="sidebar-toggle-btn" onclick="Router.navigate('config')" title="Ajustes Generales y ConfiguraciÃ³n" aria-label="Ajustes Generales" style="margin-right:4px !important;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0; transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);" onmouseover="this.style.transform='rotate(45deg)'; this.style.stroke='#059669';" onmouseout="this.style.transform='none'; this.style.stroke=(window.Router&&Router.current==='config')?'#059669':'#1e293b';"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>                </button>
+                <button id="header-settings-btn" class="sidebar-toggle-btn" onclick="Router.navigate('config')" title="Ajustes Generales y Configuración" aria-label="Ajustes Generales" style="margin-right:4px !important;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0; transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);" onmouseover="this.style.transform='rotate(45deg)'; this.style.stroke='#059669';" onmouseout="this.style.transform='none'; this.style.stroke=(window.Router&&Router.current==='config')?'#059669':'#1e293b';"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>                </button>
                 <div class="a360-header-module-wrap">
                     <div id="page-title" class="h-title">Inicio</div>
-                    <div id="page-subtitle" class="h-sub">GestiÃ³n AcadÃ©mica Profesional</div>
+                    <div id="page-subtitle" class="h-sub">Gestión Académica Profesional</div>
                 </div>
 
                 <div class="header-actions" style="display:flex; align-items:center; gap:8px;">
@@ -201,11 +201,11 @@
                             </button>
                             <button type="button" class="a360-tools-item" data-tool-route="periodos-academicos" role="menuitem" onclick="window.navigateHeaderTool('periodos-academicos')">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h8"/><path d="M8 18h5"/></svg>
-                                <span>PerÃ­odos y Parciales</span>
+                                <span>Períodos y Parciales</span>
                             </button>
                             <button type="button" class="a360-tools-item" data-tool-route="banco-rubricas" role="menuitem" onclick="window.navigateHeaderTool('banco-rubricas')">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path><path d="m9 13 2 2 4-4"></path></svg>
-                                <span>Banco de RÃºbricas</span>
+                                <span>Banco de Rúbricas</span>
                             </button>
                             <button type="button" class="a360-tools-item" data-tool-route="respaldo" role="menuitem" onclick="window.navigateHeaderTool('respaldo')">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><path d="m16 16-4-4-4 4"></path></svg>
@@ -227,11 +227,11 @@
                         </div>
                     </div>
                 </div><!-- /header-actions -->
-                <!-- Persistent Mobile App Shell Hero (visible solo en Inicio mÃ³vil <= 640px) -->
+                <!-- Persistent Mobile App Shell Hero (visible solo en Inicio móvil <= 640px) -->
                 <div id="a360-shell-hero" class="a360-shell-hero">
                     <div class="a360-shell-hero-text" onclick="if(window.AppGreeting) AppGreeting.showGreetingModal(true)" role="button" tabindex="0">
                         <div id="a360-shell-date" class="a360-shell-date"></div>
-                        <div id="a360-shell-greeting" class="a360-shell-greeting">Â¡Hola!</div>
+                        <div id="a360-shell-greeting" class="a360-shell-greeting">¡Hola!</div>
                     </div>
                     <div class="a360-shell-avatar-wrap">
                         <button type="button" id="a360-shell-avatar" class="a360-shell-avatar" onclick="if(window.Views&&Views.Config){Views.Config.activeTab='general';} Router.navigate('config'); setTimeout(function(){var el=document.getElementById('perfil-docente-card')||document.getElementById('card-config-general'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});},140);" title="Mi Perfil" aria-label="Mi Perfil">A3</button>
@@ -245,8 +245,8 @@
         </main>
     </div>
 
-    <!-- Barra de NavegaciÃ³n Inferior MÃ³vil (5 PestaÃ±as Limpias con Inicio) -->
-    <nav class="mobile-bottom-nav" id="a360-mobile-bottom-nav" aria-label="NavegaciÃ³n principal">
+    <!-- Barra de Navegación Inferior Móvil (5 Pestañas Limpias con Inicio) -->
+    <nav class="mobile-bottom-nav" id="a360-mobile-bottom-nav" aria-label="Navegación principal">
         <button type="button" class="bottom-nav-item active" data-bnav-cat="all" onclick="Views.Panel.setCategory('all')" aria-label="Inicio">
             <span class="bnav-icon">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
@@ -259,23 +259,23 @@
             </span>
             <span class="bnav-label">Personalidad</span>
         </button>
-        <button type="button" class="bottom-nav-item" data-bnav-cat="evaluacion" onclick="Views.Panel.setCategory('evaluacion')" aria-label="EvaluaciÃ³n">
+        <button type="button" class="bottom-nav-item" data-bnav-cat="evaluacion" onclick="Views.Panel.setCategory('evaluacion')" aria-label="Evaluación">
             <span class="bnav-icon">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8L19.5 6V11.8C19.5 16.6 16.3 20.3 12 21.5C7.7 20.3 4.5 16.6 4.5 11.8V6L12 2.8Z"/><path d="M8.8 12.2L11.1 14.5L15.6 9.8" stroke-width="2.3"/></svg>
             </span>
-            <span class="bnav-label">EvaluaciÃ³n</span>
+            <span class="bnav-label">Evaluación</span>
         </button>
-        <button type="button" class="bottom-nav-item" data-bnav-cat="gestion" onclick="Views.Panel.setCategory('gestion')" aria-label="GestiÃ³n">
+        <button type="button" class="bottom-nav-item" data-bnav-cat="gestion" onclick="Views.Panel.setCategory('gestion')" aria-label="Gestión">
             <span class="bnav-icon">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="12" rx="2"/><line x1="7" y1="8" x2="13" y2="8"/><line x1="7" y1="11.5" x2="17" y2="11.5" stroke-width="1.8"/><path d="M8.5 15.5L6 21M15.5 15.5L18 21M12 15.5V20"/></svg>
             </span>
-            <span class="bnav-label">GestiÃ³n</span>
+            <span class="bnav-label">Gestión</span>
         </button>
-        <button type="button" class="bottom-nav-item" data-bnav-cat="herramientas" onclick="Views.Panel.setCategory('herramientas')" aria-label="MÃ¡s opciones">
+        <button type="button" class="bottom-nav-item" data-bnav-cat="herramientas" onclick="Views.Panel.setCategory('herramientas')" aria-label="Más opciones">
             <span class="bnav-icon">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
             </span>
-            <span class="bnav-label">MÃ¡s</span>
+            <span class="bnav-label">Más</span>
         </button>
     </nav>
 
@@ -299,41 +299,41 @@
     <script src="chart.min.js"></script>
     <script src="sweetalert2.all.min.js"></script>
     <script src="html2canvas.min.js"></script>
-    <!-- LibrerÃ­a de Seguridad -->
+    <!-- Librería de Seguridad -->
     <script src="crypto-js.min.js"></script>
     <script src="honduras_geo.js"></script>
-    <script src="normativas_sace.js?v=20261227205200"></script>
+    <script src="normativas_sace.js?v=20261227213700"></script>
     <script src="auto_backup.js"></script>
-    <script src="store.js?v=20261227205200"></script>
-    <script src="auth.js?v=20261227205200"></script>
+    <script src="store.js?v=20261227213700"></script>
+    <script src="auth.js?v=20261227213700"></script>
     <script src="google_sheets_sync.js?v=2026.08.23.01"></script>
-    <script src="ui.js?v=20261227205200"></script>
+    <script src="ui.js?v=20261227213700"></script>
     <script src="ai.js?v=2026.09.29.01"></script>
-    <script src="conducta.js?v=20261227205200"></script>
+    <script src="conducta.js?v=20261227213700"></script>
     <script src="sace_logic.js?v=2026112702"></script>
     <script src="student_avatars.js"></script>
-    <script src="app_greeting.js?v=20261227205200"></script>
-    <script src="demo_copilot.js?v=20261227205200"></script>
+    <script src="app_greeting.js?v=20261227213700"></script>
+    <script src="demo_copilot.js?v=20261227213700"></script>
     <script src="diagnosticas_catalog.js"></script>
-    <script src="app.js?v=20261227205200"></script>
-    <script src="reportes.js?v=20261227205200"></script>
-    <script src="router.js?v=20261227205200"></script>
+    <script src="app.js?v=20261227213700"></script>
+    <script src="reportes.js?v=20261227213700"></script>
+    <script src="router.js?v=20261227213700"></script>
     <script src="cuadro_sace.js?v=20261130296"></script>
-    <script src="sace.js?v=20261227205200"></script>
+    <script src="sace.js?v=20261227213700"></script>
     <script src="pruebas_diagnosticas.js?v=2026.09.29.01"></script>
     <script src="pruebas_formativas.js?v=20261130296"></script>
     <script src="bitacora.js?v=20261130296"></script>
     <script src="banco_rubricas.js?v=2026.09.29.01"></script>
-    <script src="evaluacion_v2.js?v=20261227205200"></script>
+    <script src="evaluacion_v2.js?v=20261227213700"></script>
     <script src="rid.js?v=2026.09.29.01"></script>
-    <script src="libreria.js?v=20261227205200"></script>
-    <script src="pizarra_studio.js?v=20261227205200"></script>
-    <script src="pizarra360.js?v=20261227205200"></script>
-    <script src="curriculo_hn.js?v=20261227205200"></script>
-    <script src="jornalizacion.js?v=20261227205200"></script>
-    <script src="planificacion.js?v=20261227205200"></script>
-    <script src="comunicados_padres.js?v=20261227205200"></script>
-    <script src="equipos_trabajo.js?v=20261227205200"></script>
+    <script src="libreria.js?v=20261227213700"></script>
+    <script src="pizarra_studio.js?v=20261227213700"></script>
+    <script src="pizarra360.js?v=20261227213700"></script>
+    <script src="curriculo_hn.js?v=20261227213700"></script>
+    <script src="jornalizacion.js?v=20261227213700"></script>
+    <script src="planificacion.js?v=20261227213700"></script>
+    <script src="comunicados_padres.js?v=20261227213700"></script>
+    <script src="equipos_trabajo.js?v=20261227213700"></script>
     <script src="organizacion_grado.js?v=2026.10.31.08"></script>
     <script src="reporte_parcial.js?v=20261130296"></script>
 
@@ -343,7 +343,7 @@
         var __isNativeCapacitor = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
         var __isLocalBundledCapacitor = __isNativeCapacitor && window.location.protocol !== 'https:' && window.location.protocol !== 'http:';
         if (__isLocalBundledCapacitor) {
-            // Limpiar cualquier Service Worker / cachÃ© residual en Android WebView
+            // Limpiar cualquier Service Worker / caché residual en Android WebView
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.getRegistrations().then(function(regs) {
                     regs.forEach(function(r) { r.unregister().catch(function() {}); });
@@ -355,7 +355,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261227205200';
+            window.__A360_BUILD_VERSION = 'aula360-20261227213700';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -377,7 +377,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261227205200') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261227213700') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {
@@ -416,14 +416,14 @@
                     overlay.innerHTML = ''
                         + '<div style="width:100%;max-width:360px;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.28);border:1px solid #e2e8f0;font-family:inherit;">'
                         + '  <div style="background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%);color:#ffffff;padding:18px 20px;display:flex;align-items:center;gap:12px;">'
-                        + '    <div style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">âœ“</div>'
+                        + '    <div style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">✓</div>'
                         + '    <div>'
-                        + '      <div style="font-size:16px;font-weight:800;line-height:1.2;">AplicaciÃ³n instalada</div>'
+                        + '      <div style="font-size:16px;font-weight:800;line-height:1.2;">Aplicación instalada</div>'
                         + '      <div style="font-size:12px;opacity:0.92;margin-top:2px;">Aula 360 HN lista en tu dispositivo</div>'
                         + '    </div>'
                         + '  </div>'
                         + '  <div style="padding:18px 20px;color:#334155;font-size:13.5px;line-height:1.5;">'
-                        + '    Tu aplicaciÃ³n quedÃ³ instalada correctamente. Las futuras mejoras se descargarÃ¡n en segundo plano y te avisaremos cuando haya una nueva versiÃ³n lista.'
+                        + '    Tu aplicación quedó instalada correctamente. Las futuras mejoras se descargarán en segundo plano y te avisaremos cuando haya una nueva versión lista.'
                         + '  </div>'
                         + '  <div style="padding:0 20px 18px;display:flex;justify-content:flex-end;">'
                         + '    <button type="button" onclick="var m=document.getElementById(\'a360-pwa-installed-modal\');if(m)m.remove();" style="background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 100%);color:#ffffff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;">Entendido</button>'
@@ -439,14 +439,14 @@
                     overlay.innerHTML = ''
                         + '<div style="width:100%;max-width:360px;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.28);border:1px solid #e2e8f0;font-family:inherit;">'
                         + '  <div style="background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 58%,#00b49c 100%);color:#ffffff;padding:16px 20px;">'
-                        + '    <div style="font-size:16px;font-weight:800;">Nueva actualizaciÃ³n disponible</div>'
-                        + '    <div style="font-size:12px;opacity:0.92;margin-top:2px;">Aula 360 HN descargÃ³ mejoras en segundo plano</div>'
+                        + '    <div style="font-size:16px;font-weight:800;">Nueva actualización disponible</div>'
+                        + '    <div style="font-size:12px;opacity:0.92;margin-top:2px;">Aula 360 HN descargó mejoras en segundo plano</div>'
                         + '  </div>'
                         + '  <div style="padding:16px 20px;color:#334155;font-size:13.5px;line-height:1.5;">'
-                        + '    Toca <strong>Actualizar ahora</strong> para aplicar la Ãºltima versiÃ³n sin perder tus datos guardados.'
+                        + '    Toca <strong>Actualizar ahora</strong> para aplicar la última versión sin perder tus datos guardados.'
                         + '  </div>'
                         + '  <div style="padding:0 20px 18px;display:flex;justify-content:flex-end;gap:8px;">'
-                        + '    <button type="button" onclick="var b=document.getElementById(\'pwa-update-banner\');if(b)b.remove();" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">MÃ¡s tarde</button>'
+                        + '    <button type="button" onclick="var b=document.getElementById(\'pwa-update-banner\');if(b)b.remove();" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">Más tarde</button>'
                         + '    <button type="button" onclick="window.Aula360PWA.applyUpdateNow()" style="background:linear-gradient(135deg,#0b4fa3 0%,#008ca8 100%);color:#ffffff;border:none;padding:9px 16px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">Actualizar ahora</button>'
                         + '  </div>'
                         + '</div>';
@@ -519,21 +519,21 @@
 
     <!-- ============================================================
          ANDROID KEYBOARD MANAGER
-         1) Al hacer SCROLL en cualquier direcciÃ³n â†’ cierra el teclado
-         2) Al hacer FOCUS en un campo â†’ desplaza el campo al centro
+         1) Al hacer SCROLL en cualquier dirección → cierra el teclado
+         2) Al hacer FOCUS en un campo → desplaza el campo al centro
             del espacio visible sobre el teclado
          ============================================================ -->
     <script>
         (function () {
-            // Solo actÃºa en Android nativo (Capacitor WebView)
+            // Solo actúa en Android nativo (Capacitor WebView)
             if (!/Android/i.test(navigator.userAgent)) return;
 
             var lastFocused  = null;
             var touchStartY  = 0;
             var touchStartX  = 0;
-            var SCROLL_THRESHOLD = 8; // px mÃ­nimos para considerar scroll intencional
+            var SCROLL_THRESHOLD = 8; // px mínimos para considerar scroll intencional
 
-            /* â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+            /* ── Helpers ─────────────────────────────────────────── */
             function dismissKeyboard() {
                 var active = document.activeElement;
                 if (active && (
@@ -553,7 +553,7 @@
                 }, 320);
             }
 
-            /* â”€â”€ 1. Dismiss al hacer scroll tÃ¡ctil â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+            /* ── 1. Dismiss al hacer scroll táctil ───────────────── */
             document.addEventListener('touchstart', function (e) {
                 touchStartY = e.touches[0].clientY;
                 touchStartX = e.touches[0].clientX;
@@ -562,13 +562,13 @@
             document.addEventListener('touchmove', function (e) {
                 var dy = Math.abs(e.touches[0].clientY - touchStartY);
                 var dx = Math.abs(e.touches[0].clientX - touchStartX);
-                // Solo actÃºa si el movimiento supera el umbral (evita micro-toques)
+                // Solo actúa si el movimiento supera el umbral (evita micro-toques)
                 if (dy > SCROLL_THRESHOLD || dx > SCROLL_THRESHOLD) {
                     dismissKeyboard();
                 }
             }, { passive: true, capture: true });
 
-            /* â”€â”€ 2. Scroll-to-center al enfocar un campo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+            /* ── 2. Scroll-to-center al enfocar un campo ─────────── */
             document.addEventListener('focus', function (e) {
                 var tag = e.target && e.target.tagName;
                 if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
@@ -577,7 +577,7 @@
                 }
             }, true);
 
-            // Re-centra si el viewport cambia de tamaÃ±o (teclado abre/cierra)
+            // Re-centra si el viewport cambia de tamaño (teclado abre/cierra)
             window.addEventListener('resize', function () {
                 if (lastFocused && document.activeElement === lastFocused) {
                     scrollFieldIntoView(lastFocused);
@@ -585,7 +585,7 @@
             });
         })();
     </script>
-    <!-- Carga diferida de librerÃ­as pesadas (Excel/PDF) para acelerar el arranque -->
+    <!-- Carga diferida de librerías pesadas (Excel/PDF) para acelerar el arranque -->
     <script>
         (function() {
             var loaded = {};
@@ -626,7 +626,7 @@
                 }, 3000);
             }, { once: true });
 
-            // Colapso inteligente del encabezado mÃ³vil al hacer scroll (libera ~35% de pantalla Ãºtil)
+            // Colapso inteligente del encabezado móvil al hacer scroll (libera ~35% de pantalla útil)
             (function initCompactHeaderOnScroll() {
                 var contentEl = document.getElementById('content');
                 var lastCompact = false;

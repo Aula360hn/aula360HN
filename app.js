@@ -731,7 +731,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             }
 
             if (chartSubtitle) {
-                if (key === 'rendimiento') chartSubtitle.innerText = 'Niveles oficiales SE: Insatisfactorio, Debe Mejorar, Satisfactorio y Avanzado';
+                if (key === 'rendimiento') chartSubtitle.innerText = 'I: Inicial (<70%) · B: Básico (70-79%) · A: Avanzado (80-90%) · E: Excelente (91-100%)';
                 if (key === 'asistencia') chartSubtitle.innerText = 'Porcentaje de presencialidad por día y semana lectiva';
                 if (key === 'sart') chartSubtitle.innerText = 'Casos activos categorizados por nivel de severidad y género';
                 if (key === 'cuadro') chartSubtitle.innerText = 'Media, Mediana, Moda, Entregas y % de Aprobación por Actividad';
@@ -999,7 +999,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             if (chartType === 'histogram') effectiveType = 'bar';
 
             if (metric === 'rendimiento') {
-                labels = ['Insatisfactorio (<70%)', 'Debe Mejorar (70-79%)', 'Satisfactorio (80-90%)', 'Avanzado (91-100%)'];
+                labels = ['I', 'B', 'A', 'E'];
                 if (disagg) {
                     datasets = [
                         {
@@ -1374,7 +1374,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     series2 = disagg ? acts.map(a => a.statsF.mean) : acts.map(a => a.stats.mean);
                 }
             } else if (metric === 'rendimiento') {
-                labels = ['Insat.', 'Mejorar', 'Satisf.', 'Avanz.'];
+                labels = ['I', 'B', 'A', 'E'];
                 series1 = [m.nivelesM.insatisfactorio, m.nivelesM.debe_mejorar, m.nivelesM.satisfactorio, m.nivelesM.avanzado];
                 series2 = [m.nivelesF.insatisfactorio, m.nivelesF.debe_mejorar, m.nivelesF.satisfactorio, m.nivelesF.avanzado];
             } else if (metric === 'asistencia') {
@@ -1967,7 +1967,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                                 (activeM === 'rendimiento' ? 'Distribución del Desempeño Escolar' : (activeM === 'asistencia' ? 'Comportamiento y Asistencia' : (activeM === 'sart' ? 'Estudiantes en Riesgo Prioritario (SART)' : 'Rendimiento por Actividad: Media vs Puntuación Máxima'))) +
                             '</h3>' +
                             '<p id="analytics-chart-subtitle" style="font-size:11px; color:#64748B; margin:1px 0 0 0;">' +
-                                (activeM === 'cuadro' ? 'Media, Mediana, Moda, Entregas y % de Aprobación por Actividad' : 'Desagregado por género y contrastado con metas curriculares') +
+                                (activeM === 'cuadro' ? 'Media, Mediana, Moda, Entregas y % de Aprobación por Actividad' : (activeM === 'rendimiento' ? 'I: Inicial (<70%) · B: Básico (70-79%) · A: Avanzado (80-90%) · E: Excelente (91-100%)' : 'Desagregado por género y contrastado con metas curriculares')) +
                             '</p>' +
                         '</div>' +
                         '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
