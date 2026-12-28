@@ -1686,15 +1686,10 @@ const UI = {
         const isProUser = (typeof window !== 'undefined' && window.AuthService) ? window.AuthService.getLicenseStatus().isPro : false;
         const groups = [
             {
-                label: 'CUENTA Y LICENCIA',
-                items: [
-                    { id: 'plan-pro', icon: 'shopping-cart', label: isProUser ? 'Plan Pro Activo' : 'Hazte Pro', color: '#f59e0b', locked: false }
-                ]
-            },
-            {
-                label: 'NÚCLEO OPERATIVO',
+                label: '',
                 items: [
                     { id: 'panel', icon: 'home', label: 'Inicio', color: '#0b4fa3', locked: !course },
+                    { id: 'plan-pro', icon: isProUser ? 'crown' : 'sparkles', label: isProUser ? 'Plan Pro Activo' : 'Hazte Pro', color: '#d97706', locked: false },
                     { id: 'personalidad-menu', icon: 'heart-handshake', label: 'Personalidad', color: '#0b4fa3', locked: !course,
                         subItems: [
                             { id: 'asistencia', label: 'Asistencia', icon: 'clipboard-check', color: '#0b4fa3' },
@@ -1784,7 +1779,7 @@ const UI = {
         const mobileBottomNavIds = new Set(['personalidad-menu', 'evaluacion-menu', 'clase-menu', 'cursos-menu']);
 
         groups.forEach((g, gIndex) => {
-            html += `<div class="nav-group-label">${g.label}</div>`;
+            if (g.label) html += `<div class="nav-group-label">${g.label}</div>`;
 
             g.items.forEach(i => {
                 const isMobileBottomManaged = mobileBottomNavIds.has(i.id);
