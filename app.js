@@ -1863,14 +1863,14 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     }
                 } catch (_) {}
 
-                const qBtn = 'background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:9px 10px; cursor:pointer; display:flex; align-items:center; gap:9px; font-size:12px; font-weight:800; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.04); min-width:0; text-align:left;';
-                const qChip = (bg, fg, ico) => '<span style="width:30px; height:30px; border-radius:9px; background:' + bg + '; color:' + fg + '; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="' + ico + '" style="width:16px; height:16px;"></i></span>';
+                const qBtn = 'background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:11px 4px 10px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-size:10.5px; font-weight:800; color:#0f172a; box-shadow:0 2px 6px rgba(15,23,42,0.04); min-width:0; text-align:center;';
+                const qChip = (bg, fg, ico) => '<span style="width:36px; height:36px; border-radius:11px; background:' + bg + '; color:' + fg + '; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="' + ico + '" style="width:18px; height:18px;"></i></span>';
                 return '<div style="display:flex; flex-direction:column; gap:8px; width:100%;">' +
-                    '<div class="a360-home-quick-grid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px;">' +
-                        '<button type="button" onclick="Router.navigate(\'asistencia\')" style="' + qBtn + '">' + qChip('#eff6ff', '#0b4fa3', 'clipboard-check') + '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Asistencia</span></button>' +
-                        '<button type="button" onclick="Router.navigate(\'cuadro\')" style="' + qBtn + '">' + qChip('#ecfdf5', '#059669', 'table-2') + '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cuadro</span></button>' +
-                        '<button type="button" onclick="Router.navigate(\'conducta\')" style="' + qBtn + '">' + qChip('#fffbeb', '#d97706', 'heart-handshake') + '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Conducta</span></button>' +
-                        '<button type="button" onclick="Router.navigate(\'planificacion-hn\')" style="' + qBtn + '">' + qChip('#eef2ff', '#4f46e5', 'notebook-pen') + '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Planificación</span></button>' +
+                    '<div class="a360-home-quick-grid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:7px;">' +
+                        '<button type="button" onclick="Router.navigate(\'asistencia\')" style="' + qBtn + '">' + qChip('#eff6ff', '#0b4fa3', 'clipboard-check') + '<span style="max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15;">Asistencia</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'cuadro\')" style="' + qBtn + '">' + qChip('#ecfdf5', '#059669', 'table-2') + '<span style="max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15;">Cuadro</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'conducta\')" style="' + qBtn + '">' + qChip('#fffbeb', '#d97706', 'heart-handshake') + '<span style="max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15;">Conducta</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'planificacion-hn\')" style="' + qBtn + '">' + qChip('#eef2ff', '#4f46e5', 'notebook-pen') + '<span style="max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15;">Planificación</span></button>' +
                     '</div>' +
                     '<div style="background:#ffffff; border:1px solid #d8dee6; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; gap:6px; box-shadow:0 1px 3px rgba(15,23,42,0.03);">' +
                         '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">' +
@@ -1911,7 +1911,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 '.sace-portal-tile:focus-visible { outline: 2px solid #008ca8 !important; outline-offset: 2px; }' +
                 '@media (max-width: 640px) {' +
                     '.analytics-dashboard-viewport { gap: 9px !important; padding: 4px 6px 14px !important; }' +
-                    '.a360-home-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }' +
+                    '.a360-home-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }' +
                     '.sace-portal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 9px !important; }' +
                     '.sace-portal-grid.is-cat-pair { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }' +
                     '.sace-portal-grid.is-cat-pair .sace-portal-tile { min-height: 128px !important; }' +
