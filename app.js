@@ -1580,7 +1580,22 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 return { course, matCount, sartCnt, listaHoy };
             });
 
-            const totalAlumnosGlobal = courseSummaries.reduce((acc, s) => acc + s.matCount, 0);
+            const uniqueStudentsSet = new Set();
+            const normKeyStr = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+            activeCursos.forEach(course => {
+                const rawSt = (Store.getStudentsByCourse ? Store.getStudentsByCourse(course.id) : []) || [];
+                const listSt = rawSt.length > 0 ? rawSt : (Store.data.estudiantes || []).filter(e => e.cursoId === course.id);
+                const cScope = normKeyStr(course.centroEducativo) + '|' + normKeyStr(course.grado) + '|' + normKeyStr(course.seccion);
+                listSt.filter(s => s && s.estadoMatricula !== 'Traslado').forEach(s => {
+                    const idDigits = String(s.identidad || s.rne || s.dni || '').replace(/\D+/g, '');
+                    const fullName = normKeyStr(s.nombreCompleto || ((s.nombres || s.nombre || '') + ' ' + (s.apellidos || '')));
+                    const key = idDigits.length >= 6
+                        ? ('ID:' + idDigits)
+                        : (fullName ? ('NM:' + fullName + '|' + cScope) : ('UID:' + s.id));
+                    uniqueStudentsSet.add(key);
+                });
+            });
+            const totalAlumnosGlobal = uniqueStudentsSet.size;
             const totalSartGlobal = courseSummaries.reduce((acc, s) => acc + s.sartCnt, 0);
             const cursosConLista = courseSummaries.filter(s => s.listaHoy).length;
             const centrosUnicos = [...new Set(activeCursos.map(x => x.centroEducativo).filter(Boolean))];
