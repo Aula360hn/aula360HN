@@ -1642,7 +1642,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
 
             const pillarsHtml = '<div style="width:100%; display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px;">' +
                 '<!-- 1. HOY EN EL AULA -->' +
-                '<div style="' + pillarCardStyle + ' border-top:3px solid #0b4fa3;">' +
+                '<div style="' + pillarCardStyle + ' border-left:4px solid #0b4fa3;">' +
                     '<div>' +
                         '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">' +
                             '<div style="display:flex; align-items:center; gap:11px; min-width:0;">' +
@@ -1661,7 +1661,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 '</div>' +
 
                 '<!-- 2. EVALUACIÓN -->' +
-                '<div style="' + pillarCardStyle + ' border-top:3px solid #d97706;">' +
+                '<div style="' + pillarCardStyle + ' border-left:4px solid #d97706;">' +
                     '<div>' +
                         '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">' +
                             '<div style="display:flex; align-items:center; gap:11px; min-width:0;">' +
@@ -1680,7 +1680,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 '</div>' +
 
                 '<!-- 3. ALERTA TEMPRANA SART -->' +
-                '<div style="' + pillarCardStyle + ' border-top:3px solid ' + (sartActiveCount > 0 ? '#dc2626' : '#0b4fa3') + ';">' +
+                '<div style="' + pillarCardStyle + ' border-left:4px solid ' + (sartActiveCount > 0 ? '#dc2626' : '#0b4fa3') + ';">' +
                     '<div>' +
                         '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">' +
                             '<div style="display:flex; align-items:center; gap:11px; min-width:0;">' +
@@ -1699,7 +1699,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 '</div>' +
 
                 '<!-- 4. GESTIÓN DE AULA Y CARGA -->' +
-                '<div style="' + pillarCardStyle + ' border-top:3px solid #475569;">' +
+                '<div style="' + pillarCardStyle + ' border-left:4px solid #475569;">' +
                     '<div>' +
                         '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">' +
                             '<div style="display:flex; align-items:center; gap:11px; min-width:0;">' +
