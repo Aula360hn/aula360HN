@@ -10474,7 +10474,7 @@ ${st.observaciones}`;
                             </div>
                             <div>
                                 <h3 style="font-size:16px; font-weight:900; color:#0f172a; margin:0 0 2px 0;">Tu Perfil Docente</h3>
-                                <p style="font-size:12px; color:#64748b; margin:0; line-height:1.35;">Datos profesionales para membretar tus cuadros y reportes oficiales SACE.</p>
+                                <p style="font-size:12px; color:#64748b; margin:0; line-height:1.35;">Datos profesionales para membretar tus cuadros y reportes oficiales.</p>
                             </div>
                         </div>
 
