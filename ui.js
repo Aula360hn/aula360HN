@@ -1689,7 +1689,7 @@ const UI = {
                 label: '',
                 items: [
                     { id: 'panel', icon: 'home', label: 'Inicio', color: '#0b4fa3', locked: !course },
-                    { id: 'plan-pro', icon: isProUser ? 'crown' : 'sparkles', label: isProUser ? 'Plan Pro Activo' : 'Hazte Pro', color: '#d97706', locked: false },
+                    { id: 'plan-pro', icon: 'crown', label: isProUser ? 'Plan Pro Activo' : 'Hazte Pro', color: '#d97706', locked: false },
                     { id: 'personalidad-menu', icon: 'heart-handshake', label: 'Personalidad', color: '#0b4fa3', locked: !course,
                         subItems: [
                             { id: 'asistencia', label: 'Asistencia', icon: 'clipboard-check', color: '#0b4fa3' },

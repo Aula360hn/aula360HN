@@ -1391,7 +1391,7 @@
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
                             <div style="display:flex; align-items:center; gap:12px;">
                                 <div style="width:46px; height:46px; border-radius:13px; background:rgba(255,255,255,0.16); display:grid; place-items:center; flex-shrink:0;">
-                                    <i data-lucide="${lic.isPro ? 'crown' : 'sparkles'}" style="width:23px; height:23px; color:#fde68a;"></i>
+                                    <i data-lucide="crown" style="width:23px; height:23px; color:#fde68a;"></i>
                                 </div>
                                 <div>
                                     <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#bfdbfe;">Aula 360 HN · Plan Pro</div>
