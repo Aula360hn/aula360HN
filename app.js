@@ -17812,38 +17812,345 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             Router.navigate('asistencia');
         },
 
-        _setAlertsHistoryFilter(flt) {
-            this._alertsHistoryFilter = flt || 'all';
+        _getSeguimientoList(courseId) {
+            const list = Array.isArray(Store.data?.seguimientoAsistencia) ? Store.data.seguimientoAsistencia : [];
+            return list.filter(x => x && (!courseId || !x.cursoId || x.cursoId === courseId));
+        },
+
+        _readSupportFileAsync(file) {
+            return new Promise((resolve, reject) => {
+                if (!file) return resolve(null);
+                const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
+                reader.onload = () => {
+                    const rawUrl = String(reader.result || '');
+                    if (isPdf || !file.type.startsWith('image/')) {
+                        return resolve({ name: file.name || 'soporte.pdf', type: file.type || 'application/pdf', dataUrl: rawUrl, uploadedAt: new Date().toISOString() });
+                    }
+                    const img = new Image();
+                    img.onerror = () => resolve({ name: file.name || 'soporte.jpg', type: file.type || 'image/jpeg', dataUrl: rawUrl, uploadedAt: new Date().toISOString() });
+                    img.onload = () => {
+                        try {
+                            const maxSide = 1280;
+                            let w = img.width, h = img.height;
+                            if (w > maxSide || h > maxSide) {
+                                const ratio = Math.min(maxSide / w, maxSide / h);
+                                w = Math.round(w * ratio);
+                                h = Math.round(h * ratio);
+                            }
+                            const cv = document.createElement('canvas');
+                            cv.width = w; cv.height = h;
+                            cv.getContext('2d').drawImage(img, 0, 0, w, h);
+                            resolve({ name: file.name || 'soporte.jpg', type: 'image/jpeg', dataUrl: cv.toDataURL('image/jpeg', 0.8), uploadedAt: new Date().toISOString() });
+                        } catch (_) {
+                            resolve({ name: file.name || 'soporte.jpg', type: file.type || 'image/jpeg', dataUrl: rawUrl, uploadedAt: new Date().toISOString() });
+                        }
+                    };
+                    img.src = rawUrl;
+                };
+                reader.readAsDataURL(file);
+            });
+        },
+
+        _buildSeguimientoOfficialDoc({ tipo, correlativo, codigoCentro, anio, fecha, estudianteNombre, encargado, domicilio, hallazgos, acuerdos, docente, director, escuela, asignatura }) {
+            const isVisita = tipo === 'visita';
+            const prefix = isVisita ? 'VIS' : 'ACT';
+            const corrStr = String(correlativo || 1).padStart(3, '0');
+            const nomenclatura = `${prefix}-${corrStr}-${codigoCentro || '0000000000'}-${anio}-DCE`;
+            const tituloDoc = isVisita ? 'ACTA DE VISITA DOMICILIARIA' : 'ACTA DE COMPARECENCIA Y COMPROMISO';
+            const p = String(fecha || '').split('-');
+            const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+            const fechaLarga = p.length === 3 ? `${Number(p[2])} de ${meses[Number(p[1]) - 1] || ''} de ${p[0]}` : fecha;
+            const saludo = isVisita
+                ? `Estudiante: ${estudianteNombre} · Encargado(a): ${encargado || 'Padre, madre o tutor(a)'}`
+                : `Compareciente: ${encargado || 'Padre, madre o tutor(a)'} · Estudiante: ${estudianteNombre}`;
+            const parrafo1Plain = isVisita
+                ? `En fecha ${fechaLarga}, en el marco del seguimiento de asistencia escolar de la asignatura ${asignatura} (${escuela}), se realizó visita domiciliaria en ${domicilio || 'domicilio registrado del estudiante'} referente al estudiante ${estudianteNombre}. Observaciones y hallazgos: ${hallazgos || 'Seguimiento preventivo de asistencia escolar.'}`
+                : `En fecha ${fechaLarga}, en las instalaciones de ${escuela}, compareció ${encargado || 'el padre, madre o encargado(a)'} del estudiante ${estudianteNombre} para atender seguimiento oficial de asistencia en la asignatura ${asignatura}. Antecedentes: ${hallazgos || 'Seguimiento de asistencia escolar conforme a normativa vigente.'}`;
+            const parrafo2Plain = `Acuerdos y compromisos asumidos: ${acuerdos || 'Garantizar la asistencia regular, puntualidad y comunicación oportuna con el centro educativo.'} Fundamento legal: Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), Artículos 15 y 36; Código de la Niñez y la Adolescencia (Decreto No. 73-96), Artículo 39; Ley Fundamental de Educación (Decreto No. 262-2011), Artículo 10.`;
+
+            const sheetHtml = `
+                <div style="padding:36px 34px; color:#111827; font-family:'Times New Roman', Georgia, serif; font-size:13.5px; line-height:1.65;">
+                    <div style="text-align:center; font-size:17px; font-weight:700; letter-spacing:0.04em; margin-bottom:14px;">${tituloDoc}</div>
+                    <div style="text-align:right; font-size:12px; font-weight:700;">${nomenclatura}</div>
+                    <div style="text-align:right; font-size:12px; margin-bottom:20px;">${fechaLarga}</div>
+                    <p style="margin:0 0 12px; font-weight:700;">${saludo}</p>
+                    <p style="margin:0 0 14px; text-align:justify;">${parrafo1Plain}</p>
+                    <p style="margin:0 0 24px; text-align:justify;">${parrafo2Plain}</p>
+                    <p style="margin:0 0 42px;">En fe de lo actuado y acordado, firmamos para constancia:</p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-bottom:34px;">
+                        <div style="font-size:12px; line-height:1.45; text-align:center;">
+                            <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${docente}</div>
+                            <div>Docente Guía</div>
+                            <div>${escuela}</div>
+                        </div>
+                        <div style="font-size:12px; line-height:1.45; text-align:center;">
+                            <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${encargado || 'Padre / Madre / Encargado(a)'}</div>
+                            <div>Padre, Madre o Encargado(a)</div>
+                            <div>Firma y/o Huella</div>
+                        </div>
+                    </div>
+                    <div style="max-width:260px; margin:0 auto 24px; font-size:12px; line-height:1.45; text-align:center;">
+                        <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">Vo. Bo. ${director}</div>
+                        <div>Dirección</div>
+                        <div>${escuela}</div>
+                    </div>
+                    <div style="font-size:11px; color:#374151;">Cc: Expediente estudiantil · Archivo del Centro Educativo</div>
+                </div>
+            `;
+            const safeFile = `${isVisita ? 'Acta_Visita' : 'Acta_Compromiso'}_${corrStr}_${String(estudianteNombre || 'Estudiante').replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
+            const shareText = `*${tituloDoc}*\n${nomenclatura}\nFecha: ${fechaLarga}\nEstudiante: *${estudianteNombre}*\n\n${parrafo1Plain}\n\n${parrafo2Plain}`;
+            return {
+                nomenclatura,
+                safeFile,
+                shareText,
+                sheetHtml,
+                docData: {
+                    title: tituloDoc,
+                    nomenclatura,
+                    fechaEmisionLinea: fechaLarga,
+                    saludo,
+                    parrafo1: parrafo1Plain,
+                    parrafo2: parrafo2Plain,
+                    despedida1: 'En fe de lo actuado y acordado, firmamos para constancia:',
+                    despedida2: '',
+                    docente,
+                    director,
+                    escuela,
+                    archivoCode: nomenclatura,
+                    docenteCorto: docente
+                }
+            };
+        },
+
+        openSeguimientoDocModal(tipo = 'visita', studentId = '') {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const isVisita = tipo === 'visita';
+            const activeStudents = (Store.getStudentsByCourse ? Store.getStudentsByCourse(c.id) : (Store.get('estudiantes') || []).filter(s => s.cursoId === c.id))
+                .filter(s => s && s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Desertor' && s.estadoMatricula !== 'Inactivo')
+                .sort((a, b) => String(a.nombreCompleto || '').localeCompare(String(b.nombreCompleto || '')));
+            const st = activeStudents.find(s => s.id === studentId) || (Store.get('estudiantes') || []).find(s => s.id === studentId) || null;
+            const todayStr = this._todayLocalStr();
+            const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
+            let defaultHallazgos = '';
+            if (st) {
+                const allAtt = (Store.get('asistencia') || []).filter(a => a && a.cursoId === c.id && a.estudianteId === st.id && a.fecha && a.fecha.startsWith(monthPrefix) && !this.getNonSchoolDayInfo(a.fecha, c.id));
+                const absDates = allAtt.filter(a => a.estado === 'A').map(a => a.fecha).sort();
+                const tarDates = allAtt.filter(a => a.estado === 'T').map(a => a.fecha).sort();
+                defaultHallazgos = `Se registran ${absDates.length} inasistencia(s) injustificada(s)${absDates.length ? ' (' + absDates.join(', ') + ')' : ''}${tarDates.length ? ' y ' + tarDates.length + ' tardanza(s)' : ''} en ${c.asignatura}.`;
+            }
+
+            const studentField = st
+                ? `<input type="hidden" id="seg-doc-student" value="${st.id}"><div style="padding:9px 11px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:13px; font-weight:800; color:#0f172a;">${st.nombreCompleto}</div>`
+                : `<select id="seg-doc-student" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:13px; font-weight:700; color:#0f172a; background:#ffffff;">${activeStudents.map(s => `<option value="${s.id}">${s.nombreCompleto}</option>`).join('')}</select>`;
+
+            const body = `
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">Estudiante</label>
+                        ${studentField}
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div>
+                            <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">Fecha</label>
+                            <input type="date" id="seg-doc-fecha" value="${todayStr}" style="width:100%; height:36px; border-radius:9px; border:1px solid #cbd5e1; padding:0 9px; font-size:12.5px; color:#0f172a; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">Padre / Encargado(a)</label>
+                            <input type="text" id="seg-doc-encargado" value="${String((st && (st.contactoResponsable || st.datosPadre)) || '').replace(/"/g, '&quot;')}" placeholder="Nombre del encargado" style="width:100%; height:36px; border-radius:9px; border:1px solid #cbd5e1; padding:0 9px; font-size:12.5px; color:#0f172a; box-sizing:border-box;">
+                        </div>
+                    </div>
+                    ${isVisita ? `
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">Domicilio / Dirección</label>
+                        <input type="text" id="seg-doc-domicilio" value="${String((st && st.direccion) || '').replace(/"/g, '&quot;')}" placeholder="Barrio, colonia o referencia del domicilio" style="width:100%; height:36px; border-radius:9px; border:1px solid #cbd5e1; padding:0 9px; font-size:12.5px; color:#0f172a; box-sizing:border-box;">
+                    </div>` : ''}
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">${isVisita ? 'Hallazgos de la visita' : 'Motivo / Antecedentes del acta'}</label>
+                        <textarea id="seg-doc-hallazgos" rows="2" style="width:100%; border-radius:9px; border:1px solid #cbd5e1; padding:8px 10px; font-size:12.5px; color:#0f172a; box-sizing:border-box; font-family:inherit;">${defaultHallazgos}</textarea>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:800; color:#475569; margin-bottom:4px; text-transform:uppercase;">Acuerdos y compromisos</label>
+                        <textarea id="seg-doc-acuerdos" rows="2" placeholder="Ej. El encargado se compromete a garantizar asistencia diaria y presentar excusas en un plazo máximo de 3 días..." style="width:100%; border-radius:9px; border:1px solid #cbd5e1; padding:8px 10px; font-size:12.5px; color:#0f172a; box-sizing:border-box; font-family:inherit;"></textarea>
+                    </div>
+                    <div style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:10px; padding:10px 12px;">
+                        <label style="display:block; font-size:11.5px; font-weight:800; color:#0f172a; margin-bottom:4px;">${isVisita ? 'Subir foto / PDF del instrumento firmado (opcional ahora)' : 'Subir foto / PDF del acta firmada por el padre (opcional ahora)'}</label>
+                        <input type="file" id="seg-doc-file" accept="image/*,application/pdf" style="width:100%; font-size:11.5px; color:#475569;">
+                        <div style="font-size:10.5px; color:#64748b; margin-top:4px;">También puedes generar el PDF primero y subir la foto firmada después desde la tarjeta del estudiante.</div>
+                    </div>
+                </div>
+            `;
+            const footer = `
+                <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
+                <button type="button" onclick="Views.Asistencia.saveSeguimientoDocModal('${tipo}')" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#059669; color:#ffffff; font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                    <i data-lucide="check" style="width:15px; height:15px;"></i>
+                    <span>Guardar y ver PDF</span>
+                </button>
+            `;
+            UI.modal(isVisita ? 'Registrar Visita Domiciliaria' : 'Levantar Acta de Comparecencia', body, footer, { dialog: true, maxWidth: '470px', bodyPadding: '14px' });
+            if (window.lucide) window.lucide.createIcons();
+        },
+
+        async saveSeguimientoDocModal(tipo = 'visita') {
+            const c = Store.getActiveCourse();
+            if (!c) return;
+            const sid = document.getElementById('seg-doc-student')?.value || '';
+            const st = (Store.get('estudiantes') || []).find(s => s.id === sid);
+            if (!st) return UI.toast('Selecciona un estudiante', 'warning');
+
+            const fecha = document.getElementById('seg-doc-fecha')?.value || this._todayLocalStr();
+            const encargado = (document.getElementById('seg-doc-encargado')?.value || '').trim();
+            const domicilio = (document.getElementById('seg-doc-domicilio')?.value || '').trim();
+            const hallazgos = (document.getElementById('seg-doc-hallazgos')?.value || '').trim();
+            const acuerdos = (document.getElementById('seg-doc-acuerdos')?.value || '').trim();
+            const fileEl = document.getElementById('seg-doc-file');
+            const file = fileEl && fileEl.files && fileEl.files[0] ? fileEl.files[0] : null;
+            let soporte = null;
+            if (file) {
+                try { soporte = await this._readSupportFileAsync(file); } catch (_) {}
+            }
+
+            if (!Array.isArray(Store.data.seguimientoAsistencia)) Store.data.seguimientoAsistencia = [];
+            const sameTypeCount = Store.data.seguimientoAsistencia.filter(x => x && x.tipo === tipo).length;
+            const anio = Number(String(fecha).slice(0, 4)) || new Date().getFullYear();
+            const codigoCentro = String(c.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
+            const docente = Store.data?.perfilDocente?.nombre || c.docente || 'Docente Guía';
+            const director = c.director || Store.data?.configCentro?.director || 'Dirección';
+            const escuela = c.centroEducativo || 'Centro Educativo';
+
+            const built = this._buildSeguimientoOfficialDoc({
+                tipo, correlativo: sameTypeCount + 1, codigoCentro, anio, fecha,
+                estudianteNombre: st.nombreCompleto, encargado, domicilio, hallazgos, acuerdos,
+                docente, director, escuela, asignatura: c.asignatura || c.nombre || 'Asignatura'
+            });
+
+            const rec = {
+                id: 'seg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                tipo,
+                cursoId: c.id,
+                estudianteId: st.id,
+                estudianteNombre: st.nombreCompleto,
+                nomenclatura: built.nomenclatura,
+                fecha,
+                encargado,
+                domicilio,
+                hallazgos,
+                acuerdos,
+                fileName: built.safeFile,
+                shareText: built.shareText,
+                sheetHtml: built.sheetHtml,
+                docData: built.docData,
+                soporte,
+                createdAt: new Date().toISOString()
+            };
+            Store.data.seguimientoAsistencia.push(rec);
+            Store.save();
+            UI.closeModal();
+            UI.toast(tipo === 'visita' ? 'Visita domiciliaria registrada en el expediente' : 'Acta registrada en el expediente', 'success');
             Router.navigate('asistencia');
+            this._openPrintableDocModal({
+                title: built.docData.title,
+                fileName: built.safeFile,
+                shareText: built.shareText,
+                sheetHtml: built.sheetHtml,
+                docData: built.docData
+            });
+        },
+
+        reopenSeguimientoPdf(recId) {
+            const list = Array.isArray(Store.data?.seguimientoAsistencia) ? Store.data.seguimientoAsistencia : [];
+            const rec = list.find(x => x && x.id === recId);
+            if (!rec) return UI.toast('Documento no encontrado', 'warning');
+            this._openPrintableDocModal({
+                title: (rec.docData && rec.docData.title) || (rec.tipo === 'visita' ? 'ACTA DE VISITA DOMICILIARIA' : 'ACTA DE COMPARECENCIA Y COMPROMISO'),
+                fileName: rec.fileName || 'Seguimiento.pdf',
+                shareText: rec.shareText || '',
+                sheetHtml: rec.sheetHtml || '',
+                docData: rec.docData || null
+            });
+        },
+
+        openUploadSeguimientoSupport(recId) {
+            const list = Array.isArray(Store.data?.seguimientoAsistencia) ? Store.data.seguimientoAsistencia : [];
+            const rec = list.find(x => x && x.id === recId);
+            if (!rec) return;
+            const isVisita = rec.tipo === 'visita';
+            const body = `
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="font-size:13px; font-weight:800; color:#0f172a;">${rec.estudianteNombre}</div>
+                    <div style="font-size:11.5px; color:#64748b;">${rec.nomenclatura || ''} · ${rec.fecha || ''}</div>
+                    <div style="background:#f8fafc; border:1.5px dashed #0b4fa3; border-radius:10px; padding:14px 12px;">
+                        <label style="display:block; font-size:12px; font-weight:800; color:#0b4fa3; margin-bottom:6px;">${isVisita ? 'Selecciona foto o PDF del instrumento de visita firmado' : 'Selecciona foto o PDF del acta firmada por el padre'}</label>
+                        <input type="file" id="seg-support-file-input" accept="image/*,application/pdf" style="width:100%; font-size:12px; color:#334155;">
+                    </div>
+                </div>
+            `;
+            const footer = `
+                <button type="button" onclick="UI.closeModal()" style="height:36px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12px; font-weight:700; cursor:pointer;">Cancelar</button>
+                <button type="button" onclick="Views.Asistencia.saveUploadedSeguimientoSupport('${rec.id}')" style="height:36px; padding:0 16px; border-radius:9px; border:none; background:#059669; color:#ffffff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                    <i data-lucide="check" style="width:14px; height:14px;"></i>
+                    <span>Guardar soporte</span>
+                </button>
+            `;
+            UI.modal(isVisita ? 'Subir Soporte de Visita' : 'Subir Foto de Acta Firmada', body, footer, { dialog: true, maxWidth: '430px', bodyPadding: '14px' });
+            if (window.lucide) window.lucide.createIcons();
+        },
+
+        async saveUploadedSeguimientoSupport(recId) {
+            const list = Array.isArray(Store.data?.seguimientoAsistencia) ? Store.data.seguimientoAsistencia : [];
+            const rec = list.find(x => x && x.id === recId);
+            if (!rec) return;
+            const fileEl = document.getElementById('seg-support-file-input');
+            const file = fileEl && fileEl.files && fileEl.files[0] ? fileEl.files[0] : null;
+            if (!file) return UI.toast('Selecciona una fotografía o PDF primero', 'warning');
+            try {
+                rec.soporte = await this._readSupportFileAsync(file);
+                Store.save();
+                UI.closeModal();
+                UI.toast('Soporte firmado archivado correctamente', 'success');
+                Router.navigate('asistencia');
+            } catch (e) {
+                UI.toast('No se pudo procesar el archivo', 'error');
+            }
+        },
+
+        viewSeguimientoSupport(recId) {
+            const list = Array.isArray(Store.data?.seguimientoAsistencia) ? Store.data.seguimientoAsistencia : [];
+            const rec = list.find(x => x && x.id === recId);
+            if (!rec || !rec.soporte || !rec.soporte.dataUrl) return this.openUploadSeguimientoSupport(recId);
+            const isPdf = rec.soporte.type === 'application/pdf' || String(rec.soporte.dataUrl).startsWith('data:application/pdf');
+            const preview = isPdf
+                ? `<div style="text-align:center; padding:24px 12px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;"><div style="font-size:13px; font-weight:800; color:#0f172a; margin-bottom:10px;">${rec.soporte.name || 'Soporte.pdf'}</div><a href="${rec.soporte.dataUrl}" download="${rec.soporte.name || 'Soporte.pdf'}" style="display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 16px; border-radius:9px; background:#0b4fa3; color:#ffffff; text-decoration:none; font-size:12px; font-weight:800;">Descargar PDF firmado</a></div>`
+                : `<img src="${rec.soporte.dataUrl}" alt="Soporte firmado" style="width:100%; max-height:64vh; object-fit:contain; border-radius:10px; border:1px solid #e2e8f0; background:#f8fafc;">`;
+            const footer = `
+                <button type="button" onclick="UI.closeModal(); Views.Asistencia.openUploadSeguimientoSupport('${rec.id}')" style="height:36px; padding:0 12px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; font-weight:700; cursor:pointer;">Reemplazar</button>
+                <button type="button" onclick="UI.closeModal()" style="height:36px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Cerrar</button>
+            `;
+            UI.modal(`Soporte firmado · ${rec.estudianteNombre}`, preview, footer, { dialog: true, maxWidth: '500px', bodyPadding: '12px' });
+        },
+
+        deleteSeguimientoRecord(recId) {
+            if (!Array.isArray(Store.data?.seguimientoAsistencia)) return;
+            const doDel = () => {
+                const idx = Store.data.seguimientoAsistencia.findIndex(x => x && x.id === recId);
+                if (idx >= 0) {
+                    Store.data.seguimientoAsistencia.splice(idx, 1);
+                    Store.save();
+                    UI.toast('Registro eliminado del seguimiento', 'success');
+                    Router.navigate('asistencia');
+                }
+            };
+            if (typeof UI !== 'undefined' && typeof UI.confirm === 'function') {
+                UI.confirm('¿Eliminar este registro de seguimiento y su soporte adjunto?', doDel);
+            } else {
+                doDel();
+            }
         },
 
         _openActaAsistenciaForStudent(studentId, studentName) {
-            const c = Store.getActiveCourse();
-            if (!c) return;
-            const st = (Store.get('estudiantes') || []).find(s => s.id === studentId);
-            const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
-            const allAtt = (Store.get('asistencia') || []).filter(a => a && a.cursoId === c.id && a.estudianteId === studentId && a.fecha && a.fecha.startsWith(monthPrefix) && !this.getNonSchoolDayInfo(a.fecha, c.id));
-            const absDates = allAtt.filter(a => a.estado === 'A').map(a => a.fecha).sort();
-            const tarDates = allAtt.filter(a => a.estado === 'T').map(a => a.fecha).sort();
-
-            if (window.Views && Views.ComunicadosPadres) {
-                const cp = Views.ComunicadosPadres;
-                cp._ensureForm();
-                cp.viewMode = 'create';
-                cp.step = 'form';
-                cp.selectedCategory = 'academico';
-                cp.form.tipo = 'acta_compromiso';
-                cp.form.centro = c.centroEducativo || cp.form.centro;
-                const g = String(c.grado || c.nombre || '').trim();
-                const sec = String(c.seccion || '').trim();
-                cp.form.grado = sec ? `${g} · Sec. ${sec}` : g;
-                cp.form.estudiante = (st && st.nombreCompleto) || studentName || '';
-                cp.form.detalles = `Acta de compromiso y seguimiento de asistencia en ${c.asignatura}. Inasistencias injustificadas registradas en el mes: ${absDates.length}${absDates.length ? ' (' + absDates.join(', ') + ')' : ''}; tardanzas: ${tarDates.length}. Fundamento: Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), Artículos 15 y 36; Código de la Niñez y la Adolescencia (Decreto No. 73-96), Artículo 39.`;
-                cp.result = null;
-                Router.navigate('enlace-familiar');
-                return;
-            }
-            this.openQuickAbsenceReport(studentId);
+            this.openSeguimientoDocModal('acta', studentId);
         },
 
         _renderAlertsView(c, activeStudents) {
@@ -17851,9 +18158,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const monthLabel = `${monthNames[this.currentMonth] || ''} ${this.currentYear}`;
             const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
             const allAtt = (Store.get('asistencia') || []).filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefix) && !this.getNonSchoolDayInfo(a.fecha, c.id));
-            const stMap = new Map(activeStudents.map(s => [s.id, s]));
+            const stMapAll = new Map((Store.get('estudiantes') || []).map(s => [s.id, s]));
             const normName = (v) => String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-            const stNameMap = new Map(activeStudents.map(s => [normName(s.nombreCompleto), s]));
 
             // Datos de alertas activas
             const pendingArt36 = this._getArt36PendingList(c, activeStudents).filter(x => x.remaining >= 0);
@@ -17866,62 +18172,54 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return { s, risk, tardies, level, latestAbsDate };
             }).filter(x => x.level > 0).sort((a, b) => b.level - a.level || b.risk.totalMonthA - a.risk.totalMonthA);
 
-            // Datos de Historial / Seguimiento (Convocatorias, Visitas, Acuerdos/Actas, Excusas)
-            const stMapAll = new Map((Store.get('estudiantes') || []).map(s => [s.id, s]));
-            const motivoLabels = {
-                asistencia: 'Seguimiento de asistencia',
-                academico: 'Seguimiento académico',
-                disciplinario: 'Seguimiento disciplinario'
+            // Registros de seguimiento del curso (Convocatorias + Visitas + Actas)
+            const courseConvs = (Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [])
+                .filter(cv => cv && (!cv.cursoId || cv.cursoId === c.id));
+            const courseSegs = this._getSeguimientoList(c.id);
+
+            // Agrupar expedientes por estudiante (Opción B)
+            const dossierMap = new Map();
+            const ensureDossier = (sid, sName) => {
+                const key = sid || ('NM:' + normName(sName));
+                if (!dossierMap.has(key)) {
+                    const stObj = sid ? stMapAll.get(sid) : null;
+                    dossierMap.set(key, {
+                        studentId: sid || '',
+                        studentName: (stObj && stObj.nombreCompleto) || sName || 'Estudiante',
+                        items: []
+                    });
+                }
+                return dossierMap.get(key);
             };
-            const historyItems = [];
-            (Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [])
-                .filter(cv => cv && (!cv.cursoId || cv.cursoId === c.id))
-                .forEach(cv => {
-                    const stObj = stMapAll.get(cv.estudianteId);
-                    historyItems.push({
-                        kind: 'convocatoria',
-                        badge: 'Convocatoria',
-                        badgeBg: '#eff6ff',
-                        badgeFg: '#0b4fa3',
-                        id: cv.id,
-                        studentId: cv.estudianteId || '',
-                        studentName: (stObj && stObj.nombreCompleto) || cv.estudianteNombre || 'Estudiante',
-                        code: cv.nomenclatura || 'CONVC',
-                        detail: `${motivoLabels[cv.motivo] || 'Seguimiento de asistencia'}${cv.llamadoNumero ? ` · ${cv.llamadoNumero}.ª convocatoria` : ''}`,
-                        date: cv.fecha || ''
-                    });
-                });
 
-            if (window.Views && Views.ComunicadosPadres && typeof Views.ComunicadosPadres._loadHistory === 'function') {
-                const cpHist = Views.ComunicadosPadres._loadHistory() || [];
-                cpHist.forEach((item, idx) => {
-                    const nm = typeof Views.ComunicadosPadres._getItemStudentName === 'function'
-                        ? Views.ComunicadosPadres._getItemStudentName(item)
-                        : (item.estudiante || '');
-                    const matchedSt = nm ? stNameMap.get(normName(nm)) : null;
-                    if (!matchedSt && item.cursoId && item.cursoId !== c.id) return;
-                    if (!matchedSt && !item.cursoId) return;
-                    const t = String(item.tipo || '').toLowerCase();
-                    const isVisita = t.includes('visita');
-                    const isActa = t.includes('acta') || t.includes('compromiso') || t.includes('acuerdo');
-                    if (!isVisita && !isActa) return;
-                    const docMeta = Views.ComunicadosPadres._findDocMeta ? Views.ComunicadosPadres._findDocMeta(item.tipo).doc : null;
-                    historyItems.push({
-                        kind: isVisita ? 'visita' : 'acta',
-                        badge: isVisita ? 'Visita domiciliaria' : 'Acuerdo / Acta',
-                        badgeBg: isVisita ? '#f0fdf4' : '#f5f3ff',
-                        badgeFg: isVisita ? '#15803d' : '#6d28d9',
-                        histIdx: idx,
-                        studentId: matchedSt ? matchedSt.id : '',
-                        studentName: (matchedSt && matchedSt.nombreCompleto) || nm || 'Estudiante',
-                        code: (docMeta && docMeta.label) || item.asunto || (isVisita ? 'Visita domiciliaria' : 'Acta de compromiso'),
-                        detail: String(item.detalles || item.tono || 'Registro oficial de seguimiento').slice(0, 110),
-                        date: item.createdAt ? String(item.createdAt).slice(0, 10) : ''
-                    });
+            courseConvs.forEach(cv => {
+                const d = ensureDossier(cv.estudianteId, cv.estudianteNombre);
+                d.items.push({
+                    kind: 'convocatoria',
+                    id: cv.id,
+                    title: `Convocatoria${cv.llamadoNumero ? ` (${cv.llamadoNumero}.ª)` : ''}`,
+                    code: cv.nomenclatura || 'CONVC',
+                    date: cv.fecha || '',
+                    soporte: null
                 });
-            }
+            });
+            courseSegs.forEach(sg => {
+                const d = ensureDossier(sg.estudianteId, sg.estudianteNombre);
+                d.items.push({
+                    kind: sg.tipo === 'visita' ? 'visita' : 'acta',
+                    id: sg.id,
+                    title: sg.tipo === 'visita' ? 'Visita Domiciliaria' : 'Acta de Comparecencia',
+                    code: sg.nomenclatura || (sg.tipo === 'visita' ? 'VIS' : 'ACT'),
+                    date: sg.fecha || '',
+                    soporte: sg.soporte || null
+                });
+            });
 
-            historyItems.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+            const dossiers = [...dossierMap.values()].map(d => {
+                d.items.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+                d.latestDate = d.items[0]?.date || '';
+                return d;
+            }).sort((a, b) => String(b.latestDate).localeCompare(String(a.latestDate)));
 
             const activeCount = urgentArt36.length + flagged.length;
             const subTab = this._alertsSubTab === 'historial' ? 'historial' : 'activas';
@@ -17935,85 +18233,107 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')"
                         style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; background:${subTab === 'historial' ? '#ffffff' : 'transparent'}; color:${subTab === 'historial' ? '#0b4fa3' : '#475569'}; box-shadow:${subTab === 'historial' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
                         <span>Seguimiento</span>
-                        <span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:#e2e8f0; color:#334155;">${historyItems.length}</span>
+                        <span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:#e2e8f0; color:#334155;">${dossiers.length}</span>
                     </button>
                 </div>
             `;
 
+            // Sub-pestaña SEGUIMIENTO: Expediente unificado por estudiante (Opción B)
             if (subTab === 'historial') {
-                const flt = (this._alertsHistoryFilter && this._alertsHistoryFilter !== 'excusa') ? this._alertsHistoryFilter : 'all';
-                const filters = [
-                    { id: 'all', label: `Todos (${historyItems.length})` },
-                    { id: 'convocatoria', label: 'Convocatorias' },
-                    { id: 'visita', label: 'Visitas' },
-                    { id: 'acta', label: 'Actas' }
-                ];
-                const filteredHist = flt === 'all' ? historyItems : historyItems.filter(it => it.kind === flt);
-                const filterPillsHtml = `
-                    <div class="a360-hscroll-clean" style="display:flex; align-items:center; gap:5px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; margin-bottom:10px;">
-                        ${filters.map(f => {
-                            const act = flt === f.id;
-                            return `<button type="button" onclick="Views.Asistencia._setAlertsHistoryFilter('${f.id}')"
-                                style="height:29px; padding:0 10px; flex:0 0 auto; white-space:nowrap; border-radius:999px; border:1px solid ${act ? '#0b4fa3' : '#cbd5e1'}; background:${act ? '#0b4fa3' : '#ffffff'}; color:${act ? '#ffffff' : '#475569'}; font-size:11px; font-weight:700; cursor:pointer;">${f.label}</button>`;
-                        }).join('')}
+                const quickAddBar = `
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                        <button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('visita', '')" style="height:34px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
+                            <i data-lucide="home" style="width:14px; height:14px; color:#0b4fa3;"></i>
+                            <span>+ Registrar visita</span>
+                        </button>
+                        <button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('acta', '')" style="height:34px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
+                            <i data-lucide="file-signature" style="width:14px; height:14px; color:#0b4fa3;"></i>
+                            <span>+ Levantar acta</span>
+                        </button>
                     </div>
                 `;
-
-                const histBodyHtml = filteredHist.length === 0 ? `
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:32px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;">
-                        <div style="width:52px; height:52px; border-radius:50%; background:#eff6ff; color:#0b4fa3; display:flex; align-items:center; justify-content:center;">
-                            <i data-lucide="history" style="width:24px; height:24px;"></i>
+                if (dossiers.length === 0) {
+                    return subBarHtml + quickAddBar + `
+                        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:32px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;">
+                            <div style="width:52px; height:52px; border-radius:50%; background:#eff6ff; color:#0b4fa3; display:flex; align-items:center; justify-content:center;">
+                                <i data-lucide="folder-open" style="width:24px; height:24px;"></i>
+                            </div>
+                            <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Sin expedientes de seguimiento</div>
+                            <div style="font-size:12px; color:#64748b; max-width:270px; line-height:1.45;">Cada convocatoria, visita domiciliaria o acta que generes aparecerá agrupada aquí en el expediente de cada estudiante.</div>
                         </div>
-                        <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Sin registros de seguimiento</div>
-                        <div style="font-size:12px; color:#64748b; max-width:260px; line-height:1.45;">Aquí aparecerán las convocatorias, visitas domiciliarias y actas del curso.</div>
-                    </div>
-                ` : `
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
-                        ${filteredHist.map(it => {
-                            const safeNm = String(it.studentName || '').replace(/'/g, "\\'");
-                            let detailAction = '';
-                            if (it.kind === 'convocatoria') {
-                                detailAction = `<button type="button" onclick="Views.Asistencia.reopenConvocatoria('${it.id}')" style="height:29px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver detalle / PDF</button>`;
-                            } else if (it.kind === 'visita' || it.kind === 'acta') {
-                                detailAction = `<button type="button" onclick="if(window.Views&&Views.ComunicadosPadres&&Views.ComunicadosPadres.openHistoryItem){Views.ComunicadosPadres.openHistoryItem(${it.histIdx});}else{Router.navigate('enlace-familiar');}" style="height:29px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver detalle / PDF</button>`;
-                            } else if (it.kind === 'excusa') {
-                                detailAction = it.hasAdj
-                                    ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${it.studentId}', '${it.date}')" style="height:29px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver evidencia / PDF</button>`
-                                    : `<button type="button" onclick="Views.Asistencia.openJustificationModal('${it.studentId}', '${it.date}', null, () => Router.navigate('asistencia'))" style="height:29px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver detalle</button>`;
-                            }
-                            const waBtn = it.studentId
-                                ? `<button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${it.studentId}')" style="height:29px; padding:0 10px; border-radius:8px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:11px; font-weight:800; cursor:pointer;">WhatsApp</button>`
-                                : '';
-                            const delBtn = it.kind === 'convocatoria'
-                                ? `<button type="button" onclick="Views.Asistencia.deleteConvocatoria('${it.id}')" style="height:29px; padding:0 10px; border-radius:8px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:800; cursor:pointer;">Eliminar</button>`
-                                : '';
-                            return `
-                            <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:7px;">
-                                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
-                                    <div style="min-width:0; flex:1;">
-                                        <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${it.studentName}</div>
-                                        <div style="font-size:11.5px; color:#0b4fa3; font-weight:700; margin-top:2px;">${it.code}${it.date ? ` · ${it.date}` : ''}</div>
-                                        <div style="font-size:11.5px; color:#64748b; margin-top:1px; line-height:1.35;">${it.detail}</div>
+                    `;
+                }
+
+                const dossiersHtml = dossiers.map(d => {
+                    const nConv = d.items.filter(x => x.kind === 'convocatoria').length;
+                    const nVis = d.items.filter(x => x.kind === 'visita').length;
+                    const nAct = d.items.filter(x => x.kind === 'acta').length;
+                    const summaryChips = [
+                        nConv ? `<span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; background:#eff6ff; color:#0b4fa3;">${nConv} conv.</span>` : '',
+                        nVis ? `<span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; background:#f0fdf4; color:#15803d;">${nVis} visita${nVis > 1 ? 's' : ''}</span>` : '',
+                        nAct ? `<span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; background:#f5f3ff; color:#6d28d9;">${nAct} acta${nAct > 1 ? 's' : ''}</span>` : ''
+                    ].filter(Boolean).join('');
+
+                    const timelineRows = d.items.map(it => {
+                        const isConv = it.kind === 'convocatoria';
+                        const hasSop = !!(it.soporte && it.soporte.dataUrl);
+                        const dotCol = isConv ? '#0b4fa3' : (it.kind === 'visita' ? '#15803d' : '#6d28d9');
+                        const pdfBtn = isConv
+                            ? `<button type="button" onclick="Views.Asistencia.reopenConvocatoria('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Ver PDF</button>`
+                            : `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Ver PDF</button>`;
+                        const sopBtn = !isConv
+                            ? (hasSop
+                                ? `<button type="button" onclick="Views.Asistencia.viewSeguimientoSupport('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:10.5px; font-weight:800; cursor:pointer;">✓ Ver soporte</button>`
+                                : `<button type="button" onclick="Views.Asistencia.openUploadSeguimientoSupport('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:1px solid #fcd34d; background:#fffbeb; color:#b45309; font-size:10.5px; font-weight:800; cursor:pointer;">Subir foto</button>`)
+                            : '';
+                        const delBtn = isConv
+                            ? `<button type="button" onclick="Views.Asistencia.deleteConvocatoria('${it.id}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:10.5px; font-weight:700; cursor:pointer;">Eliminar</button>`
+                            : `<button type="button" onclick="Views.Asistencia.deleteSeguimientoRecord('${it.id}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:10.5px; font-weight:700; cursor:pointer;">Eliminar</button>`;
+
+                        return `
+                            <div style="padding:9px 12px; border-top:1px solid #f1f5f9; display:flex; flex-direction:column; gap:6px;">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                    <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                                        <span style="width:7px; height:7px; border-radius:50%; background:${dotCol}; flex-shrink:0;"></span>
+                                        <span style="font-size:12px; font-weight:800; color:#0f172a;">${it.title}</span>
+                                        <span style="font-size:11px; color:#64748b;">${it.date || ''}</span>
                                     </div>
-                                    <span style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; background:${it.badgeBg}; color:${it.badgeFg}; white-space:nowrap; flex-shrink:0;">${it.badge}</span>
+                                    <span style="font-size:10px; color:#64748b; font-weight:700; white-space:nowrap;">${it.code}</span>
                                 </div>
-                                <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                                    ${detailAction}
-                                    ${waBtn}
+                                <div style="display:flex; flex-wrap:wrap; gap:5px; padding-left:14px;">
+                                    ${pdfBtn}
+                                    ${sopBtn}
                                     ${delBtn}
                                 </div>
-                            </div>`;
-                        }).join('')}
-                    </div>
-                `;
-                return subBarHtml + filterPillsHtml + histBodyHtml;
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0b4fa3; border-radius:12px; overflow:hidden; margin-bottom:10px; box-shadow:0 1px 4px rgba(15,23,42,0.03);">
+                            <div style="padding:11px 12px; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                                <div style="min-width:0; flex:1;">
+                                    <div style="font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.25;">${d.studentName}</div>
+                                    <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">${summaryChips}</div>
+                                </div>
+                                <div style="display:inline-flex; gap:5px; flex-shrink:0;">
+                                    ${d.studentId ? `<button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('visita', '${d.studentId}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:10.5px; font-weight:700; cursor:pointer;">+ Visita</button>` : ''}
+                                    ${d.studentId ? `<button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('acta', '${d.studentId}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:10.5px; font-weight:700; cursor:pointer;">+ Acta</button>` : ''}
+                                </div>
+                            </div>
+                            ${timelineRows}
+                        </div>
+                    `;
+                }).join('');
+
+                return subBarHtml + quickAddBar + dossiersHtml;
             }
 
-            // Sub-pestaña ACTIVAS
+            // Sub-pestaña ACTIVAS: Tarjeta viva con protocolo de 4 pasos y soportes integrados
             const art36Html = urgentArt36.length ? `
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; margin-bottom:12px;">
-                    <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#fffbeb; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                        <span style="font-size:13px; font-weight:800; color:#92400e;">Plazos por vencer · Art. 36 (3 días)</span>
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; margin-bottom:12px;">
+                    <div style="padding:10px 14px; border-bottom:1px solid #e2e8f0; background:#fffbeb; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <span style="font-size:12.5px; font-weight:800; color:#92400e;">Plazos por vencer · Art. 36 (3 días)</span>
                         <span style="font-size:11px; font-weight:800; color:#b45309;">${urgentArt36.length} pendiente(s)</span>
                     </div>
                     ${urgentArt36.map(item => {
@@ -18048,13 +18368,12 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         </div>
                         <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Sin alertas activas en ${monthLabel}</div>
                         <div style="font-size:12px; color:#64748b; max-width:265px; line-height:1.45;">No hay casos con 3 faltas continuas, 5 alternas en el mes ni plazos Art. 36 por vencer.</div>
-                        ${historyItems.length ? `<button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')" style="margin-top:4px; height:34px; padding:0 16px; border-radius:999px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Ver Seguimiento (${historyItems.length})</button>` : ''}
+                        ${dossiers.length ? `<button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')" style="margin-top:4px; height:34px; padding:0 16px; border-radius:999px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Ver Seguimiento (${dossiers.length})</button>` : ''}
                     </div>
                 `;
             }
 
             const rows = flagged.map(({ s, risk, tardies, level, latestAbsDate }) => {
-                const safeNm = String(s.nombreCompleto || '').replace(/'/g, "\\'");
                 const badgeColor = level === 3 ? '#dc2626' : (level === 2 ? '#d97706' : '#0284c7');
                 const badgeBg = level === 3 ? '#fef2f2' : (level === 2 ? '#fffbeb' : '#f0f9ff');
                 const badgeTxt = level === 3 ? 'Alerta de Deserción' : (level === 2 ? 'Seguimiento SART' : 'Tardanzas');
@@ -18064,47 +18383,89 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     tardies ? `${tardies} tardanza(s)` : ''
                 ].filter(Boolean).join(' · ');
 
-                const prevConvs = this._getConvocatoriasHistory(s.id, 'asistencia').length;
-                const convBtnLbl = prevConvs > 0 ? `Convocar (${prevConvs})` : 'Convocar';
+                const stConvs = courseConvs.filter(cv => cv.estudianteId === s.id);
+                const lastConv = stConvs.length ? stConvs[stConvs.length - 1] : null;
+                const stVisitas = courseSegs.filter(x => x.estudianteId === s.id && x.tipo === 'visita');
+                const lastVisita = stVisitas.length ? stVisitas[stVisitas.length - 1] : null;
+                const stActas = courseSegs.filter(x => x.estudianteId === s.id && x.tipo === 'acta');
+                const lastActa = stActas.length ? stActas[stActas.length - 1] : null;
+
                 const legalRefId = level === 3 ? 'cna-art-39' : 'art-36';
                 const legalRefTxt = level === 3
                     ? 'Ver base legal · Código de la Niñez y la Adolescencia (Decreto No. 73-96), Art. 39 y Ley Fundamental de Educación (Decreto No. 262-2011), Art. 10'
                     : 'Ver base legal · Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), Art. 15 y Art. 36';
 
+                const stepRowStyle = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0;';
+                const miniBtn = (bg, fg, border = 'none') => `height:27px; padding:0 9px; border-radius:7px; border:${border}; background:${bg}; color:${fg}; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap;`;
+
                 return `
-                    <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:8px;">
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid ${badgeColor}; border-radius:12px; padding:12px 13px; margin-bottom:10px; display:flex; flex-direction:column; gap:9px; box-shadow:0 1px 4px rgba(15,23,42,0.03);">
                         <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
                             <div style="min-width:0; flex:1;">
-                                <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${s.nombreCompleto}</div>
+                                <div style="font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.25;">${s.nombreCompleto}</div>
                                 <div style="font-size:11.5px; color:#475569; margin-top:2px;">${summary}</div>
                             </div>
-                            <span style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeColor}33; white-space:nowrap; flex-shrink:0;">${badgeTxt}</span>
+                            <span style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeColor}33; white-space:nowrap; flex-shrink:0;">${badgeTxt}</span>
                         </div>
-                        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
-                            <button type="button" onclick="Views.Asistencia.openJustificationModal('${s.id}', '${latestAbsDate}', null, () => Router.navigate('asistencia'))" style="height:31px; padding:0 9px; border-radius:8px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap;">1. Justificar</button>
-                            <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('${s.id}', 'asistencia')" style="height:31px; padding:0 9px; border-radius:8px; border:none; background:${level === 3 ? '#dc2626' : '#0b4fa3'}; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap;">2. ${convBtnLbl}</button>
-                            <button type="button" onclick="Views.Asistencia._openVisitaDomiciliariaForStudent('${s.id}', '${safeNm}')" style="height:31px; padding:0 9px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;">3. Registrar visita</button>
-                            <button type="button" onclick="Views.Asistencia._openActaAsistenciaForStudent('${s.id}', '${safeNm}')" style="height:31px; padding:0 9px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;">4. Levantar acta</button>
+
+                        <div style="display:flex; flex-direction:column; gap:6px;">
+                            <!-- Paso 1: Justificar -->
+                            <div style="${stepRowStyle}">
+                                <div style="font-size:11.5px; font-weight:700; color:#334155;">1. Justificar falta</div>
+                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${s.id}', '${latestAbsDate}', null, () => Router.navigate('asistencia'))" style="${miniBtn('#eff6ff', '#0b4fa3', '1px solid #bfdbfe')}">Justificar</button>
+                            </div>
+                            <!-- Paso 2: Convocatoria -->
+                            <div style="${stepRowStyle}">
+                                <div style="min-width:0;">
+                                    <div style="font-size:11.5px; font-weight:700; color:${lastConv ? '#15803d' : '#334155'};">${lastConv ? '✓' : '2.'} Convocatoria${stConvs.length ? ` (${stConvs.length})` : ''}</div>
+                                    ${lastConv ? `<div style="font-size:10px; color:#64748b;">${lastConv.nomenclatura || ''} · ${lastConv.fecha || ''}</div>` : ''}
+                                </div>
+                                <div style="display:inline-flex; gap:5px; flex-shrink:0;">
+                                    ${lastConv ? `<button type="button" onclick="Views.Asistencia.reopenConvocatoria('${lastConv.id}')" style="${miniBtn('#ffffff', '#0b4fa3', '1px solid #bfdbfe')}">Ver PDF</button>` : ''}
+                                    <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('${s.id}', 'asistencia')" style="${miniBtn(level === 3 && !lastConv ? '#dc2626' : '#0b4fa3', '#ffffff')}">${lastConv ? '+ Otra' : 'Convocar'}</button>
+                                </div>
+                            </div>
+                            <!-- Paso 3: Visita Domiciliaria -->
+                            <div style="${stepRowStyle}">
+                                <div style="min-width:0;">
+                                    <div style="font-size:11.5px; font-weight:700; color:${lastVisita ? '#15803d' : '#334155'};">${lastVisita ? '✓' : '3.'} Visita domiciliaria</div>
+                                    ${lastVisita ? `<div style="font-size:10px; color:${lastVisita.soporte ? '#15803d' : '#b45309'}; font-weight:700;">${lastVisita.soporte ? 'Soporte firmado adjunto' : 'Falta subir foto del instrumento'}</div>` : ''}
+                                </div>
+                                <div style="display:inline-flex; gap:5px; flex-shrink:0;">
+                                    ${lastVisita ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${lastVisita.id}')" style="${miniBtn('#ffffff', '#0b4fa3', '1px solid #bfdbfe')}">PDF</button>` : ''}
+                                    ${lastVisita
+                                        ? (lastVisita.soporte
+                                            ? `<button type="button" onclick="Views.Asistencia.viewSeguimientoSupport('${lastVisita.id}')" style="${miniBtn('#f0fdf4', '#15803d', '1px solid #bbf7d0')}">Ver foto</button>`
+                                            : `<button type="button" onclick="Views.Asistencia.openUploadSeguimientoSupport('${lastVisita.id}')" style="${miniBtn('#fffbeb', '#b45309', '1px solid #fcd34d')}">Subir foto</button>`)
+                                        : `<button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('visita', '${s.id}')" style="${miniBtn('#ffffff', '#334155', '1px solid #cbd5e1')}">Registrar visita</button>`}
+                                </div>
+                            </div>
+                            <!-- Paso 4: Acta de Comparecencia -->
+                            <div style="${stepRowStyle}">
+                                <div style="min-width:0;">
+                                    <div style="font-size:11.5px; font-weight:700; color:${lastActa ? '#15803d' : '#334155'};">${lastActa ? '✓' : '4.'} Acta de comparecencia</div>
+                                    ${lastActa ? `<div style="font-size:10px; color:${lastActa.soporte ? '#15803d' : '#b45309'}; font-weight:700;">${lastActa.soporte ? 'Acta firmada adjunta' : 'Falta subir foto del acta firmada'}</div>` : ''}
+                                </div>
+                                <div style="display:inline-flex; gap:5px; flex-shrink:0;">
+                                    ${lastActa ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${lastActa.id}')" style="${miniBtn('#ffffff', '#0b4fa3', '1px solid #bfdbfe')}">PDF</button>` : ''}
+                                    ${lastActa
+                                        ? (lastActa.soporte
+                                            ? `<button type="button" onclick="Views.Asistencia.viewSeguimientoSupport('${lastActa.id}')" style="${miniBtn('#f0fdf4', '#15803d', '1px solid #bbf7d0')}">Ver foto</button>`
+                                            : `<button type="button" onclick="Views.Asistencia.openUploadSeguimientoSupport('${lastActa.id}')" style="${miniBtn('#fffbeb', '#b45309', '1px solid #fcd34d')}">Subir foto</button>`)
+                                        : `<button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('acta', '${s.id}')" style="${miniBtn('#ffffff', '#334155', '1px solid #cbd5e1')}">Levantar acta</button>`}
+                                </div>
+                            </div>
                         </div>
+
                         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:2px;">
                             <button type="button" onclick="window.openModuleLegalLibrary && window.openModuleLegalLibrary('${legalRefId}')" style="background:none; border:none; padding:0; color:#64748b; font-size:10.5px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:2px; text-align:left; flex:1; min-width:180px;">${legalRefTxt}</button>
-                            <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${s.id}')" style="height:26px; padding:0 9px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:10.5px; font-weight:800; cursor:pointer; flex-shrink:0;">WhatsApp</button>
+                            <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${s.id}')" style="height:27px; padding:0 10px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:10.5px; font-weight:800; cursor:pointer; flex-shrink:0;">WhatsApp</button>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            const sartHtml = flagged.length ? `
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; margin-bottom:12px;">
-                    <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                        <span style="font-size:13px; font-weight:800; color:#0f172a;">Casos con Alerta Activa · ${monthLabel}</span>
-                        <span style="font-size:11px; font-weight:800; color:#dc2626;">${flagged.length} ${flagged.length === 1 ? 'caso' : 'casos'}</span>
-                    </div>
-                    ${rows}
-                </div>
-            ` : '';
-
-            return subBarHtml + art36Html + sartHtml;
+            return subBarHtml + art36Html + rows;
         },
 
         _renderExcusesView(c, activeStudents) {
