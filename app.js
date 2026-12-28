@@ -18160,6 +18160,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const allAtt = (Store.get('asistencia') || []).filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefix) && !this.getNonSchoolDayInfo(a.fecha, c.id));
             const stMapAll = new Map((Store.get('estudiantes') || []).map(s => [s.id, s]));
             const normName = (v) => String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const fmtHNDate = (iso) => {
+                const pts = String(iso || '').slice(0, 10).split('-');
+                return pts.length === 3 ? `${pts[2]}/${pts[1]}/${pts[0]}` : (iso || '');
+            };
 
             // Datos de alertas activas
             const pendingArt36 = this._getArt36PendingList(c, activeStudents).filter(x => x.remaining >= 0);
@@ -18197,7 +18201,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 d.items.push({
                     kind: 'convocatoria',
                     id: cv.id,
-                    title: `Convocatoria${cv.llamadoNumero ? ` (${cv.llamadoNumero}.ª)` : ''}`,
+                    title: `Convocatoria ${cv.llamadoNumero || 1}`,
                     code: cv.nomenclatura || 'CONVC',
                     date: cv.fecha || '',
                     soporte: null
@@ -18291,16 +18295,16 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             : `<button type="button" onclick="Views.Asistencia.deleteSeguimientoRecord('${it.id}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:10.5px; font-weight:700; cursor:pointer;">Eliminar</button>`;
 
                         return `
-                            <div style="padding:9px 12px; border-top:1px solid #f1f5f9; display:flex; flex-direction:column; gap:6px;">
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                                    <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-                                        <span style="width:7px; height:7px; border-radius:50%; background:${dotCol}; flex-shrink:0;"></span>
-                                        <span style="font-size:12px; font-weight:800; color:#0f172a;">${it.title}</span>
-                                        <span style="font-size:11px; color:#64748b;">${it.date || ''}</span>
-                                    </div>
-                                    <span style="font-size:10px; color:#64748b; font-weight:700; white-space:nowrap;">${it.code}</span>
+                            <div style="padding:11px 13px; border-top:1px solid #f1f5f9; display:flex; flex-direction:column; gap:5px;">
+                                <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                                    <span style="width:7px; height:7px; border-radius:50%; background:${dotCol}; flex-shrink:0;"></span>
+                                    <span style="font-size:12.5px; font-weight:800; color:#0f172a;">${it.title}</span>
                                 </div>
-                                <div style="display:flex; flex-wrap:wrap; gap:5px; padding-left:14px;">
+                                <div style="padding-left:14px; display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; line-height:1.3;">
+                                    ${it.date ? `<span style="font-size:11px; color:#475569; font-weight:600; white-space:nowrap;">${fmtHNDate(it.date)}</span>` : ''}
+                                    ${it.code ? `<span style="font-size:9.5px; color:#0b4fa3; font-weight:700; word-break:break-word;">· ${it.code}</span>` : ''}
+                                </div>
+                                <div style="display:flex; flex-wrap:wrap; gap:6px; padding-left:14px; margin-top:3px;">
                                     ${pdfBtn}
                                     ${sopBtn}
                                     ${delBtn}
@@ -18346,7 +18350,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
                                 <div style="min-width:0; flex:1;">
                                     <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${item.st.nombreCompleto}</div>
-                                    <div style="font-size:11.5px; color:#475569; margin-top:2px;">Falta del <strong>${item.rec.fecha}</strong> · ${item.statusLabel}</div>
+                                    <div style="font-size:11.5px; color:#475569; margin-top:2px;">Falta del <strong>${fmtHNDate(item.rec.fecha)}</strong> · Vence ${fmtHNDate(item.deadlineIso)}</div>
                                 </div>
                                 <span style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:${badgeBg}; color:${badgeFg}; white-space:nowrap; flex-shrink:0;">${badgeTxt}</span>
                             </div>
@@ -18416,9 +18420,9 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             </div>
                             <!-- Paso 2: Convocatoria -->
                             <div style="${stepRowStyle}">
-                                <div style="min-width:0;">
-                                    <div style="font-size:11.5px; font-weight:700; color:${lastConv ? '#15803d' : '#334155'};">${lastConv ? '✓' : '2.'} Convocatoria${stConvs.length ? ` (${stConvs.length})` : ''}</div>
-                                    ${lastConv ? `<div style="font-size:10px; color:#64748b;">${lastConv.nomenclatura || ''} · ${lastConv.fecha || ''}</div>` : ''}
+                                <div style="min-width:0; flex:1;">
+                                    <div style="font-size:12px; font-weight:700; color:${lastConv ? '#15803d' : '#334155'};">${lastConv ? '✓' : '2.'} Convocatoria${stConvs.length ? ` ${stConvs.length}` : ''}</div>
+                                    ${lastConv ? `<div style="display:flex; align-items:center; flex-wrap:wrap; gap:3px 6px; margin-top:2px; line-height:1.3;"><span style="font-size:10.5px; color:#475569; font-weight:600; white-space:nowrap;">${fmtHNDate(lastConv.fecha)}</span><span style="font-size:9.5px; color:#0b4fa3; font-weight:700; word-break:break-word;">· ${lastConv.nomenclatura || ''}</span></div>` : ''}
                                 </div>
                                 <div style="display:inline-flex; gap:5px; flex-shrink:0;">
                                     ${lastConv ? `<button type="button" onclick="Views.Asistencia.reopenConvocatoria('${lastConv.id}')" style="${miniBtn('#ffffff', '#0b4fa3', '1px solid #bfdbfe')}">Ver PDF</button>` : ''}
