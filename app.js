@@ -19052,12 +19052,12 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <p style="margin:0 0 48px;">Atentamente,</p>
 
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-bottom:44px;">
-                        <div style="font-size:12.5px; line-height:1.45;">
+                        <div style="font-size:12.5px; line-height:1.45; text-align:center;">
                             <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${docente}</div>
                             <div>Docente Guía</div>
                             <div>${escuela}</div>
                         </div>
-                        <div style="font-size:12.5px; line-height:1.45;">
+                        <div style="font-size:12.5px; line-height:1.45; text-align:center;">
                             <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">Vo. Bo. ${director}</div>
                             <div>Dirección</div>
                             <div>${escuela}</div>
@@ -19220,17 +19220,22 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             cmds.push(`0.8 w ${col1X.toFixed(2)} ${(y + 12).toFixed(2)} m ${(col1X + lineW).toFixed(2)} ${(y + 12).toFixed(2)} l S`);
             cmds.push(`0.8 w ${col2X.toFixed(2)} ${(y + 12).toFixed(2)} m ${(col2X + lineW).toFixed(2)} ${(y + 12).toFixed(2)} l S`);
 
+            const drawCenteredInCol = (text, colX, colW, yPos, font, size) => {
+                const tw = approxWidth(text, size);
+                const xPos = colX + Math.max(0, (colW - tw) / 2);
+                drawText(text, xPos, yPos, font, size);
+            };
             const sig1Lines = wrapText(d.docente || 'Docente Guía', lineW, 10.5);
             const sig2Lines = wrapText('Vo. Bo. ' + (d.director || 'Dirección'), lineW, 10.5);
             let y1 = y;
-            for (const l of sig1Lines) { drawText(l, col1X, y1, 'F2', 10.5); y1 -= 14; }
-            drawText('Docente Guía', col1X, y1, 'F1', 10); y1 -= 14;
-            for (const l of wrapText(d.escuela || '', lineW, 10)) { drawText(l, col1X, y1, 'F1', 10); y1 -= 13; }
+            for (const l of sig1Lines) { drawCenteredInCol(l, col1X, lineW, y1, 'F2', 10.5); y1 -= 14; }
+            drawCenteredInCol('Docente Guía', col1X, lineW, y1, 'F1', 10); y1 -= 14;
+            for (const l of wrapText(d.escuela || '', lineW, 10)) { drawCenteredInCol(l, col1X, lineW, y1, 'F1', 10); y1 -= 13; }
 
             let y2 = y;
-            for (const l of sig2Lines) { drawText(l, col2X, y2, 'F2', 10.5); y2 -= 14; }
-            drawText('Dirección', col2X, y2, 'F1', 10); y2 -= 14;
-            for (const l of wrapText(d.escuela || '', lineW, 10)) { drawText(l, col2X, y2, 'F1', 10); y2 -= 13; }
+            for (const l of sig2Lines) { drawCenteredInCol(l, col2X, lineW, y2, 'F2', 10.5); y2 -= 14; }
+            drawCenteredInCol('Dirección', col2X, lineW, y2, 'F1', 10); y2 -= 14;
+            for (const l of wrapText(d.escuela || '', lineW, 10)) { drawCenteredInCol(l, col2X, lineW, y2, 'F1', 10); y2 -= 13; }
 
             y = Math.min(y1, y2) - 34;
 
@@ -19442,11 +19447,15 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 #toast-container { z-index: 100250 !important; }
                 #gdhn-route-spinner { z-index: 100200 !important; }
                 #a360-doc-print-overlay { position: fixed; inset: 0; z-index: 100050; background: #f1f5f9; overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: 'Outfit', Arial, sans-serif; padding-top: env(safe-area-inset-top, 0px); }
-                #a360-doc-print-overlay .a360-dp-bar { position: sticky; top: 0; z-index: 20; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
-                #a360-doc-print-overlay .a360-dp-actions { display: inline-flex; align-items: center; gap: 6px; }
-                #a360-doc-print-overlay .a360-dp-btn { height: 36px; padding: 0 11px; border-radius: 10px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; white-space: nowrap; touch-action: manipulation; }
+                #a360-doc-print-overlay .a360-dp-bar { position: sticky; top: 0; z-index: 20; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); box-sizing: border-box; width: 100%; }
+                #a360-doc-print-overlay .a360-dp-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+                #a360-doc-print-overlay .a360-dp-btn { height: 36px; padding: 0 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; white-space: nowrap; touch-action: manipulation; box-sizing: border-box; }
                 #a360-doc-print-overlay .a360-dp-btn.wa { background: #16a34a; border-color: #16a34a; color: #ffffff; }
                 #a360-doc-print-overlay .a360-dp-btn.pdf { background: #0b4fa3; border-color: #0b4fa3; color: #ffffff; }
+                @media (max-width: 460px) {
+                    #a360-doc-print-overlay .a360-dp-btn.a360-dp-icon-mob { width: 36px; padding: 0; }
+                    #a360-doc-print-overlay .a360-dp-btn.a360-dp-icon-mob .a360-dp-mob-hide { display: none; }
+                }
                 #a360-doc-print-overlay .a360-dp-sheet { max-width: 780px; margin: 14px auto 40px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 4px 18px rgba(15,23,42,0.06); overflow: hidden; }
                 @media print {
                     body.a360-doc-printing > *:not(#a360-doc-print-overlay) { display: none !important; }
@@ -19461,22 +19470,22 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             ov.id = 'a360-doc-print-overlay';
             ov.innerHTML = `
                 <div class="a360-dp-bar">
-                    <button type="button" class="a360-dp-btn" onclick="Views.Asistencia.closePrintableDocOverlay()">
-                        <i data-lucide="arrow-left" style="width:15px;height:15px;"></i>
-                        <span>Regresar</span>
+                    <button type="button" class="a360-dp-btn a360-dp-icon-mob" onclick="Views.Asistencia.closePrintableDocOverlay()" title="Regresar" aria-label="Regresar">
+                        <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+                        <span class="a360-dp-mob-hide">Regresar</span>
                     </button>
                     <div class="a360-dp-actions">
                         <button type="button" id="a360-doc-wa-btn" class="a360-dp-btn wa" onclick="Views.Asistencia._shareCurrentDocWhatsApp()">
                             <i data-lucide="share-2" style="width:14px;height:14px;"></i>
-                            <span id="a360-doc-wa-lbl">Enviar PDF</span>
+                            <span id="a360-doc-wa-lbl">Compartir</span>
                         </button>
                         <button type="button" class="a360-dp-btn pdf" onclick="Views.Asistencia._directDownloadCurrentDocPdf()">
                             <i data-lucide="download" style="width:14px;height:14px;"></i>
-                            <span>PDF</span>
+                            <span>Guardar PDF</span>
                         </button>
-                        <button type="button" class="a360-dp-btn" onclick="Views.Asistencia._printCurrentDocSheet()">
-                            <i data-lucide="printer" style="width:14px;height:14px;"></i>
-                            <span>Imprimir</span>
+                        <button type="button" class="a360-dp-btn a360-dp-icon-mob" onclick="Views.Asistencia._printCurrentDocSheet()" title="Imprimir" aria-label="Imprimir">
+                            <i data-lucide="printer" style="width:15px;height:15px;"></i>
+                            <span class="a360-dp-mob-hide">Imprimir</span>
                         </button>
                     </div>
                 </div>
