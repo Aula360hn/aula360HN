@@ -3269,6 +3269,27 @@
                 if (window.UI && UI.toast) UI.toast('Selecciona grado, asignatura y parcial antes de generar la jornalización.', 'warning');
                 return;
             }
+            const activeCat = await this._preloadCatalogFor(d.asignatura, d.grado);
+            if (!activeCat || !Array.isArray(activeCat.lecciones) || activeCat.lecciones.length === 0) {
+                const asigLbl = d.asignatura || 'esta asignatura';
+                const gradoLbl = d.grado || 'este grado';
+                if (window.UI && typeof UI.modal === 'function') {
+                    UI.modal(
+                        'Catálogo oficial requerido',
+                        `<div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:#334155; line-height:1.5;">
+                            <div style="padding:10px 12px; border-radius:10px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-weight:700;">
+                                No hay catálogo curricular oficial cargado para <strong>${asigLbl} (${gradoLbl})</strong>.
+                            </div>
+                            <p style="margin:0;">Para evitar jornalizaciones genéricas o imprecisas, Aula 360 HN bloquea la generación automática cuando la asignatura y el grado aún no cuentan con su catálogo oficial cargado.</p>
+                        </div>`,
+                        `<button type="button" onclick="UI.closeModal()" style="height:36px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">Entendido</button>`,
+                        { dialog: true, maxWidth: '430px', bodyPadding: '14px' }
+                    );
+                } else if (window.UI && UI.toast) {
+                    UI.toast(`No hay catálogo oficial cargado para ${asigLbl} (${gradoLbl}).`, 'warning');
+                }
+                return;
+            }
             this._openGenModal('loading');
             await new Promise(resolve => setTimeout(resolve, 140));
             const hcSem = this._sumWeeklyHours();
@@ -3278,7 +3299,6 @@
             const unidadNum = normP === 'Parcial 2' ? 2 : (normP === 'Parcial 3' ? 3 : (normP === 'Parcial 4' ? 4 : 1));
             const isEsp = (d.asignatura || '').toLowerCase().includes('espa');
             const isIng = /ingl[eé]s|english/.test((d.asignatura || '').toLowerCase());
-            const activeCat = await this._preloadCatalogFor(d.asignatura, d.grado);
             let esp8Unidad = (activeCat && Array.isArray(activeCat.lecciones))
                 ? activeCat.lecciones.filter(l => Number(l.unidad) === unidadNum)
                 : [];
