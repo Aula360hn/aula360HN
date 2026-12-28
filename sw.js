@@ -1,6 +1,6 @@
-// VERSIÓN: v107 — Arranque instantáneo + Soporte 100% Offline
-// Estrategia: HTML Network-First (con timeout rápido) + Assets estáticos Stale-While-Revalidate.
-const CACHE_NAME = 'aula360-20261227203500';
+﻿// VERSIÃ“N: v107 â€” Arranque instantÃ¡neo + Soporte 100% Offline
+// Estrategia: HTML Network-First (con timeout rÃ¡pido) + Assets estÃ¡ticos Stale-While-Revalidate.
+const CACHE_NAME = 'aula360-20261227204600';
 const STATIC_ASSETS = [
   'index.html',
   'aula360.html',
@@ -52,7 +52,7 @@ const STATIC_ASSETS = [
   'manifest.json'
 ];
 
-// INSTALACIÓN: pre-cachear todos los assets críticos locales
+// INSTALACIÃ“N: pre-cachear todos los assets crÃ­ticos locales
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -62,7 +62,7 @@ self.addEventListener('install', event => {
   self.skipWaiting(); // Tomar control inmediatamente sin esperar
 });
 
-// ACTIVACIÓN: borrar cachés antiguas de versiones previas y reclamar clientes
+// ACTIVACIÃ“N: borrar cachÃ©s antiguas de versiones previas y reclamar clientes
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
@@ -79,7 +79,7 @@ self.addEventListener('activate', event => {
   );
 });
 
-// FETCH: HTML Network-First con timeout de 2.5s; recursos locales con Stale-While-Revalidate para arranque instantáneo
+// FETCH: HTML Network-First con timeout de 2.5s; recursos locales con Stale-While-Revalidate para arranque instantÃ¡neo
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
@@ -132,7 +132,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Stale-While-Revalidate para JS/CSS/imágenes/fuentes locales
+  // Stale-While-Revalidate para JS/CSS/imÃ¡genes/fuentes locales
   event.respondWith(
     caches.match(event.request).then(cached => {
       const fetchPromise = fetch(event.request)

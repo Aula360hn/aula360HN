@@ -1622,8 +1622,8 @@ var Views = window.Views = Object.assign(window.Views || {}, {
 
             const pillarCardStyle = 'background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:20px 20px 18px; display:flex; flex-direction:column; justify-content:space-between; gap:18px; box-shadow:0 2px 8px rgba(15,23,42,0.04);';
             const pillarIconBox = (bg, fg, iconName) => '<div style="width:40px; height:40px; border-radius:10px; background:' + bg + '; color:' + fg + '; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="' + iconName + '" style="width:20px; height:20px;"></i></div>';
-            const pillarBtnSolid = (bg) => 'flex:1; background:' + (bg || '#0b4fa3') + '; border:none; color:#ffffff; font-weight:700; font-size:12.5px; height:38px; padding:0 14px; border-radius:9px; cursor:pointer; text-align:center; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; transition:opacity 0.15s;';
-            const pillarLinkSec = 'background:transparent; border:none; color:#475569; font-weight:700; font-size:12.5px; height:38px; padding:0 10px; border-radius:8px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; transition:color 0.15s;';
+            const pillarBtnSolid = (bg) => 'flex:1; background:' + (bg || '#0b4fa3') + '; border:none; color:#ffffff; font-weight:700; font-size:12.5px; height:38px; padding:0 14px; border-radius:9px; cursor:pointer; text-align:center; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:opacity 0.15s;';
+            const pillarLinkSec = 'background:#f8fafc; border:1px solid #cbd5e1; color:#334155; font-weight:700; font-size:12px; height:38px; padding:0 12px; border-radius:9px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:5px; transition:background 0.15s, border-color 0.15s;';
 
             const nowDay = new Date().getDay();
             const isWeekendToday = (nowDay === 0 || nowDay === 6);
@@ -1652,11 +1652,11 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                             '<span style="font-size:11px; font-weight:700; color:' + attBadgeFg + '; background:' + attBadgeBg + '; padding:3px 9px; border-radius:999px; white-space:nowrap;">' + attBadgeTxt + '</span>' +
                         '</div>' +
                         '<div style="font-size:24px; font-weight:800; color:#0f172a; line-height:1.15;">' + cursosConLista + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">de ' + courseSummaries.length + ' cursos</span></div>' +
-                        '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">' + (isNonSchoolToday && cursosConLista === 0 ? 'Día no lectivo · ' : 'Asistencia registrada hoy · ') + (agendaPend > 0 ? '<b style="color:#0b4fa3;">' + agendaPend + ' evento(s)</b> en agenda' : 'Agenda sin pendientes') + '</div>' +
+                        '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">' + (isYearEndedToday ? ('Ciclo ' + curYearCard + ' finalizado · Solo consulta · ') : (isNonSchoolToday && cursosConLista === 0 ? 'Día no lectivo · ' : 'Asistencia registrada hoy · ')) + (agendaPend > 0 ? '<b style="color:#0b4fa3;">' + agendaPend + ' evento(s)</b> en agenda' : 'Agenda sin pendientes') + '</div>' +
                     '</div>' +
-                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
-                        '<button type="button" onclick="Router.navigate(\'asistencia\')" style="' + pillarBtnSolid('#0b4fa3') + '">Pasar Asistencia</button>' +
-                        '<button type="button" onclick="Router.navigate(\'agenda\')" style="' + pillarLinkSec + '">Agenda &rsaquo;</button>' +
+                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
+                        '<button type="button" onclick="Router.navigate(\'asistencia\')" style="' + pillarBtnSolid('#0b4fa3') + '">' + (isYearEndedToday ? 'Ver Asistencia' : 'Pasar Asistencia') + '</button>' +
+                        '<button type="button" onclick="Router.navigate(\'agenda\')" style="' + pillarLinkSec + '"><i data-lucide="calendar-days" style="width:14px; height:14px; color:#475569;"></i><span>Agenda</span></button>' +
                     '</div>' +
                 '</div>' +
 
@@ -1671,11 +1671,11 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                             '<span style="font-size:11px; font-weight:700; color:#0b4fa3; background:#eff6ff; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">Prom P' + pActNumCard + ': ' + m.promedioAcumulado + '%</span>' +
                         '</div>' +
                         '<div style="font-size:24px; font-weight:800; color:#0f172a; line-height:1.15;">' + ptsAsigActive + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">pts configurados</span></div>' +
-                        '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">En <b style="color:#334155;">' + activeCourseLabel + '</b></div>' +
+                        '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">En <b style="color:#334155;">' + activeCourseLabel + '</b> · <span style="color:#475569; font-weight:600;">Acuerdo 0158-SE-2025</span></div>' +
                     '</div>' +
-                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
                         '<button type="button" onclick="Router.navigate(\'cuadro\')" style="' + pillarBtnSolid('#0b4fa3') + '">Ir al Cuadro</button>' +
-                        '<button type="button" onclick="Router.navigate(\'banco-rubricas\')" style="' + pillarLinkSec + '">Rúbricas &rsaquo;</button>' +
+                        '<button type="button" onclick="Router.navigate(\'banco-rubricas\')" style="' + pillarLinkSec + '"><i data-lucide="list-checks" style="width:14px; height:14px; color:#0b4fa3;"></i><span>Rúbricas</span></button>' +
                     '</div>' +
                 '</div>' +
 
@@ -1689,12 +1689,12 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                             '</div>' +
                             '<span style="font-size:11px; font-weight:700; color:' + (sartActiveCount > 0 ? '#b91c1c' : '#047857') + '; background:' + (sartActiveCount > 0 ? '#fee2e2' : '#ecfdf5') + '; padding:3px 9px; border-radius:999px; white-space:nowrap; flex-shrink:0;">' + (sartActiveCount > 0 ? 'Prioritario' : 'Al día') + '</span>' +
                         '</div>' +
-                        '<div style="font-size:24px; font-weight:800; color:' + (sartActiveCount > 0 ? '#dc2626' : '#0f172a') + '; line-height:1.15;">' + sartActiveCount + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">en ' + activeCourseLabel + '</span></div>' +
+                        '<div style="font-size:23px; font-weight:800; color:' + (sartActiveCount > 0 ? '#991b1b' : '#0f172a') + '; line-height:1.15;">' + sartActiveCount + ' <span style="font-size:13.5px; font-weight:600; color:#475569;">en ' + activeCourseLabel + '</span></div>' +
                         '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">' + (sartActiveCount > 0 ? 'Bajo 70% o riesgo · ' : 'Sin alertas en este curso · ') + '<span style="color:#475569; font-weight:600;">' + totalSartGlobal + ' en todos tus cursos</span></div>' +
                     '</div>' +
-                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
                         '<button type="button" onclick="Router.navigate(\'sart\')" style="' + pillarBtnSolid(sartActiveCount > 0 ? '#dc2626' : '#0b4fa3') + '">Ver alertas SART</button>' +
-                        '<button type="button" onclick="Router.navigate(\'reportes\')" style="' + pillarLinkSec + '">Reportes &rsaquo;</button>' +
+                        '<button type="button" onclick="Router.navigate(\'reportes\')" style="' + pillarLinkSec + '"><i data-lucide="file-text" style="width:14px; height:14px; color:#475569;"></i><span>Reportes</span></button>' +
                     '</div>' +
                 '</div>' +
 
@@ -1711,9 +1711,9 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                         '<div style="font-size:24px; font-weight:800; color:#0f172a; line-height:1.15;">' + courseSummaries.length + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">cursos · ' + totalAlumnosGlobal + ' est.</span></div>' +
                         '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">Horarios, grupos, matrícula y secciones</div>' +
                     '</div>' +
-                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
+                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
                         '<button type="button" onclick="Router.navigate(\'cursos\')" style="' + pillarBtnSolid('#0b4fa3') + '">Mis Cursos</button>' +
-                        '<button type="button" onclick="Router.navigate(\'horario\')" style="' + pillarLinkSec + '">Horario &rsaquo;</button>' +
+                        '<button type="button" onclick="Router.navigate(\'horario\')" style="' + pillarLinkSec + '"><i data-lucide="clock" style="width:14px; height:14px; color:#475569;"></i><span>Horario</span></button>' +
                     '</div>' +
                 '</div>' +
             '</div>';
@@ -1863,7 +1863,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     }
                 } catch (_) {}
 
-                const qBtn = 'background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:11px 4px 10px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-size:10.5px; font-weight:800; color:#0f172a; box-shadow:0 2px 6px rgba(15,23,42,0.04); min-width:0; text-align:center;';
+                const qBtn = 'background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 3px 9px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-size:11px; font-weight:700; color:#0f172a; box-shadow:0 2px 6px rgba(15,23,42,0.04); min-width:0; text-align:center;';
                 const qChip = (bg, fg, ico) => '<span style="width:36px; height:36px; border-radius:11px; background:' + bg + '; color:' + fg + '; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="' + ico + '" style="width:18px; height:18px;"></i></span>';
                 return '<div style="display:flex; flex-direction:column; gap:8px; width:100%;">' +
                     '<div class="a360-home-quick-grid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:7px;">' +
@@ -1943,12 +1943,18 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     ? homePulseHtml + pillarsHtml
                     : '<div class="sace-portal-grid' + (isPairGrid ? ' is-cat-pair' : '') + '" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; width:100%;">' + ecoHtml + '</div>'
                 ) +
-                '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; padding-top:4px;">' +
-                    '<select class="form-select form-select-sm" style="width:100%; height:38px; font-size:12px; font-weight:700; color:#0F172A; background:#FFFFFF; border:1px solid #d8dee6; border-radius:9px; padding:0 10px; cursor:pointer; box-sizing:border-box; box-shadow:0 1px 3px rgba(0,0,0,0.02);" onchange="Views.Panel.setParcial(this.value)">' +
-                        parcialesOpts +
-                        '<option value="anual" ' + (isAnualSel ? 'selected' : '') + '>Resumen Anual</option>' +
-                    '</select>' +
-                    '<button type="button" onclick="var el=document.getElementById(\'analytics-chart-collapsible\'); var open=el.style.display!==\'none\'; el.style.display=open?\'none\':\'flex\'; var lbl=this.querySelector(\'span\'); if(lbl) lbl.textContent=open?\'Análisis Gráfico\':\'Ocultar Gráfico\'; if(!open){ if(window.Views && Views.Panel) Views.Panel.renderChart(); setTimeout(function(){ el.scrollIntoView({behavior:\'smooth\', block:\'nearest\'}); }, 60); }" style="width:100%; height:38px; background:#ffffff; border:1px solid #d8dee6; color:#1e293b; font-size:12px; font-weight:800; padding:0 10px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,0.02);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#008ca8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg><span>Análisis Gráfico</span></button>' +
+                '<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:12px 14px 14px; margin-top:4px; margin-bottom:20px; box-shadow:0 2px 8px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">' +
+                    '<div style="font-size:10.5px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.06em; display:flex; align-items:center; gap:6px;">' +
+                        '<span style="width:6px; height:6px; border-radius:2px; background:#0b4fa3; display:inline-block;"></span>' +
+                        '<span>Análisis y Rendimiento</span>' +
+                    '</div>' +
+                    '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">' +
+                        '<select class="form-select form-select-sm" style="width:100%; height:38px; font-size:12px; font-weight:700; color:#0F172A; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:0 10px; cursor:pointer; box-sizing:border-box;" onchange="Views.Panel.setParcial(this.value)">' +
+                            parcialesOpts +
+                            '<option value="anual" ' + (isAnualSel ? 'selected' : '') + '>Resumen Anual</option>' +
+                        '</select>' +
+                        '<button type="button" onclick="var el=document.getElementById(\'analytics-chart-collapsible\'); var open=el.style.display!==\'none\'; el.style.display=open?\'none\':\'flex\'; var lbl=this.querySelector(\'span\'); if(lbl) lbl.textContent=open?\'Análisis Gráfico\':\'Ocultar Gráfico\'; if(!open){ if(window.Views && Views.Panel) Views.Panel.renderChart(); setTimeout(function(){ el.scrollIntoView({behavior:\'smooth\', block:\'nearest\'}); }, 60); }" style="width:100%; height:38px; background:#f8fafc; border:1px solid #cbd5e1; color:#1e293b; font-size:12px; font-weight:800; padding:0 10px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box; white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0b4fa3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg><span>Análisis Gráfico</span></button>' +
+                    '</div>' +
                 '</div>' +
 
                 '<div id="analytics-chart-collapsible" style="display:none; flex-direction:column;">' +
