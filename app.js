@@ -1488,6 +1488,25 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             if (typeof lucide !== 'undefined') lucide.createIcons();
         },
 
+        openMoreToolsModal(hasCourse = true) {
+            const tools = [
+                ...(hasCourse ? [
+                    { label: 'Pegado Rápido', sub: 'Pega una lista de nombres', icon: 'clipboard-paste', fg: '#0b4fa3', bg: '#eff6ff', fn: 'Views.Estudiantes.pasteEnrollment()' },
+                    { label: 'Copiar Nombres', sub: 'Copia la nómina del curso', icon: 'copy', fg: '#334155', bg: '#f8fafc', fn: 'Views.Estudiantes.copyEnrollment()' }
+                ] : []),
+                { label: 'Plantilla Excel', sub: 'Descarga formato oficial', icon: 'download', fg: '#059669', bg: '#ecfdf5', fn: 'Views.Estudiantes.exportExcel()' },
+                { label: 'Revisar Duplicados', sub: 'Detecta alumnos repetidos', icon: 'shield-alert', fg: '#d97706', bg: '#fffbeb', fn: 'Views.Estudiantes.revisarDuplicadosMatriculaUI()' },
+                { label: 'Seleccionar Todos', sub: 'Selección masiva de lista', icon: 'check-square', fg: '#4f46e5', bg: '#eef2ff', fn: 'Views.Estudiantes.selectAllToggle()' }
+            ];
+            const body = `<div style="display:flex; flex-direction:column; gap:8px;">${tools.map(t => `
+                <button type="button" onclick="UI.closeModal(); setTimeout(() => { ${t.fn}; }, 60);" style="width:100%; display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; border:1px solid #e2e8f0; background:#ffffff; cursor:pointer; text-align:left;">
+                    <span style="width:36px; height:36px; border-radius:9px; background:${t.bg}; color:${t.fg}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="${t.icon}" style="width:17px; height:17px;"></i></span>
+                    <span style="min-width:0; flex:1;"><span style="display:block; font-size:13px; font-weight:800; color:#0f172a;">${t.label}</span><span style="display:block; font-size:11px; color:#64748b;">${t.sub}</span></span>
+                </button>`).join('')}</div>`;
+            UI.modal('Herramientas de Matrícula', body, '', { dialog: true, maxWidth: '400px', bodyPadding: '14px' });
+            if (window.lucide) window.lucide.createIcons();
+        },
+
         onMount() {
             setTimeout(() => {
                 this.renderChart();
@@ -4365,6 +4384,25 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             return '#64748b';
         },
 
+        openMoreToolsModal(hasCourse = true) {
+            const tools = [
+                ...(hasCourse ? [
+                    { label: 'Pegado Rápido', sub: 'Pega una lista de nombres', icon: 'clipboard-paste', fg: '#0b4fa3', bg: '#eff6ff', fn: 'Views.Estudiantes.pasteEnrollment()' },
+                    { label: 'Copiar Nombres', sub: 'Copia la nómina del curso', icon: 'copy', fg: '#334155', bg: '#f8fafc', fn: 'Views.Estudiantes.copyEnrollment()' }
+                ] : []),
+                { label: 'Plantilla Excel', sub: 'Descarga formato oficial', icon: 'download', fg: '#059669', bg: '#ecfdf5', fn: 'Views.Estudiantes.exportExcel()' },
+                { label: 'Revisar Duplicados', sub: 'Detecta alumnos repetidos', icon: 'shield-alert', fg: '#d97706', bg: '#fffbeb', fn: 'Views.Estudiantes.revisarDuplicadosMatriculaUI()' },
+                { label: 'Seleccionar Todos', sub: 'Selección masiva de lista', icon: 'check-square', fg: '#4f46e5', bg: '#eef2ff', fn: 'Views.Estudiantes.selectAllToggle()' }
+            ];
+            const body = `<div style="display:flex; flex-direction:column; gap:8px;">${tools.map(t => `
+                <button type="button" onclick="UI.closeModal(); setTimeout(() => { ${t.fn}; }, 60);" style="width:100%; display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; border:1px solid #e2e8f0; background:#ffffff; cursor:pointer; text-align:left;">
+                    <span style="width:36px; height:36px; border-radius:9px; background:${t.bg}; color:${t.fg}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="${t.icon}" style="width:17px; height:17px;"></i></span>
+                    <span style="min-width:0; flex:1;"><span style="display:block; font-size:13px; font-weight:800; color:#0f172a;">${t.label}</span><span style="display:block; font-size:11px; color:#64748b;">${t.sub}</span></span>
+                </button>`).join('')}</div>`;
+            UI.modal('Herramientas de Matrícula', body, '', { dialog: true, maxWidth: '400px', bodyPadding: '14px' });
+            if (window.lucide) window.lucide.createIcons();
+        },
+
         onMount() {
             if (window.lucide) window.lucide.createIcons();
             // Seed data logic already handled by initial store
@@ -4768,58 +4806,38 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 </div>
 
 
-                    <!-- Toolbar Responsive Unificada (Iconos directos con tooltip en mouse y toque prolongado) -->
-                    <div class="e-toolbar">
-                        <div class="e-toolbar-top-row">
-                            <div class="e-search-wrap">
-                                <i data-lucide="search" class="e-search-icon"></i>
-                                <input type="text" id="students_search" class="e-search-input" placeholder="Buscar por nombre, identidad o teléfono...">
+                    <!-- Toolbar Responsive Unificada con etiquetas claras -->
+                    <div class="e-toolbar" style="display:flex; flex-direction:column; gap:8px;">
+                        <div class="e-toolbar-top-row" style="display:flex; align-items:center; gap:8px; width:100%;">
+                            <div class="e-search-wrap" style="flex:1; min-width:0; border:1px solid #cbd5e1 !important; box-shadow:none !important;">
+                                <i data-lucide="search" class="e-search-icon" style="color:#64748b;"></i>
+                                <input type="text" id="students_search" class="e-search-input" placeholder="Buscar estudiante o identidad...">
                             </div>
-                            <button type="button" class="e-new-mobile-btn a360-add-circle-btn" onclick="Views.Estudiantes.showModal()" title="Nuevo Estudiante" aria-label="Nuevo Estudiante">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                            <button type="button" onclick="Views.Estudiantes.showModal()" style="height:40px; padding:0 14px; border-radius:11px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; white-space:nowrap; flex-shrink:0;">
+                                <i data-lucide="user-plus" style="width:15px; height:15px;"></i>
+                                <span>Nuevo</span>
                             </button>
                         </div>
 
-                        <div class="e-actions-group">
-                            <button onclick="Views.Estudiantes.toggleMetrics()" class="a360-toggle-pill e-desktop-only ${Store.data.uiState.metricsOpen.estudiantes ? 'active' : ''}" title="Mostrar/Ocultar Resumen">
-                                <i data-lucide="${Store.data.uiState.metricsOpen.estudiantes ? 'layout-dashboard' : 'layout-grid'}"></i>
-                                <span>Panel</span>
+                        <div class="e-actions-group" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; width:100%;">
+                            <button type="button" onclick="Views.Estudiantes.importExcel()" style="flex:1; min-width:88px; height:35px; padding:0 10px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; white-space:nowrap;">
+                                <i data-lucide="upload-cloud" style="width:14px; height:14px; color:#0b4fa3;"></i>
+                                <span>Importar</span>
                             </button>
-
-                            <button id="btn-delete-selected" class="btn e-desktop-only" onclick="Views.Estudiantes.deleteSelected()" style="opacity:0.5; pointer-events:none; background:#FEF2F2; color:#DC2626; border:1.5px solid #DC2626; border-radius:10px; font-weight:700; gap:6px; align-items:center; display:inline-flex;"
+                            ${!isGlobal ? `
+                            <button type="button" onclick="Views.Estudiantes.showEnrollModal()" style="flex:1; min-width:88px; height:35px; padding:0 10px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; white-space:nowrap;">
+                                <i data-lucide="users" style="width:14px; height:14px; color:#0b4fa3;"></i>
+                                <span>Del banco</span>
+                            </button>
+                            ` : ''}
+                            <button type="button" onclick="Views.Estudiantes.openMoreToolsModal(${!isGlobal})" style="height:35px; padding:0 12px; border-radius:9px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; white-space:nowrap; flex-shrink:0;">
+                                <i data-lucide="sliders-horizontal" style="width:14px; height:14px; color:#475569;"></i>
+                                <span>Más</span>
+                            </button>
+                            <button id="btn-delete-selected" class="btn" onclick="Views.Estudiantes.deleteSelected()" style="display:none; height:35px; padding:0 10px; background:#FEF2F2; color:#DC2626; border:1.5px solid #DC2626; border-radius:9px; font-size:11.5px; font-weight:800; gap:5px; align-items:center; white-space:nowrap;"
                                 title="Eliminar alumnos seleccionados">
-                                <i data-lucide="trash-2" style="width:15px; height:15px;"></i>
+                                <i data-lucide="trash-2" style="width:14px; height:14px;"></i>
                                 <span id="selected-count-label">Eliminar (<span id="selected-count">0</span>)</span>
-                            </button>
-
-                            <div class="e-icon-dock" style="--dock-cols:${!isGlobal ? 7 : 4};">
-                                ${!isGlobal ? `
-                                    <button type="button" class="e-tool-icon-btn is-accent" data-tip="Pegado Rápido" aria-label="Pegado Rápido" onclick="Views.Estudiantes.pasteEnrollment()">
-                                        <i data-lucide="clipboard-paste"></i>
-                                    </button>
-                                    <button type="button" class="e-tool-icon-btn" data-tip="Matricular del Banco" aria-label="Matricular del Banco" onclick="Views.Estudiantes.showEnrollModal()">
-                                        <i data-lucide="user-plus"></i>
-                                    </button>
-                                    <button type="button" class="e-tool-icon-btn" data-tip="Copiar Nombres" aria-label="Copiar Nombres" onclick="Views.Estudiantes.copyEnrollment()">
-                                        <i data-lucide="copy"></i>
-                                    </button>
-                                ` : ''}
-                                <button type="button" class="e-tool-icon-btn" data-tip="Importar PDF SACE / Excel" aria-label="Importar PDF SACE o Excel" onclick="Views.Estudiantes.importExcel()">
-                                    <i data-lucide="upload-cloud"></i>
-                                </button>
-                                <button type="button" class="e-tool-icon-btn" data-tip="Plantilla Excel" aria-label="Plantilla Excel" onclick="Views.Estudiantes.exportExcel()">
-                                    <i data-lucide="download"></i>
-                                </button>
-                                <button type="button" class="e-tool-icon-btn is-warn" data-tip="Revisar Duplicados" aria-label="Revisar Duplicados" onclick="Views.Estudiantes.revisarDuplicadosMatriculaUI()">
-                                    <i data-lucide="shield-alert"></i>
-                                </button>
-                                <button type="button" class="e-tool-icon-btn" data-tip="Seleccionar Todos" aria-label="Seleccionar Todos" onclick="Views.Estudiantes.selectAllToggle()">
-                                    <i data-lucide="check-square"></i>
-                                </button>
-                            </div>
-
-                            <button class="btn btn-primary shadow-sm e-desktop-only" onclick="Views.Estudiantes.showModal()" style="border-radius:10px; font-weight:800; background:#0b4fa3; border-color:#0b4fa3;">
-                                <i data-lucide="plus" style="width:16px"></i> Nuevo Estudiante
                             </button>
                         </div>
                     </div>
@@ -4838,6 +4856,25 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 </div>
             </div>
             `;
+        },
+
+        openMoreToolsModal(hasCourse = true) {
+            const tools = [
+                ...(hasCourse ? [
+                    { label: 'Pegado Rápido', sub: 'Pega una lista de nombres', icon: 'clipboard-paste', fg: '#0b4fa3', bg: '#eff6ff', fn: 'Views.Estudiantes.pasteEnrollment()' },
+                    { label: 'Copiar Nombres', sub: 'Copia la nómina del curso', icon: 'copy', fg: '#334155', bg: '#f8fafc', fn: 'Views.Estudiantes.copyEnrollment()' }
+                ] : []),
+                { label: 'Plantilla Excel', sub: 'Descarga formato oficial', icon: 'download', fg: '#059669', bg: '#ecfdf5', fn: 'Views.Estudiantes.exportExcel()' },
+                { label: 'Revisar Duplicados', sub: 'Detecta alumnos repetidos', icon: 'shield-alert', fg: '#d97706', bg: '#fffbeb', fn: 'Views.Estudiantes.revisarDuplicadosMatriculaUI()' },
+                { label: 'Seleccionar Todos', sub: 'Selección masiva de lista', icon: 'check-square', fg: '#4f46e5', bg: '#eef2ff', fn: 'Views.Estudiantes.selectAllToggle()' }
+            ];
+            const body = `<div style="display:flex; flex-direction:column; gap:8px;">${tools.map(t => `
+                <button type="button" onclick="UI.closeModal(); setTimeout(() => { ${t.fn}; }, 60);" style="width:100%; display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; border:1px solid #e2e8f0; background:#ffffff; cursor:pointer; text-align:left;">
+                    <span style="width:36px; height:36px; border-radius:9px; background:${t.bg}; color:${t.fg}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="${t.icon}" style="width:17px; height:17px;"></i></span>
+                    <span style="min-width:0; flex:1;"><span style="display:block; font-size:13px; font-weight:800; color:#0f172a;">${t.label}</span><span style="display:block; font-size:11px; color:#64748b;">${t.sub}</span></span>
+                </button>`).join('')}</div>`;
+            UI.modal('Herramientas de Matrícula', body, '', { dialog: true, maxWidth: '400px', bodyPadding: '14px' });
+            if (window.lucide) window.lucide.createIcons();
         },
 
         onMount() {
@@ -4893,7 +4930,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 container.innerHTML = `
                     <div class="e-kpi-strip">
                         <div class="e-kpi-cell">
-                            <div class="e-kpi-val" style="color:#008ca8;">${total}</div>
+                            <div class="e-kpi-val" style="color:#0f172a;">${total}</div>
                             <div class="e-kpi-lbl">Total Grupo</div>
                         </div>
                         <div class="e-kpi-cell">
@@ -10399,7 +10436,7 @@ ${st.observaciones}`;
             UI.toast('¡Bienvenido(a) a Aula 360, Profe ' + Store.data.perfilDocente.nombre + '! Tu curso ' + asig + ' ha sido configurado con éxito.', 'success');
             
             if (window.UI && UI.updateHeader) UI.updateHeader();
-            Router.navigate('panel');
+            Router.navigate('estudiantes');
         },
 
         render() {
@@ -11861,6 +11898,25 @@ ${st.observaciones}`;
         setTab(tab) {
             Views.Config.activeTab = tab;
             Views.Config.scrollToTab(tab, null);
+        },
+
+        openMoreToolsModal(hasCourse = true) {
+            const tools = [
+                ...(hasCourse ? [
+                    { label: 'Pegado Rápido', sub: 'Pega una lista de nombres', icon: 'clipboard-paste', fg: '#0b4fa3', bg: '#eff6ff', fn: 'Views.Estudiantes.pasteEnrollment()' },
+                    { label: 'Copiar Nombres', sub: 'Copia la nómina del curso', icon: 'copy', fg: '#334155', bg: '#f8fafc', fn: 'Views.Estudiantes.copyEnrollment()' }
+                ] : []),
+                { label: 'Plantilla Excel', sub: 'Descarga formato oficial', icon: 'download', fg: '#059669', bg: '#ecfdf5', fn: 'Views.Estudiantes.exportExcel()' },
+                { label: 'Revisar Duplicados', sub: 'Detecta alumnos repetidos', icon: 'shield-alert', fg: '#d97706', bg: '#fffbeb', fn: 'Views.Estudiantes.revisarDuplicadosMatriculaUI()' },
+                { label: 'Seleccionar Todos', sub: 'Selección masiva de lista', icon: 'check-square', fg: '#4f46e5', bg: '#eef2ff', fn: 'Views.Estudiantes.selectAllToggle()' }
+            ];
+            const body = `<div style="display:flex; flex-direction:column; gap:8px;">${tools.map(t => `
+                <button type="button" onclick="UI.closeModal(); setTimeout(() => { ${t.fn}; }, 60);" style="width:100%; display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; border:1px solid #e2e8f0; background:#ffffff; cursor:pointer; text-align:left;">
+                    <span style="width:36px; height:36px; border-radius:9px; background:${t.bg}; color:${t.fg}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="${t.icon}" style="width:17px; height:17px;"></i></span>
+                    <span style="min-width:0; flex:1;"><span style="display:block; font-size:13px; font-weight:800; color:#0f172a;">${t.label}</span><span style="display:block; font-size:11px; color:#64748b;">${t.sub}</span></span>
+                </button>`).join('')}</div>`;
+            UI.modal('Herramientas de Matrícula', body, '', { dialog: true, maxWidth: '400px', bodyPadding: '14px' });
+            if (window.lucide) window.lucide.createIcons();
         },
 
         onMount() {
@@ -19277,17 +19333,17 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                         <div>
-                            <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Fecha de reunión (opcional)</label>
-                            <input id="conv-fecha-cita" type="date" style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
+                            <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Fecha de reunión <span style="color:#dc2626;">*</span></label>
+                            <input id="conv-fecha-cita" type="date" required style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
                         </div>
                         <div>
-                            <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Hora (opcional)</label>
-                            <input id="conv-hora-cita" type="time" style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
+                            <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Hora <span style="color:#dc2626;">*</span></label>
+                            <input id="conv-hora-cita" type="time" required style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
                         </div>
                     </div>
                     <div>
-                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Lugar de atención</label>
-                        <input id="conv-lugar" type="text" value="${lugarDefault.replace(/"/g, '&quot;')}" style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
+                        <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:4px;">Lugar de atención <span style="color:#dc2626;">*</span></label>
+                        <input id="conv-lugar" type="text" required value="${lugarDefault.replace(/"/g, '&quot;')}" placeholder="Ej. Dirección o aula del centro educativo" style="width:100%;height:38px;border-radius:9px;border:1px solid #cbd5e1;padding:0 10px;font-size:12.5px;color:#0f172a;box-sizing:border-box;">
                     </div>
                 </div>
             `;
@@ -19410,7 +19466,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-bottom:44px;">
                         <div style="font-size:12.5px; line-height:1.45; text-align:center;">
                             <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${docente}</div>
-                            <div>Docente Guía</div>
+                            <div>${this._inferDocenteCargo(docente)}</div>
                             <div>${escuela}</div>
                         </div>
                         <div style="font-size:12.5px; line-height:1.45; text-align:center;">
@@ -19428,8 +19484,9 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 </div>
             `;
 
+            const cargoDocente = this._inferDocenteCargo(docente);
             const safeFile = `Convocatoria_${corrStr}_${estudianteNombre.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
-            const shareText = `*CONVOCATORIA*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\n${parrafo1Plain}\n\n${citaPlain}\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\nDocente Guía · ${escuela}\nVo. Bo. ${director} (Dirección)`;
+            const shareText = `*CONVOCATORIA*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\n${parrafo1Plain}\n\n${citaPlain}\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\n${cargoDocente} · ${escuela}\nVo. Bo. ${director} (Dirección)`;
 
             return {
                 nomenclatura,
@@ -19448,6 +19505,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     parrafo2: citaPlain,
                     despedida1: 'Esperamos su puntual participación,',
                     despedida2: 'Atentamente,',
+                    cargoDocente,
                     docente,
                     director,
                     escuela,
@@ -19585,7 +19643,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const sig2Lines = wrapText('Vo. Bo. ' + (d.director || 'Dirección'), lineW, 10.5);
             let y1 = y;
             for (const l of sig1Lines) { drawCenteredInCol(l, col1X, lineW, y1, 'F2', 10.5); y1 -= 14; }
-            drawCenteredInCol('Docente Guía', col1X, lineW, y1, 'F1', 10); y1 -= 14;
+            drawCenteredInCol(d.cargoDocente || 'Docente Guía', col1X, lineW, y1, 'F1', 10); y1 -= 14;
             for (const l of wrapText(d.escuela || '', lineW, 10)) { drawCenteredInCol(l, col1X, lineW, y1, 'F1', 10); y1 -= 13; }
 
             let y2 = y;
@@ -19628,6 +19686,42 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             return new Blob([bytes], { type: 'application/pdf' });
         },
 
+        _inferDocenteCargo(nombreRaw) {
+            const profGen = String(Store.data?.perfilDocente?.genero || Store.data?.perfilDocente?.sexo || '').trim().toUpperCase();
+            if (profGen.startsWith('F') || profGen.startsWith('M') && profGen === 'MUJER') return 'Maestra Guía';
+            if (profGen === 'M' || profGen === 'MASCULINO' || profGen === 'HOMBRE') return 'Maestro Guía';
+            const clean = String(nombreRaw || '').trim();
+            if (!clean) return 'Docente Guía';
+            if (/^(licda\.?|profa\.?|dra\.?|ing\.?\s+f|sra\.?|srta\.?)\b/i.test(clean)) return 'Maestra Guía';
+            if (/^(lic\.|prof\.|dr\.|sr\.)\b/i.test(clean)) {
+                const rest = clean.replace(/^(lic\.|prof\.|dr\.|sr\.)\s*/i, '');
+                if (this._isLikelyFemaleName(rest)) return 'Maestra Guía';
+                return 'Maestro Guía';
+            }
+            return this._isLikelyFemaleName(clean) ? 'Maestra Guía' : 'Maestro Guía';
+        },
+
+        _isLikelyFemaleName(fullName) {
+            const first = String(fullName || '').trim().split(/\s+/)[0] || '';
+            const n = first.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            if (!n) return false;
+            const maleEndsInA = new Set(['josua', 'joshua', 'luca', 'noa', 'borja', 'garcia', 'bautista', 'evangelista', 'nicola']);
+            if (maleEndsInA.has(n)) return false;
+            const femaleNonA = new Set([
+                'carmen', 'raquel', 'ester', 'esther', 'ruth', 'rut', 'beatriz', 'miriam', 'myriam', 'marisol',
+                'maribel', 'yolibeth', 'lizeth', 'liseth', 'lisset', 'lissette', 'yessenia', 'jennifer', 'yenifer',
+                'karen', 'katherine', 'catherine', 'katerin', 'cindy', 'wendy', 'nancy', 'lesly', 'leslie',
+                'ashley', 'kimberly', 'stephanie', 'estefany', 'stephany', 'emily', 'abigail', 'isabel',
+                'mercedes', 'dolores', 'pilar', 'rocio', 'consuelo', 'socorro', 'amparo', 'rosario', 'milagro',
+                'milagros', 'lourdes', 'flor', 'luz', 'sol', 'iris', 'doris', 'gladys', 'gladis', 'nayeli',
+                'aracely', 'magali', 'magaly', 'betsy', 'betzy', 'heydi', 'heidi', 'heydy', 'keidy', 'keydi',
+                'suyapa', 'xiomara', 'ingrid', 'astrid', 'edith', 'judith', 'yudith', 'janeth', 'yannet',
+                'yaneth', 'liz', 'mary', 'maybelline', 'michelle', 'nicole', 'nicol', 'angie', 'angelie', 'yensi', 'yency'
+            ]);
+            if (femaleNonA.has(n)) return true;
+            return n.endsWith('a');
+        },
+
         _confirmAndPrintConvocatoria(studentId) {
             const c = Store.getActiveCourse();
             if (!c) return;
@@ -19639,7 +19733,23 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const lugarEmisionInput = String(document.getElementById('conv-lugar-emision')?.value || '').trim();
             const fechaCitaIso = String(document.getElementById('conv-fecha-cita')?.value || '').trim();
             const horaCita = String(document.getElementById('conv-hora-cita')?.value || '').trim();
-            const lugarCita = String(document.getElementById('conv-lugar')?.value || '').trim() || (c.centroEducativo || 'el centro educativo');
+            const lugarCita = String(document.getElementById('conv-lugar')?.value || '').trim();
+
+            if (!fechaCitaIso) {
+                UI.toast('Indica la fecha de la reunión antes de generar la convocatoria.', 'warning');
+                document.getElementById('conv-fecha-cita')?.focus();
+                return;
+            }
+            if (!horaCita) {
+                UI.toast('Indica la hora de la reunión antes de generar la convocatoria.', 'warning');
+                document.getElementById('conv-hora-cita')?.focus();
+                return;
+            }
+            if (!lugarCita) {
+                UI.toast('Indica el lugar de atención antes de generar la convocatoria.', 'warning');
+                document.getElementById('conv-lugar')?.focus();
+                return;
+            }
 
             const now = new Date();
             const anio = now.getFullYear();
