@@ -1863,13 +1863,14 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     }
                 } catch (_) {}
 
-                const qBtn = 'background:#ffffff; border:1px solid #d8dee6; border-radius:10px; padding:9px 10px; cursor:pointer; display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:800; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.03); min-width:0;';
+                const qBtn = 'background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:9px 10px; cursor:pointer; display:flex; align-items:center; gap:9px; font-size:12px; font-weight:800; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,0.04); min-width:0; text-align:left;';
+                const qChip = (bg, fg, ico) => '<span style="width:30px; height:30px; border-radius:9px; background:' + bg + '; color:' + fg + '; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><i data-lucide="' + ico + '" style="width:16px; height:16px;"></i></span>';
                 return '<div style="display:flex; flex-direction:column; gap:8px; width:100%;">' +
                     '<div class="a360-home-quick-grid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px;">' +
-                        '<button type="button" onclick="Router.navigate(\'asistencia\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#0b4fa3; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Asistencia</span></button>' +
-                        '<button type="button" onclick="Router.navigate(\'cuadro\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#059669; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cuadro</span></button>' +
-                        '<button type="button" onclick="Router.navigate(\'conducta\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#d97706; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Conducta</span></button>' +
-                        '<button type="button" onclick="Router.navigate(\'planificacion-hn\')" style="' + qBtn + '"><span style="width:8px; height:8px; border-radius:50%; background:#4f46e5; flex-shrink:0;"></span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Planificación</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'asistencia\')" style="' + qBtn + '">' + qChip('#eff6ff', '#0b4fa3', 'clipboard-check') + '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Asistencia</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'cuadro\')" style="' + qBtn + '">' + qChip('#ecfdf5', '#059669', 'table-2') + '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cuadro</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'conducta\')" style="' + qBtn + '">' + qChip('#fffbeb', '#d97706', 'heart-handshake') + '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Conducta</span></button>' +
+                        '<button type="button" onclick="Router.navigate(\'planificacion-hn\')" style="' + qBtn + '">' + qChip('#eef2ff', '#4f46e5', 'notebook-pen') + '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Planificación</span></button>' +
                     '</div>' +
                     '<div style="background:#ffffff; border:1px solid #d8dee6; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; gap:6px; box-shadow:0 1px 3px rgba(15,23,42,0.03);">' +
                         '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">' +
@@ -33287,20 +33288,26 @@ Agenda: {
         }
 
         // Days
+        const _prio = (ev) => {
+            if (ev.type === 'evaluacion' || ev.type === 'revision_extemporanea') return 1;
+            if (ev.type === 'manual' || ev.type === 'personal' || (!ev.locked && !['no-lectivo','civico','ecologico','valor'].includes(ev.type))) return 2;
+            return 3;
+        };
+        const isMobMonth = typeof window !== 'undefined' && window.innerWidth <= 640;
         for (let d = 1; d <= daysInMonth; d++) {
             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-            const dayEvents = events.filter(e => e.start === dateStr);
+            const dayEvents = events.filter(e => e.start === dateStr).sort((a, b) => _prio(a) - _prio(b));
             const isToday = dateStr === new Date().toISOString().split('T')[0];
 
             html += `
                 <div class="agenda-day-cell" onclick="Views.Agenda.showDayDetails('${dateStr}')">
                     <div class="day-number-row">
                         <span class="day-number ${isToday ? 'today-marker' : ''}">${d}</span>
-                        ${d === 1 ? `<span class="month-indicator">${this.state.date.toLocaleDateString('es-ES', {month:'short'})}</span>` : ''}
+                        ${dayEvents.length >= 2 ? `<span style="font-size:9.5px;font-weight:800;color:#0b4fa3;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:0 4px;line-height:1.4;margin-left:auto;">${dayEvents.length}</span>` : (d === 1 ? `<span class="month-indicator">${this.state.date.toLocaleDateString('es-ES', {month:'short'})}</span>` : '')}
                     </div>
                     <div class="events-container">
                         ${dayEvents.slice(0, 3).map(e => {
-                            const color = e.color || '#0284c7';
+                            const color = e.color || '#0b4fa3';
                             return `
                             <div onclick="event.stopPropagation(); Views.Agenda.openDetail('${e.id}')" 
                                  class="agenda-event-chip"
@@ -33311,7 +33318,7 @@ Agenda: {
                             </div>
                             `;
                         }).join('')}
-                        ${dayEvents.length > 3 ? `<div class="more-events-label">+${dayEvents.length - 3} más</div>` : ''}
+                        ${(!isMobMonth && dayEvents.length > 3) ? `<div class="more-events-label">+${dayEvents.length - 3} más</div>` : ''}
                     </div>
                 </div>
             `;
@@ -33526,7 +33533,21 @@ Agenda: {
                 }
                 eventsHtml = hoursHtml.join('');
             } else {
-                eventsHtml = `<div style="display:flex; flex-direction:column; gap:10px; padding:4px 0;">${centerCard.events.map(e => this.renderDayEventCard(e)).join('')}</div>`;
+                const grpEval = centerCard.events.filter(e => e.type === 'evaluacion' || e.type === 'revision_extemporanea');
+                const grpPers = centerCard.events.filter(e => !grpEval.includes(e) && !['no-lectivo','civico','ecologico','valor'].includes(e.type) && !(e.data && e.data.oficialHN));
+                const grpInst = centerCard.events.filter(e => !grpEval.includes(e) && !grpPers.includes(e));
+                const sections = [
+                    { title: 'Evaluaciones y Revisiones', color: '#0b4fa3', list: grpEval },
+                    { title: 'Eventos del Curso y Personales', color: '#059669', list: grpPers },
+                    { title: 'Calendario Escolar y SEDUC', color: '#64748b', list: grpInst }
+                ].filter(s => s.list.length > 0);
+                const showHeaders = sections.length > 1 || centerCard.events.length >= 3;
+                eventsHtml = `<div style="display:flex; flex-direction:column; gap:12px; padding:2px 0;">${sections.map(sec => `
+                    <div style="display:flex; flex-direction:column; gap:7px;">
+                        ${showHeaders ? `<div style="display:flex; align-items:center; justify-content:space-between; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:${sec.color}; padding:0 2px;"><span>${sec.title}</span><span>${sec.list.length}</span></div>` : ''}
+                        ${sec.list.map(e => this.renderDayEventCard(e)).join('')}
+                    </div>
+                `).join('')}</div>`;
             }
         }
 
@@ -33535,46 +33556,40 @@ Agenda: {
         const modalHtml = `
             <div style="background:#ffffff; overflow:hidden; display:flex; flex-direction:column; width:100%;">
                 
-                <!-- Header Luminoso Homologado Aula 360 HN (Cobalto -> Turquesa -> Esmeralda) -->
-                <div style="background:#0b4fa3; color:#fff; padding:${isPhone ? '18px 16px 16px' : '22px 20px 18px'}; position:relative; display:flex; flex-direction:column; align-items:center; flex-shrink:0; overflow:hidden;">
-                    <svg viewBox="0 0 180 180" fill="none" aria-hidden="true" style="position:absolute; top:-28px; right:-24px; width:150px; height:150px; pointer-events:none; opacity:0.85;">
-                        <circle cx="112" cy="86" r="64" stroke="rgba(255,255,255,0.14)" stroke-width="14" stroke-dasharray="280 110" stroke-linecap="round"/>
-                        <circle cx="112" cy="86" r="40" stroke="rgba(255,255,255,0.09)" stroke-width="8" stroke-dasharray="190 70" stroke-linecap="round"/>
-                    </svg>
-                    
-                    <!-- Botón cerrar (X) translúcido limpio sin solapar flecha siguiente -->
-                    <div style="width:100%; display:flex; justify-content:flex-end; margin-bottom:6px; position:relative; z-index:2;">
-                        <button type="button" class="modal-close on-brand" onclick="UI.closeModal()" title="Cerrar (Esc)" aria-label="Cerrar" style="position:static;">✕</button>
+                <!-- Header Limpio Institucional (#0b4fa3 sólido, sin aros decorativos) -->
+                <div style="background:#0b4fa3; color:#fff; padding:${isPhone ? '12px 14px 12px' : '16px 18px 14px'}; position:relative; display:flex; flex-direction:column; align-items:center; flex-shrink:0;">
+                    <div style="width:100%; display:flex; justify-content:flex-end; margin-bottom:2px;">
+                        <button type="button" class="modal-close on-brand" onclick="UI.closeModal()" title="Cerrar (Esc)" aria-label="Cerrar" style="position:static; width:30px; height:30px;">✕</button>
                     </div>
 
                     <!-- Navegación de Fecha centrada con flechas anterior/siguiente -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:14px; padding:0 2px; position:relative; z-index:1;">
-                        <button type="button" onclick="Views.Agenda.showDayDetails('${prevCard.dateStr}', '${viewMode}')" title="Día anterior (${prevCard.dateFormatted})" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.26); color:#ffffff; width:36px; height:36px; border-radius:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.16s ease; flex-shrink:0;">
-                            <i data-lucide="chevron-left" style="width:19px;height:19px;"></i>
+                    <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:10px; padding:0 2px;">
+                        <button type="button" onclick="Views.Agenda.showDayDetails('${prevCard.dateStr}', '${viewMode}')" title="Día anterior (${prevCard.dateFormatted})" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.26); color:#ffffff; width:34px; height:34px; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i data-lucide="chevron-left" style="width:18px;height:18px;"></i>
                         </button>
                         
-                        <div style="text-align:center; flex:1; padding:0 12px; min-width:0;">
-                            <div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.12em; color:#e0f2fe; margin-bottom:3px;">${centerCard.dayName}</div>
-                            <div style="font-size:${isPhone ? '18px' : '21px'}; font-weight:800; color:#ffffff; line-height:1.18; letter-spacing:-0.02em;">${centerCard.dateFormattedLong}</div>
-                            <div style="font-size:12px; font-weight:600; color:rgba(255,255,255,0.82); margin-top:4px;">
+                        <div style="text-align:center; flex:1; padding:0 10px; min-width:0;">
+                            <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.10em; color:#bfdbfe; margin-bottom:2px;">${centerCard.dayName}</div>
+                            <div style="font-size:${isPhone ? '17px' : '19px'}; font-weight:800; color:#ffffff; line-height:1.18; letter-spacing:-0.015em;">${centerCard.dateFormattedLong}</div>
+                            <div style="font-size:11.5px; font-weight:600; color:rgba(255,255,255,0.85); margin-top:2px;">
                                 ${centerCard.events.length === 0 ? 'Sin eventos programados' : (centerCard.events.length === 1 ? '1 evento programado' : centerCard.events.length + ' eventos programados')}
                             </div>
                         </div>
                         
-                        <button type="button" onclick="Views.Agenda.showDayDetails('${nextCard.dateStr}', '${viewMode}')" title="Día siguiente (${nextCard.dateFormatted})" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.26); color:#ffffff; width:36px; height:36px; border-radius:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.16s ease; flex-shrink:0;">
-                            <i data-lucide="chevron-right" style="width:19px;height:19px;"></i>
+                        <button type="button" onclick="Views.Agenda.showDayDetails('${nextCard.dateStr}', '${viewMode}')" title="Día siguiente (${nextCard.dateFormatted})" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.26); color:#ffffff; width:34px; height:34px; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i data-lucide="chevron-right" style="width:18px;height:18px;"></i>
                         </button>
                     </div>
 
                     <!-- Toggle Control (Todo el día / Según hora) -->
-                    <div style="background:rgba(255,255,255,0.16); border-radius:12px; padding:3px; display:inline-flex; border:1px solid rgba(255,255,255,0.22); position:relative; z-index:1;">
-                        <button type="button" onclick="Views.Agenda.showDayDetails('${dateStr}', 'todo-el-dia')" style="background:${viewMode==='todo-el-dia'?'#ffffff':'transparent'}; color:${viewMode==='todo-el-dia'?'#0e7490':'rgba(255,255,255,0.88)'}; border:none; padding:6px 16px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.18s; box-shadow:${viewMode==='todo-el-dia'?'0 2px 6px rgba(15,23,42,0.14)':'none'};">Todo el día</button>
-                        <button type="button" onclick="Views.Agenda.showDayDetails('${dateStr}', 'segun-hora')" style="background:${viewMode==='segun-hora'?'#ffffff':'transparent'}; color:${viewMode==='segun-hora'?'#0e7490':'rgba(255,255,255,0.88)'}; border:none; padding:6px 16px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.18s; box-shadow:${viewMode==='segun-hora'?'0 2px 6px rgba(15,23,42,0.14)':'none'};">Según hora</button>
+                    <div style="background:rgba(255,255,255,0.16); border-radius:10px; padding:3px; display:inline-flex; border:1px solid rgba(255,255,255,0.22);">
+                        <button type="button" onclick="Views.Agenda.showDayDetails('${dateStr}', 'todo-el-dia')" style="background:${viewMode==='todo-el-dia'?'#ffffff':'transparent'}; color:${viewMode==='todo-el-dia'?'#0b4fa3':'rgba(255,255,255,0.9)'}; border:none; padding:5px 14px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer;">Todo el día</button>
+                        <button type="button" onclick="Views.Agenda.showDayDetails('${dateStr}', 'segun-hora')" style="background:${viewMode==='segun-hora'?'#ffffff':'transparent'}; color:${viewMode==='segun-hora'?'#0b4fa3':'rgba(255,255,255,0.9)'}; border:none; padding:5px 14px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer;">Según hora</button>
                     </div>
                 </div>
 
-                <!-- Lista de Eventos limpia (sin barra de scroll cuando no hay eventos) -->
-                <div style="padding:${hasEvents ? '16px 18px' : '12px 18px'}; overflow-y:${hasEvents ? 'auto' : 'hidden'}; background:#ffffff; flex:1; max-height:${isPhone ? '46dvh' : '340px'};">
+                <!-- Lista de Eventos priorizada y compacta -->
+                <div style="padding:${hasEvents ? '12px 14px' : '12px 16px'}; overflow-y:${hasEvents ? 'auto' : 'hidden'}; background:#ffffff; flex:1; max-height:${isPhone ? '56dvh' : '380px'};">
                     ${eventsHtml}
                 </div>
 
