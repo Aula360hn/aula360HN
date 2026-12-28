@@ -303,6 +303,7 @@
                 ley: 'Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019 · La Gaceta No. 35,016)',
                 articulos: [
                     {
+                        id: 'art-15',
                         ref: 'Artículo 15 — Deberes de los educandos',
                         texto: 'Son deberes de los educandos:',
                         incisos: [
@@ -311,10 +312,12 @@
                         ]
                     },
                     {
+                        id: 'art-17',
                         ref: 'Artículo 17 — Asistencia y calendario escolar',
                         texto: 'Se establece la obligatoriedad de la asistencia y permanencia en los centros educativos de acuerdo al calendario escolar establecido por la Secretaría de Estado en el Despacho de Educación.'
                     },
                     {
+                        id: 'art-36',
                         ref: 'Artículo 36 — Responsabilidades de madres, padres o tutores',
                         texto: 'Son responsabilidades de los padres, madres, tutores o encargados:',
                         incisos: [
@@ -328,6 +331,7 @@
                 ley: 'Ley Fundamental de Educación (Decreto No. 262-2011)',
                 articulos: [
                     {
+                        id: 'lfe-art-10',
                         ref: 'Artículo 10 — Obligatoriedad de envío y vigilancia escolar',
                         texto: 'Es obligación de los padres, madres o tutores, hacer que sus hijos, hijas o pupilos en edad escolar cursen, al menos un (1) año de educación pre-básica, la educación básica y la educación media. Los Consejos de Desarrollo Educativo serán los organismos encargados de vigilar que los padres de familia o tutores de los niños(as) cumplan con la obligatoriedad de enviarlos a los centros educativos correspondientes. El incumplimiento a lo dispuesto en este Artículo, será sancionado con arreglo al Reglamento General de la presente Ley.'
                     }
@@ -337,6 +341,7 @@
                 ley: 'Código de la Niñez y la Adolescencia (Decreto No. 73-96)',
                 articulos: [
                     {
+                        id: 'cna-art-39',
                         ref: 'Artículo 39 — Prevención de la deserción y el ausentismo',
                         texto: 'Las autoridades escolares, los padres o representantes legales de los niños y los maestros velarán porque el ambiente y tratamiento escolar constituyan un incentivo para evitar la deserción, la repitencia y el ausentismo. La Secretaría de Estado en el Despacho de Educación Pública adoptará las medidas que sean necesarias para que se cumpla el principio de la educación obligatoria.'
                     }
@@ -346,6 +351,7 @@
                 ley: 'Acuerdo Ministerial No. 0583-SE-2018 (Archivo y Documentación Escolar)',
                 articulos: [
                     {
+                        id: 'am0583-art-17',
                         ref: 'Artículo 17 — Respaldo y archivo de registros de asistencia',
                         texto: 'Los libros y registros de asistencia diaria constituyen documentos oficiales del archivo escolar del centro educativo, debiendo el personal docente llevarlos al día, resguardarlos y ponerlos a disposición de la dirección y supervisión educativa como respaldo administrativo.'
                     }
@@ -355,6 +361,7 @@
                 ley: 'Constitución de la República de Honduras',
                 articulos: [
                     {
+                        id: 'const-art-171',
                         ref: 'Artículo 171 — Obligatoriedad de la educación básica',
                         texto: 'La educación impartida oficialmente será gratuita y la básica será además, obligatoria y totalmente costeada por el Estado. El Estado establecerá los mecanismos de compulsión para hacer efectiva esta disposición.'
                     }
@@ -362,7 +369,7 @@
             }
         ],
 
-        render(moduleKey = 'asistencia', detectedLevel = 'basica') {
+        render(moduleKey = 'asistencia', detectedLevel = 'basica', focusArticleId = null) {
             const isConducta = moduleKey === 'conducta';
 
             let sections = [];
@@ -411,9 +418,11 @@
                 <div style="${sIdx < sections.length - 1 ? 'border-bottom:1px solid #e2e8f0;' : ''} padding:14px 16px;">
                     <div style="font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.3;">${sec.ley}</div>
                     <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
-                        ${sec.articulos.map(art => `
-                            <div>
-                                <div style="font-size:12px; font-weight:800; color:#0b4fa3;">${art.ref}</div>
+                        ${sec.articulos.map(art => {
+                            const isFocus = focusArticleId && art.id === focusArticleId;
+                            return `
+                            <div ${art.id ? `id="bib-legal-${art.id}"` : ''} style="${isFocus ? 'background:#eff6ff; border:1px solid #bfdbfe; border-left:3.5px solid #0b4fa3; border-radius:9px; padding:10px 12px;' : ''}">
+                                <div style="font-size:12px; font-weight:800; color:#0b4fa3;">${art.ref}${isFocus ? ' <span style="font-size:10px; font-weight:800; background:#0b4fa3; color:#ffffff; padding:1px 6px; border-radius:999px; margin-left:4px;">Artículo citado</span>' : ''}</div>
                                 <div style="font-size:12.5px; color:#334155; line-height:1.55; margin-top:4px;">${art.texto}</div>
                                 ${art.incisos && art.incisos.length ? `
                                     <div style="display:flex; flex-direction:column; gap:4px; margin-top:6px; padding-left:10px; border-left:2px solid #cbd5e1;">
@@ -426,8 +435,8 @@
                                         ${art.extraItems.map(m => `<div style="font-size:12px; color:#064e3b; line-height:1.45; margin-top:2px;">${m}</div>`).join('')}
                                     </div>
                                 ` : ''}
-                            </div>
-                        `).join('')}
+                            </div>`;
+                        }).join('')}
                     </div>
                 </div>
             `).join('');
@@ -442,7 +451,35 @@
                     ${lawsHtml}
                 </div>
             `;
+        },
+
+        openModal(moduleKey = 'asistencia', detectedLevel = 'basica', focusArticleId = null) {
+            const isConducta = moduleKey === 'conducta';
+            const title = `Biblioteca Legal · ${isConducta ? 'Convivencia y Conducta' : 'Asistencia Escolar'}`;
+            const content = `<div style="max-height:72vh; overflow-y:auto; -webkit-overflow-scrolling:touch;">${this.render(moduleKey, detectedLevel, focusArticleId)}</div>`;
+            const footer = `<button type="button" onclick="UI.closeModal()" style="height:36px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">Cerrar</button>`;
+            if (typeof UI !== 'undefined' && typeof UI.modal === 'function') {
+                UI.modal(title, content, footer, { dialog: true, maxWidth: '580px', bodyPadding: '10px' });
+                if (focusArticleId) {
+                    setTimeout(() => {
+                        const el = document.getElementById('bib-legal-' + focusArticleId);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 120);
+                }
+            }
         }
     };
     root.BibliotecaLegalHN = BibliotecaLegalHN;
+    root.openModuleLegalLibrary = function(focusArticleId = null) {
+        const route = (root.Router && root.Router.current) ? root.Router.current : 'asistencia';
+        const modKey = route === 'conducta' ? 'conducta' : 'asistencia';
+        let lvl = 'basica';
+        try {
+            const c = root.Store && root.Store.getActiveCourse ? root.Store.getActiveCourse() : null;
+            if (c && root.Views && root.Views.Asistencia && typeof root.Views.Asistencia._detectCourseLevel === 'function') {
+                lvl = root.Views.Asistencia._detectCourseLevel(c);
+            }
+        } catch (_) {}
+        BibliotecaLegalHN.openModal(modKey, lvl, focusArticleId);
+    };
 }(typeof self !== 'undefined' ? self : this));

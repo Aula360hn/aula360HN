@@ -338,6 +338,12 @@ const Router = {
         if (hdrMenu) hdrMenu.classList.remove('is-open');
         const hdrMenuBtn = document.getElementById('header-tools-menu-btn');
         if (hdrMenuBtn) hdrMenuBtn.classList.remove('is-open');
+        const hdrLegalBtn = document.getElementById('header-legal-btn');
+        if (hdrLegalBtn) {
+            const showLegal = (routeId === 'asistencia' || routeId === 'conducta');
+            hdrLegalBtn.style.display = showLegal ? 'inline-flex' : 'none';
+            hdrLegalBtn.title = routeId === 'conducta' ? 'Biblioteca Legal · Convivencia y Conducta' : 'Biblioteca Legal · Asistencia Escolar';
+        }
         const selOv = document.getElementById('a360-select-overlay');
         if (selOv) selOv.remove();
         UI.renderSidebar();
