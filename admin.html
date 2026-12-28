@@ -140,7 +140,7 @@
             font-size: 11.5px; color: #475569;
         }
         .sec-actions-row {
-            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
             border-top: 1px solid #f1f5f9; padding-top: 8px;
         }
         .btn-green { background: #059669; color: #fff; border: none; }
@@ -859,8 +859,9 @@
                                 <button type="button" class="btn" onclick="AdminApp.setPlan('${safeUid}', 'trial', 14)" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-weight:700;padding:7px 8px;font-size:11.5px;white-space:nowrap;">${this.crownSvg('#64748b', 13)}<span>Prueba</span></button>
                             </div>
 
-                            <!-- Acciones secundarias uniformes (3 columnas iguales) -->
+                            <!-- Acciones secundarias uniformes (2x2 iguales) -->
                             <div class="sec-actions-row">
+                                <button type="button" class="btn" onclick="AdminApp.openEmail('${safeUid}')" style="width:100%;height:34px;background:#ffffff;font-size:11.5px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;">Correo</button>
                                 <button type="button" class="btn" onclick="AdminApp.openWhatsApp('${safeUid}')" style="width:100%;height:34px;background:#ffffff;font-size:11.5px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;">WhatsApp</button>
                                 <button type="button" class="btn" onclick="AdminApp.setPlan('${safeUid}', 'suspended', 0)" style="width:100%;height:34px;background:#fffbeb;color:#b45309;border:1px solid #fde68a;font-size:11.5px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;">Suspender</button>
                                 <button type="button" class="btn btn-danger" onclick="AdminApp.deleteTeacher('${safeUid}')" style="width:100%;height:34px;font-size:11.5px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;">Eliminar</button>
@@ -927,6 +928,18 @@
                 } catch (e) {
                     this.toast('Error al guardar en Firebase: ' + (e.message || e));
                 }
+            },
+
+            openEmail(uid) {
+                const t = this.teachers.find(x => x.uid === uid);
+                if (!t || !t.email) {
+                    this.toast('Este docente no tiene correo electrónico registrado.');
+                    return;
+                }
+                const c = this.classify(t);
+                const subject = encodeURIComponent(`Seguimiento de licencia · Aula 360 HN`);
+                const body = encodeURIComponent(`Estimado(a) ${t.name || 'Docente'},\n\nLe saludamos del equipo de Aula 360 HN para dar seguimiento a su cuenta (${c.label}).\n\nQuedamos atentos para apoyarle con cualquier consulta o renovación.\n\nSaludos cordiales,\nAula 360 HN`);
+                window.location.href = `mailto:${encodeURIComponent(t.email)}?subject=${subject}&body=${body}`;
             },
 
             async deleteTeacher(uid) {

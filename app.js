@@ -33245,7 +33245,8 @@ Agenda: {
             });
         });
 
-        const all = [...manual, ...inst, ...oficialesHN, ...auto, ...noLectivos, ...extemporaneos];
+        const hiddenIds = new Set(Array.isArray(Store.data.agendaEventosOcultos) ? Store.data.agendaEventosOcultos : []);
+        const all = [...manual, ...inst, ...oficialesHN, ...auto, ...noLectivos, ...extemporaneos].filter(e => !hiddenIds.has(e.id));
         
         // Aplicar filtros
         const typeF = this.state.filters.type || 'all';
@@ -33759,8 +33760,11 @@ Agenda: {
                 </button>
             </div>
         ` : `
-            <div style="display:flex; width:100%;">
-                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="width:100%; height:40px; font-size:13px; font-weight:700; border-radius:10px;">Cerrar</button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%;">
+                <button type="button" onclick="Views.Agenda.deleteManualEvent('${e.id}')" style="height:40px; font-size:12.5px; font-weight:700; border-radius:10px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
+                    <i data-lucide="trash-2" style="width:14px; height:14px;"></i> Eliminar
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:40px; font-size:13px; font-weight:700; border-radius:10px;">Cerrar</button>
             </div>
         `));
 
@@ -33912,17 +33916,38 @@ Agenda: {
     },
 
     deleteManualEvent(id) {
-        UI.confirm('¿Estás seguro de que deseas eliminar este evento?', () => {
-            // Nota: El método original asumo que usaba algo para borrar de agendaEventos.
-            // Si el original era diferente lo corrijo con splice.
-            const idx = Store.data.agendaEventos.findIndex(x => x.id === id);
-            if (idx > -1) {
-                Store.data.agendaEventos.splice(idx, 1);
-                Store.save();
+        UI.confirm('¿Estás seguro de que deseas eliminar este evento de la agenda?', () => {
+            let removed = false;
+            if (Array.isArray(Store.data.agendaEventos)) {
+                const idx = Store.data.agendaEventos.findIndex(x => x.id === id);
+                if (idx > -1) {
+                    Store.data.agendaEventos.splice(idx, 1);
+                    removed = true;
+                }
             }
+            if (!removed && Array.isArray(Store.data.agendaEventosInstitucionales)) {
+                const idxInst = Store.data.agendaEventosInstitucionales.findIndex(x => x.id === id);
+                if (idxInst > -1) {
+                    Store.data.agendaEventosInstitucionales.splice(idxInst, 1);
+                    removed = true;
+                }
+            }
+            if (!removed && String(id).startsWith('NO-LECTIVO-') && Array.isArray(Store.data.diasNoLectivos)) {
+                const rawId = String(id).replace('NO-LECTIVO-', '');
+                const idxNl = Store.data.diasNoLectivos.findIndex(x => String(x.id) === rawId);
+                if (idxNl > -1) {
+                    Store.data.diasNoLectivos.splice(idxNl, 1);
+                    removed = true;
+                }
+            }
+            if (!removed) {
+                if (!Array.isArray(Store.data.agendaEventosOcultos)) Store.data.agendaEventosOcultos = [];
+                if (!Store.data.agendaEventosOcultos.includes(id)) Store.data.agendaEventosOcultos.push(id);
+            }
+            Store.save();
             UI.closeModal();
             Router.navigate('agenda');
-            UI.toast('Evento eliminado correctamente');
+            UI.toast('Evento eliminado de la agenda', 'success');
         });
     },
 
