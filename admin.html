@@ -367,19 +367,25 @@
         </div>
     </div>
 
-    <!-- PANTALLA DE BLOQUEO BIOMÉTRICO -->
-    <div id="bio-lock-screen" style="display:none;position:fixed;inset:0;z-index:9500;background:linear-gradient(160deg,#0b4fa3 0%,#008ca8 100%);align-items:center;justify-content:center;padding:20px;">
-        <div style="width:100%;max-width:360px;background:#ffffff;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.32);">
-            <div style="width:58px;height:58px;border-radius:16px;background:#eff6ff;border:1px solid #bfdbfe;color:#0b4fa3;display:grid;place-items:center;margin:0 auto 14px;">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <!-- PANTALLA DE BLOQUEO BIOMÉTRICO / PIN -->
+    <div id="bio-lock-screen" style="display:none;position:fixed;inset:0;z-index:9500;background:#0b4fa3;align-items:center;justify-content:center;padding:20px;">
+        <div style="width:100%;max-width:360px;background:#ffffff;border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.32);">
+            <div style="width:54px;height:54px;border-radius:15px;background:#eff6ff;border:1px solid #bfdbfe;color:#0b4fa3;display:grid;place-items:center;margin:0 auto 12px;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
             <h2 style="margin:0 0 6px;font-size:19px;font-weight:900;color:#0f172a;">Panel Protegido</h2>
-            <p style="margin:0 0 16px;font-size:13px;color:#64748b;line-height:1.45;">Verifica tu identidad con Face ID, huella o el código/patrón de tu dispositivo para acceder.</p>
+            <p style="margin:0 0 14px;font-size:13px;color:#64748b;line-height:1.45;">Verifica tu identidad con huella, Face ID o tu PIN de seguridad para acceder.</p>
             <div id="bio-lock-err" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700;margin-bottom:12px;"></div>
-            <button type="button" class="btn btn-primary" style="width:100%;height:46px;font-size:14px;border-radius:12px;margin-bottom:10px;" onclick="AdminApp.unlockWithBiometric()">
-                Desbloquear con biometría / patrón
+            <button type="button" id="bio-unlock-btn" class="btn btn-primary" style="width:100%;height:44px;font-size:13.5px;border-radius:12px;margin-bottom:10px;" onclick="AdminApp.unlockWithBiometric()">
+                Desbloquear con huella / Face ID
             </button>
-            <button type="button" class="btn" style="width:100%;height:40px;font-size:12.5px;border-radius:10px;" onclick="AdminApp.logout()">
+            <div id="pin-unlock-wrap" style="display:none;margin-bottom:10px;">
+                <div style="display:flex;gap:6px;">
+                    <input id="pin-unlock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="PIN de seguridad" class="field" style="margin:0;text-align:center;letter-spacing:0.25em;font-weight:800;" onkeydown="if(event.key==='Enter'){event.preventDefault();AdminApp.unlockWithPin();}">
+                    <button type="button" class="btn btn-green" style="height:42px;padding:0 16px;border-radius:10px;white-space:nowrap;" onclick="AdminApp.unlockWithPin()">Entrar</button>
+                </div>
+            </div>
+            <button type="button" class="btn" style="width:100%;height:38px;font-size:12.5px;border-radius:10px;" onclick="AdminApp.logout()">
                 Cerrar sesión
             </button>
         </div>
@@ -422,10 +428,19 @@
             },
 
             BIO_KEY: 'a360_admin_bio_cred_v1',
+            PIN_KEY: 'a360_admin_pin_hash_v1',
             _bioUnlocked: false,
 
             hasBiometricLock() {
-                return Boolean(localStorage.getItem(this.BIO_KEY));
+                return Boolean(localStorage.getItem(this.BIO_KEY) || localStorage.getItem(this.PIN_KEY));
+            },
+
+            async _sha256(str) {
+                if (window.crypto && crypto.subtle) {
+                    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str)));
+                    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+                return btoa(unescape(encodeURIComponent('a360:' + str)));
             },
 
             _b64ToBuf(b64) {
@@ -458,22 +473,50 @@
                 }
             },
 
+            async enablePinFallback(reasonMsg) {
+                const pin = prompt((reasonMsg ? reasonMsg + '\n\n' : '') + 'Configura un PIN numérico de 4 a 6 dígitos para proteger el panel:');
+                if (!pin) return false;
+                const clean = pin.trim();
+                if (!/^\d{4,6}$/.test(clean)) {
+                    this.toast('El PIN debe tener entre 4 y 6 números.');
+                    return false;
+                }
+                const hash = await this._sha256(clean);
+                localStorage.setItem(this.PIN_KEY, hash);
+                this._bioUnlocked = true;
+                this.updateBioUi();
+                this.toast('Bloqueo por PIN activado correctamente.');
+                return true;
+            },
+
             async enableBiometricLock() {
-                if (!window.PublicKeyCredential || !navigator.credentials) {
-                    this.toast('Este navegador no soporta bloqueo biométrico (usa Safari en iPhone o Chrome en Android).');
+                const isSecure = Boolean(window.isSecureContext && window.location.hostname && window.location.protocol !== 'file:');
+                let platformAvail = false;
+                try {
+                    if (isSecure && window.PublicKeyCredential && typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+                        platformAvail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+                    }
+                } catch (_) { platformAvail = false; }
+
+                if (!isSecure || !window.PublicKeyCredential || !navigator.credentials || !platformAvail) {
+                    await this.enablePinFallback('Este navegador o modo sin HTTPS no permite huella/Face ID directa.');
                     return;
                 }
                 try {
                     const challenge = new Uint8Array(32);
                     crypto.getRandomValues(challenge);
-                    const userId = new TextEncoder().encode('aula360-owner');
+                    const userId = new TextEncoder().encode('aula360-owner-v2');
                     const cred = await navigator.credentials.create({
                         publicKey: {
                             challenge,
                             rp: { name: 'Aula 360 HN Admin', id: window.location.hostname },
                             user: { id: userId, name: 'aula360.hn@gmail.com', displayName: 'Administrador Aula 360 HN' },
                             pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-                            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+                            authenticatorSelection: {
+                                authenticatorAttachment: 'platform',
+                                residentKey: 'preferred',
+                                userVerification: 'required'
+                            },
                             timeout: 60000
                         }
                     });
@@ -481,10 +524,14 @@
                         localStorage.setItem(this.BIO_KEY, this._bufToB64(cred.rawId));
                         this._bioUnlocked = true;
                         this.updateBioUi();
-                        this.toast('Bloqueo biométrico activado. Se solicitará cada vez que abras el panel.');
+                        this.toast('Bloqueo biométrico activado. Se pedirá tu huella o Face ID al abrir el panel.');
+                        return;
                     }
                 } catch (e) {
-                    this.toast('No se completó el registro biométrico: ' + (e && e.message ? e.message : 'cancelado'));
+                    const msg = (e && e.name === 'NotAllowedError')
+                        ? 'Registro biométrico cancelado o bloqueado por el navegador.'
+                        : ('No se pudo activar biometría (' + (e && e.name ? e.name : 'error') + ').');
+                    await this.enablePinFallback(msg);
                 }
             },
 
@@ -496,6 +543,33 @@
                 if (lock) lock.style.display = 'flex';
                 const err = document.getElementById('bio-lock-err');
                 if (err) err.style.display = 'none';
+                const hasBio = Boolean(localStorage.getItem(this.BIO_KEY));
+                const hasPin = Boolean(localStorage.getItem(this.PIN_KEY));
+                const bioBtn = document.getElementById('bio-unlock-btn');
+                const pinWrap = document.getElementById('pin-unlock-wrap');
+                const pinInp = document.getElementById('pin-unlock-input');
+                if (bioBtn) bioBtn.style.display = hasBio ? 'block' : 'none';
+                if (pinWrap) pinWrap.style.display = hasPin ? 'block' : 'none';
+                if (pinInp) { pinInp.value = ''; if (hasPin && !hasBio) setTimeout(() => pinInp.focus(), 60); }
+            },
+
+            async unlockWithPin() {
+                const errEl = document.getElementById('bio-lock-err');
+                if (errEl) errEl.style.display = 'none';
+                const inp = document.getElementById('pin-unlock-input');
+                const stored = localStorage.getItem(this.PIN_KEY);
+                if (!stored) return;
+                const hash = await this._sha256((inp && inp.value || '').trim());
+                if (hash === stored) {
+                    this._bioUnlocked = true;
+                    document.getElementById('bio-lock-screen').style.display = 'none';
+                    document.getElementById('admin-dashboard').style.display = 'block';
+                    this.loadTeachers();
+                } else if (errEl) {
+                    errEl.textContent = 'PIN incorrecto. Intenta nuevamente.';
+                    errEl.style.display = 'block';
+                    if (inp) { inp.value = ''; inp.focus(); }
+                }
             },
 
             async unlockWithBiometric() {
@@ -503,6 +577,11 @@
                 const errEl = document.getElementById('bio-lock-err');
                 if (errEl) errEl.style.display = 'none';
                 if (!credB64) {
+                    if (localStorage.getItem(this.PIN_KEY)) {
+                        const pinInp = document.getElementById('pin-unlock-input');
+                        if (pinInp) pinInp.focus();
+                        return;
+                    }
                     this._bioUnlocked = true;
                     document.getElementById('bio-lock-screen').style.display = 'none';
                     document.getElementById('admin-dashboard').style.display = 'block';
@@ -511,21 +590,21 @@
                 try {
                     const challenge = new Uint8Array(32);
                     crypto.getRandomValues(challenge);
-                    await navigator.credentials.get({
-                        publicKey: {
-                            challenge,
-                            allowCredentials: [{ id: this._b64ToBuf(credB64), type: 'public-key' }],
-                            userVerification: 'required',
-                            timeout: 60000
-                        }
-                    });
+                    const pubKeyOpts = {
+                        challenge,
+                        allowCredentials: [{ id: this._b64ToBuf(credB64), type: 'public-key', transports: ['internal'] }],
+                        userVerification: 'required',
+                        timeout: 60000
+                    };
+                    if (window.location.hostname) pubKeyOpts.rpId = window.location.hostname;
+                    await navigator.credentials.get({ publicKey: pubKeyOpts });
                     this._bioUnlocked = true;
                     document.getElementById('bio-lock-screen').style.display = 'none';
                     document.getElementById('admin-dashboard').style.display = 'block';
                     this.loadTeachers();
                 } catch (e) {
                     if (errEl) {
-                        errEl.textContent = 'Verificación cancelada o no reconocida. Intenta nuevamente.';
+                        errEl.textContent = 'Verificación cancelada o no reconocida. Toca el botón para intentar nuevamente.';
                         errEl.style.display = 'block';
                     }
                 }
@@ -636,7 +715,6 @@
                 this.updateBioUi();
                 if (this.hasBiometricLock() && !this._bioUnlocked) {
                     this.lockScreenNow();
-                    this.unlockWithBiometric();
                 } else {
                     dash.style.display = 'block';
                     this.loadTeachers();
