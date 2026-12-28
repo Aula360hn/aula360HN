@@ -1559,69 +1559,66 @@
             const waUrl = `https://wa.me/${this.CONFIG.supportWhatsapp}?text=${encodeURIComponent(waMsg)}`;
             const planTitle = lic.isPro ? 'Plan Pro Activo' : (lic.isTrialActive ? 'Prueba Activa' : 'Plan Gratuito');
 
+            const crownHeroColor = lic.crownHeroColor || '#fde047';
+            const badgeBg = lic.badgeBg || '#ecfdf5';
+            const badgeBorder = lic.badgeBorder || '#a7f3d0';
+            const badgeColor = lic.badgeColor || '#047857';
+            const daysBadge = (lic.isPro && lic.daysLeft && lic.daysLeft < 730) ? `${lic.daysLeft} días rest.` : '';
+
             const html = `
-                <div style="display:flex;flex-direction:column;gap:14px;font-family:var(--a360-font-sans,system-ui,sans-serif);width:100%;box-sizing:border-box;">
-                    <!-- Tarjeta principal de suscripción -->
-                    <div style="padding:16px;border-radius:18px;background:linear-gradient(135deg,#0b4fa3 0%,#007c9e 100%);color:#ffffff;box-shadow:0 10px 26px rgba(11,79,163,0.22);overflow:hidden;box-sizing:border-box;">
-                        <div style="font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.75);">Mi Suscripción</div>
-                        <div style="font-size:19px;font-weight:700;letter-spacing:-0.02em;margin-top:2px;line-height:1.2;">${this._escapeHtml(planTitle)}</div>
-                        <div style="margin-top:6px;margin-bottom:10px;">
-                            <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);font-size:11px;font-weight:600;color:#ffffff;">
-                                ${this._escapeHtml(lic.label)}
-                            </span>
+                <div style="display:flex;flex-direction:column;gap:10px;font-family:var(--a360-font-sans,system-ui,sans-serif);width:100%;box-sizing:border-box;">
+                    <!-- Tarjeta compacta de suscripción -->
+                    <div style="padding:14px;border-radius:16px;background:#0b4fa3;color:#ffffff;box-shadow:0 8px 20px rgba(11,79,163,0.18);overflow:hidden;box-sizing:border-box;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                                <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.16);display:grid;place-items:center;flex-shrink:0;">
+                                    <i data-lucide="crown" style="width:19px;height:19px;color:${crownHeroColor};"></i>
+                                </div>
+                                <div style="min-width:0;">
+                                    <div style="font-size:10px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;color:#bfdbfe;">Mi Suscripción</div>
+                                    <div style="font-size:16px;font-weight:800;letter-spacing:-0.015em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${this._escapeHtml(lic.label)}</div>
+                                </div>
+                            </div>
+                            ${daysBadge ? `<span style="padding:3px 9px;border-radius:999px;background:${badgeBg};border:1px solid ${badgeBorder};color:${badgeColor};font-size:11px;font-weight:800;white-space:nowrap;flex-shrink:0;">${daysBadge}</span>` : ''}
                         </div>
 
-                        <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.95);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this._escapeHtml(u.name || 'Docente')}</div>
-                        <div style="font-size:11.5px;color:rgba(255,255,255,0.82);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;">${this._escapeHtml(u.email || '')}</div>
+                        <div style="margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,0.14);display:flex;flex-direction:column;gap:2px;">
+                            <div style="font-size:13px;font-weight:700;color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this._escapeHtml(u.name || 'Docente')}</div>
+                            <div style="font-size:11.5px;color:rgba(255,255,255,0.82);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${this._escapeHtml(u.email || '')}</div>
+                        </div>
                         ${u.uid ? `
-                        <div style="margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.12);padding:5px 10px;border-radius:10px;font-size:11px;color:rgba(255,255,255,0.88);width:100%;box-sizing:border-box;overflow:hidden;">
+                        <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.12);padding:5px 9px;border-radius:9px;font-size:11px;color:rgba(255,255,255,0.88);width:100%;box-sizing:border-box;overflow:hidden;">
                             <span style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ID: ${this._escapeHtml(u.uid)}</span>
-                            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${this._escapeHtml(u.uid)}'); UI && UI.toast && UI.toast('ID copiado', 'success');" style="border:none;background:none;color:#fde047;font-weight:700;font-size:11px;cursor:pointer;padding:0;flex-shrink:0;">Copiar</button>
+                            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${this._escapeHtml(u.uid)}'); UI && UI.toast && UI.toast('ID copiado', 'success');" style="border:none;background:none;color:#fde047;font-weight:800;font-size:11px;cursor:pointer;padding:0;flex-shrink:0;">Copiar</button>
                         </div>` : ''}
 
-                        <!-- Resumen de límites -->
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
-                            <div style="padding:9px 10px;border-radius:12px;background:rgba(255,255,255,0.12);min-width:0;">
-                                <div style="font-size:10.5px;color:rgba(255,255,255,0.75);font-weight:500;">Cursos</div>
-                                <div style="font-size:13px;font-weight:700;margin-top:2px;white-space:nowrap;">${limitCoursesText}</div>
-                            </div>
-                            <div style="padding:9px 10px;border-radius:12px;background:rgba(255,255,255,0.12);min-width:0;">
-                                <div style="font-size:10.5px;color:rgba(255,255,255,0.75);font-weight:500;">Centros</div>
-                                <div style="font-size:13px;font-weight:700;margin-top:2px;white-space:nowrap;">${limitCentersText}</div>
-                            </div>
-                        </div>
-                        <div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
-                            <span style="color:rgba(255,255,255,0.78);white-space:nowrap;">Reportes SACE</span>
-                            <span style="font-weight:700;text-align:right;">${exportText}</span>
-                        </div>
-
                         ${!lic.isPro ? `
-                        <button type="button" onclick="AuthService.openPlansModal()" style="margin-top:14px;width:100%;height:42px;border-radius:12px;border:none;background:#fbbf24;color:#0f172a;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(251,191,36,0.28);">
-                            <i data-lucide="crown" style="width:16px;height:16px;"></i>
+                        <button type="button" onclick="AuthService.openPlansModal()" style="margin-top:10px;width:100%;height:38px;border-radius:10px;border:none;background:#fbbf24;color:#0f172a;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font-family:inherit;">
+                            <i data-lucide="crown" style="width:15px;height:15px;"></i>
                             <span>Ver planes</span>
                         </button>` : ''}
                     </div>
 
-                    <!-- Acciones secundarias limpias con chevron -->
-                    <div style="background:#ffffff;border:1px solid #eef2f6;border-radius:16px;overflow:hidden;">
-                        <button type="button" onclick="AuthService.refreshLicenseFromCloud()" style="width:100%;background:#fff;border:none;border-bottom:1px solid #f1f5f9;padding:12px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;font-family:inherit;">
-                            <i data-lucide="refresh-cw" style="width:17px;height:17px;color:#94a3b8;flex-shrink:0;"></i>
-                            <span style="flex:1;font-size:13.5px;font-weight:600;color:#1e293b;">Verificar activación en la nube</span>
-                            <i data-lucide="chevron-right" style="width:16px;height:16px;color:#cbd5e1;flex-shrink:0;"></i>
+                    <!-- Acciones compactas -->
+                    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+                        <button type="button" onclick="AuthService.refreshLicenseFromCloud()" style="width:100%;background:#fff;border:none;border-bottom:1px solid #f1f5f9;padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;font-family:inherit;">
+                            <i data-lucide="refresh-cw" style="width:16px;height:16px;color:#0b4fa3;flex-shrink:0;"></i>
+                            <span style="flex:1;font-size:13px;font-weight:700;color:#0f172a;">Verificar activación en la nube</span>
+                            <i data-lucide="chevron-right" style="width:15px;height:15px;color:#94a3b8;flex-shrink:0;"></i>
                         </button>
-                        <button type="button" onclick="AuthService.openLegalModal('terminos')" style="width:100%;background:#fff;border:none;padding:12px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;font-family:inherit;">
-                            <i data-lucide="scale" style="width:17px;height:17px;color:#94a3b8;flex-shrink:0;"></i>
-                            <span style="flex:1;font-size:13.5px;font-weight:600;color:#1e293b;">Términos, Privacidad e IA</span>
-                            <i data-lucide="chevron-right" style="width:16px;height:16px;color:#cbd5e1;flex-shrink:0;"></i>
+                        <button type="button" onclick="AuthService.openLegalModal('terminos')" style="width:100%;background:#fff;border:none;padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;font-family:inherit;">
+                            <i data-lucide="scale" style="width:16px;height:16px;color:#64748b;flex-shrink:0;"></i>
+                            <span style="flex:1;font-size:13px;font-weight:600;color:#1e293b;">Términos, Privacidad e IA</span>
+                            <i data-lucide="chevron-right" style="width:15px;height:15px;color:#94a3b8;flex-shrink:0;"></i>
                         </button>
                     </div>
 
-                    <!-- Acciones de sesión discretas -->
-                    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:2px;">
-                        <button type="button" onclick="AuthService.logout()" style="background:none;border:none;color:#dc2626;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:6px 12px;">
-                            <i data-lucide="log-out" style="width:15px;height:15px;"></i> Cerrar sesión
+                    <!-- Acciones de sesión en una sola fila -->
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 0;">
+                        <button type="button" onclick="AuthService.logout()" style="background:none;border:none;color:#dc2626;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:4px 6px;">
+                            <i data-lucide="log-out" style="width:14px;height:14px;"></i> Cerrar sesión
                         </button>
-                        <button type="button" onclick="AuthService.deleteAccount()" style="background:none;border:none;color:#94a3b8;font-size:12px;font-weight:500;cursor:pointer;padding:2px 10px;">
+                        <button type="button" onclick="AuthService.deleteAccount()" style="background:none;border:none;color:#94a3b8;font-size:12px;font-weight:600;cursor:pointer;padding:4px 6px;">
                             Eliminar cuenta
                         </button>
                     </div>
@@ -1629,7 +1626,7 @@
             `;
 
             if (global.UI && UI.modal) {
-                UI.modal('Cuenta y Licencia', html, '', { dialog: true, maxWidth: '430px' });
+                UI.modal('Cuenta y Licencia', html, '', { dialog: true, maxWidth: '410px', bodyPadding: '12px' });
                 if (global.lucide) setTimeout(() => global.lucide.createIcons(), 30);
             }
         },
