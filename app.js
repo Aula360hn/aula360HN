@@ -17158,6 +17158,8 @@ Plenaria para compartir resultados de ejercicios y retroalimentación aclarativa
     .att-metrics-details[open] { margin-bottom: 6px !important; }
     .att-smart-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .att-header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .a360-hscroll-clean { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+    .a360-hscroll-clean::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
     .att-mob-week-btn { width:100%; height:36px; padding:0 11px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:6px; cursor:pointer; box-shadow:0 1px 2px rgba(15,23,42,0.04); transition:border-color 0.15s, background 0.15s; }
     .att-mob-week-btn:active { background:#eff6ff; border-color:#008ca8; }
     .att-pro-table { border-collapse: separate !important; border-spacing: 0 !important; }
@@ -17576,7 +17578,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 { id: 'estadisticas', label: 'Estadísticas' }
             ];
             return `
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; display:flex; align-items:center; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;">
+                <div class="a360-hscroll-clean" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; display:flex; align-items:center; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch;">
                     ${tabs.map(t => {
                         const isAct = safeActiveTab === t.id;
                         return `
@@ -17919,25 +17921,6 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 });
             }
 
-            (Store.get('asistencia') || [])
-                .filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefix) && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && stMap.has(a.estudianteId))
-                .forEach(r => {
-                    const st = stMap.get(r.estudianteId);
-                    const j = r.justificacion || {};
-                    historyItems.push({
-                        kind: 'excusa',
-                        badge: 'Excusa / Justificante',
-                        badgeBg: '#f0f9ff',
-                        badgeFg: '#0284c7',
-                        studentId: r.estudianteId,
-                        studentName: st ? st.nombreCompleto : 'Estudiante',
-                        code: `Falta justificada · ${r.fecha}`,
-                        detail: j.motivo || 'Inasistencia justificada (Art. 36)',
-                        date: r.fecha || '',
-                        hasAdj: !!(j.adjunto && j.adjunto.dataUrl)
-                    });
-                });
-
             historyItems.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
             const activeCount = urgentArt36.length + flagged.length;
@@ -17945,30 +17928,29 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const subBarHtml = `
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:11px; padding:4px; margin-bottom:12px;">
                     <button type="button" onclick="Views.Asistencia._setAlertsSubTab('activas')"
-                        style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:${subTab === 'activas' ? '#ffffff' : 'transparent'}; color:${subTab === 'activas' ? '#0b4fa3' : '#475569'}; box-shadow:${subTab === 'activas' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+                        style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; background:${subTab === 'activas' ? '#ffffff' : 'transparent'}; color:${subTab === 'activas' ? '#0b4fa3' : '#475569'}; box-shadow:${subTab === 'activas' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
                         <span>Activas</span>
                         <span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:${activeCount > 0 ? '#fee2e2' : '#e2e8f0'}; color:${activeCount > 0 ? '#dc2626' : '#475569'};">${activeCount}</span>
                     </button>
                     <button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')"
-                        style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:${subTab === 'historial' ? '#ffffff' : 'transparent'}; color:${subTab === 'historial' ? '#0b4fa3' : '#475569'}; box-shadow:${subTab === 'historial' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
-                        <span>Historial / Seguimiento</span>
+                        style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; background:${subTab === 'historial' ? '#ffffff' : 'transparent'}; color:${subTab === 'historial' ? '#0b4fa3' : '#475569'}; box-shadow:${subTab === 'historial' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+                        <span>Seguimiento</span>
                         <span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:#e2e8f0; color:#334155;">${historyItems.length}</span>
                     </button>
                 </div>
             `;
 
             if (subTab === 'historial') {
-                const flt = this._alertsHistoryFilter || 'all';
+                const flt = (this._alertsHistoryFilter && this._alertsHistoryFilter !== 'excusa') ? this._alertsHistoryFilter : 'all';
                 const filters = [
                     { id: 'all', label: `Todos (${historyItems.length})` },
                     { id: 'convocatoria', label: 'Convocatorias' },
                     { id: 'visita', label: 'Visitas' },
-                    { id: 'acta', label: 'Acuerdos / Actas' },
-                    { id: 'excusa', label: 'Excusas' }
+                    { id: 'acta', label: 'Acuerdos / Actas' }
                 ];
                 const filteredHist = flt === 'all' ? historyItems : historyItems.filter(it => it.kind === flt);
                 const filterPillsHtml = `
-                    <div style="display:flex; align-items:center; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:10px; scrollbar-width:none;">
+                    <div class="a360-hscroll-clean" style="display:flex; align-items:center; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; margin-bottom:10px;">
                         ${filters.map(f => {
                             const act = flt === f.id;
                             return `<button type="button" onclick="Views.Asistencia._setAlertsHistoryFilter('${f.id}')"
@@ -17980,7 +17962,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 const histBodyHtml = filteredHist.length === 0 ? `
                     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:24px 16px; text-align:center;">
                         <div style="font-size:13.5px; font-weight:800; color:#0f172a;">Sin registros en este filtro</div>
-                        <div style="font-size:12px; color:#64748b; margin-top:4px;">Aquí aparecerán las convocatorias, visitas domiciliarias, acuerdos, actas y excusas del curso.</div>
+                        <div style="font-size:12px; color:#64748b; margin-top:4px;">Aquí aparecerán las convocatorias, visitas domiciliarias, acuerdos y actas del curso.</div>
                     </div>
                 ` : `
                     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
@@ -18060,7 +18042,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:24px 16px; text-align:center;">
                         <div style="font-size:14px; font-weight:800; color:#15803d;">Sin alertas activas en ${monthLabel}</div>
                         <div style="font-size:12px; color:#64748b; margin-top:4px;">No hay casos con 3 faltas continuas, 5 alternas en el mes ni plazos Art. 36 por vencer.</div>
-                        ${historyItems.length ? `<button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')" style="margin-top:12px; height:32px; padding:0 14px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#0b4fa3; font-size:11.5px; font-weight:800; cursor:pointer;">Ver Historial / Seguimiento (${historyItems.length})</button>` : ''}
+                        ${historyItems.length ? `<button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')" style="margin-top:12px; height:32px; padding:0 14px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#0b4fa3; font-size:11.5px; font-weight:800; cursor:pointer;">Ver Seguimiento (${historyItems.length})</button>` : ''}
                     </div>
                 `;
             }
