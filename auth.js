@@ -1387,24 +1387,24 @@
             return `
                 <div class="fade-in" style="max-width:920px; margin:0 auto; padding:8px 4px 28px; display:flex; flex-direction:column; gap:18px;">
                     <!-- Hero Banner -->
-                    <div style="background:linear-gradient(135deg, #064e3b 0%, #047857 55%, #0d9488 100%); color:#ffffff; border-radius:20px; padding:24px 22px; box-shadow:0 12px 30px rgba(4,120,87,0.22); position:relative; overflow:hidden;">
+                    <div style="background:#0b4fa3; color:#ffffff; border-radius:18px; padding:22px 20px; box-shadow:0 10px 26px rgba(11,79,163,0.20); position:relative; overflow:hidden;">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
                             <div style="display:flex; align-items:center; gap:12px;">
-                                <div style="width:48px; height:48px; border-radius:14px; background:rgba(255,255,255,0.16); display:grid; place-items:center; flex-shrink:0;">
-                                    <i data-lucide="shopping-cart" style="width:24px; height:24px; color:#fde68a;"></i>
+                                <div style="width:46px; height:46px; border-radius:13px; background:rgba(255,255,255,0.16); display:grid; place-items:center; flex-shrink:0;">
+                                    <i data-lucide="${lic.isPro ? 'crown' : 'sparkles'}" style="width:23px; height:23px; color:#fde68a;"></i>
                                 </div>
                                 <div>
-                                    <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#a7f3d0;">Aula 360 HN · Plan Pro</div>
-                                    <h2 style="margin:2px 0 0; font-size:22px; font-weight:900; color:#ffffff; line-height:1.2;">
+                                    <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#bfdbfe;">Aula 360 HN · Plan Pro</div>
+                                    <h2 style="margin:2px 0 0; font-size:21px; font-weight:900; color:#ffffff; line-height:1.2;">
                                         ${lic.isPro ? '¡Tu Plan Pro está Activo!' : 'Hazte Pro y desbloquea todo el potencial'}
                                     </h2>
                                 </div>
                             </div>
-                            <span style="padding:6px 14px; border-radius:999px; background:${badgeBg}; border:1px solid ${badgeBorder}; color:${badgeColor}; font-size:12px; font-weight:800;">
+                            <span style="padding:5px 13px; border-radius:999px; background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; font-size:12px; font-weight:800;">
                                 ${this._escapeHtml(lic.label)}
                             </span>
                         </div>
-                        <p style="margin:14px 0 0; font-size:14px; line-height:1.55; color:#ecfdf5; max-width:720px;">
+                        <p style="margin:13px 0 0; font-size:13.5px; line-height:1.55; color:rgba(255,255,255,0.90); max-width:720px;">
                             Ahorra tiempo y simplifica tu trabajo docente, organiza tu clase evaluando al alumnado y lleva toda la información del aula en un solo lugar.
                         </p>
                     </div>
@@ -1420,7 +1420,7 @@
                                     <span>&bull;</span>
                                     <span>Centros: <b>${lic.isPro ? centersCount + ' / Ilimitados' : centersCount + ' / ' + lic.maxCenters}</b></span>
                                     ${u.uid ? `<span>&bull;</span><span>ID: <code style="background:#f1f5f9; padding:1px 6px; border-radius:4px;">${this._escapeHtml(u.uid)}</code></span>
-                                    <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${this._escapeHtml(u.uid)}'); UI && UI.toast && UI.toast('ID copiado', 'success');" style="border:none; background:none; color:#047857; font-weight:800; font-size:12px; cursor:pointer; padding:0;">Copiar ID</button>` : ''}
+                                    <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${this._escapeHtml(u.uid)}'); UI && UI.toast && UI.toast('ID copiado', 'success');" style="border:none; background:none; color:#0b4fa3; font-weight:800; font-size:12px; cursor:pointer; padding:0;">Copiar ID</button>` : ''}
                                 </div>
                             </div>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1434,11 +1434,11 @@
                         ` : `
                             <div>
                                 <div style="font-size:14px; font-weight:800; color:#0f172a;">Aún no has iniciado sesión en este dispositivo</div>
-                                <div style="font-size:12.5px; color:#64748b; margin-top:2px;">Crea tu cuenta gratis en 1 minuto para activar tu prueba de ${this.CONFIG.trialDays} días o vincular tu Plan Pro.</div>
+                                <div style="font-size:12.5px; color:#64748b; margin-top:2px;">${lic.isPro ? 'Vincula tu cuenta en 1 minuto para respaldar tu Plan Pro y sincronizar en otros dispositivos.' : `Crea tu cuenta gratis en 1 minuto para activar tu prueba de ${this.CONFIG.trialDays} días o vincular tu Plan Pro.`}</div>
                             </div>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <button type="button" onclick="AuthService.openAuthModal('register')" style="padding:10px 16px; border-radius:10px; border:none; background:#047857; color:#ffffff; font-size:13px; font-weight:800; cursor:pointer;">
-                                    Probar ${this.CONFIG.trialDays} días gratis sin tarjeta
+                                <button type="button" onclick="AuthService.openAuthModal('register')" style="padding:10px 16px; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; font-size:13px; font-weight:800; cursor:pointer;">
+                                    ${lic.isPro ? 'Vincular cuenta en la nube' : `Probar ${this.CONFIG.trialDays} días gratis sin tarjeta`}
                                 </button>
                                 <button type="button" onclick="AuthService.openAuthModal('login')" style="padding:10px 14px; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:13px; font-weight:700; cursor:pointer;">
                                     Iniciar sesión
@@ -1468,11 +1468,11 @@
                             ${plans.map(p => {
                                 const isSel = selectedPlan && selectedPlan.id === p.id;
                                 return `
-                                <button type="button" onclick="AuthService.selectPlan('${p.id}')" style="text-align:left; padding:16px; border-radius:16px; border:${isSel ? '2px solid #047857' : '1.5px solid #e2e8f0'}; background:${isSel ? '#ecfdf5' : '#ffffff'}; cursor:pointer; position:relative; transition:all 0.15s; box-shadow:${isSel ? '0 8px 20px rgba(4,120,87,0.12)' : 'none'};">
-                                    ${p.badge ? `<span style="display:inline-block; margin-bottom:8px; padding:3px 8px; border-radius:999px; background:${p.id === 'vitalicio' ? '#fef3c7' : '#d1fae5'}; color:${p.id === 'vitalicio' ? '#92400e' : '#065f46'}; font-size:10.5px; font-weight:800; text-transform:uppercase;">${p.badge}</span>` : '<div style="height:24px;"></div>'}
+                                <button type="button" onclick="AuthService.selectPlan('${p.id}')" style="text-align:left; padding:16px; border-radius:16px; border:${isSel ? '2px solid #0b4fa3' : '1.5px solid #e2e8f0'}; background:${isSel ? '#eff6ff' : '#ffffff'}; cursor:pointer; position:relative; transition:all 0.15s; box-shadow:${isSel ? '0 8px 20px rgba(11,79,163,0.12)' : 'none'};">
+                                    ${p.badge ? `<span style="display:inline-block; margin-bottom:8px; padding:3px 8px; border-radius:999px; background:${p.id === 'vitalicio' ? '#fef3c7' : '#dbeafe'}; color:${p.id === 'vitalicio' ? '#92400e' : '#0b4fa3'}; font-size:10.5px; font-weight:800; text-transform:uppercase;">${p.badge}</span>` : '<div style="height:24px;"></div>'}
                                     <div style="font-size:15px; font-weight:900; color:#0f172a;">${p.name}</div>
                                     <div style="margin-top:6px; display:flex; align-items:baseline; gap:4px;">
-                                        <span style="font-size:22px; font-weight:900; color:#047857;">${p.price}</span>
+                                        <span style="font-size:22px; font-weight:900; color:#0b4fa3;">${p.price}</span>
                                         <span style="font-size:12px; font-weight:700; color:#64748b;">${p.period}</span>
                                     </div>
                                     <div style="margin-top:6px; font-size:11.5px; color:#475569; line-height:1.35;">${p.note}</div>
@@ -1488,7 +1488,7 @@
                             <span>Activar ${selectedPlan ? selectedPlan.name + ' (' + selectedPlan.price + ')' : 'Plan Pro'} por WhatsApp</span>
                         </a>
                         ${!u ? `
-                        <button type="button" onclick="AuthService.openAuthModal('register')" style="width:100%; max-width:440px; height:44px; border-radius:12px; border:1.5px solid #047857; background:#ffffff; color:#047857; font-size:13.5px; font-weight:800; cursor:pointer;">
+                        <button type="button" onclick="AuthService.openAuthModal('register')" style="width:100%; max-width:440px; height:44px; border-radius:12px; border:1.5px solid #0b4fa3; background:#ffffff; color:#0b4fa3; font-size:13.5px; font-weight:800; cursor:pointer;">
                             Probar ${this.CONFIG.trialDays} días gratis sin tarjeta
                         </button>` : ''}
                         <div style="font-size:12px; color:#64748b; text-align:center;">

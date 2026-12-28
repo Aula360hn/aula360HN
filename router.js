@@ -392,8 +392,8 @@ const Router = {
         requestAnimationFrame(() => {
                 try {
                 const titleMap = {
-                    'plan-pro': 'Hazte Pro',
-                    'redes-sociales': 'Redes Sociales',
+                    'plan-pro': (window.AuthService && AuthService.getLicenseStatus && AuthService.getLicenseStatus().isPro) ? 'Mi Plan Pro' : 'Hazte Pro',
+                    'redes-sociales': 'Canales Oficiales',
                     panel: 'Inicio',
                     inicio: 'Inicio',
                     cuadro: 'Cuadro Controlador',
@@ -403,7 +403,7 @@ const Router = {
                     conducta: 'Conducta y Personalidad',
                     'reporte-conducta': 'Reporte Conducta',
                     config: 'Ajustes Generales',
-                    'periodos-academicos': 'Períodos Académicos',
+                    'periodos-academicos': 'Períodos y Parciales',
                     evaluacion: 'Actividades de Evaluación',
                     dimensiones: 'Dimensiones',
                     'plano-clase': 'Plano de Clase',

@@ -17344,3 +17344,7 @@ body.a360-drawer-mode .sidebar-backdrop.active {
         padding: 8px 12px !important;
     }
 }
+body[data-a360-route="plan-pro"] .course-selector,
+body[data-a360-route="redes-sociales"] .course-selector {
+    display: none !important;
+}
