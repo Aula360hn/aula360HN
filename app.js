@@ -18343,7 +18343,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                 <button type="button" onclick="Views.Asistencia.openJustificationModal('${item.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'))" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Justificar</button>
                                 <button type="button" onclick="Views.Asistencia.sendArt36ReminderWhatsApp('${item.st.id}', '${item.rec.fecha}', '${item.deadlineIso}')" style="height:30px; padding:0 10px; border-radius:8px; border:${isHot ? 'none' : '1px solid #bbf7d0'}; background:${isHot ? '#16a34a' : '#f0fdf4'}; color:${isHot ? '#ffffff' : '#15803d'}; font-size:11px; font-weight:800; cursor:pointer;">Recordatorio WhatsApp</button>
                             </div>
-                            <button type="button" onclick="window.openModuleLegalLibrary && window.openModuleLegalLibrary('art-36')" style="align-self:flex-start; background:none; border:none; padding:0; color:#64748b; font-size:10.5px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:2px; text-align:left;">Ver base legal · Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), Art. 36</button>
+                            <button type="button" onclick="window.openModuleLegalLibrary && window.openModuleLegalLibrary('art-36')" style="align-self:flex-start; height:26px; padding:0 9px; border-radius:999px; border:1px solid #e2e8f0; background:#f8fafc; color:#475569; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                                <i data-lucide="scale" style="width:12px; height:12px; color:#0b4fa3;"></i>
+                                <span>Ver base legal</span>
+                            </button>
                         </div>`;
                     }).join('')}
                 </div>
@@ -18446,8 +18449,11 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             </div>
                         </div>
 
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:2px;">
-                            <button type="button" onclick="window.openModuleLegalLibrary && window.openModuleLegalLibrary('${legalRefId}')" style="background:none; border:none; padding:0; color:#64748b; font-size:10.5px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:2px; text-align:left; flex:1; min-width:180px;">${legalRefTxt}</button>
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:2px;">
+                            <button type="button" onclick="window.openModuleLegalLibrary && window.openModuleLegalLibrary('${legalRefId}')" style="height:27px; padding:0 10px; border-radius:999px; border:1px solid #e2e8f0; background:#f8fafc; color:#475569; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                                <i data-lucide="scale" style="width:12px; height:12px; color:#0b4fa3;"></i>
+                                <span>Ver base legal</span>
+                            </button>
                             <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${s.id}')" style="height:27px; padding:0 10px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:10.5px; font-weight:800; cursor:pointer; flex-shrink:0;">WhatsApp</button>
                         </div>
                     </div>
