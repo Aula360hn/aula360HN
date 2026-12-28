@@ -17208,7 +17208,49 @@ body.a360-drawer-mode .sidebar-backdrop.active {
 .gdhn-sidebar .gdhn-brand .brand-hl-aula,
 .gdhn-sidebar .gdhn-brand .brand-hl-360,
 .gdhn-sidebar .gdhn-brand .brand-hl-hn {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: #ffffff !important;
     color: #ffffff !important;
+}
+.gdhn-sidebar .gdhn-brand .brand-hl-hn {
+    opacity: 0.82 !important;
+    margin-left: 2px !important;
+}
+.gdhn-sidebar .sb-icon-chip {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: none !important;
+    border-radius: 9px !important;
+}
+.gdhn-sidebar .sb-icon-chip.is-active {
+    background: #0b4fa3 !important;
+    border-color: #0b4fa3 !important;
+    box-shadow: none !important;
+}
+.gdhn-sidebar .gdhn-nav-item.active::before {
+    background: #0b4fa3 !important;
+    box-shadow: none !important;
+}
+.gdhn-sidebar #side-menu::-webkit-scrollbar,
+.gdhn-sidebar .gdhn-menu::-webkit-scrollbar {
+    width: 3px !important;
+}
+.gdhn-sidebar #side-menu::-webkit-scrollbar-thumb,
+.gdhn-sidebar .gdhn-menu::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+}
+@media (max-width: 768px) {
+    .gdhn-sidebar #side-menu,
+    .gdhn-sidebar .gdhn-menu {
+        scrollbar-width: none !important;
+    }
+    .gdhn-sidebar #side-menu::-webkit-scrollbar,
+    .gdhn-sidebar .gdhn-menu::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+    }
 }
 .gdhn-sidebar .sidebar-close-btn {
     color: #ffffff !important;

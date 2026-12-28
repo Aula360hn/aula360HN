@@ -1747,11 +1747,11 @@ const UI = {
                 label: 'SISTEMA Y HERRAMIENTAS',
                 items: [
                     { id: 'onboarding', icon: 'compass', label: 'Asistente de Inicio', color: '#059669', locked: false },
-                    { id: 'periodos-academicos', icon: 'calendar-days', label: 'Períodos Académicos', color: '#d97706', locked: false },
+                    { id: 'periodos-academicos', icon: 'calendar-days', label: 'Períodos y Parciales', color: '#d97706', locked: false },
                     { id: 'banco-rubricas', icon: 'list-checks', label: 'Banco de Rúbricas', color: '#0284c7', locked: false },
                     { id: 'respaldo', icon: 'cloud-upload', label: 'Respaldo de Datos', color: '#7c3aed', locked: false },
-                    { id: 'redes-sociales', icon: 'share-2', label: 'Redes Sociales', color: '#0b4fa3', locked: false },
-                    { id: 'config', icon: 'settings', label: 'Ajustes Generales', color: '#475569', locked: false }
+                    { id: 'config', icon: 'settings', label: 'Ajustes Generales', color: '#475569', locked: false },
+                    { id: 'redes-sociales', icon: 'share-2', label: 'Canales Oficiales', color: '#0b4fa3', locked: false }
                 ]
             }
         ];
@@ -1797,13 +1797,10 @@ const UI = {
                 }) || Router.current === i.id || (i.id === 'reportes-menu' && Router.current === 'reportes') : false;
                 const isActive = Router.current === i.id || isLibreriaRoute || isSubActive;
 
-                const accent = i.color || '#38bdf8';
-                const saceParentGlyph = this.getSidebarSaceGlyph(i.id, isActive, 18);
-                const rawIconHtml = saceParentGlyph
-                    ? saceParentGlyph
-                    : (i.imgIcon
-                        ? `<img src="${i.imgIcon}" class="icon" style="width:18px;height:18px;border-radius:4px;object-fit:cover; filter: ${isActive ? 'none' : 'grayscale(100%) opacity(0.85)'};">`
-                        : `<i data-lucide="${i.icon}" class="icon" style="color: ${isActive ? '#ffffff' : accent}"></i>`);
+                const accent = i.color || '#0b4fa3';
+                const rawIconHtml = i.imgIcon
+                    ? `<img src="${i.imgIcon}" class="icon" style="width:18px;height:18px;border-radius:4px;object-fit:cover; filter: ${isActive ? 'none' : 'grayscale(100%) opacity(0.85)'};">`
+                    : `<i data-lucide="${i.icon}" class="icon" style="width:18px;height:18px;color: ${isActive ? '#ffffff' : accent}"></i>`;
                 const iconHtml = `<span class="sb-icon-chip${isActive ? ' is-active' : ''}">${rawIconHtml}</span>`;
 
                 if (i.subItems) {

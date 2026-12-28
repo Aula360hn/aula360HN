@@ -47,10 +47,10 @@
 
     <!-- Fonts: Outfit (Local Offline Bundle) -->
     <link rel="stylesheet" href="assets/fonts/outfit.css">
-    <link rel="stylesheet" href="style.css?v=20261227174800">
+    <link rel="stylesheet" href="style.css?v=20261227181400">
     <!-- Capa aislada exclusiva para iPhone / iPad (sin efecto en Android ni PC) -->
-    <link rel="stylesheet" href="ios-compat.css?v=20261227174800">
-    <script src="ios-compat.js?v=20261227174800" defer></script>
+    <link rel="stylesheet" href="ios-compat.css?v=20261227181400">
+    <script src="ios-compat.js?v=20261227181400" defer></script>
 
 <!-- Google Identity Services (OAuth 2.0) -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -201,7 +201,7 @@
                             </button>
                             <button type="button" class="a360-tools-item" data-tool-route="periodos-academicos" role="menuitem" onclick="window.navigateHeaderTool('periodos-academicos')">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h8"/><path d="M8 18h5"/></svg>
-                                <span>Períodos Académicos</span>
+                                <span>Períodos y Parciales</span>
                             </button>
                             <button type="button" class="a360-tools-item" data-tool-route="banco-rubricas" role="menuitem" onclick="window.navigateHeaderTool('banco-rubricas')">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path><path d="m9 13 2 2 4-4"></path></svg>
@@ -212,13 +212,13 @@
                                 <span>Respaldo de Datos</span>
                             </button>
                             <div class="a360-tools-divider" role="separator"></div>
-                            <button type="button" class="a360-tools-item" data-tool-route="redes-sociales" role="menuitem" onclick="window.navigateHeaderTool('redes-sociales')">
-                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-                                <span>Redes Sociales</span>
-                            </button>
                             <button type="button" class="a360-tools-item" data-tool-route="config" role="menuitem" onclick="window.navigateHeaderTool('config')">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="4" x2="14" y2="4"></line><line x1="10" y1="4" x2="3" y2="4"></line><line x1="21" y1="12" x2="12" y2="12"></line><line x1="8" y1="12" x2="3" y2="12"></line><line x1="21" y1="20" x2="16" y2="20"></line><line x1="12" y1="20" x2="3" y2="20"></line><circle cx="12" cy="4" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="14" cy="20" r="2"></circle></svg>
                                 <span>Ajustes Generales</span>
+                            </button>
+                            <button type="button" class="a360-tools-item" data-tool-route="redes-sociales" role="menuitem" onclick="window.navigateHeaderTool('redes-sociales')">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                                <span>Canales Oficiales</span>
                             </button>
                             <button type="button" class="a360-tools-item" role="menuitem" onclick="document.getElementById('header-tools-dropdown')?.classList.remove('is-open'); document.getElementById('header-tools-menu-btn')?.classList.remove('is-open'); window.AuthService && AuthService.openLegalModal('terminos');">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
@@ -302,38 +302,38 @@
     <!-- Librería de Seguridad -->
     <script src="crypto-js.min.js"></script>
     <script src="honduras_geo.js"></script>
-    <script src="normativas_sace.js?v=20261227174800"></script>
+    <script src="normativas_sace.js?v=20261227181400"></script>
     <script src="auto_backup.js"></script>
-    <script src="store.js?v=20261227174800"></script>
-    <script src="auth.js?v=20261227174800"></script>
+    <script src="store.js?v=20261227181400"></script>
+    <script src="auth.js?v=20261227181400"></script>
     <script src="google_sheets_sync.js?v=2026.08.23.01"></script>
-    <script src="ui.js?v=20261227174800"></script>
+    <script src="ui.js?v=20261227181400"></script>
     <script src="ai.js?v=2026.09.29.01"></script>
-    <script src="conducta.js?v=20261227174800"></script>
+    <script src="conducta.js?v=20261227181400"></script>
     <script src="sace_logic.js?v=2026112702"></script>
     <script src="student_avatars.js"></script>
-    <script src="app_greeting.js?v=20261227174800"></script>
-    <script src="demo_copilot.js?v=20261227174800"></script>
+    <script src="app_greeting.js?v=20261227181400"></script>
+    <script src="demo_copilot.js?v=20261227181400"></script>
     <script src="diagnosticas_catalog.js"></script>
-    <script src="app.js?v=20261227174800"></script>
-    <script src="reportes.js?v=20261227174800"></script>
-    <script src="router.js?v=20261227174800"></script>
+    <script src="app.js?v=20261227181400"></script>
+    <script src="reportes.js?v=20261227181400"></script>
+    <script src="router.js?v=20261227181400"></script>
     <script src="cuadro_sace.js?v=20261130296"></script>
-    <script src="sace.js?v=20261227174800"></script>
+    <script src="sace.js?v=20261227181400"></script>
     <script src="pruebas_diagnosticas.js?v=2026.09.29.01"></script>
     <script src="pruebas_formativas.js?v=20261130296"></script>
     <script src="bitacora.js?v=20261130296"></script>
     <script src="banco_rubricas.js?v=2026.09.29.01"></script>
-    <script src="evaluacion_v2.js?v=20261227174800"></script>
+    <script src="evaluacion_v2.js?v=20261227181400"></script>
     <script src="rid.js?v=2026.09.29.01"></script>
-    <script src="libreria.js?v=20261227174800"></script>
-    <script src="pizarra_studio.js?v=20261227174800"></script>
-    <script src="pizarra360.js?v=20261227174800"></script>
-    <script src="curriculo_hn.js?v=20261227174800"></script>
-    <script src="jornalizacion.js?v=20261227174800"></script>
-    <script src="planificacion.js?v=20261227174800"></script>
-    <script src="comunicados_padres.js?v=20261227174800"></script>
-    <script src="equipos_trabajo.js?v=20261227174800"></script>
+    <script src="libreria.js?v=20261227181400"></script>
+    <script src="pizarra_studio.js?v=20261227181400"></script>
+    <script src="pizarra360.js?v=20261227181400"></script>
+    <script src="curriculo_hn.js?v=20261227181400"></script>
+    <script src="jornalizacion.js?v=20261227181400"></script>
+    <script src="planificacion.js?v=20261227181400"></script>
+    <script src="comunicados_padres.js?v=20261227181400"></script>
+    <script src="equipos_trabajo.js?v=20261227181400"></script>
     <script src="organizacion_grado.js?v=2026.10.31.08"></script>
     <script src="reporte_parcial.js?v=20261130296"></script>
 
@@ -355,7 +355,7 @@
                 }).catch(function() {});
             }
         } else if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            window.__A360_BUILD_VERSION = 'aula360-20261227174800';
+            window.__A360_BUILD_VERSION = 'aula360-20261227181400';
             window.Aula360PWA = {
                 _deferredPrompt: null,
                 _reloadingForUpdate: false,
@@ -377,7 +377,7 @@
                 },
                 checkRemoteVersion: function() {
                     var current = window.__A360_BUILD_VERSION;
-                    if (!current || current === 'aula360-20261227174800') return Promise.resolve(false);
+                    if (!current || current === 'aula360-20261227181400') return Promise.resolve(false);
                     return fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
                         .then(function(r) { return r.ok ? r.json() : null; })
                         .then(function(data) {
