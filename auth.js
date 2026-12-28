@@ -229,13 +229,24 @@
             return this._state.user;
         },
 
+        _buildTierTheme(tier) {
+            const map = {
+                trial: { tier: 'trial', crownColor: '#64748b', crownHeroColor: '#cbd5e1', badgeBg: '#f1f5f9', badgeBorder: '#cbd5e1', badgeColor: '#475569' },
+                mensual: { tier: 'mensual', crownColor: '#0284c7', crownHeroColor: '#7dd3fc', badgeBg: '#e0f2fe', badgeBorder: '#7dd3fc', badgeColor: '#0369a1' },
+                trimestral: { tier: 'trimestral', crownColor: '#4f46e5', crownHeroColor: '#c7d2fe', badgeBg: '#eef2ff', badgeBorder: '#a5b4fc', badgeColor: '#4338ca' },
+                anual: { tier: 'anual', crownColor: '#059669', crownHeroColor: '#6ee7b7', badgeBg: '#ecfdf5', badgeBorder: '#6ee7b7', badgeColor: '#047857' },
+                vitalicio: { tier: 'vitalicio', crownColor: '#d97706', crownHeroColor: '#fde047', badgeBg: '#fef3c7', badgeBorder: '#fcd34d', badgeColor: '#92400e' }
+            };
+            return map[tier] || map.trial;
+        },
+
         getLicenseStatus() {
             const u = this.getCurrentUser();
             const owners = (this.CONFIG.ownerEmails || []).map(e => String(e || '').trim().toLowerCase());
             const uEmail = String((u && u.email) || (global.Store && Store.data && Store.data.perfilDocente && Store.data.perfilDocente.correo) || '').trim().toLowerCase();
             const isOwner = Boolean(uEmail && owners.includes(uEmail));
             if (isOwner || this.CONFIG.testingModeUnlimited) {
-                return {
+                return Object.assign({
                     authenticated: Boolean(u),
                     plan: 'pro',
                     isPro: true,
@@ -245,10 +256,10 @@
                     maxCourses: 999,
                     maxCenters: 999,
                     label: isOwner ? 'Plan Pro Vitalicio' : 'Plan Pro (Modo Pruebas)'
-                };
+                }, this._buildTierTheme('vitalicio'));
             }
             if (!u) {
-                return {
+                return Object.assign({
                     authenticated: false,
                     plan: 'guest',
                     isPro: false,
@@ -258,11 +269,11 @@
                     maxCourses: this.CONFIG.maxTrialCourses,
                     maxCenters: this.CONFIG.maxTrialCenters,
                     label: 'Sin cuenta vinculada'
-                };
+                }, this._buildTierTheme('trial'));
             }
             const now = Date.now();
             if (u.plan === 'suspended') {
-                return {
+                return Object.assign({
                     authenticated: true,
                     plan: 'suspended',
                     isPro: false,
@@ -273,29 +284,48 @@
                     maxCourses: 0,
                     maxCenters: 0,
                     label: 'Cuenta Suspendida'
-                };
+                }, this._buildTierTheme('trial'));
             }
             if (u.plan === 'pro') {
                 const expMs = u.proExpiresAt ? new Date(u.proExpiresAt).getTime() : null;
                 const active = !expMs || expMs > now;
                 if (active) {
-                    return {
+                    const daysLeft = expMs ? Math.max(0, Math.ceil((expMs - now) / 86400000)) : 9999;
+                    const rawHint = String(u.planTier || u.planType || u.proPlan || '').toLowerCase();
+                    let tier = 'vitalicio';
+                    let tierLabel = 'Plan Pro Vitalicio';
+                    if (rawHint.includes('mensual') || rawHint.includes('1_mes') || rawHint.includes('1 mes')) {
+                        tier = 'mensual'; tierLabel = 'Plan Pro · 1 Mes';
+                    } else if (rawHint.includes('trimestral') || rawHint.includes('3_mes') || rawHint.includes('3 mes')) {
+                        tier = 'trimestral'; tierLabel = 'Plan Pro · 3 Meses';
+                    } else if (rawHint.includes('anual') || rawHint.includes('1_anio') || rawHint.includes('año')) {
+                        tier = 'anual'; tierLabel = 'Plan Pro · 1 Año';
+                    } else if (rawHint.includes('vitalicio') || !expMs || daysLeft > 730) {
+                        tier = 'vitalicio'; tierLabel = 'Plan Pro Vitalicio';
+                    } else if (daysLeft <= 45) {
+                        tier = 'mensual'; tierLabel = 'Plan Pro · 1 Mes';
+                    } else if (daysLeft <= 120) {
+                        tier = 'trimestral'; tierLabel = 'Plan Pro · 3 Meses';
+                    } else {
+                        tier = 'anual'; tierLabel = 'Plan Pro · 1 Año';
+                    }
+                    return Object.assign({
                         authenticated: true,
                         plan: 'pro',
                         isPro: true,
                         isTrialActive: false,
-                        daysLeft: expMs ? Math.max(0, Math.ceil((expMs - now) / 86400000)) : 365,
+                        daysLeft: daysLeft,
                         canExportClean: true,
                         maxCourses: 999,
                         maxCenters: 999,
-                        label: 'Plan Pro Activo'
-                    };
+                        label: tierLabel
+                    }, this._buildTierTheme(tier));
                 }
             }
             const trialEndMs = u.trialEndsAt ? new Date(u.trialEndsAt).getTime() : (now + this.CONFIG.trialDays * 86400000);
             const diffDays = Math.ceil((trialEndMs - now) / 86400000);
             const isTrialActive = diffDays > 0;
-            return {
+            return Object.assign({
                 authenticated: true,
                 plan: isTrialActive ? 'trial' : 'expired',
                 isPro: false,
@@ -305,7 +335,7 @@
                 maxCourses: isTrialActive ? this.CONFIG.maxTrialCourses : 1,
                 maxCenters: this.CONFIG.maxTrialCenters,
                 label: isTrialActive ? `Prueba Gratis (${diffDays} días)` : 'Prueba Finalizada (Modo Lectura)'
-            };
+            }, this._buildTierTheme('trial'));
         },
 
         validatePassword(pwd) {
@@ -1329,12 +1359,14 @@
                     const data = snap.data() || {};
                     const updated = Object.assign({}, u, {
                         plan: data.plan || u.plan,
+                        planTier: data.planTier || data.planType || data.proPlan || u.planTier || null,
                         trialStartedAt: data.trialStartedAt || u.trialStartedAt,
                         trialEndsAt: data.trialEndsAt || u.trialEndsAt,
                         proExpiresAt: data.proExpiresAt || null,
                         lastValidatedAt: new Date().toISOString()
                     });
                     this._saveSession(updated);
+                    if (global.UI && typeof global.UI.renderSidebar === 'function') global.UI.renderSidebar();
                     const lic = this.getLicenseStatus();
                     this._toast(lic.isPro ? '¡Plan Pro activado correctamente!' : `Estado actualizado: ${lic.label}`, lic.isPro ? 'success' : 'info');
                 } else {
@@ -1369,9 +1401,10 @@
             const plans = this.CONFIG.plans || [];
             const selectedPlan = plans.find(p => p.id === this._state.selectedPlanId) || plans[2] || plans[0];
 
-            const badgeBg = lic.isPro ? '#ecfdf5' : (lic.isTrialActive ? '#eff6ff' : '#fef2f2');
-            const badgeBorder = lic.isPro ? '#6ee7b7' : (lic.isTrialActive ? '#bfdbfe' : '#fecaca');
-            const badgeColor = lic.isPro ? '#047857' : (lic.isTrialActive ? '#008ca8' : '#b91c1c');
+            const badgeBg = lic.badgeBg || '#ecfdf5';
+            const badgeBorder = lic.badgeBorder || '#a7f3d0';
+            const badgeColor = lic.badgeColor || '#047857';
+            const crownHeroColor = lic.crownHeroColor || '#fde047';
 
             const features = [
                 'Cursos y secciones ilimitados para todas tus asignaturas',
@@ -1387,25 +1420,25 @@
             return `
                 <div class="fade-in" style="max-width:920px; margin:0 auto; padding:8px 4px 28px; display:flex; flex-direction:column; gap:18px;">
                     <!-- Hero Banner -->
-                    <div style="background:#0b4fa3; color:#ffffff; border-radius:18px; padding:22px 20px; box-shadow:0 10px 26px rgba(11,79,163,0.20); position:relative; overflow:hidden;">
+                    <div style="background:#0b4fa3; color:#ffffff; border-radius:18px; padding:18px 18px; box-shadow:0 10px 26px rgba(11,79,163,0.20); position:relative; overflow:hidden;">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
                             <div style="display:flex; align-items:center; gap:12px;">
-                                <div style="width:46px; height:46px; border-radius:13px; background:rgba(255,255,255,0.16); display:grid; place-items:center; flex-shrink:0;">
-                                    <i data-lucide="crown" style="width:23px; height:23px; color:#fde68a;"></i>
+                                <div style="width:44px; height:44px; border-radius:13px; background:rgba(255,255,255,0.16); display:grid; place-items:center; flex-shrink:0;">
+                                    <i data-lucide="crown" style="width:23px; height:23px; color:${crownHeroColor};"></i>
                                 </div>
                                 <div>
                                     <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#bfdbfe;">Aula 360 HN · Plan Pro</div>
-                                    <h2 style="margin:2px 0 0; font-size:21px; font-weight:900; color:#ffffff; line-height:1.2;">
+                                    <h2 style="margin:2px 0 0; font-size:20px; font-weight:900; color:#ffffff; line-height:1.2;">
                                         ${lic.isPro ? '¡Tu Plan Pro está Activo!' : 'Hazte Pro y desbloquea todo el potencial'}
                                     </h2>
                                 </div>
                             </div>
-                            <span style="padding:5px 13px; border-radius:999px; background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; font-size:12px; font-weight:800;">
+                            <span style="padding:5px 12px; border-radius:999px; background:${badgeBg}; border:1px solid ${badgeBorder}; color:${badgeColor}; font-size:12px; font-weight:800;">
                                 ${this._escapeHtml(lic.label)}
                             </span>
                         </div>
-                        <p style="margin:13px 0 0; font-size:13.5px; line-height:1.55; color:rgba(255,255,255,0.90); max-width:720px;">
-                            Ahorra tiempo y simplifica tu trabajo docente, organiza tu clase evaluando al alumnado y lleva toda la información del aula en un solo lugar.
+                        <p style="margin:11px 0 0; font-size:13px; line-height:1.45; color:rgba(255,255,255,0.90); max-width:720px;">
+                            ${lic.isPro ? 'Acceso ilimitado a cursos, centros educativos, reportes oficiales SACE y respaldo en la nube.' : 'Ahorra tiempo y simplifica tu trabajo docente, organiza tu clase y lleva toda tu gestión escolar en un solo lugar.'}
                         </p>
                     </div>
 
@@ -1436,11 +1469,11 @@
                                 <div style="font-size:14px; font-weight:800; color:#0f172a;">Aún no has iniciado sesión en este dispositivo</div>
                                 <div style="font-size:12.5px; color:#64748b; margin-top:2px;">${lic.isPro ? 'Vincula tu cuenta en 1 minuto para respaldar tu Plan Pro y sincronizar en otros dispositivos.' : `Crea tu cuenta gratis en 1 minuto para activar tu prueba de ${this.CONFIG.trialDays} días o vincular tu Plan Pro.`}</div>
                             </div>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <button type="button" onclick="AuthService.openAuthModal('register')" style="padding:10px 16px; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; font-size:13px; font-weight:800; cursor:pointer;">
+                            <div style="display:flex; flex-direction:column; gap:8px; width:100%;">
+                                <button type="button" onclick="AuthService.openAuthModal('register')" style="width:100%; padding:11px 16px; border-radius:10px; border:none; background:#0b4fa3; color:#ffffff; font-size:13px; font-weight:800; cursor:pointer;">
                                     ${lic.isPro ? 'Vincular cuenta en la nube' : `Probar ${this.CONFIG.trialDays} días gratis sin tarjeta`}
                                 </button>
-                                <button type="button" onclick="AuthService.openAuthModal('login')" style="padding:10px 14px; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:13px; font-weight:700; cursor:pointer;">
+                                <button type="button" onclick="AuthService.openAuthModal('login')" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:13px; font-weight:700; cursor:pointer;">
                                     Iniciar sesión
                                 </button>
                             </div>
@@ -1448,13 +1481,13 @@
                     </div>
 
                     <!-- Checklist de beneficios -->
-                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:18px 20px;">
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:16px 18px; overflow:hidden;">
                         <div style="font-size:14px; font-weight:900; color:#0f172a; margin-bottom:12px;">¿Qué incluye Aula 360 HN Pro?</div>
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:10px;">
                             ${features.map(f => `
-                                <div style="display:flex; align-items:flex-start; gap:10px; font-size:13px; color:#334155; font-weight:600;">
+                                <div style="display:flex; align-items:flex-start; gap:10px; font-size:13px; color:#334155; font-weight:600; min-width:0;">
                                     <span style="width:20px; height:20px; border-radius:999px; background:#dcfce7; color:#15803d; display:grid; place-items:center; flex-shrink:0; font-size:12px; font-weight:900;">✓</span>
-                                    <span>${f}</span>
+                                    <span style="min-width:0; overflow-wrap:break-word;">${f}</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -1498,11 +1531,11 @@
                     ` : ''}
 
                     <!-- Restaurar / Verificar licencia -->
-                    <div style="text-align:center; padding:8px 0;">
-                        <div style="font-size:13px; font-weight:700; color:#475569; margin-bottom:8px;">¿Ya eres usuario Pro o ya realizaste tu activación?</div>
-                        <button type="button" onclick="AuthService.refreshLicenseFromCloud()" style="padding:10px 20px; border-radius:12px; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:13px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
-                            <i data-lucide="refresh-cw" style="width:15px; height:15px;"></i>
-                            <span>Restaurar / Verificar licencia en la nube</span>
+                    <div style="text-align:center; padding:4px 0 8px;">
+                        ${!lic.isPro ? `<div style="font-size:13px; font-weight:700; color:#475569; margin-bottom:8px;">¿Ya eres usuario Pro o ya realizaste tu activación?</div>` : ''}
+                        <button type="button" onclick="AuthService.refreshLicenseFromCloud()" style="width:100%; max-width:340px; height:42px; padding:0 16px; border-radius:12px; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:13px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+                            <i data-lucide="refresh-cw" style="width:15px; height:15px; flex-shrink:0;"></i>
+                            <span>Verificar licencia en la nube</span>
                         </button>
                     </div>
                 </div>

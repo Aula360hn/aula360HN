@@ -1683,13 +1683,15 @@ const UI = {
         const course = Store.getActiveCourse();
         const configValid = Logic.isConfigValid();
 
-        const isProUser = (typeof window !== 'undefined' && window.AuthService) ? window.AuthService.getLicenseStatus().isPro : false;
+        const licNow = (typeof window !== 'undefined' && window.AuthService) ? window.AuthService.getLicenseStatus() : { isPro: false, crownColor: '#64748b' };
+        const isProUser = Boolean(licNow && licNow.isPro);
+        const proCrownColor = (licNow && licNow.crownColor) || (isProUser ? '#d97706' : '#64748b');
         const groups = [
             {
                 label: '',
                 items: [
                     { id: 'panel', icon: 'home', label: 'Inicio', color: '#0b4fa3', locked: !course },
-                    { id: 'plan-pro', icon: 'crown', label: isProUser ? 'Plan Pro Activo' : 'Hazte Pro', color: '#d97706', locked: false },
+                    { id: 'plan-pro', icon: 'crown', label: isProUser ? (licNow.label || 'Plan Pro Activo') : 'Hazte Pro', color: proCrownColor, locked: false },
                     { id: 'personalidad-menu', icon: 'heart-handshake', label: 'Personalidad', color: '#0b4fa3', locked: !course,
                         subItems: [
                             { id: 'asistencia', label: 'Asistencia', icon: 'clipboard-check', color: '#0b4fa3' },
