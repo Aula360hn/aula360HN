@@ -28,9 +28,9 @@
             -webkit-font-smoothing: antialiased;
         }
         .topbar {
-            background: linear-gradient(135deg, var(--brand) 0%, var(--brand2) 100%);
+            background: var(--brand);
             color: #fff;
-            padding: 16px 18px;
+            padding: 12px 14px;
             position: sticky;
             top: 0;
             z-index: 20;
@@ -40,23 +40,28 @@
             max-width: 980px;
             margin: 0 auto;
             display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .topbar-row {
+            display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
+            gap: 10px;
         }
-        .brand-row { display: flex; align-items: center; gap: 10px; }
+        .brand-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
         .brand-logo {
-            width: 38px; height: 38px; border-radius: 10px; background: #fff; padding: 3px;
-            object-fit: contain; box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+            width: 36px; height: 36px; border-radius: 10px; background: #fff; padding: 3px;
+            object-fit: contain; box-shadow: 0 2px 8px rgba(0,0,0,0.16); flex-shrink: 0;
         }
-        .brand-title { font-size: 16px; font-weight: 800; line-height: 1.15; }
-        .brand-sub { font-size: 11.5px; opacity: 0.9; }
-        .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .brand-title { font-size: 15.5px; font-weight: 800; line-height: 1.15; }
+        .brand-sub { font-size: 11px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .top-actions { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+        .top-actions::-webkit-scrollbar { display: none; }
         .btn-top {
-            background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);
-            padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
-            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+            padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
         }
         .btn-top:hover { background: rgba(255,255,255,0.24); }
         .wrap { max-width: 980px; margin: 0 auto; padding: 16px 14px 48px; }
@@ -86,7 +91,7 @@
             padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
         }
         .pill.active {
-            background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; border-color: transparent;
+            background: var(--brand); color: #fff; border-color: transparent;
         }
         .teacher-list { display: flex; flex-direction: column; gap: 10px; }
         .teacher-card {
@@ -113,7 +118,30 @@
         }
         .btn:hover { background: #eef2f7; }
         .btn-primary {
-            background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; border: none;
+            background: var(--brand); color: #fff; border: none;
+        }
+        .plans-menu-wrap { position: relative; display: inline-flex; }
+        .plans-dropdown {
+            position: absolute; right: 0; top: calc(100% + 5px); min-width: 168px;
+            background: #ffffff; border: 1px solid #cbd5e1; border-radius: 11px;
+            box-shadow: 0 10px 26px rgba(15,23,42,0.16); padding: 4px;
+            display: none; flex-direction: column; gap: 2px; z-index: 50;
+        }
+        .plans-dropdown.open { display: flex; }
+        .plans-drop-item {
+            width: 100%; border: none; background: transparent; padding: 8px 10px;
+            border-radius: 8px; font-size: 12px; font-weight: 700; color: #0f172a;
+            display: flex; align-items: center; gap: 7px; cursor: pointer; text-align: left;
+        }
+        .plans-drop-item:hover { background: #f1f5f9; }
+        .status-strip {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 10px;
+            font-size: 11.5px; color: #475569;
+        }
+        .sec-actions-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+            border-top: 1px solid #f1f5f9; padding-top: 8px;
         }
         .btn-green { background: #059669; color: #fff; border: none; }
         .btn-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
@@ -150,18 +178,20 @@
 <body>
     <header class="topbar">
         <div class="topbar-inner">
-            <div class="brand-row">
-                <img src="logo-192.png" alt="Aula 360 HN" class="brand-logo">
-                <div>
-                    <div class="brand-title">Panel Privado de Licencias</div>
-                    <div class="brand-sub" id="admin-user-sub">Aula 360 HN · Acceso exclusivo propietario</div>
+            <div class="topbar-row">
+                <div class="brand-row">
+                    <img src="logo-192.png" alt="Aula 360 HN" class="brand-logo">
+                    <div style="min-width:0;">
+                        <div class="brand-title">Panel Privado de Licencias</div>
+                        <div class="brand-sub" id="admin-user-sub">Aula 360 HN · Acceso propietario</div>
+                    </div>
                 </div>
+                <button class="btn-top" type="button" id="top-logout-btn" onclick="AdminApp.logout()" style="padding:6px 10px;">Salir</button>
             </div>
             <div class="top-actions" id="top-actions" style="display:none;">
                 <button class="btn-top" type="button" id="bio-top-btn" onclick="AdminApp.handleBioTopBtn()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span id="bio-top-lbl">Biometría</span></button>
                 <button class="btn-top" type="button" onclick="AdminApp.openSheetsUrl()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg> Sheets</button>
                 <button class="btn-top" type="button" onclick="AdminApp.exportCsv()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> CSV</button>
-                <button class="btn-top" type="button" onclick="AdminApp.logout()">Salir</button>
             </div>
         </div>
     </header>
@@ -632,20 +662,38 @@
                 }
             },
 
+            crownSvg(color, size = 14) {
+                return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:middle;"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>`;
+            },
+
             classify(t) {
-                if (t.plan === 'suspended') return { key: 'suspended', label: 'Suspendido', cls: 'b-susp', days: 0 };
+                if (t.plan === 'suspended') return { key: 'suspended', label: 'Suspendido', cls: 'b-susp', days: 0, crownColor: '#dc2626', bg: '#fef2f2', fg: '#b91c1c', bd: '#fecaca' };
                 const now = Date.now();
                 if (t.plan === 'pro') {
-                    if (!t.proExpiresAt) return { key: 'pro', label: 'Pro Vitalicio', cls: 'b-pro', days: 9999 };
+                    if (!t.proExpiresAt || String(t.planTier || '').toLowerCase() === 'vitalicio') {
+                        return { key: 'pro', label: 'Pro Vitalicio', cls: 'b-pro', days: 9999, crownColor: '#d97706', bg: '#fef3c7', fg: '#92400e', bd: '#fcd34d' };
+                    }
                     const days = Math.ceil((new Date(t.proExpiresAt).getTime() - now) / 86400000);
-                    if (days > 7) return { key: 'pro', label: `Pro (${days}d)`, cls: 'b-pro', days };
-                    if (days > 0) return { key: 'soon', label: `Pro vence en ${days}d`, cls: 'b-exp', days };
-                    return { key: 'soon', label: 'Pro vencido', cls: 'b-exp', days: 0 };
+                    const tierHint = String(t.planTier || '').toLowerCase();
+                    let tier = 'anual';
+                    if (tierHint === 'mensual' || (!tierHint && days <= 45)) tier = 'mensual';
+                    else if (tierHint === 'trimestral' || (!tierHint && days <= 120)) tier = 'trimestral';
+                    else if (tierHint === 'anual' || (!tierHint && days <= 730)) tier = 'anual';
+                    else tier = 'vitalicio';
+                    const palette = {
+                        mensual: { crownColor: '#0284c7', bg: '#e0f2fe', fg: '#0369a1', bd: '#7dd3fc', name: 'Pro 1 Mes' },
+                        trimestral: { crownColor: '#4f46e5', bg: '#eef2ff', fg: '#4338ca', bd: '#a5b4fc', name: 'Pro 3 Meses' },
+                        anual: { crownColor: '#059669', bg: '#ecfdf5', fg: '#047857', bd: '#6ee7b7', name: 'Pro 1 Año' },
+                        vitalicio: { crownColor: '#d97706', bg: '#fef3c7', fg: '#92400e', bd: '#fcd34d', name: 'Pro Vitalicio' }
+                    }[tier];
+                    if (days > 7) return { key: 'pro', label: `${palette.name} (${days}d)`, cls: 'b-pro', days, ...palette };
+                    if (days > 0) return { key: 'soon', label: `${palette.name} · ${days}d`, cls: 'b-exp', days, ...palette };
+                    return { key: 'soon', label: 'Pro vencido', cls: 'b-exp', days: 0, crownColor: '#dc2626', bg: '#fef2f2', fg: '#b91c1c', bd: '#fecaca' };
                 }
                 const endMs = t.trialEndsAt ? new Date(t.trialEndsAt).getTime() : 0;
                 const days = endMs ? Math.ceil((endMs - now) / 86400000) : 14;
-                if (days > 0) return { key: 'trial', label: `Prueba (${days}d)`, cls: 'b-trial', days };
-                return { key: 'soon', label: 'Prueba vencida', cls: 'b-exp', days: 0 };
+                if (days > 0) return { key: 'trial', label: `Prueba (${days}d)`, cls: 'b-trial', days, crownColor: '#64748b', bg: '#f1f5f9', fg: '#475569', bd: '#cbd5e1' };
+                return { key: 'soon', label: 'Prueba vencida', cls: 'b-exp', days: 0, crownColor: '#64748b', bg: '#f1f5f9', fg: '#64748b', bd: '#cbd5e1' };
             },
 
             updateKpis() {
@@ -678,36 +726,73 @@
                     const c = this.classify(t);
                     if (this.filter !== 'all' && c.key !== this.filter) return false;
                     if (!q) return true;
-                    const hay = `${t.name || ''} ${t.email || ''} ${t.centroNombre || ''} ${t.paymentNote || ''}`.toLowerCase();
+                    const hay = `${t.name || ''} ${t.email || ''} ${t.uid || ''} ${t.centroNombre || ''} ${t.paymentNote || ''}`.toLowerCase();
                     return hay.includes(q);
                 });
                 if (!filtered.length) {
                     listEl.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;font-size:13px;">No hay docentes en esta vista.</div>';
                     return;
                 }
-                listEl.innerHTML = filtered.map(t => {
+                listEl.innerHTML = filtered.map((t, idx) => {
                     const c = this.classify(t);
-                    const expTxt = t.proExpiresAt ? `Vence: ${t.proExpiresAt.slice(0, 10)}` : (t.plan === 'pro' ? 'Sin vencimiento' : (t.trialEndsAt ? `Prueba hasta: ${t.trialEndsAt.slice(0, 10)}` : ''));
+                    const expTxt = t.proExpiresAt ? `Vence: ${t.proExpiresAt.slice(0, 10)}` : (t.plan === 'pro' ? 'Sin vencimiento' : (t.trialEndsAt ? `Prueba hasta: ${t.trialEndsAt.slice(0, 10)}` : 'Sin fecha'));
+                    const statePill = c.key === 'pro' ? { txt: 'Activo', fg: '#047857', bg: '#ecfdf5' }
+                        : (c.key === 'trial' ? { txt: 'Prueba', fg: '#475569', bg: '#f1f5f9' }
+                        : (c.key === 'soon' ? { txt: 'Por vencer', fg: '#b45309', bg: '#fffbeb' }
+                        : { txt: 'Suspendido', fg: '#b91c1c', bg: '#fef2f2' }));
                     const safeUid = this.esc(t.uid);
+                    const menuId = `plans-menu-${idx}`;
                     return `
                         <div class="teacher-card">
                             <div class="teacher-head">
-                                <div>
-                                    <div class="t-name">${this.esc(t.name || 'Docente sin nombre')}</div>
-                                    <div class="t-meta">${this.esc(t.email || t.uid)}${t.centroNombre ? ' · ' + this.esc(t.centroNombre) : ''}${expTxt ? ' · ' + this.esc(expTxt) : ''}</div>
+                                <div style="min-width:0;flex:1;">
+                                    <div class="t-name" style="display:flex;align-items:center;gap:6px;">
+                                        ${this.crownSvg(c.crownColor, 16)}
+                                        <span>${this.esc(t.name || 'Docente sin nombre')}</span>
+                                    </div>
+                                    <div class="t-meta">${this.esc(t.email || t.uid)}${t.centroNombre ? ' · ' + this.esc(t.centroNombre) : ''}</div>
+                                    <div style="display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;padding:2px 8px;border-radius:7px;max-width:100%;">
+                                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ID: <code>${safeUid}</code></span>
+                                        <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${safeUid}'); AdminApp.toast('ID copiado');" style="border:none;background:none;color:#0b4fa3;font-weight:800;font-size:11px;cursor:pointer;padding:0;flex-shrink:0;">Copiar</button>
+                                    </div>
                                 </div>
-                                <span class="badge ${c.cls}">${this.esc(c.label)}</span>
+                                <span style="font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:${statePill.bg};color:${statePill.fg};white-space:nowrap;flex-shrink:0;">${statePill.txt}</span>
                             </div>
+
+                            <!-- Fila uniforme de estado: Plan + Vencimiento -->
+                            <div class="status-strip">
+                                <span style="display:inline-flex;align-items:center;gap:5px;font-weight:800;color:${c.fg};">
+                                    ${this.crownSvg(c.crownColor, 13)}
+                                    <span>${this.esc(c.label)}</span>
+                                </span>
+                                <span style="font-weight:600;color:#64748b;">${this.esc(expTxt)}</span>
+                            </div>
+
                             ${t.paymentNote ? `<div class="note-box">💳 <strong>Nota:</strong> ${this.esc(t.paymentNote)}</div>` : ''}
-                            <div class="actions-row">
-                                <button type="button" class="btn btn-primary" onclick="AdminApp.setPlan('${safeUid}', 'pro', 30)">+1 Mes</button>
-                                <button type="button" class="btn btn-primary" onclick="AdminApp.setPlan('${safeUid}', 'pro', 90)">+3 Meses</button>
-                                <button type="button" class="btn btn-primary" onclick="AdminApp.setPlan('${safeUid}', 'pro', 365)">+1 Año</button>
-                                <button type="button" class="btn btn-green" onclick="AdminApp.setPlan('${safeUid}', 'pro', null)">Vitalicio</button>
-                                <button type="button" class="btn" onclick="AdminApp.setPlan('${safeUid}', 'trial', 14)">Prueba 14d</button>
-                                <button type="button" class="btn" onclick="AdminApp.editNote('${safeUid}')">📝 Nota</button>
-                                <button type="button" class="btn" onclick="AdminApp.openWhatsApp('${safeUid}')">💬 WhatsApp</button>
-                                <button type="button" class="btn btn-danger" onclick="AdminApp.setPlan('${safeUid}', 'suspended', 0)">Suspender</button>
+
+                            <!-- Fila de planes compacta (2 directos + Más planes) -->
+                            <div class="actions-row" style="align-items:center;">
+                                <button type="button" class="btn" onclick="AdminApp.setPlan('${safeUid}', 'pro', 30)" style="display:inline-flex;align-items:center;gap:5px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;font-weight:800;">${this.crownSvg('#0284c7', 13)}<span>+1 Mes</span></button>
+                                <button type="button" class="btn" onclick="AdminApp.setPlan('${safeUid}', 'pro', 365)" style="display:inline-flex;align-items:center;gap:5px;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;font-weight:800;">${this.crownSvg('#059669', 13)}<span>+1 Año</span></button>
+                                <div class="plans-menu-wrap" style="margin-left:auto;">
+                                    <button type="button" class="btn" onclick="document.querySelectorAll('.plans-dropdown.open').forEach(el=>{if(el.id!=='${menuId}')el.classList.remove('open');}); document.getElementById('${menuId}').classList.toggle('open');" style="display:inline-flex;align-items:center;gap:4px;background:#ffffff;border:1px solid #cbd5e1;color:#0f172a;font-weight:800;">
+                                        <span>Más planes ▾</span>
+                                    </button>
+                                    <div id="${menuId}" class="plans-dropdown">
+                                        <button type="button" class="plans-drop-item" onclick="document.getElementById('${menuId}').classList.remove('open'); AdminApp.setPlan('${safeUid}', 'pro', 90);">${this.crownSvg('#4f46e5', 14)}<span>+3 Meses</span></button>
+                                        <button type="button" class="plans-drop-item" onclick="document.getElementById('${menuId}').classList.remove('open'); AdminApp.setPlan('${safeUid}', 'pro', null);">${this.crownSvg('#d97706', 14)}<span>Vitalicio</span></button>
+                                        <button type="button" class="plans-drop-item" onclick="document.getElementById('${menuId}').classList.remove('open'); AdminApp.setPlan('${safeUid}', 'trial', 14);">${this.crownSvg('#64748b', 14)}<span>Prueba 14 días</span></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Acciones secundarias separadas -->
+                            <div class="sec-actions-row">
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <button type="button" class="btn" onclick="AdminApp.editNote('${safeUid}')" style="background:#ffffff;font-size:11.5px;padding:5px 10px;">Nota</button>
+                                    <button type="button" class="btn" onclick="AdminApp.openWhatsApp('${safeUid}')" style="background:#ffffff;font-size:11.5px;padding:5px 10px;">WhatsApp</button>
+                                </div>
+                                <button type="button" class="btn btn-danger" onclick="AdminApp.setPlan('${safeUid}', 'suspended', 0)" style="font-size:11.5px;padding:5px 10px;">Suspender</button>
                             </div>
                         </div>
                     `;
@@ -751,12 +836,15 @@
                 };
                 if (plan === 'pro') {
                     update.proExpiresAt = days ? this.addDaysIso(days) : null;
+                    update.planTier = !days ? 'vitalicio' : (days <= 45 ? 'mensual' : (days <= 120 ? 'trimestral' : 'anual'));
                 } else if (plan === 'trial') {
                     update.trialStartedAt = new Date().toISOString();
                     update.trialEndsAt = this.addDaysIso(days || 14);
                     update.proExpiresAt = null;
+                    update.planTier = 'trial';
                 } else if (plan === 'suspended') {
                     update.proExpiresAt = null;
+                    update.planTier = 'suspended';
                 }
                 try {
                     await firebase.firestore().collection('teachers').doc(uid).set(update, { merge: true });
