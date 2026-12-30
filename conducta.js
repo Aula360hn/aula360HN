@@ -1409,26 +1409,59 @@ const Views_Conducta = {
         } else { doDel(); }
     },
 
+    _calcStudentAgeText(st) {
+        if (!st) return '______';
+        if (st.edad && Number(st.edad) > 0) return `${st.edad} años`;
+        const fn = String(st.fechaNacimiento || '').trim();
+        const m = fn.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return '______';
+        const now = new Date();
+        let age = now.getFullYear() - Number(m[1]);
+        const mo = (now.getMonth() + 1) - Number(m[2]);
+        if (mo < 0 || (mo === 0 && now.getDate() < Number(m[3]))) age--;
+        return age > 0 && age < 99 ? `${age} años` : '______';
+    },
+
+    _formatTime12h(hhmm) {
+        const parts = String(hhmm || '').split(':').map(Number);
+        if (parts.length < 2 || isNaN(parts[0])) return hhmm || '________';
+        const h24 = parts[0];
+        const min = String(parts[1] || 0).padStart(2, '0');
+        const ampm = h24 >= 12 ? 'p. m.' : 'a. m.';
+        const h12 = h24 % 12 === 0 ? 12 : (h24 % 12);
+        return `${h12}:${min} ${ampm}`;
+    },
+
     openGenerateConductActaModal(studentId, isModal = false) {
         const course = this._getCourse();
         const st = this._getStudent(studentId);
         if (!course || !st) return UI.toast('Estudiante no encontrado', 'warning');
         const todayStr = this._todayLocalStr();
+        const now = new Date();
+        const horaIniDefault = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const endDt = new Date(now.getTime() + 30 * 60000);
+        const horaFinDefault = `${String(endDt.getHours()).padStart(2, '0')}:${String(endDt.getMinutes()).padStart(2, '0')}`;
+
         const sysCfg = (Store.data && Store.data.configCentro) || {};
         const lugarParts = [
             course.aldea || sysCfg.aldea || sysCfg.comunidad || '',
             course.municipio || sysCfg.municipio || '',
             course.departamento || sysCfg.departamento || ''
         ].filter(Boolean);
-        const lugarDefault = String(sysCfg.lugarConvocatoria || lugarParts.join(', ') || 'Honduras').trim();
+        const lugarDefault = String(sysCfg.lugarConvocatoria || lugarParts.join(', ') || '').trim();
         const gradoCompleto = this._formatGradoCompleto(course.grado || '');
         const pNum = this._getActiveParcialObj(course.id).numero || 1;
         const stFaultsAll = this._getParcialFaultsBySeverity(course.id, pNum).filter(f => String(f.estudianteId) === String(st.id));
         const esc = this._evaluateStudentEscalation(stFaultsAll);
-        const hallazgosDefault = esc.alertFaults.length
-            ? `Seguimiento disciplinario por ${esc.alertFaults.map(f => `${f.nombre} (${this._fmtHNDate(f.fecha)})`).slice(0, 3).join(', ')}.`
-            : 'Seguimiento disciplinario y acompañamiento formativo del estudiante.';
-        const acuerdosDefault = 'Garantizar el cumplimiento de las normas de convivencia escolar, respeto mutuo y comunicación oportuna entre familia y centro educativo.';
+        const situacionDefault = esc.alertFaults.length
+            ? `El estudiante registra situaciones de conducta que requieren acompañamiento formativo: ${esc.alertFaults.map(f => `${f.nombre} (${this._fmtHNDate(f.fecha)})`).slice(0, 3).join(', ')}.`
+            : 'El estudiante requiere acompañamiento y acuerdos formales para fortalecer la convivencia escolar y el cumplimiento de normas.';
+
+        const compEstDefault = 'Respetar las normas de convivencia escolar dentro y fuera del aula.\nMantener un trato respetuoso hacia docentes y compañeros.\nCumplir puntualmente con sus deberes escolares y orientaciones recibidas.';
+        const compFamDefault = 'Dar seguimiento diario al comportamiento y cumplimiento escolar del estudiante.\nReforzar en el hogar los valores de respeto, responsabilidad y disciplina.\nMantener comunicación constante con el docente y acudir a citatorios del centro educativo.';
+        const compEscDefault = 'Brindar acompañamiento formativo y orientación oportuna al estudiante.\nDar seguimiento periódico al cumplimiento de los acuerdos establecidos.\nInformar oportunamente a la familia sobre los avances o situaciones relevantes.';
+
+        const areas = ['Aprendizaje', 'Asistencia', 'Convivencia', 'Tareas', 'Otra'];
 
         const body = `
             <div style="display:flex; flex-direction:column; gap:10px;">
@@ -1436,139 +1469,216 @@ const Views_Conducta = {
                     <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Estudiante</label>
                     <div style="padding:9px 11px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:13px; font-weight:800; color:#0f172a;">${st.nombreCompleto}${gradoCompleto ? ` <span style="font-weight:600; color:#475569;">(${gradoCompleto})</span>` : ''}</div>
                 </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:6px;">
                     <div>
-                        <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Fecha del acta</label>
-                        <input type="date" id="cond-gen-acta-fecha" value="${todayStr}" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:12.5px; font-weight:700; box-sizing:border-box;">
+                        <label style="display:block; font-size:10px; font-weight:800; color:#64748b; margin-bottom:3px; text-transform:uppercase;">Fecha</label>
+                        <input type="date" id="cond-gen-acta-fecha" value="${todayStr}" style="width:100%; height:36px; border-radius:8px; border:1px solid #cbd5e1; padding:0 8px; font-size:12px; font-weight:700; box-sizing:border-box;">
                     </div>
                     <div>
-                        <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Lugar</label>
-                        <input type="text" id="cond-gen-acta-lugar" value="${lugarDefault}" placeholder="Ej. San Carlos, Omoa, Cortés" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:12.5px; font-weight:600; box-sizing:border-box;">
+                        <label style="display:block; font-size:10px; font-weight:800; color:#64748b; margin-bottom:3px; text-transform:uppercase;">Hora inicio</label>
+                        <input type="time" id="cond-gen-acta-hora-ini" value="${horaIniDefault}" style="width:100%; height:36px; border-radius:8px; border:1px solid #cbd5e1; padding:0 8px; font-size:12px; font-weight:700; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:10px; font-weight:800; color:#64748b; margin-bottom:3px; text-transform:uppercase;">Hora cierre</label>
+                        <input type="time" id="cond-gen-acta-hora-fin" value="${horaFinDefault}" style="width:100%; height:36px; border-radius:8px; border:1px solid #cbd5e1; padding:0 8px; font-size:12px; font-weight:700; box-sizing:border-box;">
                     </div>
                 </div>
                 <div>
-                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Antecedentes / hechos tratados</label>
-                    <textarea id="cond-gen-acta-hallazgos" rows="2" style="width:100%; border-radius:9px; border:1px solid #cbd5e1; padding:8px 10px; font-size:12px; font-family:inherit; box-sizing:border-box;">${hallazgosDefault}</textarea>
+                    <label style="display:block; font-size:10px; font-weight:800; color:#64748b; margin-bottom:3px; text-transform:uppercase;">Distrito / Lugar</label>
+                    <input type="text" id="cond-gen-acta-lugar" value="${lugarDefault}" placeholder="Ej. San Carlos, Omoa, Cortés" style="width:100%; height:36px; border-radius:8px; border:1px solid #cbd5e1; padding:0 10px; font-size:12px; font-weight:600; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Acuerdos y compromisos</label>
-                    <textarea id="cond-gen-acta-acuerdos" rows="3" style="width:100%; border-radius:9px; border:1px solid #cbd5e1; padding:8px 10px; font-size:12px; font-family:inherit; box-sizing:border-box;">${acuerdosDefault}</textarea>
+                    <label style="display:block; font-size:10px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Área del acuerdo</label>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        ${areas.map(ar => `
+                            <label style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-size:11.5px; font-weight:700; color:#0f172a; cursor:pointer;">
+                                <input type="checkbox" class="cond-acta-area-chk" value="${ar}" ${ar === 'Convivencia' ? 'checked' : ''} style="width:14px; height:14px; accent-color:#0b4fa3; margin:0;">
+                                <span>${ar}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10px; font-weight:800; color:#64748b; margin-bottom:3px; text-transform:uppercase;">Situación que motiva el acuerdo</label>
+                    <textarea id="cond-gen-acta-situacion" rows="2" style="width:100%; border-radius:8px; border:1px solid #cbd5e1; padding:7px 9px; font-size:12px; font-family:inherit; box-sizing:border-box;">${situacionDefault}</textarea>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10px; font-weight:800; color:#64748b; margin-bottom:3px; text-transform:uppercase;">El estudiante se compromete a (1 punto por línea)</label>
+                    <textarea id="cond-gen-acta-est" rows="3" style="width:100%; border-radius:8px; border:1px solid #cbd5e1; padding:7px 9px; font-size:11.5px; font-family:inherit; box-sizing:border-box;">${compEstDefault}</textarea>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10px; font-weight:800; color:#64748b; margin-bottom:3px; text-transform:uppercase;">La familia se compromete a (1 punto por línea)</label>
+                    <textarea id="cond-gen-acta-fam" rows="3" style="width:100%; border-radius:8px; border:1px solid #cbd5e1; padding:7px 9px; font-size:11.5px; font-family:inherit; box-sizing:border-box;">${compFamDefault}</textarea>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10px; font-weight:800; color:#64748b; margin-bottom:3px; text-transform:uppercase;">La escuela se compromete a (1 punto por línea)</label>
+                    <textarea id="cond-gen-acta-esc" rows="3" style="width:100%; border-radius:8px; border:1px solid #cbd5e1; padding:7px 9px; font-size:11.5px; font-family:inherit; box-sizing:border-box;">${compEscDefault}</textarea>
                 </div>
             </div>
         `;
         const footer = `
             <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
-            <button type="button" onclick="Views.Conducta.generateConductActaPdf('${st.id}', ${isModal})" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">Generar PDF del Acta</button>
+            <button type="button" onclick="Views.Conducta.generateConductActaPdf('${st.id}', ${isModal})" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">Ver e Imprimir Acta</button>
         `;
-        UI.modal('Generar Acta de Comparecencia', body, footer, { dialog: true, maxWidth: '450px', bodyPadding: '14px' });
+        UI.modal('Acta de Acuerdo y Compromiso', body, footer, { dialog: true, maxWidth: '480px', bodyPadding: '14px' });
     },
 
     generateConductActaPdf(studentId, isModal = false) {
         const course = this._getCourse();
         const st = this._getStudent(studentId);
         if (!course || !st) return;
+
         const fecha = document.getElementById('cond-gen-acta-fecha')?.value || this._todayLocalStr();
-        const lugar = (document.getElementById('cond-gen-acta-lugar')?.value || '').trim() || 'Honduras';
-        const hallazgos = (document.getElementById('cond-gen-acta-hallazgos')?.value || '').trim() || 'Seguimiento disciplinario del estudiante.';
-        const acuerdos = (document.getElementById('cond-gen-acta-acuerdos')?.value || '').trim() || 'Cumplimiento de normas de convivencia escolar y acompañamiento familiar.';
+        const horaIni = this._formatTime12h(document.getElementById('cond-gen-acta-hora-ini')?.value || '08:00');
+        const horaFin = this._formatTime12h(document.getElementById('cond-gen-acta-hora-fin')?.value || '08:30');
+        const lugar = (document.getElementById('cond-gen-acta-lugar')?.value || '').trim();
+        const situacion = (document.getElementById('cond-gen-acta-situacion')?.value || '').trim();
+        const toBullets = (txt) => String(txt || '').split(/\r?\n/).map(x => x.replace(/^[•\-\*]\s*/, '').trim()).filter(Boolean);
+        const compEst = toBullets(document.getElementById('cond-gen-acta-est')?.value);
+        const compFam = toBullets(document.getElementById('cond-gen-acta-fam')?.value);
+        const compEsc = toBullets(document.getElementById('cond-gen-acta-esc')?.value);
+        const selectedAreas = new Set(Array.from(document.querySelectorAll('.cond-acta-area-chk:checked')).map(cb => cb.value));
 
         if (!Store.data.configCentro) Store.data.configCentro = {};
-        if (lugar && lugar !== 'Honduras') Store.data.configCentro.lugarConvocatoria = lugar;
+        if (lugar) Store.data.configCentro.lugarConvocatoria = lugar;
 
         const existingActas = this._getConductActas(course.id);
-        const corrStr = String(existingActas.length + 1).padStart(4, '0');
-        const p = String(fecha || '').split('-');
+        const actaNum = String(existingActas.length + 1).padStart(3, '0');
+        const p = String(fecha || '').split('-').map(Number);
         const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-        const anio = Number(p[0]) || new Date().getFullYear();
-        const fechaLarga = p.length === 3 ? `${Number(p[2])} de ${meses[Number(p[1]) - 1] || ''} de ${p[0]}` : this._fmtHNDate(fecha);
-        const fechaEmisionLinea = `${lugar}, ${fechaLarga}.`;
-        const codigoCentro = String(course.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
-        const nomenclatura = `ACT - ${corrStr} - ${codigoCentro} - ${anio}`;
-        const archivoCode = `ARCH. ACT - ${corrStr} - CE${codigoCentro} - ${anio}`;
+        const diasSem = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+        const dtObj = p.length === 3 ? new Date(p[0], (p[1] || 1) - 1, p[2] || 1) : new Date();
+        const diaNombre = diasSem[dtObj.getDay()] || '';
+        const diaNum = String(dtObj.getDate()).padStart(2, '0');
+        const mesNombre = meses[dtObj.getMonth()] || '';
+        const anio = dtObj.getFullYear();
 
+        const escuela = course.centroEducativo || Store.data?.configCentro?.nombreCentro || 'Centro Educativo';
+        const codigoCentro = String(course.codigoCentro || Store.data?.configCentro?.codigoCentro || '____________').trim();
+        const distrito = lugar || Store.data?.configCentro?.distrito || '____________';
+        const gradoCompleto = this._formatGradoCompleto(course.grado || '');
+        const gradoSeccion = [gradoCompleto ? (gradoCompleto.charAt(0).toUpperCase() + gradoCompleto.slice(1)) : '', course.seccion ? `Sección ${course.seccion}` : ''].filter(Boolean).join(', ') || '____________';
+        const anioEscolar = String(course.anio || Store.data?.configAcademica?.anioLectivo || anio);
+
+        const edadTxt = this._calcStudentAgeText(st);
+        const encargado = st.contactoResponsable || st.datosPadre || '____________________________';
+        const telefono = st.telefono || st.telefonoResponsable || st.contactoTelefono || '________________';
         const docente = Store.data?.perfilDocente?.nombre || course.docente || 'Docente Guía';
         const director = course.director || Store.data?.configCentro?.director || 'Director(a)';
-        const escuela = course.centroEducativo || 'Centro Educativo';
-        const encargado = st.contactoResponsable || st.datosPadre || 'Padre, Madre o Encargado(a)';
-        const gradoCompleto = this._formatGradoCompleto(course.grado || '');
         const cargoDocente = (window.Views && Views.Asistencia && typeof Views.Asistencia._inferDocenteCargo === 'function')
             ? Views.Asistencia._inferDocenteCargo(docente)
             : 'Docente Guía';
-        const docenteCorto = (window.Views && Views.Asistencia && typeof Views.Asistencia._formatTeacherShortName === 'function')
-            ? Views.Asistencia._formatTeacherShortName(docente)
-            : docente;
 
-        const saludo = `Compareciente: ${encargado} · Estudiante: ${st.nombreCompleto}${gradoCompleto ? ` (${gradoCompleto})` : ''}`;
-        const parrafo1 = `En ${lugar}, en fecha ${fechaLarga}, en las instalaciones de ${escuela}, compareció ${encargado} del estudiante ${st.nombreCompleto}${gradoCompleto ? `, estudiante de ${gradoCompleto}` : ''}, para atender seguimiento de conducta y convivencia escolar. Hechos tratados: ${hallazgos}`;
-        const parrafo2 = `Acuerdos y compromisos asumidos: ${acuerdos}`;
+        const allAreas = ['Aprendizaje', 'Asistencia', 'Convivencia', 'Tareas', 'Otra'];
+        const areasHtml = allAreas.map(ar => {
+            const checked = selectedAreas.has(ar);
+            return `<span style="display:inline-flex; align-items:center; gap:5px; margin-right:12px; font-size:12px;"><span style="display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; border:1.4px solid #111827; border-radius:2px; font-size:11px; font-weight:900; line-height:1;">${checked ? '✓' : ''}</span><span>${ar}</span></span>`;
+        }).join('');
 
-        const sheetHtml = `
-            <div style="font-family:Arial,Helvetica,sans-serif; color:#111827; padding:26px 28px; font-size:13px; line-height:1.65; background:#ffffff;">
-                <h1 style="text-align:center; font-size:18px; font-weight:700; letter-spacing:.04em; margin:0 0 10px; text-transform:uppercase;">ACTA DE COMPARECENCIA Y COMPROMISO</h1>
-                <div style="text-align:right; margin-bottom:20px;">
-                    <div style="font-size:12.5px; font-weight:700; color:#111827;">${nomenclatura}</div>
-                    <div style="font-size:12.5px; color:#111827; margin-top:2px;">${fechaEmisionLinea}</div>
-                </div>
-                <p style="margin:0 0 12px; font-weight:700;">${saludo}</p>
-                <p style="margin:0 0 14px; text-align:justify;">${parrafo1}</p>
-                <p style="margin:0 0 22px; text-align:justify;">${parrafo2}</p>
-                <p style="margin:0 0 42px;">En fe de lo actuado y acordado, firmamos para constancia:</p>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-bottom:34px;">
-                    <div style="font-size:12px; line-height:1.45; text-align:center;">
-                        <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${docente}</div>
-                        <div>${cargoDocente}</div>
-                    </div>
-                    <div style="font-size:12px; line-height:1.45; text-align:center;">
-                        <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${encargado}</div>
-                        <div>Padre, Madre o Encargado(a)</div>
-                        <div>Firma y/o Huella</div>
-                    </div>
-                </div>
-                <div style="max-width:260px; margin:0 auto 24px; font-size:12px; line-height:1.45; text-align:center;">
-                    <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">Vo. Bo. ${director}</div>
-                    <div>Director(a)</div>
-                </div>
-                <div style="font-size:11px; line-height:1.5; color:#1f2937;">
-                    <div>Cc: Expediente estudiantil · Archivo</div>
-                    <div>${archivoCode}</div>
-                    <div>/ ${docenteCorto}</div>
+        const renderSection = (title, bulletsHtml) => `
+            <div style="margin-top:11px; position:relative;">
+                <div style="display:inline-block; background:#ffffff; border:1.4px solid #111827; border-radius:999px; padding:2px 12px; font-size:11.5px; font-weight:800; color:#111827; position:relative; z-index:2; margin-left:10px; margin-bottom:-9px;">${title}</div>
+                <div style="border:1.4px solid #111827; border-radius:10px; padding:13px 14px 9px; font-size:12px; line-height:1.48; color:#111827; background:#ffffff;">
+                    ${bulletsHtml}
                 </div>
             </div>
         `;
 
-        const safeFile = `Acta_Comparecencia_${corrStr}_${String(st.nombreCompleto || 'Estudiante').replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
-        const shareText = `*ACTA DE COMPARECENCIA Y COMPROMISO*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\n${parrafo1}\n\n${parrafo2}`;
-        const docData = {
-            title: 'ACTA DE COMPARECENCIA Y COMPROMISO',
-            nomenclatura,
-            fechaEmisionLinea,
-            saludo,
-            parrafo1,
-            parrafo2,
-            despedida1: 'En fe de lo actuado y acordado, firmamos para constancia:',
-            despedida2: '',
-            cargoDocente,
-            docente,
-            director,
-            escuela,
-            archivoCode,
-            docenteCorto
-        };
+        const ulHtml = (arr) => arr.length
+            ? `<ul style="margin:0; padding-left:18px;">${arr.map(line => `<li style="margin-bottom:3px;">${line}</li>`).join('')}</ul>`
+            : `<div style="min-height:28px;"></div>`;
+
+        const sheetHtml = `
+            <div style="font-family:Arial,Helvetica,sans-serif; color:#111827; padding:20px 22px; background:#ffffff; max-width:740px; margin:0 auto; box-sizing:border-box;">
+                <!-- Encabezado formal -->
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; border-bottom:2px solid #111827; padding-bottom:8px;">
+                    <div style="flex:1;">
+                        <h1 style="margin:0; font-size:17px; font-weight:900; letter-spacing:0.03em; text-transform:uppercase; color:#111827;">Acta de Acuerdo y Compromiso</h1>
+                    </div>
+                    <div style="border:1.5px solid #111827; border-radius:999px; padding:4px 14px; font-size:12px; font-weight:800; white-space:nowrap;">Acta N.° ${actaNum}</div>
+                </div>
+
+                <!-- Datos del Centro Educativo -->
+                <div style="border:1.4px solid #111827; border-radius:10px; padding:8px 12px; font-size:12px; line-height:1.65; margin-bottom:8px;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 14px;">
+                        <span><strong>Centro educativo:</strong> <span style="border-bottom:1px solid #374151; padding:0 4px; font-weight:700;">${escuela}</span></span>
+                        <span><strong>Código:</strong> <span style="border-bottom:1px solid #374151; padding:0 4px; font-weight:700;">${codigoCentro}</span></span>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 14px; margin-top:2px;">
+                        <span><strong>Lugar / Distrito:</strong> <span style="border-bottom:1px solid #374151; padding:0 4px; font-weight:700;">${distrito}</span></span>
+                        <span><strong>Grado y sección:</strong> <span style="border-bottom:1px solid #374151; padding:0 4px; font-weight:700;">${gradoSeccion}</span></span>
+                        <span><strong>Año escolar:</strong> <span style="border-bottom:1px solid #374151; padding:0 4px; font-weight:700;">${anioEscolar}</span></span>
+                    </div>
+                </div>
+
+                <!-- Apertura formal -->
+                <div style="border:1.4px solid #111827; border-radius:10px; padding:7px 12px; font-size:12px; line-height:1.5; margin-bottom:10px; text-align:justify;">
+                    En el centro educativo arriba indicado, siendo las <strong>${horaIni}</strong> del día <strong>${diaNombre} ${diaNum}</strong> del mes de <strong>${mesNombre}</strong> del año <strong>${anio}</strong>, se reúnen las personas que firman para acordar lo siguiente:
+                </div>
+
+                <!-- Datos del estudiante y familia -->
+                <div style="font-size:12px; line-height:1.75; margin-bottom:6px; padding:0 2px;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 16px;">
+                        <span><strong>Estudiante:</strong> <span style="border-bottom:1px solid #374151; padding:0 6px; font-weight:700;">${st.nombreCompleto}</span></span>
+                        <span><strong>Edad:</strong> <span style="border-bottom:1px solid #374151; padding:0 6px; font-weight:700;">${edadTxt}</span></span>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 16px; margin-top:2px;">
+                        <span><strong>Padre, madre o encargado(a):</strong> <span style="border-bottom:1px solid #374151; padding:0 6px; font-weight:700;">${encargado}</span></span>
+                        <span><strong>Teléfono:</strong> <span style="border-bottom:1px solid #374151; padding:0 6px; font-weight:700;">${telefono}</span></span>
+                    </div>
+                    <div style="margin-top:5px; display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+                        <strong style="margin-right:6px;">Área:</strong>
+                        ${areasHtml}
+                    </div>
+                </div>
+
+                <!-- 4 Bloques estructurados -->
+                ${renderSection('Situación que motiva el acuerdo', `<div style="text-align:justify;">${situacion || '—'}</div>`)}
+                ${renderSection('El estudiante se compromete a', ulHtml(compEst))}
+                ${renderSection('La familia se compromete a', ulHtml(compFam))}
+                ${renderSection('La escuela se compromete a', ulHtml(compEsc))}
+
+                <!-- Cierre -->
+                <div style="border:1.4px solid #111827; border-radius:10px; padding:7px 12px; font-size:12px; margin-top:12px; text-align:center;">
+                    Leída y aprobada la presente acta, se firma en conformidad siendo las <strong>${horaFin}</strong>.
+                </div>
+
+                <!-- Firmas limpias en 3 columnas (sin centro educativo) -->
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; margin-top:42px; text-align:center; font-size:11.5px; line-height:1.35;">
+                    <div>
+                        <div style="border-top:1.2px solid #111827; padding-top:5px; font-weight:700;">${docente}</div>
+                        <div style="color:#374151;">${cargoDocente}</div>
+                    </div>
+                    <div>
+                        <div style="border-top:1.2px solid #111827; padding-top:5px; font-weight:700;">${encargado}</div>
+                        <div style="color:#374151;">Padre, madre o encargado(a)</div>
+                    </div>
+                    <div>
+                        <div style="border-top:1.2px solid #111827; padding-top:5px; font-weight:700;">Vo. Bo. ${director}</div>
+                        <div style="color:#374151;">Dirección</div>
+                    </div>
+                </div>
+            </div>
+        `;
 
         UI.closeModal();
-        if (window.Views && Views.Asistencia && typeof Views.Asistencia._openPrintableDocModal === 'function') {
-            Views.Asistencia._openPrintableDocModal({
-                title: `Acta ${nomenclatura}`,
-                fileName: safeFile,
-                shareText,
-                sheetHtml,
-                docData
-            });
-        } else {
-            const body = `<div id="cond-acta-printable" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:auto; max-height:66vh;">${sheetHtml}</div>`;
-            const footer = `<button type="button" onclick="Views.Conducta._printHtmlBox('cond-acta-printable', 'Acta de Comparecencia')" style="height:36px; padding:0 14px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Imprimir / PDF</button>`;
-            UI.modal(`Acta · ${st.nombreCompleto}`, body, footer, { dialog: true, maxWidth: '580px', bodyPadding: '12px' });
-        }
+        const body = `<div id="cond-acta-printable" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; overflow:auto; max-height:70vh;">${sheetHtml}</div>`;
+        const footer = `
+            <button type="button" onclick="Views.Conducta._printActaSheet('cond-acta-printable', 'Acta_${actaNum}_${String(st.nombreCompleto || 'Estudiante').replace(/[^a-zA-Z0-9]+/g, '_')}')" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><i data-lucide="printer" style="width:15px; height:15px;"></i><span>Imprimir / Guardar PDF</span></button>
+            <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12.5px; font-weight:700; cursor:pointer;">Cerrar</button>
+        `;
+        UI.modal(`Acta N.° ${actaNum} · ${st.nombreCompleto}`, body, footer, { dialog: true, maxWidth: '780px', bodyPadding: '12px' });
+        if (window.lucide) window.lucide.createIcons();
+    },
+
+    _printActaSheet(elId, title) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const win = window.open('', '_blank');
+        if (!win) { window.print(); return; }
+        win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${title || 'Acta de Acuerdo y Compromiso'}</title><style>@page{size:letter;margin:10mm;}body{margin:0;padding:0;background:#fff;color:#111827;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head><body>${el.innerHTML}</body></html>`);
+        win.document.close();
+        setTimeout(() => { try { win.focus(); win.print(); } catch (_) {} }, 250);
     },
 
     openConductActaModal(studentId, isModal = false) {
