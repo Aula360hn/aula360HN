@@ -17659,9 +17659,6 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const pendingAllMob = this._getArt36PendingList(c, activeStudents);
             const mobPendingExcuseStudents = new Set(pendingAllMob.map(x => x.st.id)).size;
 
-            const mobArt36Ids = new Set(
-                pendingAllMob.filter(x => x.remaining >= 0).map(x => x.st.id)
-            );
             const mobSartIds = new Set(
                 activeStudents.filter(s => {
                     const r = this._getStudentAbsenceRisk(s.id, c.id);
@@ -17672,7 +17669,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     return !this._isAlertResolvedByActa(s.id, c.id, r.totalMonthA, latestAbs);
                 }).map(s => s.id)
             );
-            const mobAlertsTotal = new Set([...mobArt36Ids, ...mobSartIds]).size;
+            const mobAlertsTotal = mobSartIds.size;
 
             // Conteo real de elementos en Historial (Excusas agrupadas por comprobante + Convocatorias + Actas)
             const histExcuses = this._groupExcusesByProof(
@@ -18449,85 +18446,17 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return subBarHtml + quickAddBar + dossiersHtml;
             }
 
-            // Sub-pestaña ACTIVAS: Agrupar plazos Art. 36 por estudiante (1 sola tarjeta condensada por alumno)
-            const art36GroupedMap = new Map();
-            urgentArt36.forEach(item => {
-                const sid = item.st.id;
-                if (!art36GroupedMap.has(sid)) {
-                    art36GroupedMap.set(sid, { st: item.st, items: [] });
-                }
-                art36GroupedMap.get(sid).items.push(item);
-            });
-            const art36Groups = [...art36GroupedMap.values()].map(g => {
-                g.items.sort((a, b) => a.remaining - b.remaining || String(a.rec.fecha).localeCompare(String(b.rec.fecha)));
-                g.primary = g.items[0];
-                return g;
-            }).sort((a, b) => a.primary.remaining - b.primary.remaining);
+            // En Alertas solo mostramos casos reales de riesgo SART / tardanzas (1 sola inasistencia pertenece a Excusas, no a Alertas)
+            const art36Html = '';
 
-            const art36Html = art36Groups.length ? `
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; margin-bottom:12px;">
-                    <div style="padding:10px 14px; border-bottom:1px solid #e2e8f0; background:#fffbeb; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                        <span style="font-size:12.5px; font-weight:800; color:#92400e;">Plazos por vencer · Art. 36 (3 días)</span>
-                        <span style="font-size:11px; font-weight:800; color:#b45309;">${art36Groups.length} alumno${art36Groups.length === 1 ? '' : 's'} · ${urgentArt36.length} falta${urgentArt36.length === 1 ? '' : 's'}</span>
-                    </div>
-                    ${art36Groups.map(g => {
-                        const item = g.primary;
-                        const isHot = item.urgency === 'tomorrow' || item.urgency === 'today';
-                        const badgeBg = item.urgency === 'today' ? '#fef2f2' : (item.urgency === 'tomorrow' ? '#fffbeb' : '#f0f9ff');
-                        const badgeFg = item.urgency === 'today' ? '#dc2626' : (item.urgency === 'tomorrow' ? '#b45309' : '#0369a1');
-                        const badgeTxt = item.urgency === 'today' ? 'Vence hoy' : (item.urgency === 'tomorrow' ? 'Vence mañana' : `Día ${item.elapsed} de 3`);
-                        const allDatesArr = g.items.map(it => it.rec.fecha).sort();
-                        const allDatesCsv = allDatesArr.join(',');
-                        const pat = this._describeAbsencePattern(allDatesArr, c.id);
-                        const riskInfo = this._getStudentAbsenceRisk(g.st.id, c.id);
-                        const sartTag = riskInfo && riskInfo.triggered
-                            ? `<span style="font-size:10px; font-weight:800; padding:1px 7px; border-radius:999px; background:#fef2f2; color:#dc2626; border:1px solid #fecaca;">SART activo</span>`
-                            : (pat.kind === 'continua'
-                                ? `<span style="font-size:10px; font-weight:800; padding:1px 7px; border-radius:999px; background:#fff7ed; color:#c2410c; border:1px solid #fed7aa;">Continuas</span>`
-                                : (pat.kind === 'alterna' ? `<span style="font-size:10px; font-weight:800; padding:1px 7px; border-radius:999px; background:#f0f9ff; color:#0369a1; border:1px solid #bae6fd;">Alternas</span>` : ''));
-                        const dateChips = g.items.map(it => {
-                            const dShort = fmtHNDate(it.rec.fecha).slice(0, 5);
-                            const chipBg = it.urgency === 'today' ? '#fef2f2' : (it.urgency === 'tomorrow' ? '#fffbeb' : '#f8fafc');
-                            const chipBorder = it.urgency === 'today' ? '#fecaca' : (it.urgency === 'tomorrow' ? '#fde68a' : '#cbd5e1');
-                            const chipFg = it.urgency === 'today' ? '#b91c1c' : (it.urgency === 'tomorrow' ? '#b45309' : '#334155');
-                            return `<button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${it.rec.fecha}', null, () => Router.navigate('asistencia'))" title="Justificar solo el ${fmtHNDate(it.rec.fecha)}" style="height:24px; padding:0 8px; border-radius:999px; border:1px solid ${chipBorder}; background:${chipBg}; color:${chipFg}; font-size:10.5px; font-weight:800; cursor:pointer;">${dShort}</button>`;
-                        }).join('');
-                        return `
-                        <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:7px;">
-                            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
-                                <div style="min-width:0; flex:1;">
-                                    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
-                                        <span style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${g.st.nombreCompleto}</span>
-                                        ${sartTag}
-                                    </div>
-                                    <div style="font-size:11.5px; color:#475569; margin-top:2px;">${g.items.length === 1 ? `Falta del <strong>${fmtHNDate(item.rec.fecha)}</strong> · Vence ${fmtHNDate(item.deadlineIso)}` : `<strong>${pat.label}</strong> (${pat.range}) · Vence ${fmtHNDate(item.deadlineIso)}`}</div>
-                                </div>
-                                <span style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:${badgeBg}; color:${badgeFg}; white-space:nowrap; flex-shrink:0;">${badgeTxt}</span>
-                            </div>
-                            ${g.items.length > 1 ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;"><span style="font-size:10px; font-weight:700; color:#64748b;">Individual:</span>${dateChips}</div>` : ''}
-                            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'), ${g.items.length > 1 ? 'true' : 'false'})" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">${g.items.length > 1 ? `Justificar todas (${g.items.length})` : 'Justificar'}</button>
-                                <button type="button" onclick="Views.Asistencia.sendArt36ReminderWhatsApp('${g.st.id}', '${item.rec.fecha}', '${item.deadlineIso}', '${allDatesCsv}')" style="height:30px; padding:0 10px; border-radius:8px; border:${isHot ? 'none' : '1px solid #bbf7d0'}; background:${isHot ? '#16a34a' : '#f0fdf4'}; color:${isHot ? '#ffffff' : '#15803d'}; font-size:11px; font-weight:800; cursor:pointer;">Recordatorio WhatsApp</button>
-                                <button type="button" onclick="Views.Asistencia.openAlertStudentDetail('${g.st.id}', '${String(g.st.nombreCompleto || '').replace(/'/g, "\\'")}')" style="height:30px; padding:0 10px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><i data-lucide="history" style="width:13px; height:13px; color:#0b4fa3;"></i><span>Historial</span></button>
-                            </div>
-                            <button type="button" onclick="window.openModuleLegalLibrary && window.openModuleLegalLibrary('art-36')" style="align-self:flex-start; height:26px; padding:0 9px; border-radius:999px; border:1px solid #e2e8f0; background:#f8fafc; color:#475569; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
-                                <i data-lucide="scale" style="width:12px; height:12px; color:#0b4fa3;"></i>
-                                <span>Ver base legal</span>
-                            </button>
-                        </div>`;
-                    }).join('')}
-                </div>
-            ` : '';
-
-            if (flagged.length === 0 && urgentArt36.length === 0) {
-                return subBarHtml + `
+            if (flagged.length === 0) {
+                return `
                     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:32px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;">
                         <div style="width:52px; height:52px; border-radius:50%; background:#ecfdf5; color:#059669; display:flex; align-items:center; justify-content:center;">
                             <i data-lucide="shield-check" style="width:24px; height:24px;"></i>
                         </div>
                         <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Sin alertas activas en ${monthLabel}</div>
-                        <div style="font-size:12px; color:#64748b; max-width:265px; line-height:1.45;">No hay casos con 3 faltas continuas, 5 alternas en el mes ni plazos Art. 36 por vencer.</div>
-                        ${dossiers.length ? `<button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')" style="margin-top:4px; height:34px; padding:0 16px; border-radius:999px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Ver Seguimiento (${dossiers.length})</button>` : ''}
+                        <div style="font-size:12px; color:#64748b; max-width:265px; line-height:1.45;">No hay casos con riesgo de deserción, seguimiento SART ni tardanzas reiteradas pendientes.</div>
                     </div>
                 `;
             }
