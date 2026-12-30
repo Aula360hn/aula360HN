@@ -17402,7 +17402,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
     </div>
     <div style="margin-bottom:10px;">${this._renderMobileTabsBar(c, activeStudents)}</div>`;
     })() : ''}
-    ${(window.innerWidth <= 768 && (this._getMobileViewMode() !== 'table' || (this._mobileTab && this._mobileTab !== 'hoy' && this._mobileTab !== 'historial'))) ? this._renderMobileList(c, activeStudents, todayStr) : `
+    ${(window.innerWidth <= 768 && (this._getMobileViewMode() !== 'table' || (this._mobileTab && this._mobileTab !== 'hoy'))) ? this._renderMobileList(c, activeStudents, todayStr) : `
     ${window.innerWidth <= 768 ? `
     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:10px 12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,0.03); display:flex; flex-direction:column; gap:8px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
@@ -20999,60 +20999,6 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                 </div>
                             ` : `<div style="font-size:11.5px; color:#64748b; text-align:center;">Sin días registrados en este período.</div>`}
                         </div>
-
-                        <!-- Alertas -->
-                        <div style="border-top:1px solid #f1f5f9; padding-top:10px;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-                                <span style="font-size:12.5px; font-weight:800; color:#0f172a;">Alertas</span>
-                                <span style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; background:${alertList.length ? '#fee2e2' : '#dcfce7'}; color:${alertList.length ? '#b91c1c' : '#15803d'};">${alertList.length}</span>
-                            </div>
-                            ${alertList.length ? `
-                                <div style="display:flex; flex-direction:column; gap:6px;">
-                                    ${alertList.map(al => {
-                                        const safeNm = al.nombre.replace(/'/g, "\\'");
-                                        return `
-                                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:11px; background:${al.isStreak ? '#fef2f2' : '#fffbeb'}; border:1px solid ${al.isStreak ? '#fecaca' : '#fde68a'};">
-                                                <div style="min-width:0; flex:1; cursor:pointer;" onclick="Views.Asistencia.openAlertStudentDetail('${al.id}', '${safeNm}')">
-                                                    <div style="font-size:12.5px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${al.nombre}</div>
-                                                    <div style="font-size:11px; font-weight:700; color:${al.isStreak ? '#b91c1c' : '#b45309'};">${al.reasonText}</div>
-                                                </div>
-                                                <button type="button" onclick="Views.Asistencia._openAbsenceNoticeForStudent('${safeNm}')" title="Enviar alerta de ausentismo" aria-label="Enviar alerta de ausentismo"
-                                                    style="width:32px; height:32px; flex-shrink:0; border-radius:9px; border:1px solid #bfdbfe; background:#ffffff; color:#0b4fa3; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;">
-                                                    <i data-lucide="send" style="width:14px; height:14px;"></i>
-                                                </button>
-                                            </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            ` : `
-                                <div style="font-size:12px; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:8px 10px; font-weight:600;">
-                                    Sin alertas activas en este período.
-                                </div>
-                            `}
-                        </div>
-
-                        <!-- Top 5 ausencias injustificadas -->
-                        ${top5Abs.length ? `
-                            <div style="border-top:1px solid #f1f5f9; padding-top:10px;">
-                                <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-bottom:8px;">Top 5 ausencias injustificadas</div>
-                                <div style="display:flex; flex-direction:column; gap:7px;">
-                                    ${top5Abs.map((it, idx) => {
-                                        const barW = Math.max(14, Math.round((it.totalAbs / maxTopAbs) * 100));
-                                        return `
-                                            <div>
-                                                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px; gap:8px;">
-                                                    <span style="font-weight:700; color:#1e293b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${idx + 1}. ${it.nombre}</span>
-                                                    <span style="font-weight:800; color:#dc2626; flex-shrink:0;">${it.totalAbs} ${it.totalAbs === 1 ? 'falta' : 'faltas'}</span>
-                                                </div>
-                                                <div style="height:6px; border-radius:999px; background:#f1f5f9; overflow:hidden;">
-                                                    <div style="width:${barW}%; height:100%; background:#ef4444; border-radius:999px;"></div>
-                                                </div>
-                                            </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            </div>
-                        ` : ''}
 
                         <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; padding-top:2px;">
                             <button type="button" onclick="Views.Asistencia._handleMobileHeaderAction('report')"
