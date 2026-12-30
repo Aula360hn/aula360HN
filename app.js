@@ -17629,8 +17629,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const safeActiveTab = (activeTab === 'historial' || activeTab === 'legal') ? 'hoy' : activeTab;
             const tabs = [
                 { id: 'hoy', label: 'Hoy' },
-                { id: 'alertas', label: mobAlertsTotal > 0 ? `Alertas (${mobAlertsTotal})` : 'Alertas' },
                 { id: 'excusas', label: mobExcusasCount > 0 ? `Excusas (${mobExcusasCount})` : 'Excusas' },
+                { id: 'alertas', label: mobAlertsTotal > 0 ? `Alertas (${mobAlertsTotal})` : 'Alertas' },
                 { id: 'estadisticas', label: 'Estadísticas' }
             ];
             return `
@@ -17939,7 +17939,6 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         <div style="font-size:12px; line-height:1.45; text-align:center;">
                             <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${docente}</div>
                             <div>Docente Guía</div>
-                            <div>${escuela}</div>
                         </div>
                         <div style="font-size:12px; line-height:1.45; text-align:center;">
                             <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${encargado || 'Padre / Madre / Encargado(a)'}</div>
@@ -17949,8 +17948,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     </div>
                     <div style="max-width:260px; margin:0 auto 24px; font-size:12px; line-height:1.45; text-align:center;">
                         <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">Vo. Bo. ${director}</div>
-                        <div>Dirección</div>
-                        <div>${escuela}</div>
+                        <div>Director(a)</div>
                     </div>
                     <div style="font-size:11px; color:#374151;">Cc: Expediente estudiantil · Archivo del Centro Educativo</div>
                 </div>
@@ -17992,19 +17990,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             this._pendingSeguimientoFile = null;
 
             const studentField = st
-                ? `<input type="hidden" id="seg-doc-student" value="${st.id}"><div style="padding:9px 11px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:13px; font-weight:800; color:#0f172a;">${st.nombreCompleto}</div>`
-                : `<select id="seg-doc-student" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:13px; font-weight:700; color:#0f172a; background:#ffffff;">${activeStudents.map(s => `<option value="${s.id}">${s.nombreCompleto}</option>`).join('')}</select>`;
+                ? `<input type="hidden" id="seg-doc-student" value="${st.id}"><div style="width:100%; padding:10px 12px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.3; white-space:normal; word-break:break-word; box-sizing:border-box;">${st.nombreCompleto}</div>`
+                : `<select id="seg-doc-student" style="width:100%; min-height:40px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:13.5px; font-weight:700; color:#0f172a; background:#ffffff; box-sizing:border-box;">${activeStudents.map(s => `<option value="${s.id}">${s.nombreCompleto}</option>`).join('')}</select>`;
 
             const body = `
                 <div style="display:flex; flex-direction:column; gap:12px;">
-                    <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;">
-                        <div style="min-width:0;">
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div style="width:100%; min-width:0;">
                             <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Estudiante</label>
                             ${studentField}
                         </div>
-                        <div>
+                        <div style="width:100%;">
                             <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Fecha</label>
-                            <input type="date" id="seg-doc-fecha" value="${todayStr}" style="height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 8px; font-size:12px; font-weight:700; color:#0f172a; box-sizing:border-box;">
+                            <input type="date" id="seg-doc-fecha" value="${todayStr}" style="width:100%; height:40px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:13px; font-weight:700; color:#0f172a; box-sizing:border-box;">
                         </div>
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -18216,12 +18214,14 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return { s, risk, tardies, level, latestAbsDate };
             }).filter(x => x.level > 0).sort((a, b) => b.level - a.level || b.risk.totalMonthA - a.risk.totalMonthA);
 
-            // Registros de seguimiento del curso (Convocatorias + Visitas + Actas)
+            // Registros de seguimiento del curso (Excusas + Convocatorias + Visitas + Actas)
+            const courseExcuses = (Store.get('asistencia') || [])
+                .filter(a => a && a.cursoId === c.id && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E'));
             const courseConvs = (Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [])
                 .filter(cv => cv && (!cv.cursoId || cv.cursoId === c.id));
             const courseSegs = this._getSeguimientoList(c.id);
 
-            // Agrupar expedientes por estudiante (Opción B)
+            // Agrupar expedientes por estudiante (Excusas -> Convocatorias -> Visitas -> Actas)
             const dossierMap = new Map();
             const ensureDossier = (sid, sName) => {
                 const key = sid || ('NM:' + normName(sName));
@@ -18236,6 +18236,20 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return dossierMap.get(key);
             };
 
+            courseExcuses.forEach(ex => {
+                const stObj = stMapAll.get(ex.estudianteId);
+                const d = ensureDossier(ex.estudianteId, stObj ? stObj.nombreCompleto : 'Estudiante');
+                const estadoLbl = ex.estado === 'PM' ? 'Permiso (PM)' : (ex.estado === 'E' ? 'Excusa (E)' : 'Falta Justificada (J)');
+                d.items.push({
+                    kind: 'excusa',
+                    id: ex.id || `${ex.estudianteId}_${ex.fecha}`,
+                    studentId: ex.estudianteId,
+                    title: estadoLbl,
+                    code: ex.motivo || ex.observacion || 'Justificación registrada',
+                    date: ex.fecha || '',
+                    soporte: ex.soporte || null
+                });
+            });
             courseConvs.forEach(cv => {
                 const d = ensureDossier(cv.estudianteId, cv.estudianteNombre);
                 d.items.push({
@@ -18269,31 +18283,39 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const activeCount = urgentArt36.length + flagged.length;
             const subTab = this._alertsSubTab === 'historial' ? 'historial' : 'activas';
             const subBarHtml = `
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:11px; padding:4px; margin-bottom:12px;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
                     <button type="button" onclick="Views.Asistencia._setAlertsSubTab('activas')"
-                        style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; background:${subTab === 'activas' ? '#ffffff' : 'transparent'}; color:${subTab === 'activas' ? '#0b4fa3' : '#475569'}; box-shadow:${subTab === 'activas' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+                        style="height:38px; border-radius:10px; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; transition:all 0.16s ease; background:${subTab === 'activas' ? '#0b4fa3' : '#ffffff'}; color:${subTab === 'activas' ? '#ffffff' : '#0f172a'}; border:1.5px solid ${subTab === 'activas' ? '#0b4fa3' : '#cbd5e1'}; box-shadow:${subTab === 'activas' ? '0 2px 8px rgba(11,79,163,0.22)' : '0 1px 2px rgba(15,23,42,0.05)'};">
                         <span>Activas</span>
-                        <span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:${activeCount > 0 ? '#fee2e2' : '#e2e8f0'}; color:${activeCount > 0 ? '#dc2626' : '#475569'};">${activeCount}</span>
+                        <span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:${subTab === 'activas' ? 'rgba(255,255,255,0.22)' : (activeCount > 0 ? '#fee2e2' : '#e2e8f0')}; color:${subTab === 'activas' ? '#ffffff' : (activeCount > 0 ? '#dc2626' : '#475569')};">${activeCount}</span>
                     </button>
                     <button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')"
-                        style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; background:${subTab === 'historial' ? '#ffffff' : 'transparent'}; color:${subTab === 'historial' ? '#0b4fa3' : '#475569'}; box-shadow:${subTab === 'historial' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none'};">
+                        style="height:38px; border-radius:10px; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; transition:all 0.16s ease; background:${subTab === 'historial' ? '#0b4fa3' : '#ffffff'}; color:${subTab === 'historial' ? '#ffffff' : '#0f172a'}; border:1.5px solid ${subTab === 'historial' ? '#0b4fa3' : '#cbd5e1'}; box-shadow:${subTab === 'historial' ? '0 2px 8px rgba(11,79,163,0.22)' : '0 1px 2px rgba(15,23,42,0.05)'};">
                         <span>Seguimiento</span>
-                        <span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:#e2e8f0; color:#334155;">${dossiers.length}</span>
+                        <span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:${subTab === 'historial' ? 'rgba(255,255,255,0.22)' : '#e2e8f0'}; color:${subTab === 'historial' ? '#ffffff' : '#334155'};">${dossiers.length}</span>
                     </button>
                 </div>
             `;
 
-            // Sub-pestaña SEGUIMIENTO: Expediente unificado por estudiante (Opción B)
+            // Sub-pestaña SEGUIMIENTO: Expediente unificado por estudiante (Excusas -> Convocatorias -> Visitas -> Actas)
             if (subTab === 'historial') {
                 const quickAddBar = `
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:10px;">
+                        <button type="button" onclick="Views.Asistencia._mobileSetTab('excusas')" style="height:34px; border-radius:9px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
+                            <i data-lucide="file-check-2" style="width:14px; height:14px; color:#0b4fa3;"></i>
+                            <span>+ Excusa</span>
+                        </button>
+                        <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('', 'asistencia')" style="height:34px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
+                            <i data-lucide="send" style="width:14px; height:14px; color:#0b4fa3;"></i>
+                            <span>+ Convocatoria</span>
+                        </button>
                         <button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('visita', '')" style="height:34px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
-                            <i data-lucide="home" style="width:14px; height:14px; color:#0b4fa3;"></i>
-                            <span>+ Registrar visita</span>
+                            <i data-lucide="home" style="width:14px; height:14px; color:#15803d;"></i>
+                            <span>+ Visita</span>
                         </button>
                         <button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('acta', '')" style="height:34px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
-                            <i data-lucide="file-signature" style="width:14px; height:14px; color:#0b4fa3;"></i>
-                            <span>+ Levantar acta</span>
+                            <i data-lucide="file-signature" style="width:14px; height:14px; color:#6d28d9;"></i>
+                            <span>+ Acta</span>
                         </button>
                     </div>
                 `;
@@ -18304,36 +18326,43 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                 <i data-lucide="folder-open" style="width:24px; height:24px;"></i>
                             </div>
                             <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Sin expedientes de seguimiento</div>
-                            <div style="font-size:12px; color:#64748b; max-width:270px; line-height:1.45;">Cada convocatoria, visita domiciliaria o acta que generes aparecerá agrupada aquí en el expediente de cada estudiante.</div>
+                            <div style="font-size:12px; color:#64748b; max-width:270px; line-height:1.45;">Cada excusa, convocatoria, visita domiciliaria o acta que registres aparecerá agrupada aquí en el expediente de cada estudiante.</div>
                         </div>
                     `;
                 }
 
                 const dossiersHtml = dossiers.map(d => {
+                    const nExc = d.items.filter(x => x.kind === 'excusa').length;
                     const nConv = d.items.filter(x => x.kind === 'convocatoria').length;
                     const nVis = d.items.filter(x => x.kind === 'visita').length;
                     const nAct = d.items.filter(x => x.kind === 'acta').length;
                     const summaryChips = [
+                        nExc ? `<span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; background:#ecfeff; color:#0e7490;">${nExc} excusa${nExc > 1 ? 's' : ''}</span>` : '',
                         nConv ? `<span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; background:#eff6ff; color:#0b4fa3;">${nConv} conv.</span>` : '',
                         nVis ? `<span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; background:#f0fdf4; color:#15803d;">${nVis} visita${nVis > 1 ? 's' : ''}</span>` : '',
                         nAct ? `<span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; background:#f5f3ff; color:#6d28d9;">${nAct} acta${nAct > 1 ? 's' : ''}</span>` : ''
                     ].filter(Boolean).join('');
 
                     const timelineRows = d.items.map(it => {
+                        const isExc = it.kind === 'excusa';
                         const isConv = it.kind === 'convocatoria';
                         const hasSop = !!(it.soporte && it.soporte.dataUrl);
-                        const dotCol = isConv ? '#0b4fa3' : (it.kind === 'visita' ? '#15803d' : '#6d28d9');
-                        const pdfBtn = isConv
-                            ? `<button type="button" onclick="Views.Asistencia.reopenConvocatoria('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Ver PDF</button>`
-                            : (it.hasPdf ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Ver PDF</button>` : '');
-                        const sopBtn = !isConv
+                        const dotCol = isExc ? '#0891b2' : (isConv ? '#0b4fa3' : (it.kind === 'visita' ? '#15803d' : '#6d28d9'));
+                        const pdfBtn = isExc
+                            ? `<button type="button" onclick="Views.Asistencia.openJustificationModal('${it.studentId || d.studentId}', '${it.date}', null, () => Router.navigate('asistencia'))" style="height:27px; padding:0 9px; border-radius:7px; border:1px solid #bae6fd; background:#f0f9ff; color:#0369a1; font-size:10.5px; font-weight:800; cursor:pointer;">Ver / Editar</button>`
+                            : (isConv
+                                ? `<button type="button" onclick="Views.Asistencia.reopenConvocatoria('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Ver PDF</button>`
+                                : (it.hasPdf ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:10.5px; font-weight:800; cursor:pointer;">Ver PDF</button>` : ''));
+                        const sopBtn = (!isConv && !isExc)
                             ? (hasSop
                                 ? `<button type="button" onclick="Views.Asistencia.viewSeguimientoSupport('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:10.5px; font-weight:800; cursor:pointer;">✓ Ver soporte</button>`
                                 : `<button type="button" onclick="Views.Asistencia.openUploadSeguimientoSupport('${it.id}')" style="height:27px; padding:0 9px; border-radius:7px; border:1px solid #fcd34d; background:#fffbeb; color:#b45309; font-size:10.5px; font-weight:800; cursor:pointer;">Subir foto</button>`)
                             : '';
-                        const delBtn = isConv
-                            ? `<button type="button" onclick="Views.Asistencia.deleteConvocatoria('${it.id}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:10.5px; font-weight:700; cursor:pointer;">Eliminar</button>`
-                            : `<button type="button" onclick="Views.Asistencia.deleteSeguimientoRecord('${it.id}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:10.5px; font-weight:700; cursor:pointer;">Eliminar</button>`;
+                        const delBtn = isExc
+                            ? ''
+                            : (isConv
+                                ? `<button type="button" onclick="Views.Asistencia.deleteConvocatoria('${it.id}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:10.5px; font-weight:700; cursor:pointer;">Eliminar</button>`
+                                : `<button type="button" onclick="Views.Asistencia.deleteSeguimientoRecord('${it.id}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:10.5px; font-weight:700; cursor:pointer;">Eliminar</button>`);
 
                         return `
                             <div style="padding:11px 13px; border-top:1px solid #f1f5f9; display:flex; flex-direction:column; gap:5px;">
@@ -18354,17 +18383,21 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         `;
                     }).join('');
 
+                    const todayDossier = this._todayLocalStr();
                     return `
                         <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0b4fa3; border-radius:12px; overflow:hidden; margin-bottom:10px; box-shadow:0 1px 4px rgba(15,23,42,0.03);">
-                            <div style="padding:11px 12px; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                                <div style="min-width:0; flex:1;">
+                            <div style="padding:11px 12px; background:#f8fafc; display:flex; flex-direction:column; gap:8px;">
+                                <div style="min-width:0; width:100%;">
                                     <div style="font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.25;">${d.studentName}</div>
                                     <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">${summaryChips}</div>
                                 </div>
-                                <div style="display:inline-flex; gap:5px; flex-shrink:0;">
-                                    ${d.studentId ? `<button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('visita', '${d.studentId}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:10.5px; font-weight:700; cursor:pointer;">+ Visita</button>` : ''}
-                                    ${d.studentId ? `<button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('acta', '${d.studentId}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:10.5px; font-weight:700; cursor:pointer;">+ Acta</button>` : ''}
-                                </div>
+                                ${d.studentId ? `
+                                <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                                    <button type="button" onclick="Views.Asistencia.openJustificationModal('${d.studentId}', '${todayDossier}', null, () => Router.navigate('asistencia'))" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:10.5px; font-weight:800; cursor:pointer;">+ Excusa</button>
+                                    <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('${d.studentId}', 'asistencia')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:10.5px; font-weight:700; cursor:pointer;">+ Convocatoria</button>
+                                    <button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('visita', '${d.studentId}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:10.5px; font-weight:700; cursor:pointer;">+ Visita</button>
+                                    <button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('acta', '${d.studentId}')" style="height:27px; padding:0 8px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:10.5px; font-weight:700; cursor:pointer;">+ Acta</button>
+                                </div>` : ''}
                             </div>
                             ${timelineRows}
                         </div>
@@ -18457,10 +18490,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         </div>
 
                         <div style="display:flex; flex-direction:column; gap:6px;">
-                            <!-- Paso 1: Justificar -->
+                            <!-- Paso 1: Excusa (3 días hábiles Art. 36) -->
                             <div style="${stepRowStyle}">
-                                <div style="font-size:11.5px; font-weight:700; color:#334155;">1. Justificar falta</div>
-                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${s.id}', '${latestAbsDate}', null, () => Router.navigate('asistencia'))" style="${miniBtn('#eff6ff', '#0b4fa3', '1px solid #bfdbfe')}">Justificar</button>
+                                <div style="font-size:11.5px; font-weight:700; color:#334155;">1. Excusa (plazo 3 días hábiles)</div>
+                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${s.id}', '${latestAbsDate}', null, () => Router.navigate('asistencia'))" style="${miniBtn('#eff6ff', '#0b4fa3', '1px solid #bfdbfe')}">Excusa</button>
                             </div>
                             <!-- Paso 2: Convocatoria -->
                             <div style="${stepRowStyle}">
@@ -19467,12 +19500,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         <div style="font-size:12.5px; line-height:1.45; text-align:center;">
                             <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${docente}</div>
                             <div>${this._inferDocenteCargo(docente)}</div>
-                            <div>${escuela}</div>
                         </div>
                         <div style="font-size:12.5px; line-height:1.45; text-align:center;">
                             <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">Vo. Bo. ${director}</div>
-                            <div>Dirección</div>
-                            <div>${escuela}</div>
+                            <div>Director(a)</div>
                         </div>
                     </div>
 
@@ -19486,7 +19517,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             const cargoDocente = this._inferDocenteCargo(docente);
             const safeFile = `Convocatoria_${corrStr}_${estudianteNombre.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
-            const shareText = `*CONVOCATORIA*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\n${parrafo1Plain}\n\n${citaPlain}\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\n${cargoDocente} · ${escuela}\nVo. Bo. ${director} (Dirección)`;
+            const shareText = `*CONVOCATORIA*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\n${parrafo1Plain}\n\n${citaPlain}\n\nEsperamos su puntual participación.\n\nAtentamente,\n*${docente}*\n${cargoDocente}\nVo. Bo. ${director} (Director(a))`;
 
             return {
                 nomenclatura,
@@ -19644,12 +19675,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             let y1 = y;
             for (const l of sig1Lines) { drawCenteredInCol(l, col1X, lineW, y1, 'F2', 10.5); y1 -= 14; }
             drawCenteredInCol(d.cargoDocente || 'Docente Guía', col1X, lineW, y1, 'F1', 10); y1 -= 14;
-            for (const l of wrapText(d.escuela || '', lineW, 10)) { drawCenteredInCol(l, col1X, lineW, y1, 'F1', 10); y1 -= 13; }
 
             let y2 = y;
             for (const l of sig2Lines) { drawCenteredInCol(l, col2X, lineW, y2, 'F2', 10.5); y2 -= 14; }
-            drawCenteredInCol('Dirección', col2X, lineW, y2, 'F1', 10); y2 -= 14;
-            for (const l of wrapText(d.escuela || '', lineW, 10)) { drawCenteredInCol(l, col2X, lineW, y2, 'F1', 10); y2 -= 13; }
+            drawCenteredInCol('Director(a)', col2X, lineW, y2, 'F1', 10); y2 -= 14;
 
             y = Math.min(y1, y2) - 34;
 
