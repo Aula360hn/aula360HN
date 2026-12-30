@@ -17656,7 +17656,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const attRecords = (typeof Store !== 'undefined' ? Store.get('asistencia') : []) || [];
             const activeIds = new Set(activeStudents.map(s => s.id));
             const monthPrefixMob = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
-            const pendingAllMob = this._getArt36PendingList(c, activeStudents);
+            const pendingAllMob = this._getArt36PendingList(c, activeStudents).filter(x => x.remaining >= 0);
             const mobPendingExcuseStudents = new Set(pendingAllMob.map(x => x.st.id)).size;
 
             const mobSartIds = new Set(
@@ -18651,19 +18651,11 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             }
 
             if (activeSub === 'convocatorias') {
-                const addConvBar = `
-                    <div style="margin-bottom:10px;">
-                        <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('', 'asistencia')" style="width:100%; height:36px; border-radius:9px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
-                            <i data-lucide="send" style="width:14px; height:14px;"></i>
-                            <span>+ Nueva convocatoria</span>
-                        </button>
-                    </div>
-                `;
                 if (!convs.length) {
-                    return subBarHtml + addConvBar + `
+                    return subBarHtml + `
                         <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:28px 16px; text-align:center;">
                             <div style="font-size:14px; font-weight:800; color:#0f172a;">Sin convocatorias registradas</div>
-                            <div style="font-size:12px; color:#64748b; margin-top:4px;">Cada citatorio enviado a padres de familia aparecerá archivado aquí.</div>
+                            <div style="font-size:12px; color:#64748b; margin-top:4px;">Cada citatorio generado desde <strong>Alertas</strong> aparecerá archivado aquí para consulta.</div>
                         </div>
                     `;
                 }
@@ -18679,32 +18671,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         </div>
                         <div style="display:flex; flex-wrap:wrap; gap:6px;">
                             <button type="button" onclick="Views.Asistencia.reopenConvocatoria('${cv.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver PDF</button>
-                            ${cv.estudianteId ? `<button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('acta', '${cv.estudianteId}')" style="height:28px; padding:0 10px; border-radius:7px; border:1px solid #ddd6fe; background:#f5f3ff; color:#6d28d9; font-size:11px; font-weight:800; cursor:pointer;">+ Subir acta</button>` : ''}
                             <button type="button" onclick="Views.Asistencia.deleteConvocatoria('${cv.id}')" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:700; cursor:pointer;">Eliminar</button>
                         </div>
                     </div>
                 `).join('');
-                return subBarHtml + addConvBar + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${convCards}</div>`;
+                return subBarHtml + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${convCards}</div>`;
             }
 
-            // Sub-pestaña ACTAS (Actas de Visita Domiciliaria + Actas de Comparecencia unificadas)
-            const addActaBar = `
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-                    <button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('visita', '')" style="height:36px; border-radius:9px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
-                        <i data-lucide="home" style="width:14px; height:14px;"></i>
-                        <span>+ Acta de Visita</span>
-                    </button>
-                    <button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('acta', '')" style="height:36px; border-radius:9px; border:1px solid #ddd6fe; background:#f5f3ff; color:#6d28d9; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
-                        <i data-lucide="file-signature" style="width:14px; height:14px;"></i>
-                        <span>+ Acta Comparecencia</span>
-                    </button>
-                </div>
-            `;
+            // Sub-pestaña ACTAS (solo consulta de Actas de Visita Domiciliaria y Actas de Comparecencia generadas desde Alertas)
             if (!actas.length) {
-                return subBarHtml + addActaBar + `
+                return subBarHtml + `
                     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:28px 16px; text-align:center;">
                         <div style="font-size:14px; font-weight:800; color:#0f172a;">Sin actas archivadas</div>
-                        <div style="font-size:12px; color:#64748b; margin-top:4px;">Aquí se archivan tanto las <strong>Actas de Visita Domiciliaria</strong> como las <strong>Actas de Comparecencia</strong> firmadas.</div>
+                        <div style="font-size:12px; color:#64748b; margin-top:4px;">Aquí se archivan para consulta las <strong>Actas de Visita Domiciliaria</strong> y <strong>Actas de Comparecencia</strong> registradas desde <strong>Alertas</strong>.</div>
                     </div>
                 `;
             }
@@ -18724,15 +18703,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         </div>
                         <div style="display:flex; flex-wrap:wrap; gap:6px;">
                             ${hasPdf ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${sg.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver PDF</button>` : ''}
-                            ${hasSop
-                                ? `<button type="button" onclick="Views.Asistencia.viewSeguimientoSupport('${sg.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:11px; font-weight:800; cursor:pointer;">✓ Ver acta firmada</button>`
-                                : `<button type="button" onclick="Views.Asistencia.openUploadSeguimientoSupport('${sg.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:1px solid #fcd34d; background:#fffbeb; color:#b45309; font-size:11px; font-weight:800; cursor:pointer;">Subir foto</button>`}
+                            ${hasSop ? `<button type="button" onclick="Views.Asistencia.viewSeguimientoSupport('${sg.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:11px; font-weight:800; cursor:pointer;">✓ Ver acta firmada</button>` : ''}
                             <button type="button" onclick="Views.Asistencia.deleteSeguimientoRecord('${sg.id}')" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:700; cursor:pointer;">Eliminar</button>
                         </div>
                     </div>
                 `;
             }).join('');
-            return subBarHtml + addActaBar + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${actaCards}</div>`;
+            return subBarHtml + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${actaCards}</div>`;
         },
 
         _renderExcusesView(c, activeStudents) {
@@ -18740,7 +18717,9 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const monthLabel = `${monthNames[this.currentMonth] || ''} ${this.currentYear}`;
             const monthPrefix = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
             const stMap = new Map(activeStudents.map(s => [s.id, s]));
-            const pendingAbs = this._getArt36PendingList(c, activeStudents);
+            const allPendingMonth = this._getArt36PendingList(c, activeStudents);
+            const expiredRatifiedCount = allPendingMonth.filter(x => x.remaining < 0).length;
+            const pendingAbs = allPendingMonth.filter(x => x.remaining >= 0);
             const recs = (Store.get('asistencia') || [])
                 .filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefix) && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && stMap.has(a.estudianteId))
                 .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
@@ -18805,12 +18784,17 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             `;
             const emptyPendingHtml = !pendingGroups.length ? `
                 <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:24px 16px; text-align:center; margin-bottom:12px;">
-                    <div style="font-size:14px; font-weight:800; color:#0f172a;">Sin ausencias pendientes por excusar</div>
-                    <div style="font-size:12px; color:#64748b; margin-top:4px;">Todas las faltas de ${monthLabel} están al día o ya pasaron al Historial.</div>
+                    <div style="font-size:14px; font-weight:800; color:#0f172a;">Sin ausencias en plazo de excusa</div>
+                    <div style="font-size:12px; color:#64748b; margin-top:4px;">Todas las faltas de ${monthLabel} dentro del plazo de 3 días hábiles (Art. 36) están al día${expiredRatifiedCount > 0 ? ` · ${expiredRatifiedCount} falta(s) con plazo vencido quedaron ratificadas automáticamente` : ''}.</div>
+                </div>
+            ` : '';
+            const expiredNoteHtml = (pendingGroups.length && expiredRatifiedCount > 0) ? `
+                <div style="font-size:11px; color:#64748b; padding:0 4px 10px;">
+                    Nota: ${expiredRatifiedCount} inasistencia(s) cuyo plazo Art. 36 de 3 días ya caducó quedaron ratificadas como faltas definitivas y salieron de esta lista.
                 </div>
             ` : '';
 
-            return (pendingHtml || emptyPendingHtml) + archiveLinkHtml;
+            return (pendingHtml || emptyPendingHtml) + expiredNoteHtml + archiveLinkHtml;
         },
 
         _setStatsScope(scope) {
