@@ -2269,7 +2269,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                         .mc-hdr-v2 .a360-header-title { font-size: 15px !important; }
                         .mc-hdr-v2-controls { width: 100% !important; display: flex !important; align-items: center !important; gap: 6px !important; flex-wrap: nowrap !important; }
                         .mc-hdr-v2-controls select { flex: 1 1 auto !important; min-width: 0 !important; height: 34px !important; font-size: 11.5px !important; }
-                        .mc-hdr-v2-controls .a360-icon-btn { width: 34px !important; height: 34px !important; }
+                        .mc-hdr-v2-controls .a360-icon-btn { width: auto !important; min-width: 50px !important; height: auto !important; min-height: 38px !important; padding: 4px 6px !important; }
                         .mc-hdr-v2-controls .a360-btn-primary { height: 34px !important; padding: 0 10px !important; font-size: 11.5px !important; white-space: nowrap !important; }
                         .mc-status-bar { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; padding: 5px 8px !important; margin-bottom: 8px !important; }
                         .mc-status-lbl { display: none !important; }
@@ -2302,10 +2302,10 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                             <option value="centro" ${Views.Cursos.groupBy === 'centro' ? 'selected' : ''}>Por Centro</option>
                         </select>
                         <div class="a360-icon-dock">
-                            <button type="button" class="a360-icon-btn ${Views.Cursos.viewMode === 'grid' ? 'is-active' : ''}" data-tip="Vista Cuadrícula" aria-label="Vista Cuadrícula" onclick="Views.Cursos.setViewMode('grid')">
+                            <button type="button" class="a360-icon-btn ${Views.Cursos.viewMode === 'grid' ? 'is-active' : ''}" data-tip="Cuadrícula" aria-label="Vista Cuadrícula" onclick="Views.Cursos.setViewMode('grid')">
                                 <i data-lucide="layout-grid"></i>
                             </button>
-                            <button type="button" class="a360-icon-btn ${Views.Cursos.viewMode === 'carousel' ? 'is-active' : ''}" data-tip="Vista Carrusel" aria-label="Vista Carrusel" onclick="Views.Cursos.setViewMode('carousel')">
+                            <button type="button" class="a360-icon-btn ${Views.Cursos.viewMode === 'carousel' ? 'is-active' : ''}" data-tip="Carrusel" aria-label="Vista Carrusel" onclick="Views.Cursos.setViewMode('carousel')">
                                 <i data-lucide="columns-3"></i>
                             </button>
                         </div>
@@ -4618,23 +4618,27 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 }
                 .e-tool-icon-btn {
                     position: relative;
-                    width: 38px;
-                    height: 38px;
+                    width: auto;
+                    min-width: 54px;
+                    height: auto;
+                    min-height: 44px;
                     border-radius: 10px;
                     background: #ffffff;
                     border: 1.5px solid #cbd5e1;
                     color: #475569;
                     display: inline-flex;
+                    flex-direction: column;
                     align-items: center;
                     justify-content: center;
+                    gap: 3px;
                     cursor: pointer;
-                    padding: 0;
+                    padding: 5px 7px;
                     transition: all 0.15s ease;
                     -webkit-touch-callout: none;
                     user-select: none;
                     box-sizing: border-box;
                 }
-                .e-tool-icon-btn svg { width: 17px !important; height: 17px !important; display: block; stroke-width: 2px; pointer-events: none; }
+                .e-tool-icon-btn svg { width: 17px !important; height: 17px !important; display: block; stroke-width: 2px; pointer-events: none; flex-shrink: 0; }
                 .e-tool-icon-btn:hover { border-color: #008ca8; color: #008ca8; background: #eff6ff; }
                 .e-tool-icon-btn:active { transform: scale(0.94); }
                 .e-tool-icon-btn.is-accent { background: #eff6ff; border-color: #7dd3fc; color: #0b4fa3; }
@@ -4642,52 +4646,27 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 .e-tool-icon-btn.is-warn { color: #d97706; }
                 .e-tool-icon-btn.is-warn:hover { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
 
-                /* Tooltip flotante para mouse (hover) y dedo (mantener presionado) */
-                .e-tool-icon-btn::after {
+                /* Leyenda visible fija debajo de cada ícono */
+                .e-tool-icon-btn[data-tip]::after {
                     content: attr(data-tip);
-                    position: absolute;
-                    bottom: calc(100% + 8px);
-                    left: 50%;
-                    transform: translateX(-50%) translateY(4px);
-                    background: #0f172a;
-                    color: #ffffff;
-                    font-size: 11px;
+                    position: static;
+                    display: block;
+                    transform: none !important;
+                    background: transparent;
+                    color: currentColor;
+                    font-size: 9px;
                     font-weight: 800;
-                    line-height: 1.2;
-                    padding: 5px 9px;
-                    border-radius: 8px;
-                    white-space: nowrap;
-                    box-shadow: 0 6px 16px rgba(15,23,42,0.24);
-                    opacity: 0;
-                    visibility: hidden;
-                    pointer-events: none;
-                    transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
-                    z-index: 140;
-                }
-                .e-tool-icon-btn:first-child::after { left: 0; transform: translateY(4px); }
-                .e-tool-icon-btn:last-child::after { left: auto; right: 0; transform: translateY(4px); }
-                @media (hover: hover) {
-                    .e-tool-icon-btn:hover::after,
-                    .e-tool-icon-btn:focus-visible::after {
-                        opacity: 1;
-                        visibility: visible;
-                        transform: translateX(-50%) translateY(0);
-                    }
-                    .e-tool-icon-btn:first-child:hover::after,
-                    .e-tool-icon-btn:first-child:focus-visible::after,
-                    .e-tool-icon-btn:last-child:hover::after,
-                    .e-tool-icon-btn:last-child:focus-visible::after {
-                        transform: translateY(0);
-                    }
-                }
-                .e-tool-icon-btn.tip-show::after {
+                    line-height: 1.12;
+                    text-align: center;
+                    padding: 0;
+                    border-radius: 0;
+                    white-space: normal;
+                    word-break: break-word;
+                    max-width: 82px;
+                    box-shadow: none;
                     opacity: 1 !important;
                     visibility: visible !important;
-                    transform: translateX(-50%) translateY(0) !important;
-                }
-                .e-tool-icon-btn:first-child.tip-show::after,
-                .e-tool-icon-btn:last-child.tip-show::after {
-                    transform: translateY(0) !important;
+                    pointer-events: none;
                 }
 
                 .e-gender-short, .e-age-mobile { display: none; }
@@ -4726,11 +4705,11 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     .e-actions-group { width: 100% !important; display: block !important; }
                     .e-icon-dock {
                         display: grid !important;
-                        grid-template-columns: repeat(var(--dock-cols, 7), minmax(0, 1fr));
+                        grid-template-columns: repeat(4, minmax(0, 1fr));
                         gap: 6px;
                         width: 100%;
                     }
-                    .e-tool-icon-btn { width: 100%; height: 38px; }
+                    .e-tool-icon-btn { width: 100%; min-width: 0; height: auto; min-height: 44px; padding: 5px 4px; }
                     .a360-header { margin-top: 2px !important; margin-bottom: 10px !important; padding: 10px 12px !important; gap: 10px !important; align-items: center !important; flex-wrap: nowrap !important; }
                     .a360-header-icon { width: 34px !important; height: 34px !important; border-radius: 10px !important; flex-shrink: 0 !important; }
                     .a360-header-title { font-size: 15px !important; line-height: 1.15 !important; }
@@ -4875,36 +4854,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             let allStudents = getList();
             const searchInput = document.getElementById('students_search');
 
-            // Móvil/Tablet (<= 900px o táctil): 1er toque muestra el nombre del ícono, 2do toque ejecuta la función
-            const iconDock = document.querySelector('.e-icon-dock');
-            if (iconDock) {
-                let hideTipTimer = null;
-                const hideAllTips = () => {
-                    if (hideTipTimer) { clearTimeout(hideTipTimer); hideTipTimer = null; }
-                    iconDock.querySelectorAll('.e-tool-icon-btn.tip-show').forEach(el => el.classList.remove('tip-show'));
-                };
-
-                iconDock.addEventListener('click', (e) => {
-                    const btn = e.target.closest('.e-tool-icon-btn');
-                    if (!btn) return;
-                    const isTwoTapMode = window.innerWidth <= 900 || window.matchMedia('(hover: none)').matches;
-                    if (!isTwoTapMode) return;
-
-                    if (!btn.classList.contains('tip-show')) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        hideAllTips();
-                        btn.classList.add('tip-show');
-                        hideTipTimer = setTimeout(hideAllTips, 3200);
-                    } else {
-                        hideAllTips();
-                    }
-                }, true);
-
-                document.addEventListener('click', (e) => {
-                    if (!iconDock.contains(e.target)) hideAllTips();
-                });
-            }
+            // Los botones .e-tool-icon-btn ahora muestran su leyenda visible fija (acción directa a 1 toque)
 
             const renderMetrics = (list) => {
                 const container = document.getElementById('students-metrics-area');
@@ -36104,9 +36054,11 @@ Horario: {
                         flex: 0 0 auto !important;
                     }
                     .h-toolbar .a360-icon-btn {
-                        width: 36px !important;
-                        min-width: 36px !important;
-                        height: 32px !important;
+                        width: auto !important;
+                        min-width: 46px !important;
+                        height: auto !important;
+                        min-height: 38px !important;
+                        padding: 4px 6px !important;
                         border-radius: 8px !important;
                     }
                     .h-toolbar .a360-icon-btn svg {
@@ -36210,17 +36162,17 @@ Horario: {
                             </div>
                             <div class="a360-icon-dock">
                                 ${this.activeModuleTab === 'clases' ? `
-                                    <button type="button" class="a360-icon-btn ${this.activeView==='hoy' ? 'is-active' : ''}" data-tip="Vista de Hoy" aria-label="Vista de Hoy" onclick="Views.Horario.activeView='hoy'; Views.Horario._portraitOverride=false; Router.navigate('horario')">
+                                    <button type="button" class="a360-icon-btn ${this.activeView==='hoy' ? 'is-active' : ''}" data-tip="Hoy" aria-label="Vista de Hoy" onclick="Views.Horario.activeView='hoy'; Views.Horario._portraitOverride=false; Router.navigate('horario')">
                                         <i data-lucide="calendar-check"></i>
                                     </button>
-                                    <button type="button" class="a360-icon-btn ${this.activeView==='semana' ? 'is-active' : ''}" data-tip="Vista Semanal" aria-label="Vista Semanal" onclick="Views.Horario.activeView='semana'; Views.Horario._portraitOverride=true; Router.navigate('horario')">
+                                    <button type="button" class="a360-icon-btn ${this.activeView==='semana' ? 'is-active' : ''}" data-tip="Semana" aria-label="Vista Semanal" onclick="Views.Horario.activeView='semana'; Views.Horario._portraitOverride=true; Router.navigate('horario')">
                                         <i data-lucide="calendar-range"></i>
                                     </button>
                                 ` : ''}
-                                <button type="button" class="a360-icon-btn h-desk-only" data-tip="Imprimir Horario" aria-label="Imprimir Horario" onclick="window.print()">
+                                <button type="button" class="a360-icon-btn h-desk-only" data-tip="Imprimir" aria-label="Imprimir Horario" onclick="window.print()">
                                     <i data-lucide="printer"></i>
                                 </button>
-                                <button type="button" class="a360-icon-btn ${this._hasAlerts() ? 'is-warn' : ''}" data-tip="Alertas de Horario" aria-label="Alertas de Horario" onclick="Views.Horario.openAlertas()">
+                                <button type="button" class="a360-icon-btn ${this._hasAlerts() ? 'is-warn' : ''}" data-tip="Alertas" aria-label="Alertas de Horario" onclick="Views.Horario.openAlertas()">
                                     <i data-lucide="bell"></i>
                                 </button>
                             </div>

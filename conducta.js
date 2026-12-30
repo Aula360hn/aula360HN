@@ -749,7 +749,10 @@ const Views_Conducta = {
                 }
                 .cond-mob-dock-wrap .a360-icon-btn {
                     width: 100% !important;
-                    height: 36px !important;
+                    min-width: 0 !important;
+                    height: auto !important;
+                    min-height: 44px !important;
+                    padding: 4px 2px !important;
                 }
                 .cond-toggle-card {
                     border: 1.5px solid #cbd5e1 !important;

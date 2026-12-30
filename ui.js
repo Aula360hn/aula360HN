@@ -3531,40 +3531,7 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
         }
     }
 
-    // Global 2-tap tooltip handler for .a360-icon-dock .a360-icon-btn
-    // Mobile/Tablet (<= 900px or touch): 1st tap shows label, 2nd tap runs action.
-    // Laptop (> 900px with mouse): hover shows label, 1st click runs action.
-    if (typeof document !== 'undefined' && !window._a360IconDockBound) {
-        window._a360IconDockBound = true;
-        var a360TipTimer = null;
-        var clearA360Tips = function() {
-            if (a360TipTimer) { clearTimeout(a360TipTimer); a360TipTimer = null; }
-            document.querySelectorAll('.a360-icon-btn.tip-show').forEach(function(el) {
-                el.classList.remove('tip-show');
-            });
-        };
-        document.addEventListener('click', function(e) {
-            var btn = e.target && e.target.closest ? e.target.closest('.a360-icon-dock .a360-icon-btn') : null;
-            if (!btn) {
-                clearA360Tips();
-                return;
-            }
-            var isTwoTap = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(hover: none)').matches);
-            if (!isTwoTap) {
-                clearA360Tips();
-                return;
-            }
-            if (!btn.classList.contains('tip-show')) {
-                e.preventDefault();
-                e.stopPropagation();
-                clearA360Tips();
-                btn.classList.add('tip-show');
-                a360TipTimer = setTimeout(clearA360Tips, 3200);
-            } else {
-                clearA360Tips();
-            }
-        }, true);
-    }
+    // Global .a360-icon-btn now displays visible captions directly below every icon (1-tap direct action)
 })();
 
 
