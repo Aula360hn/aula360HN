@@ -18514,6 +18514,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             <div style="display:flex; flex-wrap:wrap; gap:6px;">
                                 <button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'), ${g.items.length > 1 ? 'true' : 'false'})" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">${g.items.length > 1 ? `Justificar todas (${g.items.length})` : 'Justificar'}</button>
                                 <button type="button" onclick="Views.Asistencia.sendArt36ReminderWhatsApp('${g.st.id}', '${item.rec.fecha}', '${item.deadlineIso}', '${allDatesCsv}')" style="height:30px; padding:0 10px; border-radius:8px; border:${isHot ? 'none' : '1px solid #bbf7d0'}; background:${isHot ? '#16a34a' : '#f0fdf4'}; color:${isHot ? '#ffffff' : '#15803d'}; font-size:11px; font-weight:800; cursor:pointer;">Recordatorio WhatsApp</button>
+                                <button type="button" onclick="Views.Asistencia.openAlertStudentDetail('${g.st.id}', '${String(g.st.nombreCompleto || '').replace(/'/g, "\\'")}')" style="height:30px; padding:0 10px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><i data-lucide="history" style="width:13px; height:13px; color:#0b4fa3;"></i><span>Historial</span></button>
                             </div>
                             <button type="button" onclick="window.openModuleLegalLibrary && window.openModuleLegalLibrary('art-36')" style="align-self:flex-start; height:26px; padding:0 9px; border-radius:999px; border:1px solid #e2e8f0; background:#f8fafc; color:#475569; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
                                 <i data-lucide="scale" style="width:12px; height:12px; color:#0b4fa3;"></i>
@@ -18621,12 +18622,15 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             </div>
                         </div>
 
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:2px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding-top:2px;">
                             <button type="button" onclick="window.openModuleLegalLibrary && window.openModuleLegalLibrary('${legalRefId}')" style="height:27px; padding:0 10px; border-radius:999px; border:1px solid #e2e8f0; background:#f8fafc; color:#475569; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
                                 <i data-lucide="scale" style="width:12px; height:12px; color:#0b4fa3;"></i>
                                 <span>Ver base legal</span>
                             </button>
-                            <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${s.id}')" style="height:27px; padding:0 10px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:10.5px; font-weight:800; cursor:pointer; flex-shrink:0;">WhatsApp</button>
+                            <div style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">
+                                <button type="button" onclick="Views.Asistencia.openAlertStudentDetail('${s.id}', '${String(s.nombreCompleto || '').replace(/'/g, "\\'")}')" style="height:27px; padding:0 10px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><i data-lucide="history" style="width:12px; height:12px; color:#0b4fa3;"></i><span>Historial</span></button>
+                                <button type="button" onclick="Views.Asistencia.sendAbsenceWhatsApp('${s.id}')" style="height:27px; padding:0 10px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:10.5px; font-weight:800; cursor:pointer; flex-shrink:0;">WhatsApp</button>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -18682,7 +18686,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                     <div style="font-size:12.5px; font-weight:800; color:#0f172a; line-height:1.25;">${g.st.nombreCompleto}</div>
                                     <div style="font-size:11px; color:#64748b; margin-top:2px;">${g.items.length === 1 ? `Falta: <strong>${fmtShort(item.rec.fecha)}</strong> · ${item.statusLabel}` : `<strong>${pat.label}</strong> (${pat.range}) · ${item.statusLabel}`}</div>
                                 </div>
-                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'), ${g.items.length > 1 ? 'true' : 'false'})" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer; flex-shrink:0;">${g.items.length > 1 ? `Justificar (${g.items.length})` : 'Justificar'}</button>
+                                <div style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">
+                                    <button type="button" onclick="Views.Asistencia.openAlertStudentDetail('${g.st.id}', '${String(g.st.nombreCompleto || '').replace(/'/g, "\\'")}')" title="Ver historial del estudiante" style="height:30px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><i data-lucide="history" style="width:13px; height:13px; color:#0b4fa3;"></i><span>Historial</span></button>
+                                    <button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'), ${g.items.length > 1 ? 'true' : 'false'})" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer; flex-shrink:0;">${g.items.length > 1 ? `Justificar (${g.items.length})` : 'Justificar'}</button>
+                                </div>
                             </div>
                             ${g.items.length > 1 ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;"><span style="font-size:10px; font-weight:700; color:#64748b;">Individual:</span>${chips}</div>` : ''}
                         </div>`;
