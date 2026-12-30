@@ -1192,27 +1192,54 @@ const Views_Conducta = {
         return subBarHtml + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${actaCards}</div>`;
     },
 
+    _formatGradoCompleto(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        const low = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const map = [
+            [/\b(12|12vo|12°|duodecimo)\b/, 'duodécimo grado'],
+            [/\b(11|11vo|11°|undecimo|onceavo)\b/, 'undécimo grado'],
+            [/\b(10|10mo|10°|decimo)\b/, 'décimo grado'],
+            [/\b(9|9no|9°|noveno)\b/, 'noveno grado'],
+            [/\b(8|8vo|8°|octavo)\b/, 'octavo grado'],
+            [/\b(7|7mo|7°|septimo)\b/, 'séptimo grado'],
+            [/\b(6|6to|6°|sexto)\b/, 'sexto grado'],
+            [/\b(5|5to|5°|quinto)\b/, 'quinto grado'],
+            [/\b(4|4to|4°|cuarto)\b/, 'cuarto grado'],
+            [/\b(3|3ro|3er|3°|tercer|tercero)\b/, 'tercer grado'],
+            [/\b(2|2do|2°|segundo)\b/, 'segundo grado'],
+            [/\b(1|1ro|1er|1°|primer|primero)\b/, 'primer grado']
+        ];
+        for (const [rx, full] of map) {
+            if (rx.test(low)) return full;
+        }
+        return s.toLowerCase().includes('grado') ? s.toLowerCase() : `${s.toLowerCase()} grado`;
+    },
+
     openConductConvocatoriaModal(studentId, isModal = false) {
         const course = this._getCourse();
         const st = this._getStudent(studentId);
         if (!course || !st) return UI.toast('Estudiante no encontrado', 'warning');
         const todayStr = this._todayLocalStr();
-        const pNum = this._getActiveParcialObj(course.id).numero || 1;
-        const stFaultsAll = this._getParcialFaultsBySeverity(course.id, pNum).filter(f => String(f.estudianteId) === String(st.id));
-        const escConv = this._evaluateStudentEscalation(stFaultsAll);
-        const escTxt = escConv.escalationNotes.length ? ` (${escConv.escalationNotes.join('; ')})` : '';
-        const motivoDefault = escConv.alertFaults.length
-            ? `Seguimiento disciplinario por ${escConv.alertFaults.map(f => f.nombre).slice(0, 3).join(', ')}${escTxt} — Acuerdo Ministerial No. 0766-SE-2019.`
-            : 'Seguimiento disciplinario conforme al Acuerdo Ministerial No. 0766-SE-2019.';
+        const sysCfg = (Store.data && Store.data.configCentro) || {};
+        const lugarParts = [
+            course.aldea || sysCfg.aldea || sysCfg.comunidad || '',
+            course.municipio || sysCfg.municipio || '',
+            course.departamento || sysCfg.departamento || ''
+        ].filter(Boolean);
+        const lugarEmisionDefault = String(sysCfg.lugarConvocatoria || lugarParts.join(', ') || 'Honduras').trim();
+        const lugarCitaDefault = String(course.centroEducativo || sysCfg.nombreCentro || 'Centro Educativo').trim();
+        const gradoCompleto = this._formatGradoCompleto(course.grado || '');
+
         const body = `
             <div style="display:flex; flex-direction:column; gap:10px;">
                 <div>
                     <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Estudiante</label>
-                    <div style="padding:9px 11px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:13px; font-weight:800; color:#0f172a;">${st.nombreCompleto}</div>
+                    <div style="padding:9px 11px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:13px; font-weight:800; color:#0f172a;">${st.nombreCompleto}${gradoCompleto ? ` <span style="font-weight:600; color:#475569;">(${gradoCompleto})</span>` : ''}</div>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                     <div>
-                        <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Fecha de cita</label>
+                        <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Fecha de reunión</label>
                         <input type="date" id="cond-conv-fecha" value="${todayStr}" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:12.5px; font-weight:700; box-sizing:border-box;">
                     </div>
                     <div>
@@ -1221,8 +1248,12 @@ const Views_Conducta = {
                     </div>
                 </div>
                 <div>
-                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Motivo</label>
-                    <textarea id="cond-conv-motivo" rows="3" style="width:100%; border-radius:9px; border:1px solid #cbd5e1; padding:8px 10px; font-size:12px; font-family:inherit; box-sizing:border-box;">${motivoDefault}</textarea>
+                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Lugar de emisión</label>
+                    <input type="text" id="cond-conv-lugar-emision" value="${lugarEmisionDefault}" placeholder="Ej. San Carlos, Omoa, Cortés" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:12.5px; font-weight:600; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Lugar de reunión</label>
+                    <input type="text" id="cond-conv-lugar-cita" value="${lugarCitaDefault}" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:12.5px; font-weight:600; box-sizing:border-box;">
                 </div>
             </div>
         `;
@@ -1230,7 +1261,7 @@ const Views_Conducta = {
             <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
             <button type="button" onclick="Views.Conducta.saveConductConvocatoria('${st.id}', ${isModal})" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">Generar Convocatoria</button>
         `;
-        UI.modal('Convocatoria Disciplinaria', body, footer, { dialog: true, maxWidth: '430px', bodyPadding: '14px' });
+        UI.modal('Generar Convocatoria Oficial', body, footer, { dialog: true, maxWidth: '440px', bodyPadding: '14px' });
     },
 
     saveConductConvocatoria(studentId, isModal = false) {
@@ -1239,67 +1270,78 @@ const Views_Conducta = {
         if (!course || !st) return;
         const fechaCita = document.getElementById('cond-conv-fecha')?.value || this._todayLocalStr();
         const horaCita = document.getElementById('cond-conv-hora')?.value || '08:00';
-        const motivo = (document.getElementById('cond-conv-motivo')?.value || '').trim() || 'Seguimiento disciplinario (Acuerdo Ministerial 0766-SE-2019).';
+        const lugarEmision = (document.getElementById('cond-conv-lugar-emision')?.value || '').trim() || 'Honduras';
+        const lugarCita = (document.getElementById('cond-conv-lugar-cita')?.value || '').trim() || (course.centroEducativo || 'el centro educativo');
+
+        if (!Store.data.configCentro) Store.data.configCentro = {};
+        if (lugarEmision && lugarEmision !== 'Honduras') {
+            Store.data.configCentro.lugarConvocatoria = lugarEmision;
+        }
 
         if (!Array.isArray(Store.data.convocatoriasConducta)) Store.data.convocatoriasConducta = [];
         const prevForStudent = Store.data.convocatoriasConducta.filter(x => x && String(x.estudianteId) === String(st.id) && String(x.cursoId) === String(course.id));
         const llamadoNumero = prevForStudent.length + 1;
-        const corrStr = String(Store.data.convocatoriasConducta.length + 1).padStart(3, '0');
+        const correlativo = Store.data.convocatoriasConducta.length + 1;
         const anio = Number(String(fechaCita).slice(0, 4)) || new Date().getFullYear();
         const codigoCentro = String(course.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
-        const nomenclatura = `CON-DISC-${corrStr}-${codigoCentro}-${anio}-DCE`;
 
         const docente = Store.data?.perfilDocente?.nombre || course.docente || 'Docente Guía';
         const director = course.director || Store.data?.configCentro?.director || 'Director(a)';
         const escuela = course.centroEducativo || 'Centro Educativo';
-        const encargado = st.contactoResponsable || st.datosPadre || 'Padre, Madre o Encargado(a)';
-        const fechaHoyHN = this._fmtHNDate(this._todayLocalStr());
-        const fechaCitaHN = this._fmtHNDate(fechaCita);
+        const encargado = st.contactoResponsable || st.datosPadre || '';
+        const gradoCompleto = this._formatGradoCompleto(course.grado || '');
+        const todayIso = this._todayLocalStr();
 
-        const sheetHtml = `
-            <div style="padding:32px 30px; color:#111827; font-family:'Times New Roman', Georgia, serif; font-size:13.5px; line-height:1.6;">
-                <div style="text-align:center; font-weight:700; font-size:15px; margin-bottom:2px;">${escuela}</div>
-                <div style="text-align:center; font-size:16px; font-weight:700; letter-spacing:0.04em; margin-bottom:14px;">CONVOCATORIA DISCIPLINARIA (LLAMADO #${llamadoNumero})</div>
-                <div style="text-align:right; font-size:12px; font-weight:700;">${nomenclatura}</div>
-                <div style="text-align:right; font-size:12px; margin-bottom:18px;">Fecha de emisión: ${fechaHoyHN}</div>
-                <p style="margin:0 0 12px; font-weight:700;">Estimado(a) ${encargado}:</p>
-                <p style="margin:0 0 14px; text-align:justify;">Por este medio se le convoca de manera atenta y formal a presentarse en las instalaciones del centro educativo el día <strong>${fechaCitaHN}</strong> a las <strong>${horaCita}</strong>, para tratar asuntos relacionados con la conducta y convivencia escolar de su hijo(a) o representado(a) <strong>${st.nombreCompleto}</strong>, estudiante de ${course.grado || ''} ${course.seccion ? `Sección "${course.seccion}"` : ''} en la asignatura de ${course.asignatura || course.nombre || ''}.</p>
-                <p style="margin:0 0 14px; text-align:justify;"><strong>Motivo:</strong> ${motivo}</p>
-                <p style="margin:0 0 36px; text-align:justify;">Fundamento legal: Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), Artículos 19, 21, 22, 24 y 25.</p>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-bottom:28px;">
-                    <div style="font-size:12px; line-height:1.45; text-align:center;">
-                        <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${docente}</div>
-                        <div>Docente Guía</div>
-                    </div>
-                    <div style="font-size:12px; line-height:1.45; text-align:center;">
-                        <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${encargado}</div>
-                        <div>Padre, Madre o Encargado(a)</div>
-                    </div>
-                </div>
-                <div style="max-width:260px; margin:0 auto; font-size:12px; line-height:1.45; text-align:center;">
-                    <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">Vo. Bo. ${director}</div>
-                    <div>Director(a)</div>
-                </div>
-            </div>
-        `;
+        const built = (window.Views && Views.Asistencia && typeof Views.Asistencia._buildConvocatoriaDoc === 'function')
+            ? Views.Asistencia._buildConvocatoriaDoc({
+                fecha: todayIso,
+                anio,
+                codigoCentro,
+                correlativo,
+                lugarEmision,
+                encargado,
+                estudianteNombre: st.nombreCompleto,
+                gradoCompleto,
+                docente,
+                director,
+                escuela,
+                motivo: 'disciplinario',
+                lugarCita,
+                fechaCitaIso: fechaCita,
+                horaCita
+            })
+            : null;
 
         const rec = {
             id: 'cconv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             cursoId: course.id,
             estudianteId: st.id,
             estudianteNombre: st.nombreCompleto,
+            gradoCompleto,
             llamadoNumero,
-            nomenclatura,
-            fecha: fechaCita,
-            hora: horaCita,
-            motivo,
-            sheetHtml,
+            correlativo,
+            codigoCentro,
+            anio,
+            nomenclatura: built ? built.nomenclatura : `CONVC - ${String(correlativo).padStart(4, '0')} - ${codigoCentro} - ${anio}`,
+            fecha: todayIso,
+            fechaCitaIso: fechaCita,
+            horaCita,
+            lugarEmision,
+            lugarCita,
+            encargado,
+            docente,
+            director,
+            escuela,
+            sheetHtml: built ? built.sheetHtml : '',
+            shareText: built ? built.shareText : '',
+            safeFile: built ? built.safeFile : 'Convocatoria_Conducta.pdf',
+            docData: built ? built.docData : null,
             createdAt: new Date().toISOString()
         };
         Store.data.convocatoriasConducta.push(rec);
         Store.save();
         UI.closeModal();
-        UI.toast('Convocatoria disciplinaria registrada', 'success');
+        UI.toast('Convocatoria generada y archivada en Conducta', 'success');
         this.reopenConductConvocatoria(rec.id);
     },
 
@@ -1307,11 +1349,36 @@ const Views_Conducta = {
         const list = Array.isArray(Store.data?.convocatoriasConducta) ? Store.data.convocatoriasConducta : [];
         const rec = list.find(x => x && x.id === convId);
         if (!rec) return UI.toast('Convocatoria no encontrada', 'warning');
+        if (window.Views && Views.Asistencia && typeof Views.Asistencia._buildConvocatoriaDoc === 'function' && typeof Views.Asistencia._openPrintableDocModal === 'function') {
+            const built = Views.Asistencia._buildConvocatoriaDoc({
+                fecha: rec.fecha,
+                anio: rec.anio,
+                codigoCentro: rec.codigoCentro,
+                correlativo: rec.correlativo,
+                nomenclatura: rec.nomenclatura,
+                lugarEmision: rec.lugarEmision || (Store.data?.configCentro?.lugarConvocatoria) || 'Honduras',
+                encargado: rec.encargado || '',
+                estudianteNombre: rec.estudianteNombre,
+                gradoCompleto: rec.gradoCompleto || '',
+                docente: rec.docente,
+                director: rec.director,
+                escuela: rec.escuela,
+                motivo: 'disciplinario',
+                lugarCita: rec.lugarCita || rec.escuela,
+                fechaCitaIso: rec.fechaCitaIso || rec.fecha,
+                horaCita: rec.horaCita || rec.hora || ''
+            });
+            Views.Asistencia._openPrintableDocModal({
+                title: `Convocatoria ${built.nomenclatura}`,
+                fileName: built.safeFile,
+                shareText: built.shareText,
+                sheetHtml: built.sheetHtml,
+                docData: built.docData
+            });
+            return;
+        }
         const body = `<div id="cond-conv-printable" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:auto; max-height:66vh;">${rec.sheetHtml || ''}</div>`;
-        const footer = `
-            <button type="button" onclick="Views.Conducta._printHtmlBox('cond-conv-printable', 'Convocatoria Disciplinaria')" style="height:36px; padding:0 14px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Imprimir / Guardar PDF</button>
-            <button type="button" onclick="UI.closeModal(); Views.Conducta._setViewTab(Views.Conducta._viewTab, false);" style="height:36px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; font-weight:700; cursor:pointer;">Cerrar</button>
-        `;
+        const footer = `<button type="button" onclick="UI.closeModal()" style="height:36px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; font-weight:700; cursor:pointer;">Cerrar</button>`;
         UI.modal(`Convocatoria · ${rec.estudianteNombre}`, body, footer, { dialog: true, maxWidth: '580px', bodyPadding: '12px' });
     },
 
@@ -1495,7 +1562,8 @@ const Views_Conducta = {
         const encargado = st.contactoResponsable || st.datosPadre || 'Estimado(a) padre, madre o encargado(a)';
         const escuela = String(course.centroEducativo || 'Centro Educativo').trim();
         const docente = Store.data?.perfilDocente?.nombre || course.docente || 'Docente Guía';
-        const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde *${escuela}* para solicitar su presencia en el centro educativo con el fin de atender el seguimiento disciplinario de *${st.nombreCompleto}* conforme al Reglamento Interno para la Convivencia Escolar (Acuerdo 0766-SE-2019).\n\nAgradecemos su pronta atención.\n\nAtentamente,\n${docente}`;
+        const gradoCompleto = this._formatGradoCompleto(course.grado || '');
+        const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde *${escuela}* para solicitar su presencia en el centro educativo con el fin de tratar asuntos relacionados con la conducta de *${st.nombreCompleto}*${gradoCompleto ? `, estudiante de ${gradoCompleto}` : ''}.\n\nAgradecemos su pronta atención.\n\nAtentamente,\n${docente}`;
         window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     },
 

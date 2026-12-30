@@ -19598,7 +19598,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 citaPlain = `La reunión se realizará el día _______________________, a las _____________ en ${lugarCita}.`;
             }
 
-            const parrafo1Plain = `Con la presente se le hace la cordial convocatoria correspondiente al ${motivoFrase} del estudiante ${estudianteNombre}, con el propósito de ${propositoTexto}.`;
+            const gradoTxt = p.gradoCompleto ? `, estudiante de ${String(p.gradoCompleto).trim()},` : '';
+            const parrafo1Plain = `Con la presente se le hace la cordial convocatoria correspondiente al ${motivoFrase} del estudiante ${estudianteNombre}${gradoTxt} con el propósito de ${propositoTexto}.`;
 
             const sheetHtml = `
                 <div style="font-family:Arial,Helvetica,sans-serif; color:#111827; padding:24px 26px; font-size:13px; line-height:1.65; background:#ffffff;">
@@ -19612,7 +19613,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <p style="margin:0 0 16px; font-size:13px;">${saludo}</p>
 
                     <p style="margin:0 0 14px; text-align:justify;">
-                        Con la presente se le hace la cordial convocatoria correspondiente al <strong>${motivoFrase}</strong> del estudiante <strong>${estudianteNombre}</strong>, con el propósito de ${propositoTexto}.
+                        Con la presente se le hace la cordial convocatoria correspondiente al <strong>${motivoFrase}</strong> del estudiante <strong>${estudianteNombre}</strong>${gradoTxt} con el propósito de ${propositoTexto}.
                     </p>
 
                     <p style="margin:0 0 16px; text-align:justify;">
