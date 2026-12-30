@@ -17877,24 +17877,35 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 .filter(a => a && a.cursoId === c.id && a.estado === 'A' && a.fecha && a.fecha.startsWith(monthPrefix) && stMap.has(a.estudianteId) && !this.getNonSchoolDayInfo(a.fecha, c.id))
                 .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 
+            const fmtHN = (iso) => {
+                const p = String(iso || '').slice(0, 10).split('-');
+                return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : (iso || '');
+            };
+
             return recs.map(r => {
                 const st = stMap.get(r.estudianteId);
                 const deadlineIso = this._addSchoolDays(r.fecha, 3, c.id);
+                const deadlineHN = fmtHN(deadlineIso);
                 const elapsed = this._countSchoolDaysBetween(r.fecha, todayStr, c.id);
                 const remaining = 3 - elapsed; // 2=día1, 1=vence mañana (día2), 0=vence hoy (día3), <0=vencido
                 let urgency = 'ok';
-                let statusLabel = `Quedan ${Math.max(0, remaining)} día(s) · Vence ${deadlineIso}`;
+                const remDays = Math.max(0, remaining);
+                let remainingBadge = `Quedan ${remDays} día${remDays === 1 ? '' : 's'}`;
+                let statusLabel = `${remainingBadge} · Vence ${deadlineHN}`;
                 if (remaining === 1) {
                     urgency = 'tomorrow';
-                    statusLabel = `Vence mañana (${deadlineIso}) · Enviar recordatorio`;
+                    remainingBadge = 'Vence mañana';
+                    statusLabel = `Vence mañana (${deadlineHN}) · Enviar recordatorio`;
                 } else if (remaining === 0) {
                     urgency = 'today';
-                    statusLabel = `Vence hoy (${deadlineIso}) · Último día Art. 36`;
+                    remainingBadge = 'Vence hoy';
+                    statusLabel = `Vence hoy (${deadlineHN}) · Último día Art. 36`;
                 } else if (remaining < 0) {
                     urgency = 'expired';
-                    statusLabel = `Plazo de 3 días vencido (${deadlineIso})`;
+                    remainingBadge = 'Plazo vencido';
+                    statusLabel = `Plazo de 3 días vencido (${deadlineHN})`;
                 }
-                return { rec: r, st, deadlineIso, elapsed, remaining, urgency, statusLabel };
+                return { rec: r, st, deadlineIso, deadlineHN, elapsed, remaining, urgency, remainingBadge, statusLabel };
             });
         },
 
@@ -18634,7 +18645,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                                     : `<div style="width:40px; height:40px; border-radius:8px; background:#f0f9ff; color:#0284c7; display:grid; place-items:center; flex-shrink:0; font-size:12px; font-weight:900;">J</div>`}
                                 <div style="min-width:0; flex:1;">
                                     <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${st ? st.nombreCompleto : 'Estudiante'}</div>
-                                    <div style="font-size:11.5px; color:#334155; margin-top:2px;">${g.dates.length > 1 ? `<strong>${g.dates.length} días cubiertos</strong> (${pat.range})` : `Fecha: <strong>${fmtHNDate(primaryDate)}</strong>`}${j.fechaRecepcion ? ` · Recibida: ${fmtShort(j.fechaRecepcion)}` : ''}</div>
+                                    <div style="font-size:11.5px; color:#334155; margin-top:2px;">${g.dates.length > 1 ? `<strong>${g.dates.length} días cubiertos</strong> (${pat.range})` : `Fecha: <strong>${fmtHNDate(primaryDate)}</strong>`}${j.fechaRecepcion ? ` · Recibida: ${fmtHNDate(j.fechaRecepcion)}` : ''}</div>
                                     <div style="font-size:11px; color:#64748b; margin-top:2px;">${j.motivo || 'Inasistencia justificada'}${plazoTag ? ' · ' + plazoTag : ''}</div>
                                     ${g.dates.length > 1 ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">${g.dates.map(d => `<span style="font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px; background:#f1f5f9; color:#334155;">${fmtShort(d)}</span>`).join('')}</div>` : ''}
                                 </div>
@@ -18742,6 +18753,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 const pts = String(iso || '').slice(0, 10).split('-');
                 return pts.length === 3 ? `${pts[2]}/${pts[1]}` : iso;
             };
+            const fmtHN = (iso) => {
+                const pts = String(iso || '').slice(0, 10).split('-');
+                return pts.length === 3 ? `${pts[2]}/${pts[1]}/${pts[0]}` : (iso || '');
+            };
 
             const pendingHtml = pendingGroups.length ? `
                 <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; margin-bottom:12px;">
@@ -18753,20 +18768,28 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                         const item = g.primary;
                         const allDatesArr = g.items.map(it => it.rec.fecha).sort();
                         const pat = this._describeAbsencePattern(allDatesArr, c.id);
-                        const chips = g.items.map(it => `<button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${it.rec.fecha}', null, () => Router.navigate('asistencia'))" title="Justificar solo el ${it.rec.fecha}" style="height:24px; padding:0 8px; border-radius:999px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:10.5px; font-weight:800; cursor:pointer;">${fmtShort(it.rec.fecha)}</button>`).join('');
+                        const urgStyle = item.urgency === 'today'
+                            ? 'background:#fef2f2; color:#dc2626; border:1px solid #fecaca;'
+                            : (item.urgency === 'tomorrow'
+                                ? 'background:#fffbeb; color:#b45309; border:1px solid #fde68a;'
+                                : 'background:#eff6ff; color:#0b4fa3; border:1px solid #bfdbfe;');
+                        const chips = g.items.map(it => `<button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${it.rec.fecha}', null, () => Router.navigate('asistencia'))" title="Justificar solo el ${fmtHN(it.rec.fecha)}" style="height:24px; padding:0 8px; border-radius:999px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:10.5px; font-weight:800; cursor:pointer;">${fmtShort(it.rec.fecha)}</button>`).join('');
                         return `
-                        <div style="padding:10px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:7px;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                                <div style="min-width:0; flex:1;">
-                                    <div style="font-size:12.5px; font-weight:800; color:#0f172a; line-height:1.25;">${g.st.nombreCompleto}</div>
-                                    <div style="font-size:11px; color:#64748b; margin-top:2px;">${g.items.length === 1 ? `Falta: <strong>${fmtShort(item.rec.fecha)}</strong> · ${item.statusLabel}` : `<strong>${pat.label}</strong> (${pat.range}) · ${item.statusLabel}`}</div>
+                        <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:8px;">
+                            <div style="width:100%; min-width:0;">
+                                <div style="font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.st.nombreCompleto}</div>
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px;">
+                                    <div style="font-size:12px; color:#334155; min-width:0;">${g.items.length === 1 ? `Falta: <strong style="color:#0f172a;">${fmtHN(item.rec.fecha)}</strong>` : `<strong style="color:#0f172a;">${pat.label}</strong> <span style="color:#64748b;">(${pat.range})</span>`}</div>
+                                    <span style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; white-space:nowrap; flex-shrink:0; ${urgStyle}">${item.remainingBadge}</span>
                                 </div>
-                                <div style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">
-                                    <button type="button" onclick="Views.Asistencia.openAlertStudentDetail('${g.st.id}', '${String(g.st.nombreCompleto || '').replace(/'/g, "\\'")}')" title="Ver historial del estudiante" style="height:30px; padding:0 8px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><i data-lucide="history" style="width:13px; height:13px; color:#0b4fa3;"></i><span>Historial</span></button>
-                                    <button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'), ${g.items.length > 1 ? 'true' : 'false'})" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer; flex-shrink:0;">${g.items.length > 1 ? `Justificar (${g.items.length})` : 'Justificar'}</button>
-                                </div>
+                                <div style="font-size:11px; color:#64748b; margin-top:2px;">Vence plazo Art. 36: <strong style="color:#475569;">${item.deadlineHN || fmtHN(item.deadlineIso)}</strong></div>
                             </div>
                             ${g.items.length > 1 ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;"><span style="font-size:10px; font-weight:700; color:#64748b;">Individual:</span>${chips}</div>` : ''}
+                            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'), ${g.items.length > 1 ? 'true' : 'false'})" style="height:30px; padding:0 12px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">${g.items.length > 1 ? `Justificar todas (${g.items.length})` : 'Justificar'}</button>
+                                <button type="button" onclick="Views.Asistencia.sendArt36ReminderWhatsApp('${g.st.id}', '${item.rec.fecha}', '${item.deadlineIso}', '${allDatesArr.join(',')}')" style="height:30px; padding:0 10px; border-radius:8px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:11px; font-weight:800; cursor:pointer;">WhatsApp</button>
+                                <button type="button" onclick="Views.Asistencia.openAlertStudentDetail('${g.st.id}', '${String(g.st.nombreCompleto || '').replace(/'/g, "\\'")}')" title="Ver historial del estudiante" style="height:30px; padding:0 9px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><i data-lucide="history" style="width:13px; height:13px; color:#0b4fa3;"></i><span>Historial</span></button>
+                            </div>
                         </div>`;
                     }).join('')}
                 </div>
@@ -20436,6 +20459,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 const p = String(iso || '').slice(0, 10).split('-');
                 return p.length === 3 ? `${p[2]}/${p[1]}` : iso;
             };
+            const fmtHND = (iso) => {
+                const p = String(iso || '').slice(0, 10).split('-');
+                return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : (iso || '');
+            };
             const multiDatesHtml = multiDates.length > 1 ? `
                 <div style="padding:9px 11px;border-radius:10px;background:#f0f9ff;border:1px solid #bae6fd;">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
@@ -20471,7 +20498,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     <div style="padding:9px 11px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px;">
                         <div style="min-width:0;">
                             <div style="font-size:13px;font-weight:800;color:#0f172a;line-height:1.25;white-space:normal;word-break:break-word;">${st.nombreCompleto}</div>
-                            <div style="font-size:11.5px;color:#64748b;">${multiDates.length > 1 ? `${multiDates.length} ausencias pendientes en este mes` : `Fecha de ausencia: <strong>${dateStr}</strong>`}</div>
+                            <div style="font-size:11.5px;color:#64748b;">${multiDates.length > 1 ? `${multiDates.length} ausencias pendientes en este mes` : `Fecha de ausencia: <strong>${fmtHND(dateStr)}</strong>`}</div>
                         </div>
                         <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#e0f2fe;color:#0369a1;flex-shrink:0;">A → J</span>
                     </div>
@@ -20614,7 +20641,9 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 }
             };
             if (typeof UI !== 'undefined' && typeof UI.confirm === 'function') {
-                UI.confirm('¿Eliminar esta excusa?', `La asistencia del ${dateStr} volverá a marcarse como Ausente.`, doDelete);
+                const pDel = String(dateStr || '').slice(0, 10).split('-');
+                const dateHN = pDel.length === 3 ? `${pDel[2]}/${pDel[1]}/${pDel[0]}` : dateStr;
+                UI.confirm('¿Eliminar esta excusa?', `La asistencia del ${dateHN} volverá a marcarse como Ausente.`, doDelete);
             } else {
                 doDelete();
             }
@@ -20633,7 +20662,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const body = `
                 <div style="display:flex;flex-direction:column;gap:10px;">
                     <div style="font-size:12px;color:#475569;">
-                        <strong>Motivo:</strong> ${rec.justificacion.motivo || '—'} · <strong>Recibida:</strong> ${rec.justificacion.fechaRecepcion || '—'}
+                        <strong>Motivo:</strong> ${rec.justificacion.motivo || '—'} · <strong>Recibida:</strong> ${(() => { const p = String(rec.justificacion.fechaRecepcion || '').slice(0, 10).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : (rec.justificacion.fechaRecepcion || '—'); })()}
                     </div>
                     ${isPdf
                         ? `<iframe src="${adj.dataUrl}" style="width:100%;height:380px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>`
