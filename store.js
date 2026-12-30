@@ -2017,8 +2017,14 @@ const Store = {
             'gdhn_organizacion_grado_',
             'FORM_',
             'p360_libreta_',
-            'aseo_semanal_'
+            'aseo_semanal_',
+            'a360_'
         ];
+        const excludedTransientKeys = new Set([
+            'a360_last_activity',
+            'a360_ios_install_dismissed_at',
+            'a360_pwa_installed'
+        ]);
         const exactKeys = new Set([
             'aula360_banco_personalizado',
             'sace_export_history',
@@ -2031,7 +2037,7 @@ const Store = {
         try {
             for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
-                if (!k) continue;
+                if (!k || excludedTransientKeys.has(k)) continue;
 
                 const isLegacy = legacyPrefixes.some(p => k.startsWith(p));
                 const isExtra = exactKeys.has(k) || extraPrefixes.some(p => k.startsWith(p));
