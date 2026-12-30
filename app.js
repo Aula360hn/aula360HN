@@ -17606,13 +17606,19 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const activeIds = new Set(activeStudents.map(s => s.id));
             const monthPrefixMob = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
             const mobExcusasCount = attRecords.filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && activeIds.has(a.estudianteId)).length;
-            const mobPendingArt36 = this._getArt36PendingList(c, activeStudents).filter(x => x.remaining >= 0).length;
-            const mobSartCount = activeStudents.filter(s => {
-                const r = this._getStudentAbsenceRisk(s.id, c.id);
-                const tCnt = attRecords.filter(a => a && a.cursoId === c.id && a.estudianteId === s.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && a.estado === 'T' && !this.getNonSchoolDayInfo(a.fecha, c.id)).length;
-                return r.triggered || r.totalMonthA >= 2 || tCnt >= 3;
-            }).length;
-            const mobAlertsTotal = mobSartCount + mobPendingArt36;
+            const mobArt36Ids = new Set(
+                this._getArt36PendingList(c, activeStudents)
+                    .filter(x => x.remaining >= 0)
+                    .map(x => x.st.id)
+            );
+            const mobSartIds = new Set(
+                activeStudents.filter(s => {
+                    const r = this._getStudentAbsenceRisk(s.id, c.id);
+                    const tCnt = attRecords.filter(a => a && a.cursoId === c.id && a.estudianteId === s.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && a.estado === 'T' && !this.getNonSchoolDayInfo(a.fecha, c.id)).length;
+                    return r.triggered || r.totalMonthA >= 2 || tCnt >= 3;
+                }).map(s => s.id)
+            );
+            const mobAlertsTotal = new Set([...mobArt36Ids, ...mobSartIds]).size;
             const activeTab = this._mobileTab || 'hoy';
             const safeActiveTab = (activeTab === 'historial' || activeTab === 'legal') ? 'hoy' : activeTab;
             const tabs = [
@@ -18319,7 +18325,10 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return d;
             }).sort((a, b) => String(b.latestDate).localeCompare(String(a.latestDate)));
 
-            const activeCount = urgentArt36.length + flagged.length;
+            const activeCount = new Set([
+                ...urgentArt36.map(x => x.st.id),
+                ...flagged.map(x => x.s.id)
+            ]).size;
             const subTab = this._alertsSubTab === 'historial' ? 'historial' : 'activas';
             const subBarHtml = `
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
