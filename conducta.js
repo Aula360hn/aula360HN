@@ -39,16 +39,12 @@ const Views_Conducta = {
     },
 
     _getParcialFaultsBySeverity(courseId, parcialNum) {
-        const parcial = this._getActiveParcialObj(courseId, parcialNum);
-        const fInicio = parcial.fechaInicio || '2020-01-01';
-        const fFin = parcial.fechaFin || '2099-12-31';
         const allRecs = (typeof Store.getConductRecords === 'function')
             ? Store.getConductRecords(courseId)
             : ((Store.data && Array.isArray(Store.data.conducta)) ? Store.data.conducta.filter(r => r && String(r.cursoId) === String(courseId)) : []);
         return allRecs.filter(r =>
             r &&
-            (r.tipo === 'leve' || r.tipo === 'grave' || r.tipo === 'muy_grave') &&
-            (!r.fecha || (r.fecha >= fInicio && r.fecha <= fFin))
+            (r.tipo === 'leve' || r.tipo === 'grave' || r.tipo === 'muy_grave')
         ).sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
     },
 
@@ -774,7 +770,7 @@ const Views_Conducta = {
                     ${this.getPositiveIconSvg(34)}
                     ${this.getJudgeGavelImg(38)}
                 </div>
-                <h3 style="font-size:20px; font-weight:800; margin-bottom:8px;">Control de Conducta Escolar</h3>
+                <h3 style="font-size:20px; font-weight:800; margin-bottom:8px;">Conducta</h3>
                 <p style="color:var(--text-muted); font-size:13px; margin-bottom:20px;">Selecciona un curso activo para registrar méritos e incidencias de tus alumnos.</p>
                 <button class="btn btn-primary" onclick="window.openCourseSelector()" style="margin:0 auto;">Seleccionar Curso</button>
             </div>`;
