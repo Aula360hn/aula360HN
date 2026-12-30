@@ -717,7 +717,7 @@ const Store = {
         }, 350);
     },
 
-    saveNow() {
+    saveNow(immediate = false) {
         if (!this.data) return;
         if (this._saveTimeout) {
             clearTimeout(this._saveTimeout);
@@ -728,28 +728,59 @@ const Store = {
         // Empaquetar módulos en localStorage (Cuadro #1, recuperaciones, pruebas, rúbricas, etc.)
         this.packExternalLocalStorage(this.data);
 
-        // 1. Guardado asíncrono no-bloqueante en IndexedDB
+        // 1. Guardado asíncrono no-bloqueante en IndexedDB (fuente principal)
         StorageAPI.set(APP_KEY, this.data).catch(e => console.error('[Store.saveNow] Error IndexedDB:', e));
 
-        // 2. Serialización protegida para localStorage y Paracaídas Nativo
+        if (window.GoogleSheetsSync && typeof window.GoogleSheetsSync.debouncedSync === 'function') {
+            window.GoogleSheetsSync.debouncedSync();
+        }
+
+        // Fase 2: Motor de Respaldo Rotativo Atómico (Slot A / Slot B)
+        if (typeof AutoBackup !== 'undefined' && typeof AutoBackup.saveAtomic === 'function') {
+            AutoBackup.saveAtomic(this.data).catch(e => console.warn('[Store.saveNow] Error AutoBackup:', e));
+        }
+
+        // 2. Espejo secundario en localStorage / Paracaídas Nativo:
+        // Se difiere a tiempo inactivo (requestIdleCallback) para evitar micro-tirones de JSON.stringify al teclear rápido,
+        // salvo cuando immediate === true (al cerrar pestaña o cambiar de app).
+        if (immediate) {
+            this._flushLocalStorageMirror();
+        } else {
+            this._scheduleLocalStorageMirror();
+        }
+    },
+    _scheduleLocalStorageMirror() {
+        this._hasPendingLocalMirror = true;
+        if (this._mirrorIdleId !== undefined && this._mirrorIdleId !== null) return;
+        const run = () => {
+            this._mirrorIdleId = null;
+            this._flushLocalStorageMirror();
+        };
+        if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+            this._mirrorIdleId = window.requestIdleCallback(run, { timeout: 1800 });
+        } else {
+            this._mirrorIdleId = setTimeout(run, 250);
+        }
+    },
+    _flushLocalStorageMirror() {
+        if (!this.data) return;
+        if (this._mirrorIdleId !== undefined && this._mirrorIdleId !== null) {
+            if (typeof window !== 'undefined' && typeof window.cancelIdleCallback === 'function') {
+                try { window.cancelIdleCallback(this._mirrorIdleId); } catch (_) {}
+            } else {
+                clearTimeout(this._mirrorIdleId);
+            }
+            this._mirrorIdleId = null;
+        }
+        this._hasPendingLocalMirror = false;
         try {
             const strData = JSON.stringify(this.data);
-            
-            // Fallback redundante en localStorage (blindado contra límite de 5MB)
             try {
                 localStorage.setItem(APP_KEY, strData);
             } catch(quotaErr) {
                 console.warn("[Aula 360] Cuota de localStorage excedida (5MB). IndexedDB mantiene los datos completos de forma segura:", quotaErr);
             }
-            
-            if (window.GoogleSheetsSync && typeof window.GoogleSheetsSync.debouncedSync === 'function') {
-                window.GoogleSheetsSync.debouncedSync();
-            }
-            
-            // Fase 2: Motor de Respaldo Rotativo Atómico (Slot A / Slot B) y Paracaídas
-            if (typeof AutoBackup !== 'undefined' && typeof AutoBackup.saveAtomic === 'function') {
-                AutoBackup.saveAtomic(this.data).catch(e => console.warn('[Store.saveNow] Error AutoBackup:', e));
-            } else if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+            if (typeof AutoBackup === 'undefined' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
                 window.Capacitor.Plugins.Filesystem.writeFile({
                     path: 'Aula360_Native_Backup.json',
                     data: strData,
@@ -758,7 +789,7 @@ const Store = {
                 }).catch(e => console.log("Error silencioso en backup nativo:", e));
             }
         } catch(e) {
-            console.error('[Store.saveNow] Error serializando datos:', e);
+            console.error('[Store._flushLocalStorageMirror] Error serializando datos:', e);
         }
     },
     get(collection) {
@@ -2044,4 +2075,25 @@ const Store = {
         });
     }
 };
+
+// Garantizar volcado inmediato antes de cerrar la pestaña o pasar la app a segundo plano
+if (typeof window !== 'undefined' && !window.__a360StoreFlushBound) {
+    window.__a360StoreFlushBound = true;
+    const flushPendingStore = () => {
+        if (!Store || !Store.data) return;
+        if (Store._hasPendingSave) {
+            Store.saveNow(true);
+        } else if (Store._hasPendingLocalMirror) {
+            Store._flushLocalStorageMirror();
+        }
+    };
+    window.addEventListener('pagehide', flushPendingStore);
+    window.addEventListener('beforeunload', flushPendingStore);
+    if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') flushPendingStore();
+        });
+    }
+}
+
 
