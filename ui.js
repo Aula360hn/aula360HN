@@ -591,7 +591,6 @@ const UI = {
 
             overlay.innerHTML = `
                 <div class="modal modal-dialog" style="${dialogBoxStyle}">
-                    ${showTopBar ? '<div style="height:3px; width:100%; background:#0b4fa3; flex-shrink:0;"></div>' : ''}
                     ${hasHeader ? `
                     <div class="modal-header" style="padding:16px 20px 13px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0; background:#ffffff;">
                         <div class="text-xl font-bold" style="font-size:var(--a360-fs-modal, 16px); font-weight:700; color:#0f172a; letter-spacing:-0.015em; flex:1 1 auto; min-width:0; padding-right:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${title}</div>
