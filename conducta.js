@@ -38,7 +38,7 @@ const Views_Conducta = {
         return list.filter(x => x && (!courseId || !x.cursoId || String(x.cursoId) === String(courseId)));
     },
 
-    _getParcialSevereFaults(courseId, parcialNum) {
+    _getParcialFaultsBySeverity(courseId, parcialNum) {
         const parcial = this._getActiveParcialObj(courseId, parcialNum);
         const fInicio = parcial.fechaInicio || '2020-01-01';
         const fFin = parcial.fechaFin || '2099-12-31';
@@ -47,19 +47,65 @@ const Views_Conducta = {
             : ((Store.data && Array.isArray(Store.data.conducta)) ? Store.data.conducta.filter(r => r && String(r.cursoId) === String(courseId)) : []);
         return allRecs.filter(r =>
             r &&
-            (r.tipo === 'grave' || r.tipo === 'muy_grave') &&
+            (r.tipo === 'leve' || r.tipo === 'grave' || r.tipo === 'muy_grave') &&
             (!r.fecha || (r.fecha >= fInicio && r.fecha <= fFin))
         ).sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
     },
 
-    _isConductAlertResolvedByActa(studentId, courseId, severeCount, latestFaultDate) {
+    _evaluateStudentEscalation(studentFaults) {
+        const list = Array.isArray(studentFaults) ? studentFaults : [];
+        const leves = list.filter(f => f.tipo === 'leve');
+        const gravesDirectas = list.filter(f => f.tipo === 'grave');
+        const muyGravesDirectas = list.filter(f => f.tipo === 'muy_grave');
+
+        // Regla oficial de reincidencia (Acuerdo 0766-SE-2019):
+        // 3 faltas leves = 1 falta grave · 3 faltas graves = 1 falta muy grave
+        const gravesPorLeves = Math.floor(leves.length / 3);
+        const totalGravesEquiv = gravesDirectas.length + gravesPorLeves;
+        const muyGravesPorGraves = Math.floor(totalGravesEquiv / 3);
+        const totalMuyGravesEquiv = muyGravesDirectas.length + muyGravesPorGraves;
+        const alertWeight = totalGravesEquiv + totalMuyGravesEquiv;
+
+        const escalationNotes = [];
+        if (gravesPorLeves > 0) {
+            escalationNotes.push(`${leves.length} faltas leves → ${gravesPorLeves} grave${gravesPorLeves === 1 ? '' : 's'} por reincidencia`);
+        }
+        if (muyGravesPorGraves > 0) {
+            escalationNotes.push(`${totalGravesEquiv} faltas graves → ${muyGravesPorGraves} muy grave${muyGravesPorGraves === 1 ? '' : 's'} por reincidencia`);
+        }
+
+        const severity = totalMuyGravesEquiv > 0 ? 'muy_grave' : (totalGravesEquiv > 0 ? 'grave' : 'none');
+        const alertFaults = list.filter(f =>
+            f.tipo === 'muy_grave' || f.tipo === 'grave' || (f.tipo === 'leve' && gravesPorLeves > 0)
+        );
+        return {
+            levesCount: leves.length,
+            gravesDirectas: gravesDirectas.length,
+            muyGravesDirectas: muyGravesDirectas.length,
+            gravesPorLeves,
+            totalGravesEquiv,
+            muyGravesPorGraves,
+            totalMuyGravesEquiv,
+            alertWeight,
+            severity,
+            escalationNotes,
+            alertFaults,
+            latestDate: alertFaults[0]?.fecha || list[0]?.fecha || ''
+        };
+    },
+
+    _getParcialSevereFaults(courseId, parcialNum) {
+        return this._getParcialFaultsBySeverity(courseId, parcialNum).filter(r => r.tipo === 'grave' || r.tipo === 'muy_grave');
+    },
+
+    _isConductAlertResolvedByActa(studentId, courseId, alertWeight, latestFaultDate) {
         const actas = this._getConductActas(courseId).filter(a =>
             a && String(a.estudianteId) === String(studentId) && a.soporte && a.soporte.dataUrl
         );
         if (!actas.length) return false;
         return actas.some(a => {
-            if (typeof a.resolvedAtFaults === 'number' && severeCount > 0) {
-                return a.resolvedAtFaults >= severeCount;
+            if (typeof a.resolvedAtFaults === 'number' && alertWeight > 0) {
+                return a.resolvedAtFaults >= alertWeight;
             }
             if (a.fecha && latestFaultDate) {
                 return String(a.fecha).slice(0, 10) >= String(latestFaultDate).slice(0, 10);
@@ -72,9 +118,9 @@ const Views_Conducta = {
         if (!course) return [];
         const activeIds = new Set((students || []).filter(s => s && s.estadoMatricula !== 'Desertor' && s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Inactivo').map(s => String(s.id)));
         const stMap = new Map((students || []).map(s => [String(s.id), s]));
-        const severe = this._getParcialSevereFaults(course.id, pNum).filter(r => activeIds.has(String(r.estudianteId)));
+        const allFaults = this._getParcialFaultsBySeverity(course.id, pNum).filter(r => activeIds.has(String(r.estudianteId)));
         const grouped = new Map();
-        severe.forEach(r => {
+        allFaults.forEach(r => {
             const sid = String(r.estudianteId);
             if (!grouped.has(sid)) {
                 grouped.set(sid, { student: stMap.get(sid), faults: [] });
@@ -83,14 +129,15 @@ const Views_Conducta = {
         });
         const cases = [];
         grouped.forEach((g, sid) => {
-            const latestDate = g.faults[0]?.fecha || '';
-            if (this._isConductAlertResolvedByActa(sid, course.id, g.faults.length, latestDate)) return;
-            const hasMuyGrave = g.faults.some(f => f.tipo === 'muy_grave');
+            const esc = this._evaluateStudentEscalation(g.faults);
+            if (esc.severity === 'none' || esc.alertWeight <= 0) return;
+            if (this._isConductAlertResolvedByActa(sid, course.id, esc.alertWeight, esc.latestDate)) return;
             cases.push({
                 student: g.student,
-                faults: g.faults,
-                latestDate,
-                severity: hasMuyGrave ? 'muy_grave' : 'grave'
+                faults: esc.alertFaults,
+                latestDate: esc.latestDate,
+                severity: esc.severity,
+                escalation: esc
             });
         });
         return cases.sort((a, b) => {
@@ -952,7 +999,7 @@ const Views_Conducta = {
                         <i data-lucide="shield-check" style="width:24px; height:24px;"></i>
                     </div>
                     <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Sin alertas disciplinarias activas</div>
-                    <div style="font-size:12px; color:#64748b; max-width:290px; line-height:1.45;">Las faltas leves se registran como llamados de atención. Aquí aparecen únicamente las faltas <strong>Graves</strong> y <strong>Muy Graves</strong> pendientes de Convocatoria y Acta.</div>
+                    <div style="font-size:12px; color:#64748b; max-width:300px; line-height:1.45;">Las faltas leves son llamados de atención (<strong>3 leves = 1 grave</strong> y <strong>3 graves = 1 muy grave</strong>). Aquí aparecen las faltas Graves y Muy Graves pendientes de Convocatoria y Acta.</div>
                 </div>
             `;
         }
@@ -989,6 +1036,11 @@ const Views_Conducta = {
                     </div>
 
                     <div style="background:#f8fafc; border:1px solid #f1f5f9; border-radius:8px; padding:7px 9px; display:flex; flex-direction:column; gap:4px;">
+                        ${item.escalation && item.escalation.escalationNotes && item.escalation.escalationNotes.length ? `
+                            <div style="font-size:10.5px; font-weight:800; color:${badgeColor}; background:${badgeBg}; border:1px solid ${badgeColor}30; border-radius:6px; padding:4px 7px; margin-bottom:2px;">
+                                Escalado automático: ${item.escalation.escalationNotes.join(' · ')}
+                            </div>
+                        ` : ''}
                         ${faultsHtml}
                     </div>
 
@@ -1150,9 +1202,11 @@ const Views_Conducta = {
         if (!course || !st) return UI.toast('Estudiante no encontrado', 'warning');
         const todayStr = this._todayLocalStr();
         const pNum = this._getActiveParcialObj(course.id).numero || 1;
-        const faults = this._getParcialSevereFaults(course.id, pNum).filter(f => String(f.estudianteId) === String(st.id));
-        const motivoDefault = faults.length
-            ? `Seguimiento disciplinario por ${faults.map(f => f.nombre).slice(0, 3).join(', ')} (Acuerdo Ministerial No. 0766-SE-2019).`
+        const stFaultsAll = this._getParcialFaultsBySeverity(course.id, pNum).filter(f => String(f.estudianteId) === String(st.id));
+        const escConv = this._evaluateStudentEscalation(stFaultsAll);
+        const escTxt = escConv.escalationNotes.length ? ` (${escConv.escalationNotes.join('; ')})` : '';
+        const motivoDefault = escConv.alertFaults.length
+            ? `Seguimiento disciplinario por ${escConv.alertFaults.map(f => f.nombre).slice(0, 3).join(', ')}${escTxt} — Acuerdo Ministerial No. 0766-SE-2019.`
             : 'Seguimiento disciplinario conforme al Acuerdo Ministerial No. 0766-SE-2019.';
         const body = `
             <div style="display:flex; flex-direction:column; gap:10px;">
@@ -1382,7 +1436,9 @@ const Views_Conducta = {
 
         if (!Array.isArray(Store.data.actasConducta)) Store.data.actasConducta = [];
         const pNum = this._getActiveParcialObj(course.id).numero || 1;
-        const severeCount = this._getParcialSevereFaults(course.id, pNum).filter(f => String(f.estudianteId) === String(st.id)).length;
+        const stFaultsAll = this._getParcialFaultsBySeverity(course.id, pNum).filter(f => String(f.estudianteId) === String(st.id));
+        const escActa = this._evaluateStudentEscalation(stFaultsAll);
+        const severeCount = escActa.alertWeight;
         const corrStr = String(Store.data.actasConducta.length + 1).padStart(3, '0');
         const anio = Number(String(fecha).slice(0, 4)) || new Date().getFullYear();
         const codigoCentro = String(course.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
@@ -2152,11 +2208,25 @@ const Views_Conducta = {
             UI.playSound(record.tipo === 'positiva' ? 'success' : 'warning');
         }
 
-        const toastMsg = record.tipo === 'positiva'
-            ? 'Mérito registrado y ponderado'
-            : (record.tipo === 'leve'
-                ? 'Llamado de atención registrado (Falta Leve)'
-                : 'Falta registrada · Se activó alerta en Conducta (Convocatoria y Acta)');
+        let toastMsg = 'Mérito registrado y ponderado';
+        if (record.tipo !== 'positiva') {
+            const pNumNow = course ? (this._getActiveParcialObj(course.id).numero || 1) : 1;
+            const stAllNow = course ? this._getParcialFaultsBySeverity(course.id, pNumNow).filter(f => String(f.estudianteId) === String(studentId)) : [];
+            const escNow = this._evaluateStudentEscalation(stAllNow);
+            if (record.tipo === 'leve') {
+                if (escNow.muyGravesPorGraves > 0 && escNow.levesCount % 3 === 0 && escNow.totalGravesEquiv % 3 === 0) {
+                    toastMsg = 'Reincidencia: 3 faltas graves → Escaló a Falta Muy Grave (Alerta activada)';
+                } else if (escNow.levesCount > 0 && escNow.levesCount % 3 === 0) {
+                    toastMsg = `${escNow.levesCount} faltas leves → Escaló a Falta Grave (Alerta activada en Conducta)`;
+                } else {
+                    toastMsg = `Llamado de atención registrado (${escNow.levesCount % 3}/3 faltas leves)`;
+                }
+            } else if (record.tipo === 'grave' && escNow.totalGravesEquiv > 0 && escNow.totalGravesEquiv % 3 === 0) {
+                toastMsg = 'Reincidencia: 3 faltas graves → Escaló a Falta Muy Grave (Alerta activada)';
+            } else {
+                toastMsg = 'Falta registrada · Se activó alerta en Conducta (Convocatoria y Acta)';
+            }
+        }
         UI.toast(toastMsg, 'success');
 
         // Refrescar la vista activa (inline o modal) en tiempo real
