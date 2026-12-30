@@ -498,16 +498,14 @@ const Router = {
 
                 // Sincronizar los 5 grupos de la barra inferior móvil con la ruta o categoría activa
                 const bnavRouteGroup = {
-                    asistencia: 'personalidad', conducta: 'personalidad', 'reporte-conducta': 'personalidad',
-                    'evaluacion-hn': 'evaluacion', cuadro: 'evaluacion', evaluacion: 'evaluacion', dimensiones: 'evaluacion',
+                    asistencia: 'personalidad', conducta: 'personalidad', 'reporte-conducta': 'personalidad', sart: 'personalidad', bitacora: 'personalidad', 'enlace-familiar': 'personalidad',
+                    'evaluacion-hn': 'evaluacion', cuadro: 'evaluacion', evaluacion: 'evaluacion', dimensiones: 'evaluacion', 'banco-rubricas': 'evaluacion',
                     cuadro1: 'evaluacion', sace: 'evaluacion', 'pruebas-formativas': 'evaluacion', 'pruebas-diagnosticas': 'evaluacion',
                     'jornalizacion-hn': 'gestion', 'planificacion-hn': 'gestion', pizarra: 'gestion', agenda: 'gestion',
-                    'equipos-trabajo': 'gestion', 'horario-aseo': 'gestion', 'organizacion-grado': 'gestion',
-                    'libreria-todas': 'gestion', 'libreria-carpetas': 'gestion', 'libreria-favoritos': 'gestion', 'libreria-recientes': 'gestion',
-                    'enlace-familiar': 'gestion', planificador: 'gestion', 'plano-clase': 'gestion',
-                    cursos: 'cursos', estudiantes: 'cursos', horario: 'cursos', sart: 'cursos', bitacora: 'cursos',
+                    'libreria-todas': 'gestion', 'libreria-carpetas': 'gestion', 'libreria-favoritos': 'gestion', 'libreria-recientes': 'gestion', planificador: 'gestion',
+                    cursos: 'cursos', estudiantes: 'cursos', horario: 'cursos', 'equipos-trabajo': 'cursos', 'horario-aseo': 'cursos', 'organizacion-grado': 'cursos', 'plano-clase': 'cursos',
                     reportes: 'herramientas', 'estadistica-condensado': 'herramientas', 'parte-mensual': 'herramientas',
-                    'reporte-parcial': 'herramientas', 'banco-rubricas': 'herramientas', respaldo: 'herramientas',
+                    'reporte-parcial': 'herramientas', respaldo: 'herramientas',
                     onboarding: 'herramientas', config: 'herramientas', 'periodos-academicos': 'herramientas', 'redes-sociales': 'herramientas', 'plan-pro': 'herramientas'
                 };
                 const activeBnavCat = (routeId === 'panel' || routeId === 'inicio')

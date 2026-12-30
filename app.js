@@ -1586,41 +1586,50 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             }).join('');
             const isAnualSel = this._state.selectedParcial === 'anual';
 
+            const activeCat = (window.Views && Views.Panel && Views.Panel.activeCategory) ? Views.Panel.activeCategory : 'all';
+            const isSummaryHome = activeCat === 'all';
             const todayISO = new Date().toISOString().split('T')[0];
             const activeCursos = (Store.data.cursos || []).filter(x => x.estado !== 'ARCHIVADO' && x.estado !== 'FINALIZADO');
             const agendaPend = (Store.data.agendaEventos || []).filter(ev => !ev.completado && ev.fecha >= todayISO).length;
 
-            // Pulso multi-curso (calculado con datos reales de cada curso activo)
-            const courseSummaries = activeCursos.map(course => {
-                const cm = (course.id === c.id) ? m : this.computeMetrics(course, this._state.selectedParcial);
-                const matCount = cm ? cm.matricula : (Store.data.estudiantes || []).filter(e => e.cursoId === course.id).length;
-                const sartCnt = (cm && Array.isArray(cm.radarSart)) ? cm.radarSart.length : 0;
-                const listaHoy = (Store.data.asistencia || []).some(a => a.cursoId === course.id && a.fecha === todayISO);
-                return { course, matCount, sartCnt, listaHoy };
-            });
-
-            const uniqueStudentsSet = new Set();
-            const normKeyStr = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
-            activeCursos.forEach(course => {
-                const rawSt = (Store.getStudentsByCourse ? Store.getStudentsByCourse(course.id) : []) || [];
-                const listSt = rawSt.length > 0 ? rawSt : (Store.data.estudiantes || []).filter(e => e.cursoId === course.id);
-                const cScope = normKeyStr(course.centroEducativo) + '|' + normKeyStr(course.grado) + '|' + normKeyStr(course.seccion);
-                listSt.filter(s => s && s.estadoMatricula !== 'Traslado').forEach(s => {
-                    const idDigits = String(s.identidad || s.rne || s.dni || '').replace(/\D+/g, '');
-                    const fullName = normKeyStr(s.nombreCompleto || ((s.nombres || s.nombre || '') + ' ' + (s.apellidos || '')));
-                    const key = idDigits.length >= 6
-                        ? ('ID:' + idDigits)
-                        : (fullName ? ('NM:' + fullName + '|' + cScope) : ('UID:' + s.id));
-                    uniqueStudentsSet.add(key);
+            // Pulso multi-curso: SOLO se calcula en la vista Inicio (evita recalcular 13+ cursos al tocar pestañas del menú inferior)
+            let courseSummaries = activeCursos.map(course => ({ course, matCount: 0, sartCnt: 0, listaHoy: false }));
+            let totalAlumnosGlobal = 0;
+            let totalSartGlobal = 0;
+            let cursosConLista = 0;
+            let centrosLabel = 'Carga docente activa';
+            if (isSummaryHome) {
+                courseSummaries = activeCursos.map(course => {
+                    const cm = (course.id === c.id) ? m : this.computeMetrics(course, this._state.selectedParcial);
+                    const matCount = cm ? cm.matricula : (Store.data.estudiantes || []).filter(e => e.cursoId === course.id).length;
+                    const sartCnt = (cm && Array.isArray(cm.radarSart)) ? cm.radarSart.length : 0;
+                    const listaHoy = (Store.data.asistencia || []).some(a => a.cursoId === course.id && a.fecha === todayISO);
+                    return { course, matCount, sartCnt, listaHoy };
                 });
-            });
-            const totalAlumnosGlobal = uniqueStudentsSet.size;
-            const totalSartGlobal = courseSummaries.reduce((acc, s) => acc + s.sartCnt, 0);
-            const cursosConLista = courseSummaries.filter(s => s.listaHoy).length;
-            const centrosUnicos = [...new Set(activeCursos.map(x => x.centroEducativo).filter(Boolean))];
-            const centrosLabel = centrosUnicos.length === 1
-                ? centrosUnicos[0]
-                : (centrosUnicos.length > 1 ? centrosUnicos.length + ' centros educativos' : 'Carga docente activa');
+
+                const uniqueStudentsSet = new Set();
+                const normKeyStr = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+                activeCursos.forEach(course => {
+                    const rawSt = (Store.getStudentsByCourse ? Store.getStudentsByCourse(course.id) : []) || [];
+                    const listSt = rawSt.length > 0 ? rawSt : (Store.data.estudiantes || []).filter(e => e.cursoId === course.id);
+                    const cScope = normKeyStr(course.centroEducativo) + '|' + normKeyStr(course.grado) + '|' + normKeyStr(course.seccion);
+                    listSt.filter(s => s && s.estadoMatricula !== 'Traslado').forEach(s => {
+                        const idDigits = String(s.identidad || s.rne || s.dni || '').replace(/\D+/g, '');
+                        const fullName = normKeyStr(s.nombreCompleto || ((s.nombres || s.nombre || '') + ' ' + (s.apellidos || '')));
+                        const key = idDigits.length >= 6
+                            ? ('ID:' + idDigits)
+                            : (fullName ? ('NM:' + fullName + '|' + cScope) : ('UID:' + s.id));
+                        uniqueStudentsSet.add(key);
+                    });
+                });
+                totalAlumnosGlobal = uniqueStudentsSet.size;
+                totalSartGlobal = courseSummaries.reduce((acc, s) => acc + s.sartCnt, 0);
+                cursosConLista = courseSummaries.filter(s => s.listaHoy).length;
+                const centrosUnicos = [...new Set(activeCursos.map(x => x.centroEducativo).filter(Boolean))];
+                centrosLabel = centrosUnicos.length === 1
+                    ? centrosUnicos[0]
+                    : (centrosUnicos.length > 1 ? centrosUnicos.length + ' centros educativos' : 'Carga docente activa');
+            }
 
             const activeCourseLabel = c.asignatura || c.nombre || 'Curso Activo';
             const activeCourseMeta = [c.grado, c.seccion ? 'Secc. ' + c.seccion : '', c.centroEducativo].filter(Boolean).join(' · ');
@@ -1752,73 +1761,50 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 '</div>' +
             '</div>';
 
-            const activeCat = (window.Views && Views.Panel && Views.Panel.activeCategory) ? Views.Panel.activeCategory : 'all';
-            const ecoTools = [
-                { id: 'jornalizacion-hn', cat: 'gestion', label: 'Jornalización HN', sub: 'Temporalidad 8+1', accent: '#0284c7', circleBg: '#e0f2fe', saceIcon: 'jornalizacion-hn', badge: '9 sem', badgeColor: '#0369a1', badgeBg: '#f0f9ff' },
-                { id: 'planificacion-hn', cat: 'gestion', label: 'Planificación HN', sub: 'Plan diario y semanal', accent: '#0b4fa3', circleBg: '#dbeafe', saceIcon: 'planificacion-hn', badge: 'Planes', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
-                { id: 'evaluacion-hn', cat: 'evaluacion', label: 'Instrumentos de Evaluación', sub: 'Rúbricas, pruebas y exámenes', accent: '#0f766e', circleBg: '#ccfbf1', saceIcon: 'rubricas', badge: 'Instrumentos', badgeColor: '#0f766e', badgeBg: '#f0fdfa' },
-                { id: 'pizarra', cat: 'gestion', label: 'Pizarra', sub: 'Lienzo y Plan Pizarra', accent: '#008ca8', circleBg: '#cffafe', saceIcon: 'pizarra', badge: 'En vivo', badgeColor: '#0e7490', badgeBg: '#ecfeff' },
-                { id: 'cuadro', cat: 'evaluacion', label: 'Cuadro Controlador', sub: 'Notas y parciales', accent: '#008ca8', circleBg: '#dbeafe', saceIcon: 'notas', badge: ptsAsigActive + ' pts', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
-                { id: 'asistencia', cat: 'personalidad', label: 'Asistencia', sub: 'Pase de lista diario', accent: '#16a34a', circleBg: '#dcfce7', saceIcon: 'voucher', badge: asistHoyActive ? 'Lista hoy' : 'Pendiente', badgeColor: asistHoyActive ? '#15803d' : '#b45309', badgeBg: asistHoyActive ? '#dcfce7' : '#fef3c7' },
-                { id: 'conducta', cat: 'personalidad', label: 'Conducta', sub: 'Personalidad SACE', accent: '#d97706', circleBg: '#fef3c7', saceIcon: 'conducta', badge: 'Escala 2-4', badgeColor: '#b45309', badgeBg: '#fef3c7' },
-                { id: 'estudiantes', cat: 'cursos', label: 'Matrícula', sub: 'Control de matrícula', accent: '#4338ca', circleBg: '#e0e7ff', saceIcon: 'alumno', badge: m.matricula + ' est.', badgeColor: '#3730a3', badgeBg: '#eef2ff' },
-                { id: 'reportes', cat: 'all_only', label: 'Reportes', sub: 'Actas PDF, Word y Excel', accent: '#0284c7', circleBg: '#cffafe', title: 'Reportes Oficiales PDF/Word/Excel', saceIcon: 'descargas', badge: '14 formatos', badgeColor: '#0369a1', badgeBg: '#ecfeff' },
-                { id: 'estadistica-condensado', cat: 'all_only', label: 'Estadísticas', sub: 'Condensado y niveles', accent: '#008ca8', circleBg: '#dbeafe', saceIcon: 'estadisticas', badge: 'Prom. ' + m.promedioAcumulado + '%', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
-                { id: 'pruebas-formativas', cat: 'evaluacion', label: 'Pruebas Formativas', sub: 'Seguimiento mensual', accent: '#7c3aed', circleBg: '#ede9fe', saceIcon: 'formativas', badge: 'Mensual', badgeColor: '#6d28d9', badgeBg: '#f5f3ff' },
-                { id: 'cursos', cat: 'cursos', label: 'Mis Cursos', sub: 'Grados y secciones', accent: '#0284c7', circleBg: '#e0f2fe', saceIcon: 'cursos', badge: courseSummaries.length + ' cursos', badgeColor: '#0369a1', badgeBg: '#f0f9ff' },
-                { id: 'horario', cat: 'cursos', label: 'Horario', sub: 'Jornada y clases', accent: '#7c3aed', circleBg: '#ede9fe', saceIcon: 'horarios', badge: agendaPend > 0 ? (agendaPend + ' hoy') : 'Semanal', badgeColor: agendaPend > 0 ? '#6d28d9' : '#475569', badgeBg: agendaPend > 0 ? '#f5f3ff' : '#f1f5f9' },
-                { id: 'equipos-trabajo', cat: 'gestion', label: 'Equipos de Trabajo', sub: 'Plano y equipos', accent: '#ea580c', circleBg: '#ffedd5', saceIcon: 'equipos', badge: 'Interactivo', badgeColor: '#c2410c', badgeBg: '#fff7ed' }
-            ];
             const evalDimTool = { id: 'evaluacion', cat: 'evaluacion', label: 'Actividades', sub: 'Dimensiones y criterios', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'sliders-horizontal' };
             const saceModTool = { id: 'sace', cat: 'evaluacion', label: 'Módulo SACE', sub: 'Macros oficiales SACE', accent: sartActiveCount > 0 ? '#dc2626' : '#0b4fa3', circleBg: sartActiveCount > 0 ? '#fef2f2' : '#eff6ff', lucideIcon: 'shield-alert', badge: sartActiveCount > 0 ? (sartActiveCount + ' SART') : '', badgeColor: '#b91c1c', badgeBg: '#fee2e2' };
             const catSpecificTools = {
+                personalidad: [
+                    { id: 'asistencia', cat: 'personalidad', label: 'Asistencia', sub: 'Pase de lista diario', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'clipboard-check', badge: asistHoyActive ? 'Lista hoy' : (isNonSchoolToday ? '' : 'Pendiente'), badgeColor: asistHoyActive ? '#15803d' : '#b45309', badgeBg: asistHoyActive ? '#dcfce7' : '#fef3c7' },
+                    { id: 'conducta', cat: 'personalidad', label: 'Conducta', sub: 'Personalidad SACE', accent: '#d97706', circleBg: '#fffbeb', lucideIcon: 'heart-handshake' },
+                    { id: 'sart', cat: 'personalidad', label: 'SART', sub: 'Alerta temprana', accent: sartActiveCount > 0 ? '#dc2626' : '#0b4fa3', circleBg: sartActiveCount > 0 ? '#fef2f2' : '#eff6ff', lucideIcon: 'shield-alert', badge: sartActiveCount > 0 ? (sartActiveCount + ' activas') : '', badgeColor: '#b91c1c', badgeBg: '#fee2e2' },
+                    { id: 'bitacora', cat: 'personalidad', label: 'Bitácora', sub: 'Incidencias y notas', accent: '#059669', circleBg: '#ecfdf5', lucideIcon: 'book-text' },
+                    { id: 'enlace-familiar', cat: 'personalidad', label: 'Comunicados', sub: 'Avisos a padres', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'mail-open' }
+                ],
                 evaluacion: [
                     evalDimTool,
-                    { id: 'evaluacion-hn', cat: 'evaluacion', label: 'Instrumentos', sub: 'Rúbricas y exámenes', accent: '#0f766e', circleBg: '#f0fdfa', lucideIcon: 'file-check-2' },
+                    { id: 'evaluacion-hn', cat: 'evaluacion', label: 'Instrumentos', sub: 'Exámenes y pruebas', accent: '#0f766e', circleBg: '#f0fdfa', lucideIcon: 'file-check-2' },
+                    { id: 'banco-rubricas', cat: 'evaluacion', label: 'Banco de Rúbricas', sub: 'Criterios reutilizables', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'list-checks' },
                     { id: 'cuadro', cat: 'evaluacion', label: 'Cuadro Controlador', sub: 'Notas y parciales', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'table-2', badge: ptsAsigActive + ' pts', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
                     { id: 'pruebas-diagnosticas', cat: 'evaluacion', label: 'Diagnósticas', sub: 'Evaluación inicial', accent: '#d97706', circleBg: '#fffbeb', lucideIcon: 'compass' },
                     { id: 'pruebas-formativas', cat: 'evaluacion', label: 'Formativas', sub: 'Seguimiento mensual', accent: '#7c3aed', circleBg: '#f5f3ff', lucideIcon: 'trending-up' },
                     { id: 'cuadro1', cat: 'evaluacion', label: 'Cuadro #1', sub: 'Consolidado oficial', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'file-spreadsheet' },
                     saceModTool
                 ],
-                personalidad: [
-                    { id: 'asistencia', cat: 'personalidad', label: 'Asistencia', sub: 'Pase de lista diario', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'clipboard-check', badge: asistHoyActive ? 'Lista hoy' : (isNonSchoolToday ? '' : 'Pendiente'), badgeColor: asistHoyActive ? '#15803d' : '#b45309', badgeBg: asistHoyActive ? '#dcfce7' : '#fef3c7' },
-                    { id: 'conducta', cat: 'personalidad', label: 'Conducta', sub: 'Personalidad SACE', accent: '#d97706', circleBg: '#fffbeb', lucideIcon: 'heart-handshake' }
-                ],
                 gestion: [
                     { id: 'jornalizacion-hn', cat: 'gestion', label: 'Jornalización', sub: 'Temporalidad del parcial', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'calendar-range' },
                     { id: 'planificacion-hn', cat: 'gestion', label: 'Planificación', sub: 'Plan diario y semanal', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'notebook-pen' },
                     { id: 'pizarra', cat: 'gestion', label: 'Pizarra', sub: 'Lienzo para clase', accent: '#0f766e', circleBg: '#f0fdfa', lucideIcon: 'presentation' },
                     { id: 'agenda', cat: 'gestion', label: 'Agenda Escolar', sub: 'Eventos y recordatorios', accent: '#2563eb', circleBg: '#eff6ff', lucideIcon: 'calendar-clock', badge: agendaPend > 0 ? (agendaPend + ' hoy') : '', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
-                    { id: 'equipos-trabajo', cat: 'gestion', label: 'Equipos', sub: 'Plano y grupos de aula', accent: '#ea580c', circleBg: '#fff7ed', lucideIcon: 'users' },
-                    { id: 'horario-aseo', cat: 'gestion', label: 'Rol de Aseo', sub: 'Turnos de limpieza', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'list-todo' },
-                    { id: 'organizacion-grado', cat: 'gestion', label: 'Organización', sub: 'Directiva y comités', accent: '#d97706', circleBg: '#fffbeb', lucideIcon: 'network' },
-                    { id: 'libreria-todas', cat: 'gestion', label: 'Librería', sub: 'Documentos y recursos', accent: '#4f46e5', circleBg: '#eef2ff', lucideIcon: 'folder-open' },
-                    { id: 'enlace-familiar', cat: 'gestion', label: 'Comunicados', sub: 'Avisos a padres', accent: '#059669', circleBg: '#ecfdf5', lucideIcon: 'mail-open' }
+                    { id: 'libreria-todas', cat: 'gestion', label: 'Librería', sub: 'Documentos y recursos', accent: '#4f46e5', circleBg: '#eef2ff', lucideIcon: 'folder-open' }
                 ],
                 cursos: [
-                    { id: 'cursos', cat: 'cursos', label: 'Mis Cursos', sub: 'Grados y secciones', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'book-open', badge: courseSummaries.length + ' cursos', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
+                    { id: 'cursos', cat: 'cursos', label: 'Mis Cursos', sub: 'Grados y secciones', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'book-open', badge: activeCursos.length + ' cursos', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
                     { id: 'estudiantes', cat: 'cursos', label: 'Matrícula', sub: 'Control de estudiantes', accent: '#4338ca', circleBg: '#eef2ff', lucideIcon: 'user-check', badge: m.matricula + ' est.', badgeColor: '#3730a3', badgeBg: '#eef2ff' },
                     { id: 'horario', cat: 'cursos', label: 'Horario', sub: 'Jornada y clases', accent: '#7c3aed', circleBg: '#f5f3ff', lucideIcon: 'clock' },
-                    { id: 'sart', cat: 'cursos', label: 'SART', sub: 'Alerta temprana', accent: sartActiveCount > 0 ? '#dc2626' : '#0b4fa3', circleBg: sartActiveCount > 0 ? '#fef2f2' : '#eff6ff', lucideIcon: 'shield-alert', badge: sartActiveCount > 0 ? (sartActiveCount + ' activas') : '', badgeColor: '#b91c1c', badgeBg: '#fee2e2' },
-                    { id: 'bitacora', cat: 'cursos', label: 'Bitácora', sub: 'Incidencias y notas', accent: '#059669', circleBg: '#ecfdf5', lucideIcon: 'book-text' }
+                    { id: 'equipos-trabajo', cat: 'cursos', label: 'Equipos', sub: 'Plano y grupos de aula', accent: '#ea580c', circleBg: '#fff7ed', lucideIcon: 'users' },
+                    { id: 'horario-aseo', cat: 'cursos', label: 'Rol de Aseo', sub: 'Turnos de limpieza', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'list-todo' },
+                    { id: 'organizacion-grado', cat: 'cursos', label: 'Organización', sub: 'Directiva y comités', accent: '#d97706', circleBg: '#fffbeb', lucideIcon: 'network' }
                 ],
                 herramientas: [
-                    { id: 'cursos', cat: 'cursos', label: 'Mis Cursos', sub: 'Grados y secciones', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'book-open', badge: courseSummaries.length + ' cursos', badgeColor: '#0b4fa3', badgeBg: '#eff6ff' },
-                    { id: 'estudiantes', cat: 'cursos', label: 'Matrícula', sub: 'Control de estudiantes', accent: '#4338ca', circleBg: '#eef2ff', lucideIcon: 'user-check', badge: m.matricula + ' est.', badgeColor: '#3730a3', badgeBg: '#eef2ff' },
-                    { id: 'horario', cat: 'cursos', label: 'Horario', sub: 'Jornada y clases', accent: '#7c3aed', circleBg: '#f5f3ff', lucideIcon: 'clock' },
-                    { id: 'sart', cat: 'cursos', label: 'SART', sub: 'Alerta temprana', accent: sartActiveCount > 0 ? '#dc2626' : '#0b4fa3', circleBg: sartActiveCount > 0 ? '#fef2f2' : '#eff6ff', lucideIcon: 'shield-alert', badge: sartActiveCount > 0 ? (sartActiveCount + ' activas') : '', badgeColor: '#b91c1c', badgeBg: '#fee2e2' },
-                    { id: 'bitacora', cat: 'cursos', label: 'Bitácora', sub: 'Incidencias y notas', accent: '#059669', circleBg: '#ecfdf5', lucideIcon: 'book-text' },
                     { id: 'reportes', cat: 'herramientas', label: 'Reportes', sub: 'Actas PDF, Word y Excel', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'file-text' },
                     { id: 'estadistica-condensado', cat: 'herramientas', label: 'Estadísticas', sub: 'Condensado y niveles', accent: '#0b4fa3', circleBg: '#eff6ff', lucideIcon: 'bar-chart-3' },
-                    { id: 'periodos-academicos', cat: 'herramientas', label: 'Períodos', sub: 'Cierre de año e historial', accent: '#d97706', circleBg: '#fffbeb', lucideIcon: 'calendar-days' },
-                    { id: 'banco-rubricas', cat: 'herramientas', label: 'Rúbricas', sub: 'Criterios reutilizables', accent: '#0284c7', circleBg: '#f0f9ff', lucideIcon: 'list-checks' },
+                    { id: 'periodos-academicos', cat: 'herramientas', label: 'Períodos Académicos', sub: 'Cierre de año e historial', accent: '#d97706', circleBg: '#fffbeb', lucideIcon: 'calendar-days' },
                     { id: 'respaldo', cat: 'herramientas', label: 'Respaldo', sub: 'Copia local y nube', accent: '#7c3aed', circleBg: '#f5f3ff', lucideIcon: 'cloud-upload' },
                     { id: 'onboarding', cat: 'herramientas', label: 'Guía de Inicio', sub: 'Configuración guiada', accent: '#059669', circleBg: '#ecfdf5', lucideIcon: 'compass' },
                     { id: 'config', cat: 'herramientas', label: 'Ajustes', sub: 'Preferencias y centro', accent: '#475569', circleBg: '#f1f5f9', lucideIcon: 'settings' }
                 ]
             };
-            const isSummaryHome = activeCat === 'all';
             const visibleTools = isSummaryHome
                 ? []
                 : (catSpecificTools[activeCat] || []).filter(Boolean);
@@ -1852,8 +1838,8 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 ? (activeCourseLabel + (c.grado ? ' · ' + c.grado + (c.seccion ? ' "' + c.seccion + '"' : '') : ''))
                 : activeCourseLabel;
 
-            // Pulso del Parcial Activo + Días Lectivos Restantes + Catálogo + Respaldo
-            const homePulseHtml = (function() {
+            // Pulso del Parcial Activo + Días Lectivos Restantes + Catálogo + Respaldo (solo en Inicio)
+            const homePulseHtml = !isSummaryHome ? '' : (function() {
                 const pAct = m.activeParcial || (m.allParciales || [])[0] || null;
                 let partialPct = 0, diasRest = null, semAct = 1, semTot = 9;
                 const pLabel = pAct ? (['I', 'II', 'III', 'IV'][(pAct.numero || 1) - 1] + ' Parcial') : 'Parcial';
@@ -2090,12 +2076,12 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 evaluacion: 'Evaluación',
                 gestion: 'Gestión',
                 cursos: 'Cursos',
-                herramientas: 'Más'
+                herramientas: 'Herramientas'
             };
             const btns = document.querySelectorAll('#a360-mobile-bottom-nav .bottom-nav-item');
             btns.forEach(b => {
                 const catKey = b.dataset ? b.dataset.bnavCat : '';
-                const isActive = (catKey === this.activeCategory) || (this.activeCategory === 'cursos' && catKey === 'herramientas');
+                const isActive = (catKey === this.activeCategory);
                 b.classList.toggle('active', isActive);
             });
             const titleEl = document.getElementById('page-title');
@@ -2118,7 +2104,9 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     this._viewEnterTimer = setTimeout(() => {
                         container.classList.remove('a360-view-enter', 'a360-slide-from-right', 'a360-slide-from-left');
                     }, 340);
-                    if (window.lucide) window.lucide.createIcons();
+                    if (window.lucide) {
+                        try { window.lucide.createIcons({ nodes: [container] }); } catch (_) { window.lucide.createIcons(); }
+                    }
                     container.scrollTop = 0;
                 }
             }
