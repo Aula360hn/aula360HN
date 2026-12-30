@@ -18395,30 +18395,53 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return subBarHtml + quickAddBar + dossiersHtml;
             }
 
-            // Sub-pestaña ACTIVAS: Tarjeta viva con protocolo de 4 pasos y soportes integrados
-            const art36Html = urgentArt36.length ? `
+            // Sub-pestaña ACTIVAS: Agrupar plazos Art. 36 por estudiante (1 sola tarjeta condensada por alumno)
+            const art36GroupedMap = new Map();
+            urgentArt36.forEach(item => {
+                const sid = item.st.id;
+                if (!art36GroupedMap.has(sid)) {
+                    art36GroupedMap.set(sid, { st: item.st, items: [] });
+                }
+                art36GroupedMap.get(sid).items.push(item);
+            });
+            const art36Groups = [...art36GroupedMap.values()].map(g => {
+                g.items.sort((a, b) => a.remaining - b.remaining || String(a.rec.fecha).localeCompare(String(b.rec.fecha)));
+                g.primary = g.items[0];
+                return g;
+            }).sort((a, b) => a.primary.remaining - b.primary.remaining);
+
+            const art36Html = art36Groups.length ? `
                 <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; margin-bottom:12px;">
                     <div style="padding:10px 14px; border-bottom:1px solid #e2e8f0; background:#fffbeb; display:flex; align-items:center; justify-content:space-between; gap:8px;">
                         <span style="font-size:12.5px; font-weight:800; color:#92400e;">Plazos por vencer · Art. 36 (3 días)</span>
-                        <span style="font-size:11px; font-weight:800; color:#b45309;">${urgentArt36.length} pendiente(s)</span>
+                        <span style="font-size:11px; font-weight:800; color:#b45309;">${art36Groups.length} alumno${art36Groups.length === 1 ? '' : 's'} · ${urgentArt36.length} falta${urgentArt36.length === 1 ? '' : 's'}</span>
                     </div>
-                    ${urgentArt36.map(item => {
+                    ${art36Groups.map(g => {
+                        const item = g.primary;
                         const isHot = item.urgency === 'tomorrow' || item.urgency === 'today';
                         const badgeBg = item.urgency === 'today' ? '#fef2f2' : (item.urgency === 'tomorrow' ? '#fffbeb' : '#f0f9ff');
                         const badgeFg = item.urgency === 'today' ? '#dc2626' : (item.urgency === 'tomorrow' ? '#b45309' : '#0369a1');
                         const badgeTxt = item.urgency === 'today' ? 'Vence hoy' : (item.urgency === 'tomorrow' ? 'Vence mañana' : `Día ${item.elapsed} de 3`);
+                        const dateChips = g.items.map(it => {
+                            const dShort = fmtHNDate(it.rec.fecha).slice(0, 5);
+                            const chipBg = it.urgency === 'today' ? '#fef2f2' : (it.urgency === 'tomorrow' ? '#fffbeb' : '#f8fafc');
+                            const chipBorder = it.urgency === 'today' ? '#fecaca' : (it.urgency === 'tomorrow' ? '#fde68a' : '#cbd5e1');
+                            const chipFg = it.urgency === 'today' ? '#b91c1c' : (it.urgency === 'tomorrow' ? '#b45309' : '#334155');
+                            return `<button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${it.rec.fecha}', null, () => Router.navigate('asistencia'))" title="Justificar falta del ${fmtHNDate(it.rec.fecha)}" style="height:24px; padding:0 8px; border-radius:999px; border:1px solid ${chipBorder}; background:${chipBg}; color:${chipFg}; font-size:10.5px; font-weight:800; cursor:pointer;">${dShort}</button>`;
+                        }).join('');
                         return `
                         <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:7px;">
                             <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
                                 <div style="min-width:0; flex:1;">
-                                    <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${item.st.nombreCompleto}</div>
-                                    <div style="font-size:11.5px; color:#475569; margin-top:2px;">Falta del <strong>${fmtHNDate(item.rec.fecha)}</strong> · Vence ${fmtHNDate(item.deadlineIso)}</div>
+                                    <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${g.st.nombreCompleto}</div>
+                                    <div style="font-size:11.5px; color:#475569; margin-top:2px;">${g.items.length === 1 ? `Falta del <strong>${fmtHNDate(item.rec.fecha)}</strong> · Vence ${fmtHNDate(item.deadlineIso)}` : `<strong>${g.items.length} inasistencias</strong> por justificar · Próximo vencimiento: ${fmtHNDate(item.deadlineIso)}`}</div>
                                 </div>
                                 <span style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:${badgeBg}; color:${badgeFg}; white-space:nowrap; flex-shrink:0;">${badgeTxt}</span>
                             </div>
+                            ${g.items.length > 1 ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;"><span style="font-size:10px; font-weight:700; color:#64748b;">Fechas (toca una):</span>${dateChips}</div>` : ''}
                             <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${item.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'))" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Justificar</button>
-                                <button type="button" onclick="Views.Asistencia.sendArt36ReminderWhatsApp('${item.st.id}', '${item.rec.fecha}', '${item.deadlineIso}')" style="height:30px; padding:0 10px; border-radius:8px; border:${isHot ? 'none' : '1px solid #bbf7d0'}; background:${isHot ? '#16a34a' : '#f0fdf4'}; color:${isHot ? '#ffffff' : '#15803d'}; font-size:11px; font-weight:800; cursor:pointer;">Recordatorio WhatsApp</button>
+                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'))" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Justificar</button>
+                                <button type="button" onclick="Views.Asistencia.sendArt36ReminderWhatsApp('${g.st.id}', '${item.rec.fecha}', '${item.deadlineIso}')" style="height:30px; padding:0 10px; border-radius:8px; border:${isHot ? 'none' : '1px solid #bbf7d0'}; background:${isHot ? '#16a34a' : '#f0fdf4'}; color:${isHot ? '#ffffff' : '#15803d'}; font-size:11px; font-weight:800; cursor:pointer;">Recordatorio WhatsApp</button>
                             </div>
                             <button type="button" onclick="window.openModuleLegalLibrary && window.openModuleLegalLibrary('art-36')" style="align-self:flex-start; height:26px; padding:0 9px; border-radius:999px; border:1px solid #e2e8f0; background:#f8fafc; color:#475569; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
                                 <i data-lucide="scale" style="width:12px; height:12px; color:#0b4fa3;"></i>
@@ -18550,21 +18573,46 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 .filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefix) && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && stMap.has(a.estudianteId))
                 .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 
-            const pendingHtml = pendingAbs.length ? `
+            // Agrupar ausencias pendientes en 1 sola tarjeta condensada por estudiante
+            const pendingGroupedMap = new Map();
+            pendingAbs.forEach(item => {
+                const sid = item.st.id;
+                if (!pendingGroupedMap.has(sid)) {
+                    pendingGroupedMap.set(sid, { st: item.st, items: [] });
+                }
+                pendingGroupedMap.get(sid).items.push(item);
+            });
+            const pendingGroups = [...pendingGroupedMap.values()].map(g => {
+                g.items.sort((a, b) => String(b.rec.fecha).localeCompare(String(a.rec.fecha)));
+                g.primary = g.items[0];
+                return g;
+            });
+            const fmtShort = (iso) => {
+                const pts = String(iso || '').slice(0, 10).split('-');
+                return pts.length === 3 ? `${pts[2]}/${pts[1]}` : iso;
+            };
+
+            const pendingHtml = pendingGroups.length ? `
                 <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; margin-bottom:12px;">
                     <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
                         <span style="font-size:13px; font-weight:800; color:#0f172a;">Ausencias pendientes de justificar</span>
-                        <span style="font-size:11px; font-weight:800; color:#b45309;">${pendingAbs.length}</span>
+                        <span style="font-size:11px; font-weight:800; color:#b45309;">${pendingGroups.length} alumno${pendingGroups.length === 1 ? '' : 's'} · ${pendingAbs.length} falta${pendingAbs.length === 1 ? '' : 's'}</span>
                     </div>
-                    ${pendingAbs.slice(0, 12).map(item => `
-                        <div style="padding:10px 14px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                            <div style="min-width:0; flex:1;">
-                                <div style="font-size:12.5px; font-weight:800; color:#0f172a; line-height:1.25;">${item.st.nombreCompleto}</div>
-                                <div style="font-size:11px; color:#64748b; margin-top:2px;">Falta: <strong>${item.rec.fecha}</strong> · ${item.statusLabel}</div>
+                    ${pendingGroups.map(g => {
+                        const item = g.primary;
+                        const chips = g.items.map(it => `<button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${it.rec.fecha}', null, () => Router.navigate('asistencia'))" title="Justificar falta del ${it.rec.fecha}" style="height:24px; padding:0 8px; border-radius:999px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:10.5px; font-weight:800; cursor:pointer;">${fmtShort(it.rec.fecha)}</button>`).join('');
+                        return `
+                        <div style="padding:10px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:7px;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                <div style="min-width:0; flex:1;">
+                                    <div style="font-size:12.5px; font-weight:800; color:#0f172a; line-height:1.25;">${g.st.nombreCompleto}</div>
+                                    <div style="font-size:11px; color:#64748b; margin-top:2px;">${g.items.length === 1 ? `Falta: <strong>${fmtShort(item.rec.fecha)}</strong> · ${item.statusLabel}` : `<strong>${g.items.length} faltas</strong> pendientes · ${item.statusLabel}`}</div>
+                                </div>
+                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${g.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'))" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer; flex-shrink:0;">Justificar</button>
                             </div>
-                            <button type="button" onclick="Views.Asistencia.openJustificationModal('${item.st.id}', '${item.rec.fecha}', null, () => Router.navigate('asistencia'))" style="height:30px; padding:0 10px; border-radius:8px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer; flex-shrink:0;">Justificar</button>
-                        </div>
-                    `).join('')}
+                            ${g.items.length > 1 ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;"><span style="font-size:10px; font-weight:700; color:#64748b;">Fechas:</span>${chips}</div>` : ''}
+                        </div>`;
+                    }).join('')}
                 </div>
             ` : '';
 
