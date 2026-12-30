@@ -30596,110 +30596,86 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             })() : (() => {
                                 const hasDims = (activeSummary.dimData || []).length > 0;
                                 const faltaParcial = Math.max(0, 70 - Number(finalDisplayScore || 0));
-                                const autoExpandDims = hasDims && (window.innerWidth <= 1024 || showDetail);
                                 return `
-                                <!-- MODO PARCIAL INDIVIDUAL (I, II, III, IV): Aprovechamiento total 100% de pantalla -->
-                                ${autoExpandDims ? `
-                                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:2px 2px 8px; border-bottom:1px solid #f1f5f9; text-align:left; box-sizing:border-box;">
-                                        <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-                                            <div style="width:40px; height:40px; min-width:40px; border-radius:50%; overflow:hidden; box-shadow:0 2px 6px ${perfColor}30;">
-                                                ${StudentAvatars.getAvatarHtml(s, 40)}
-                                            </div>
-                                            <div style="min-width:0; flex:1;">
-                                                <h3 style="font-size:14px; font-weight:900; color:#0f172a; margin:0; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${s.nombreCompleto}">
-                                                    ${s.nombreCompleto}
-                                                </h3>
-                                                <div style="font-size:10.5px; color:#64748b; font-weight:600; display:flex; align-items:center; gap:5px; margin-top:2px; white-space:nowrap; overflow:hidden;">
-                                                    <span style="overflow:hidden; text-overflow:ellipsis;">${c.asignatura || c.nombre || 'Asignatura'} · ${c.grado || ''}</span>
-                                                    <span class="gc-rank-pill" style="font-size:9.5px; padding:0px 6px;">#${idx + 1}/${students.length}</span>
-                                                </div>
-                                            </div>
+                                <!-- MODO PARCIAL INDIVIDUAL: Nombre arriba, Nota protagonista al centro y Desglose por Dimensión colapsable (oculto por defecto) -->
+                                <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; padding:4px 0;">
+                                    <!-- Parte superior: Nombre completo -->
+                                    <div class="gc-hero-profile" style="margin-bottom:2px;">
+                                        <div class="gc-avatar" style="width:52px; height:52px; box-shadow:0 3px 10px ${perfColor}35; overflow:hidden; padding:0; background:transparent; border:none; margin-bottom:6px;">
+                                            ${StudentAvatars.getAvatarHtml(s, 52)}
                                         </div>
-                                        <div style="flex-shrink:0; text-align:right; background:${perfBgColor}; border:1.5px solid ${perfColor}35; border-radius:10px; padding:4px 10px;">
-                                            <div style="font-size:20px; font-weight:900; color:${perfColor}; line-height:1.05; font-variant-numeric:tabular-nums;">${finalDisplayScore}<span style="font-size:11px;">%</span></div>
-                                            <div style="font-size:8.5px; font-weight:800; color:${perfColor}; text-transform:uppercase; margin-top:1px;">${perf.label}</div>
+                                        <h3 class="gc-student-name" style="font-size:17px; font-weight:900; color:#0f172a; margin:0 0 4px 0; line-height:1.25;" title="${s.nombreCompleto}">
+                                            ${s.nombreCompleto}
+                                        </h3>
+                                        <div class="gc-student-meta" style="font-size:11.5px;">
+                                            <span>${c.asignatura || c.nombre || 'Asignatura'} · ${c.grado || ''}${c.seccion ? ` &ldquo;${c.seccion}&rdquo;` : ''}</span>
+                                            <span class="gc-rank-pill">#${idx + 1} de ${students.length}</span>
                                         </div>
                                     </div>
 
-                                    <div class="gc-dim-panel" style="padding:10px 10px; margin-top:8px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
-                                        <div>
-                                            <div style="font-size:9.5px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:7px; display:flex; align-items:center; justify-content:space-between;">
-                                                <span>Desglose por Dimensión</span>
-                                                <span style="color:#008ca8;">${activeSummary.dimData.length} dimensiones</span>
-                                            </div>
-                                            ${activeSummary.dimData.map(d => {
-                                                const dimColor = d.pct >= 90 ? '#10B981' : d.pct >= 80 ? '#2979FF' : d.pct >= 70 ? '#f59e0b' : '#ef4444';
-                                                return `
-                                                <div class="gc-dim-row" style="padding:6px 9px; margin-bottom:5px;">
-                                                    <div style="font-size:10.5px; font-weight:700; color:#334155; min-width:105px; max-width:165px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${d.dim.nombre}">${d.dim.nombre}</div>
-                                                    <div class="gc-dim-bar"><div class="gc-dim-fill" style="width:${d.pct}%; background:${dimColor};"></div></div>
-                                                    <div style="font-size:11px; font-weight:900; color:${dimColor}; min-width:42px; text-align:right; font-variant-numeric:tabular-nums;">${d.sub}<span style="font-size:9px; opacity:0.6;">/${d.dim.porcentaje}</span></div>
-                                                </div>`;
-                                            }).join('')}
-                                            ${activeSummary.isExtraEnabled && activeSummary.studentExtra > 0 ? `
-                                                <div class="gc-dim-row" style="background:#fffbe0; border-color:#fde68a; padding:6px 9px; margin-bottom:2px;">
-                                                    <div style="font-size:10.5px; font-weight:800; color:#b45309; min-width:105px;">Puntos Extras</div>
-                                                    <div class="gc-dim-bar"><div class="gc-dim-fill" style="width:100%; background:#f59e0b;"></div></div>
-                                                    <div style="font-size:11px; font-weight:900; color:#b45309; min-width:42px; text-align:right;">+${activeSummary.studentExtra} pts</div>
-                                                </div>
-                                            ` : ''}
-                                        </div>
-                                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; padding-top:8px; border-top:1px solid #e2e8f0;">
-                                            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:9px; padding:6px 8px; text-align:center;">
-                                                <div style="font-size:8.5px; font-weight:800; color:#64748b; text-transform:uppercase;">Meta Parcial</div>
-                                                <div style="font-size:12px; font-weight:900; color:${faltaParcial > 0 ? '#dc2626' : '#059669'}; margin-top:1px;">${faltaParcial > 0 ? `Faltan ${faltaParcial}%` : 'Aprobado (≥70%)'}</div>
-                                            </div>
-                                            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:9px; padding:6px 8px; text-align:center;">
-                                                <div style="font-size:8.5px; font-weight:800; color:#64748b; text-transform:uppercase;">Desempeño</div>
-                                                <div style="font-size:12px; font-weight:900; color:${perfColor}; margin-top:1px;">${perf.label}</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ` : `
-                                    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; width:100%;">
-                                        <div class="gc-hero-profile" style="margin-bottom:4px;">
-                                            <div class="gc-avatar" style="width:52px; height:52px; box-shadow:0 3px 10px ${perfColor}35; overflow:hidden; padding:0; background:transparent; border:none; margin-bottom:6px;">
-                                                ${StudentAvatars.getAvatarHtml(s, 52)}
-                                            </div>
-                                            <h3 class="gc-student-name" style="font-size:16px; margin:0 0 3px 0;" title="${s.nombreCompleto}">
-                                                ${s.nombreCompleto}
-                                            </h3>
-                                            <div class="gc-student-meta" style="font-size:11.5px;">
-                                                <span>${c.asignatura || c.nombre || 'Asignatura'} · ${c.grado || ''} &ldquo;${c.seccion || ''}&rdquo;</span>
-                                                <span class="gc-rank-pill">#${idx + 1} de ${students.length}</span>
-                                            </div>
+                                    <!-- Centro: Calificación protagonista grande -->
+                                    <div class="gc-gauge-container" style="margin:6px 0 4px;">
+                                        <div class="gc-score-ring" style="width:124px !important; height:124px !important;">
+                                            <svg viewBox="0 0 96 96" fill="none">
+                                                <circle cx="48" cy="48" r="${r}" stroke="#f1f5f9" stroke-width="7.5" fill="none"/>
+                                                <circle cx="48" cy="48" r="${r}" stroke="${perfColor}" stroke-width="7.5" fill="none"
+                                                    stroke-dasharray="${circ.toFixed(1)} ${circ.toFixed(1)}"
+                                                    stroke-dashoffset="${(circ - dash).toFixed(1)}"
+                                                    stroke-linecap="round"/>
+                                            </svg>
+                                            <span class="gc-score-text" style="color:${perfColor}; font-size:40px !important; line-height:1;">${finalDisplayScore}<span style="font-size:16px; font-weight:800; opacity:0.85;">%</span></span>
                                         </div>
 
-                                        <div class="gc-gauge-container" style="margin:6px 0;">
-                                            <div class="gc-score-ring" style="width:96px; height:96px;">
-                                                <svg viewBox="0 0 96 96" fill="none">
-                                                    <circle cx="48" cy="48" r="${r}" stroke="#f1f5f9" stroke-width="8" fill="none"/>
-                                                    <circle cx="48" cy="48" r="${r}" stroke="${perfColor}" stroke-width="8" fill="none"
-                                                        stroke-dasharray="${circ.toFixed(1)} ${circ.toFixed(1)}"
-                                                        stroke-dashoffset="${(circ - dash).toFixed(1)}"
-                                                        stroke-linecap="round"/>
-                                                </svg>
-                                                <span class="gc-score-text" style="color:${perfColor}; font-size:28px;">${finalDisplayScore}</span>
-                                            </div>
-
-                                            <div class="gc-perf-badge" style="background:${perfBgColor}; color:${perfColor}; border:1px solid ${perfColor}25; margin-top:8px; padding:4px 16px; font-size:11.5px;">
+                                        <div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; margin-top:10px;">
+                                            <div class="gc-perf-badge" style="background:${perfBgColor}; color:${perfColor}; border:1px solid ${perfColor}30; margin-top:0; padding:5px 15px; font-size:12px;">
                                                 <i data-lucide="${perf.color === 'success' ? 'trophy' : perf.color === 'primary' ? 'trending-up' : perf.color === 'warning' ? 'minus-circle' : 'alert-triangle'}" style="width:13px; height:13px;"></i>
                                                 <span>${perf.label}</span>
                                             </div>
-                                        </div>
-
-                                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; margin-top:10px;">
-                                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 6px; text-align:center;">
-                                                <div style="font-size:8.5px; font-weight:800; color:#64748b; text-transform:uppercase;">Meta SACE (70%)</div>
-                                                <div style="font-size:12.5px; font-weight:900; color:${faltaParcial > 0 ? '#dc2626' : '#059669'}; margin-top:2px;">${faltaParcial > 0 ? `Faltan ${faltaParcial}%` : 'Aprobado'}</div>
-                                            </div>
-                                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 6px; text-align:center;">
-                                                <div style="font-size:8.5px; font-weight:800; color:#64748b; text-transform:uppercase;">Origen de Nota</div>
-                                                <div style="font-size:12px; font-weight:800; color:#334155; margin-top:2px;">${activeSummary.hasData ? 'Nota directa' : 'Sin registro'}</div>
-                                            </div>
+                                            <span style="font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; background:${faltaParcial > 0 ? '#fef2f2' : '#ecfdf5'}; color:${faltaParcial > 0 ? '#dc2626' : '#059669'}; border:1px solid ${faltaParcial > 0 ? '#fecaca' : '#a7f3d0'};">
+                                                ${faltaParcial > 0 ? `Faltan ${faltaParcial}% para 70%` : 'Aprobado (≥70%)'}
+                                            </span>
                                         </div>
                                     </div>
-                                `}
+
+                                    <!-- Abajo: Botón colapsable (chevron-down) para Desglose por Dimensión (oculto por defecto) -->
+                                    ${hasDims ? `
+                                        <div style="width:100%; margin-top:6px;">
+                                            <button type="button" class="gc-accordion-btn" onclick="Views.Cuadro.toggleGradeCardDetail()" aria-expanded="${showDetail ? 'true' : 'false'}"
+                                                style="width:100%; max-width:none; height:38px !important; padding:0 14px; border-radius:11px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:12px !important; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+                                                <span style="display:inline-flex; align-items:center; gap:6px;">
+                                                    <i data-lucide="layers" style="width:14px; height:14px; color:#0b4fa3;"></i>
+                                                    <span>${showDetail ? 'Ocultar desglose por dimensión' : 'Ver desglose por dimensión'}</span>
+                                                </span>
+                                                <i data-lucide="chevron-down" style="width:16px; height:16px; color:#475569; transition:transform 0.2s ease; transform:${showDetail ? 'rotate(180deg)' : 'rotate(0deg)'};"></i>
+                                            </button>
+
+                                            ${showDetail ? `
+                                                <div class="gc-dim-panel" style="padding:10px; margin-top:8px;">
+                                                    <div style="font-size:9.5px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:7px; display:flex; align-items:center; justify-content:space-between;">
+                                                        <span>Desglose por Dimensión</span>
+                                                        <span style="color:#0b4fa3;">${activeSummary.dimData.length} dimensiones</span>
+                                                    </div>
+                                                    ${activeSummary.dimData.map(d => {
+                                                        const dimColor = d.pct >= 90 ? '#10B981' : d.pct >= 80 ? '#2979FF' : d.pct >= 70 ? '#f59e0b' : '#ef4444';
+                                                        return `
+                                                        <div class="gc-dim-row" style="padding:6px 9px; margin-bottom:5px;">
+                                                            <div style="font-size:11px; font-weight:700; color:#334155; min-width:105px; max-width:165px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${d.dim.nombre}">${d.dim.nombre}</div>
+                                                            <div class="gc-dim-bar"><div class="gc-dim-fill" style="width:${d.pct}%; background:${dimColor};"></div></div>
+                                                            <div style="font-size:11px; font-weight:900; color:${dimColor}; min-width:42px; text-align:right; font-variant-numeric:tabular-nums;">${d.sub}<span style="font-size:9px; opacity:0.65;">/${d.dim.porcentaje}</span></div>
+                                                        </div>`;
+                                                    }).join('')}
+                                                    ${activeSummary.isExtraEnabled && activeSummary.studentExtra > 0 ? `
+                                                        <div class="gc-dim-row" style="background:#fffbe0; border-color:#fde68a; padding:6px 9px; margin-bottom:0;">
+                                                            <div style="font-size:11px; font-weight:800; color:#b45309; min-width:105px;">Puntos Extras</div>
+                                                            <div class="gc-dim-bar"><div class="gc-dim-fill" style="width:100%; background:#f59e0b;"></div></div>
+                                                            <div style="font-size:11px; font-weight:900; color:#b45309; min-width:42px; text-align:right;">+${activeSummary.studentExtra} pts</div>
+                                                        </div>
+                                                    ` : ''}
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                    ` : ''}
+                                </div>
                                 `;
                             })()}
                         </div>
