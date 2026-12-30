@@ -14,6 +14,90 @@ const Views_Conducta = {
     _editorActiveTab: 'positivas', // 'positivas' | 'incidencias'
     _selectedParcialNum: null,     // 1 | 2 | 3 | 4
     _saceReportFormat: 'texto',    // 'texto' | 'combinado' | 'numero'
+    _viewTab: 'registro',          // 'registro' | 'alertas' | 'historial' | 'legal'
+    _historialSubTab: 'anotaciones', // 'anotaciones' | 'convocatorias' | 'actas'
+    _pendingConductActaFile: null,
+
+    _fmtHNDate(iso) {
+        const p = String(iso || '').slice(0, 10).split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : (iso || '');
+    },
+
+    _todayLocalStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    },
+
+    _getConductConvocatorias(courseId) {
+        const list = Array.isArray(Store.data?.convocatoriasConducta) ? Store.data.convocatoriasConducta : [];
+        return list.filter(x => x && (!courseId || !x.cursoId || String(x.cursoId) === String(courseId)));
+    },
+
+    _getConductActas(courseId) {
+        const list = Array.isArray(Store.data?.actasConducta) ? Store.data.actasConducta : [];
+        return list.filter(x => x && (!courseId || !x.cursoId || String(x.cursoId) === String(courseId)));
+    },
+
+    _getParcialSevereFaults(courseId, parcialNum) {
+        const parcial = this._getActiveParcialObj(courseId, parcialNum);
+        const fInicio = parcial.fechaInicio || '2020-01-01';
+        const fFin = parcial.fechaFin || '2099-12-31';
+        const allRecs = (typeof Store.getConductRecords === 'function')
+            ? Store.getConductRecords(courseId)
+            : ((Store.data && Array.isArray(Store.data.conducta)) ? Store.data.conducta.filter(r => r && String(r.cursoId) === String(courseId)) : []);
+        return allRecs.filter(r =>
+            r &&
+            (r.tipo === 'grave' || r.tipo === 'muy_grave') &&
+            (!r.fecha || (r.fecha >= fInicio && r.fecha <= fFin))
+        ).sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
+    },
+
+    _isConductAlertResolvedByActa(studentId, courseId, severeCount, latestFaultDate) {
+        const actas = this._getConductActas(courseId).filter(a =>
+            a && String(a.estudianteId) === String(studentId) && a.soporte && a.soporte.dataUrl
+        );
+        if (!actas.length) return false;
+        return actas.some(a => {
+            if (typeof a.resolvedAtFaults === 'number' && severeCount > 0) {
+                return a.resolvedAtFaults >= severeCount;
+            }
+            if (a.fecha && latestFaultDate) {
+                return String(a.fecha).slice(0, 10) >= String(latestFaultDate).slice(0, 10);
+            }
+            return true;
+        });
+    },
+
+    _getActiveConductAlertCases(course, students, pNum) {
+        if (!course) return [];
+        const activeIds = new Set((students || []).filter(s => s && s.estadoMatricula !== 'Desertor' && s.estadoMatricula !== 'Traslado' && s.estadoMatricula !== 'Inactivo').map(s => String(s.id)));
+        const stMap = new Map((students || []).map(s => [String(s.id), s]));
+        const severe = this._getParcialSevereFaults(course.id, pNum).filter(r => activeIds.has(String(r.estudianteId)));
+        const grouped = new Map();
+        severe.forEach(r => {
+            const sid = String(r.estudianteId);
+            if (!grouped.has(sid)) {
+                grouped.set(sid, { student: stMap.get(sid), faults: [] });
+            }
+            grouped.get(sid).faults.push(r);
+        });
+        const cases = [];
+        grouped.forEach((g, sid) => {
+            const latestDate = g.faults[0]?.fecha || '';
+            if (this._isConductAlertResolvedByActa(sid, course.id, g.faults.length, latestDate)) return;
+            const hasMuyGrave = g.faults.some(f => f.tipo === 'muy_grave');
+            cases.push({
+                student: g.student,
+                faults: g.faults,
+                latestDate,
+                severity: hasMuyGrave ? 'muy_grave' : 'grave'
+            });
+        });
+        return cases.sort((a, b) => {
+            if (a.severity !== b.severity) return a.severity === 'muy_grave' ? -1 : 1;
+            return String(b.latestDate).localeCompare(String(a.latestDate));
+        });
+    },
 
     // =========================================================================
     // CATÁLOGO OFICIAL SACE: 5 ASPECTOS OBSERVABLES DE LA PERSONALIDAD
@@ -803,21 +887,41 @@ const Views_Conducta = {
                 </div>
             </div>
 
-            <!-- Pestañas limpias del módulo: Registro / Base Legal -->
-            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:4px; width:100%; box-sizing:border-box;">
-                <button type="button" onclick="Views.Conducta._setViewTab('registro', ${isModal})" style="height:36px; border:none; border-radius:9px; font-size:12.5px; font-weight:${this._viewTab !== 'legal' ? '800' : '700'}; cursor:pointer; background:${this._viewTab !== 'legal' ? '#0b4fa3' : 'transparent'}; color:${this._viewTab !== 'legal' ? '#ffffff' : '#475569'};">Registro</button>
-                <button type="button" onclick="Views.Conducta._setViewTab('legal', ${isModal})" style="height:36px; border:none; border-radius:9px; font-size:12.5px; font-weight:${this._viewTab === 'legal' ? '800' : '700'}; cursor:pointer; background:${this._viewTab === 'legal' ? '#0b4fa3' : 'transparent'}; color:${this._viewTab === 'legal' ? '#ffffff' : '#475569'};">Base Legal</button>
-            </div>
+            <!-- Pestañas principales limpias del módulo (independientes de Asistencia): Registro | Alertas | Historial | Base Legal -->
+            ${(() => {
+                const activeCases = this._getActiveConductAlertCases(course, students, pNum);
+                const alertCnt = activeCases.length;
+                const allRecsCourse = (typeof Store.getConductRecords === 'function' && course) ? Store.getConductRecords(course.id) : [];
+                const histCnt = allRecsCourse.length + this._getConductConvocatorias(course ? course.id : null).length + this._getConductActas(course ? course.id : null).length;
+                const curTab = ['registro', 'alertas', 'historial', 'legal'].includes(this._viewTab) ? this._viewTab : 'registro';
+                const navTabs = [
+                    { id: 'registro', label: 'Registro' },
+                    { id: 'alertas', label: alertCnt > 0 ? `Alertas (${alertCnt})` : 'Alertas' },
+                    { id: 'historial', label: histCnt > 0 ? `Historial (${histCnt})` : 'Historial' },
+                    { id: 'legal', label: 'Base Legal' }
+                ];
+                return `
+                <div class="a360-hscroll-clean" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:4px; margin-bottom:10px; display:flex; align-items:center; gap:4px; width:100%; box-sizing:border-box; overflow-x:auto; -webkit-overflow-scrolling:touch;">
+                    ${navTabs.map(t => {
+                        const isAct = curTab === t.id;
+                        return `<button type="button" onclick="Views.Conducta._setViewTab('${t.id}', ${isModal})" style="height:36px; padding:0 12px; flex:1 0 auto; white-space:nowrap; border:none; border-radius:9px; font-size:12px; font-weight:${isAct ? '800' : '700'}; cursor:pointer; background:${isAct ? '#0b4fa3' : 'transparent'}; color:${isAct ? '#ffffff' : '#475569'};">${t.label}</button>`;
+                    }).join('')}
+                </div>`;
+            })()}
 
             ${this._viewTab === 'legal'
                 ? (window.BibliotecaLegalHN ? BibliotecaLegalHN.render('conducta') : '')
-                : this._renderInlineWorkspace(course, students, pNum, showInTable)}
+                : (this._viewTab === 'alertas'
+                    ? this._renderConductAlertsView(course, students, pNum, isModal)
+                    : (this._viewTab === 'historial'
+                        ? this._renderConductHistorialView(course, students, pNum, isModal)
+                        : this._renderInlineWorkspace(course, students, pNum, showInTable)))}
         </div>
         `;
     },
 
     _setViewTab(tab, isModal = false) {
-        this._viewTab = tab === 'legal' ? 'legal' : 'registro';
+        this._viewTab = ['registro', 'alertas', 'historial', 'legal'].includes(tab) ? tab : 'registro';
         const c = this._getCourse();
         if (isModal && c) {
             this.openGridModal(c.id);
@@ -828,6 +932,519 @@ const Views_Conducta = {
                 if (window.lucide) window.lucide.createIcons();
             }
         }
+    },
+
+    _setHistorialSubTab(sub, isModal = false) {
+        this._historialSubTab = ['anotaciones', 'convocatorias', 'actas'].includes(sub) ? sub : 'anotaciones';
+        this._setViewTab('historial', isModal);
+    },
+
+    _renderConductAlertsView(course, students, pNum, isModal = false) {
+        if (!course) return '';
+        const cases = this._getActiveConductAlertCases(course, students, pNum);
+        const courseConvs = this._getConductConvocatorias(course.id);
+        const courseActas = this._getConductActas(course.id);
+
+        if (!cases.length) {
+            return `
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:32px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;">
+                    <div style="width:52px; height:52px; border-radius:50%; background:#ecfdf5; color:#059669; display:flex; align-items:center; justify-content:center;">
+                        <i data-lucide="shield-check" style="width:24px; height:24px;"></i>
+                    </div>
+                    <div style="font-size:14.5px; font-weight:800; color:#0f172a;">Sin alertas disciplinarias activas</div>
+                    <div style="font-size:12px; color:#64748b; max-width:290px; line-height:1.45;">Las faltas leves se registran como llamados de atención. Aquí aparecen únicamente las faltas <strong>Graves</strong> y <strong>Muy Graves</strong> pendientes de Convocatoria y Acta.</div>
+                </div>
+            `;
+        }
+
+        const stepRowStyle = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0;';
+        const miniBtn = (bg, fg, border = 'none') => `height:28px; padding:0 10px; border-radius:7px; border:${border}; background:${bg}; color:${fg}; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap;`;
+
+        return cases.map(item => {
+            const s = item.student;
+            if (!s) return '';
+            const isMG = item.severity === 'muy_grave';
+            const badgeColor = isMG ? '#dc2626' : '#d97706';
+            const badgeBg = isMG ? '#fef2f2' : '#fffbeb';
+            const badgeTxt = isMG ? 'Falta Muy Grave' : 'Falta Grave';
+            const stConvs = courseConvs.filter(cv => String(cv.estudianteId) === String(s.id));
+            const lastConv = stConvs.length ? stConvs[stConvs.length - 1] : null;
+            const stActas = courseActas.filter(ac => String(ac.estudianteId) === String(s.id));
+            const lastActa = stActas.length ? stActas[stActas.length - 1] : null;
+            const faultsHtml = item.faults.slice(0, 3).map(f => `
+                <div style="font-size:11.5px; color:#334155; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                    <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">• <strong>${f.nombre}</strong>${f.comentario ? ` (${f.comentario})` : ''}</span>
+                    <span style="font-size:10.5px; color:#64748b; font-weight:700; white-space:nowrap; flex-shrink:0;">${this._fmtHNDate(f.fecha)}</span>
+                </div>
+            `).join('');
+
+            return `
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid ${badgeColor}; border-radius:12px; padding:12px 13px; margin-bottom:10px; display:flex; flex-direction:column; gap:9px; box-shadow:0 1px 4px rgba(15,23,42,0.03);">
+                    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.25;">${s.nombreCompleto}</div>
+                            <div style="font-size:11px; color:#64748b; margin-top:2px;">${item.faults.length} ${item.faults.length === 1 ? 'falta disciplinaria' : 'faltas disciplinarias'} · Acuerdo 0766-SE-2019</div>
+                        </div>
+                        <span style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeColor}33; white-space:nowrap; flex-shrink:0;">${badgeTxt}</span>
+                    </div>
+
+                    <div style="background:#f8fafc; border:1px solid #f1f5f9; border-radius:8px; padding:7px 9px; display:flex; flex-direction:column; gap:4px;">
+                        ${faultsHtml}
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <!-- Paso 1: Convocatoria Disciplinaria -->
+                        <div style="${stepRowStyle}">
+                            <div style="min-width:0; flex:1;">
+                                <div style="font-size:12px; font-weight:700; color:${lastConv ? '#15803d' : '#334155'};">${lastConv ? '✓' : '1.'} Convocatoria al encargado(a)${stConvs.length ? ` (${stConvs.length})` : ''}</div>
+                                ${lastConv ? `<div style="font-size:10.5px; color:#475569; font-weight:600; margin-top:2px;">${this._fmtHNDate(lastConv.fecha)} · <span style="color:#0b4fa3;">${lastConv.nomenclatura || ''}</span></div>` : ''}
+                            </div>
+                            <div style="display:inline-flex; gap:5px; flex-shrink:0;">
+                                ${lastConv ? `<button type="button" onclick="Views.Conducta.reopenConductConvocatoria('${lastConv.id}')" style="${miniBtn('#ffffff', '#0b4fa3', '1px solid #bfdbfe')}">Ver PDF</button>` : ''}
+                                <button type="button" onclick="Views.Conducta.openConductConvocatoriaModal('${s.id}', ${isModal})" style="${miniBtn(isMG && !lastConv ? '#dc2626' : '#0b4fa3', '#ffffff')}">${lastConv ? '+ Otra' : 'Convocar'}</button>
+                            </div>
+                        </div>
+
+                        <!-- Paso 2: Acta Disciplinaria / Comparecencia -->
+                        <div style="${stepRowStyle}">
+                            <div style="min-width:0; flex:1;">
+                                <div style="font-size:12px; font-weight:700; color:${lastActa ? '#15803d' : '#334155'};">${lastActa ? '✓' : '2.'} Acta de comparecencia y compromiso</div>
+                                <div style="font-size:10px; color:${lastActa && lastActa.soporte ? '#15803d' : '#64748b'}; font-weight:600; margin-top:1px;">${lastActa && !lastActa.soporte ? 'Falta subir foto del acta firmada' : 'Al subir el acta firmada la alerta pasa al Historial'}</div>
+                            </div>
+                            <div style="display:inline-flex; gap:5px; flex-shrink:0;">
+                                <button type="button" onclick="Views.Conducta.openConductActaModal('${s.id}', ${isModal})" style="${miniBtn('#059669', '#ffffff')}">Subir acta</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding-top:2px;">
+                        <button type="button" onclick="Views.Conducta._setViewTab('legal', ${isModal})" style="height:27px; padding:0 10px; border-radius:999px; border:1px solid #e2e8f0; background:#f8fafc; color:#475569; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                            <i data-lucide="scale" style="width:12px; height:12px; color:#0b4fa3;"></i>
+                            <span>Base legal 0766</span>
+                        </button>
+                        <button type="button" onclick="Views.Conducta.sendConductWhatsApp('${s.id}')" style="height:27px; padding:0 10px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:10.5px; font-weight:800; cursor:pointer;">WhatsApp</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    },
+
+    _renderConductHistorialView(course, students, pNum, isModal = false) {
+        if (!course) return '';
+        const stMap = new Map((students || []).map(s => [String(s.id), s]));
+        const allRecs = ((typeof Store.getConductRecords === 'function') ? Store.getConductRecords(course.id) : [])
+            .slice()
+            .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
+        const convs = this._getConductConvocatorias(course.id)
+            .slice()
+            .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
+        const actas = this._getConductActas(course.id)
+            .slice()
+            .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
+
+        const activeSub = ['anotaciones', 'convocatorias', 'actas'].includes(this._historialSubTab) ? this._historialSubTab : 'anotaciones';
+        const subBtns = [
+            { id: 'anotaciones', label: 'Anotaciones', count: allRecs.length },
+            { id: 'convocatorias', label: 'Convocatorias', count: convs.length },
+            { id: 'actas', label: 'Actas', count: actas.length }
+        ];
+        const subBarHtml = `
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:12px;">
+                ${subBtns.map(b => {
+                    const isAct = activeSub === b.id;
+                    return `<button type="button" onclick="Views.Conducta._setHistorialSubTab('${b.id}', ${isModal})"
+                        style="height:36px; border-radius:10px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; background:${isAct ? '#0b4fa3' : '#ffffff'}; color:${isAct ? '#ffffff' : '#0f172a'}; border:1.5px solid ${isAct ? '#0b4fa3' : '#cbd5e1'};">
+                        <span>${b.label}</span>
+                        <span style="font-size:10px; font-weight:800; padding:1px 6px; border-radius:999px; background:${isAct ? 'rgba(255,255,255,0.22)' : '#e2e8f0'}; color:${isAct ? '#ffffff' : '#334155'};">${b.count}</span>
+                    </button>`;
+                }).join('')}
+            </div>
+        `;
+
+        const emptyBox = (title, desc) => `
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:30px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px;">
+                <div style="width:48px; height:48px; border-radius:50%; background:#f1f5f9; color:#64748b; display:flex; align-items:center; justify-content:center;">
+                    <i data-lucide="history" style="width:22px; height:22px;"></i>
+                </div>
+                <div style="font-size:14px; font-weight:800; color:#0f172a;">${title}</div>
+                <div style="font-size:12px; color:#64748b; max-width:290px; line-height:1.45;">${desc}</div>
+            </div>
+        `;
+
+        if (activeSub === 'anotaciones') {
+            if (!allRecs.length) {
+                return subBarHtml + emptyBox('El historial está vacío', 'Aquí aparecerán los méritos y llamados de atención registrados en este curso.');
+            }
+            const cards = allRecs.map(r => {
+                const st = stMap.get(String(r.estudianteId)) || this._getStudent(r.estudianteId);
+                const isPos = r.tipo === 'positiva';
+                const tagLbl = isPos ? 'Mérito' : (r.tipo === 'leve' ? 'Llamado de atención' : (r.tipo === 'grave' ? 'Falta Grave' : 'Falta Muy Grave'));
+                const tagBg = isPos ? '#dcfce7' : (r.tipo === 'leve' ? '#fef9c3' : (r.tipo === 'grave' ? '#ffedd5' : '#fee2e2'));
+                const tagFg = isPos ? '#15803d' : (r.tipo === 'leve' ? '#a16207' : (r.tipo === 'grave' ? '#c2410c' : '#b91c1c'));
+                return `
+                    <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${st ? st.nombreCompleto : 'Estudiante'}</div>
+                            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-top:3px;">
+                                <span style="font-size:10px; font-weight:800; padding:1px 7px; border-radius:999px; background:${tagBg}; color:${tagFg}; white-space:nowrap;">${tagLbl}</span>
+                                <span style="font-size:11.5px; font-weight:700; color:#334155;">${r.nombre || 'Conducta'}</span>
+                            </div>
+                            <div style="font-size:10.5px; color:#64748b; margin-top:3px;">${this._fmtHNDate(r.fecha)}${r.hora ? ` · ${r.hora}` : ''}${r.comentario ? ` · ${r.comentario}` : ''}</div>
+                        </div>
+                        <button type="button" onclick="Views.Conducta._deleteRecord('${r.id}', '${r.estudianteId}')" title="Eliminar anotación" style="height:28px; padding:0 8px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:700; cursor:pointer; flex-shrink:0;">Eliminar</button>
+                    </div>
+                `;
+            }).join('');
+            return subBarHtml + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${cards}</div>`;
+        }
+
+        if (activeSub === 'convocatorias') {
+            if (!convs.length) {
+                return subBarHtml + emptyBox('El historial está vacío', 'Las convocatorias disciplinarias generadas desde <strong>Alertas</strong> aparecerán archivadas aquí para consulta.');
+            }
+            const convCards = convs.map(cv => `
+                <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:6px;">
+                    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-size:13px; font-weight:800; color:#0f172a;">${cv.estudianteNombre || 'Estudiante'}</div>
+                            <div style="font-size:11.5px; color:#475569; margin-top:2px;">Convocatoria ${cv.llamadoNumero || 1}${cv.fecha ? ' · ' + this._fmtHNDate(cv.fecha) : ''}</div>
+                            ${cv.nomenclatura ? `<div style="font-size:10px; color:#0b4fa3; font-weight:700; margin-top:2px; word-break:break-word;">${cv.nomenclatura}</div>` : ''}
+                        </div>
+                        <span style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; background:#eff6ff; color:#0b4fa3; flex-shrink:0;">Convocatoria</span>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <button type="button" onclick="Views.Conducta.reopenConductConvocatoria('${cv.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver PDF</button>
+                        <button type="button" onclick="Views.Conducta.deleteConductConvocatoria('${cv.id}', ${isModal})" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:700; cursor:pointer;">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+            return subBarHtml + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${convCards}</div>`;
+        }
+
+        // Actas (solo consulta)
+        if (!actas.length) {
+            return subBarHtml + emptyBox('El historial está vacío', 'Aquí se archivan para consulta las <strong>Actas de Comparecencia y Compromiso</strong> registradas desde <strong>Alertas</strong>.');
+        }
+        const actaCards = actas.map(ac => `
+            <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                    <div style="min-width:0; flex:1;">
+                        <div style="font-size:13px; font-weight:800; color:#0f172a;">${ac.estudianteNombre || 'Estudiante'}</div>
+                        <div style="font-size:11.5px; color:#475569; margin-top:2px;">Acta de Comparecencia · ${this._fmtHNDate(ac.fecha)}</div>
+                        ${ac.nomenclatura ? `<div style="font-size:10px; color:#0b4fa3; font-weight:700; margin-top:2px; word-break:break-word;">${ac.nomenclatura}</div>` : ''}
+                    </div>
+                    <span style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; background:#f5f3ff; color:#6d28d9; flex-shrink:0;">Acta</span>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    ${ac.soporte && ac.soporte.dataUrl ? `<button type="button" onclick="Views.Conducta.viewConductActaSupport('${ac.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:11px; font-weight:800; cursor:pointer;">✓ Ver acta firmada</button>` : ''}
+                    <button type="button" onclick="Views.Conducta.deleteConductActa('${ac.id}', ${isModal})" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:700; cursor:pointer;">Eliminar</button>
+                </div>
+            </div>
+        `).join('');
+        return subBarHtml + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${actaCards}</div>`;
+    },
+
+    openConductConvocatoriaModal(studentId, isModal = false) {
+        const course = this._getCourse();
+        const st = this._getStudent(studentId);
+        if (!course || !st) return UI.toast('Estudiante no encontrado', 'warning');
+        const todayStr = this._todayLocalStr();
+        const pNum = this._getActiveParcialObj(course.id).numero || 1;
+        const faults = this._getParcialSevereFaults(course.id, pNum).filter(f => String(f.estudianteId) === String(st.id));
+        const motivoDefault = faults.length
+            ? `Seguimiento disciplinario por ${faults.map(f => f.nombre).slice(0, 3).join(', ')} (Acuerdo Ministerial No. 0766-SE-2019).`
+            : 'Seguimiento disciplinario conforme al Acuerdo Ministerial No. 0766-SE-2019.';
+        const body = `
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <div>
+                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Estudiante</label>
+                    <div style="padding:9px 11px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:13px; font-weight:800; color:#0f172a;">${st.nombreCompleto}</div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div>
+                        <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Fecha de cita</label>
+                        <input type="date" id="cond-conv-fecha" value="${todayStr}" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:12.5px; font-weight:700; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Hora</label>
+                        <input type="time" id="cond-conv-hora" value="08:00" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:12.5px; font-weight:700; box-sizing:border-box;">
+                    </div>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Motivo</label>
+                    <textarea id="cond-conv-motivo" rows="3" style="width:100%; border-radius:9px; border:1px solid #cbd5e1; padding:8px 10px; font-size:12px; font-family:inherit; box-sizing:border-box;">${motivoDefault}</textarea>
+                </div>
+            </div>
+        `;
+        const footer = `
+            <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
+            <button type="button" onclick="Views.Conducta.saveConductConvocatoria('${st.id}', ${isModal})" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">Generar Convocatoria</button>
+        `;
+        UI.modal('Convocatoria Disciplinaria', body, footer, { dialog: true, maxWidth: '430px', bodyPadding: '14px' });
+    },
+
+    saveConductConvocatoria(studentId, isModal = false) {
+        const course = this._getCourse();
+        const st = this._getStudent(studentId);
+        if (!course || !st) return;
+        const fechaCita = document.getElementById('cond-conv-fecha')?.value || this._todayLocalStr();
+        const horaCita = document.getElementById('cond-conv-hora')?.value || '08:00';
+        const motivo = (document.getElementById('cond-conv-motivo')?.value || '').trim() || 'Seguimiento disciplinario (Acuerdo Ministerial 0766-SE-2019).';
+
+        if (!Array.isArray(Store.data.convocatoriasConducta)) Store.data.convocatoriasConducta = [];
+        const prevForStudent = Store.data.convocatoriasConducta.filter(x => x && String(x.estudianteId) === String(st.id) && String(x.cursoId) === String(course.id));
+        const llamadoNumero = prevForStudent.length + 1;
+        const corrStr = String(Store.data.convocatoriasConducta.length + 1).padStart(3, '0');
+        const anio = Number(String(fechaCita).slice(0, 4)) || new Date().getFullYear();
+        const codigoCentro = String(course.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
+        const nomenclatura = `CON-DISC-${corrStr}-${codigoCentro}-${anio}-DCE`;
+
+        const docente = Store.data?.perfilDocente?.nombre || course.docente || 'Docente Guía';
+        const director = course.director || Store.data?.configCentro?.director || 'Director(a)';
+        const escuela = course.centroEducativo || 'Centro Educativo';
+        const encargado = st.contactoResponsable || st.datosPadre || 'Padre, Madre o Encargado(a)';
+        const fechaHoyHN = this._fmtHNDate(this._todayLocalStr());
+        const fechaCitaHN = this._fmtHNDate(fechaCita);
+
+        const sheetHtml = `
+            <div style="padding:32px 30px; color:#111827; font-family:'Times New Roman', Georgia, serif; font-size:13.5px; line-height:1.6;">
+                <div style="text-align:center; font-weight:700; font-size:15px; margin-bottom:2px;">${escuela}</div>
+                <div style="text-align:center; font-size:16px; font-weight:700; letter-spacing:0.04em; margin-bottom:14px;">CONVOCATORIA DISCIPLINARIA (LLAMADO #${llamadoNumero})</div>
+                <div style="text-align:right; font-size:12px; font-weight:700;">${nomenclatura}</div>
+                <div style="text-align:right; font-size:12px; margin-bottom:18px;">Fecha de emisión: ${fechaHoyHN}</div>
+                <p style="margin:0 0 12px; font-weight:700;">Estimado(a) ${encargado}:</p>
+                <p style="margin:0 0 14px; text-align:justify;">Por este medio se le convoca de manera atenta y formal a presentarse en las instalaciones del centro educativo el día <strong>${fechaCitaHN}</strong> a las <strong>${horaCita}</strong>, para tratar asuntos relacionados con la conducta y convivencia escolar de su hijo(a) o representado(a) <strong>${st.nombreCompleto}</strong>, estudiante de ${course.grado || ''} ${course.seccion ? `Sección "${course.seccion}"` : ''} en la asignatura de ${course.asignatura || course.nombre || ''}.</p>
+                <p style="margin:0 0 14px; text-align:justify;"><strong>Motivo:</strong> ${motivo}</p>
+                <p style="margin:0 0 36px; text-align:justify;">Fundamento legal: Reglamento Interno para la Convivencia Escolar (Acuerdo Ministerial No. 0766-SE-2019), Artículos 19, 21, 22, 24 y 25.</p>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-bottom:28px;">
+                    <div style="font-size:12px; line-height:1.45; text-align:center;">
+                        <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${docente}</div>
+                        <div>Docente Guía</div>
+                    </div>
+                    <div style="font-size:12px; line-height:1.45; text-align:center;">
+                        <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${encargado}</div>
+                        <div>Padre, Madre o Encargado(a)</div>
+                    </div>
+                </div>
+                <div style="max-width:260px; margin:0 auto; font-size:12px; line-height:1.45; text-align:center;">
+                    <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">Vo. Bo. ${director}</div>
+                    <div>Director(a)</div>
+                </div>
+            </div>
+        `;
+
+        const rec = {
+            id: 'cconv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            cursoId: course.id,
+            estudianteId: st.id,
+            estudianteNombre: st.nombreCompleto,
+            llamadoNumero,
+            nomenclatura,
+            fecha: fechaCita,
+            hora: horaCita,
+            motivo,
+            sheetHtml,
+            createdAt: new Date().toISOString()
+        };
+        Store.data.convocatoriasConducta.push(rec);
+        Store.save();
+        UI.closeModal();
+        UI.toast('Convocatoria disciplinaria registrada', 'success');
+        this.reopenConductConvocatoria(rec.id);
+    },
+
+    reopenConductConvocatoria(convId) {
+        const list = Array.isArray(Store.data?.convocatoriasConducta) ? Store.data.convocatoriasConducta : [];
+        const rec = list.find(x => x && x.id === convId);
+        if (!rec) return UI.toast('Convocatoria no encontrada', 'warning');
+        const body = `<div id="cond-conv-printable" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:auto; max-height:66vh;">${rec.sheetHtml || ''}</div>`;
+        const footer = `
+            <button type="button" onclick="Views.Conducta._printHtmlBox('cond-conv-printable', 'Convocatoria Disciplinaria')" style="height:36px; padding:0 14px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Imprimir / Guardar PDF</button>
+            <button type="button" onclick="UI.closeModal(); Views.Conducta._setViewTab(Views.Conducta._viewTab, false);" style="height:36px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; font-weight:700; cursor:pointer;">Cerrar</button>
+        `;
+        UI.modal(`Convocatoria · ${rec.estudianteNombre}`, body, footer, { dialog: true, maxWidth: '580px', bodyPadding: '12px' });
+    },
+
+    _printHtmlBox(elId, title) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const win = window.open('', '_blank');
+        if (!win) { window.print(); return; }
+        win.document.write(`<html><head><title>${title || 'Documento'}</title></head><body style="margin:0;padding:12px;">${el.innerHTML}</body></html>`);
+        win.document.close();
+        setTimeout(() => { try { win.focus(); win.print(); } catch (_) {} }, 250);
+    },
+
+    deleteConductConvocatoria(convId, isModal = false) {
+        if (!Array.isArray(Store.data?.convocatoriasConducta)) return;
+        const doDel = () => {
+            const idx = Store.data.convocatoriasConducta.findIndex(x => x && x.id === convId);
+            if (idx >= 0) {
+                Store.data.convocatoriasConducta.splice(idx, 1);
+                Store.save();
+                UI.toast('Convocatoria eliminada', 'info');
+                this._setViewTab(this._viewTab, isModal);
+            }
+        };
+        if (typeof UI !== 'undefined' && typeof UI.confirm === 'function') {
+            UI.confirm('¿Eliminar esta convocatoria?', 'Se quitará del historial de Conducta.', doDel);
+        } else { doDel(); }
+    },
+
+    openConductActaModal(studentId, isModal = false) {
+        const course = this._getCourse();
+        const st = this._getStudent(studentId);
+        if (!course || !st) return UI.toast('Estudiante no encontrado', 'warning');
+        const todayStr = this._todayLocalStr();
+        this._pendingConductActaFile = null;
+        const body = `
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Estudiante</label>
+                    <div style="padding:10px 12px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:13.5px; font-weight:800; color:#0f172a; line-height:1.3; word-break:break-word;">${st.nombreCompleto}</div>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Fecha del Acta</label>
+                    <input type="date" id="cond-acta-fecha" value="${todayStr}" style="width:100%; height:40px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:13px; font-weight:700; color:#0f172a; box-sizing:border-box;">
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <label style="height:56px; border-radius:11px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
+                        <i data-lucide="camera" style="width:18px; height:18px;"></i>
+                        <span>Tomar fotografía</span>
+                        <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="Views.Conducta._onConductActaFilePicked(this)">
+                    </label>
+                    <label style="height:56px; border-radius:11px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:12px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
+                        <i data-lucide="upload" style="width:18px; height:18px; color:#0b4fa3;"></i>
+                        <span>Subir archivo / PDF</span>
+                        <input type="file" accept="image/*,application/pdf" style="display:none;" onchange="Views.Conducta._onConductActaFilePicked(this)">
+                    </label>
+                </div>
+                <div id="cond-acta-preview" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; text-align:center;"></div>
+            </div>
+        `;
+        const footer = `
+            <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
+            <button type="button" onclick="Views.Conducta.saveConductActaModal('${st.id}', ${isModal})" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#059669; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">Guardar acta y cerrar alerta</button>
+        `;
+        UI.modal('Soporte de Acta Disciplinaria', body, footer, { dialog: true, maxWidth: '430px', bodyPadding: '14px' });
+        if (window.lucide) window.lucide.createIcons();
+    },
+
+    _onConductActaFilePicked(inputEl) {
+        const file = inputEl && inputEl.files && inputEl.files[0] ? inputEl.files[0] : null;
+        if (!file) return;
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        const reader = new FileReader();
+        reader.onload = () => {
+            const rawUrl = String(reader.result || '');
+            const setPrev = (soporte) => {
+                this._pendingConductActaFile = soporte;
+                const prev = document.getElementById('cond-acta-preview');
+                if (prev && soporte) {
+                    prev.style.display = 'block';
+                    prev.innerHTML = isPdf
+                        ? `<div style="font-size:12px; font-weight:800; color:#0b4fa3;">✓ PDF listo: ${soporte.name}</div>`
+                        : `<img src="${soporte.dataUrl}" alt="Vista previa" style="max-height:170px; max-width:100%; border-radius:8px; object-fit:contain;"><div style="font-size:11px; font-weight:700; color:#15803d; margin-top:4px;">✓ Fotografía lista para guardar</div>`;
+                }
+            };
+            if (isPdf || !file.type.startsWith('image/')) {
+                return setPrev({ name: file.name || 'acta_conducta.pdf', type: file.type || 'application/pdf', dataUrl: rawUrl, uploadedAt: new Date().toISOString() });
+            }
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const maxSide = 1280;
+                    let w = img.width, h = img.height;
+                    if (w > maxSide || h > maxSide) {
+                        const r = Math.min(maxSide / w, maxSide / h);
+                        w = Math.round(w * r); h = Math.round(h * r);
+                    }
+                    const cv = document.createElement('canvas');
+                    cv.width = w; cv.height = h;
+                    cv.getContext('2d').drawImage(img, 0, 0, w, h);
+                    setPrev({ name: file.name || 'acta_conducta.jpg', type: 'image/jpeg', dataUrl: cv.toDataURL('image/jpeg', 0.8), uploadedAt: new Date().toISOString() });
+                } catch (_) {
+                    setPrev({ name: file.name || 'acta_conducta.jpg', type: file.type || 'image/jpeg', dataUrl: rawUrl, uploadedAt: new Date().toISOString() });
+                }
+            };
+            img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
+    },
+
+    saveConductActaModal(studentId, isModal = false) {
+        const course = this._getCourse();
+        const st = this._getStudent(studentId);
+        if (!course || !st) return;
+        const fecha = document.getElementById('cond-acta-fecha')?.value || this._todayLocalStr();
+        const soporte = this._pendingConductActaFile || null;
+        if (!soporte) return UI.toast('Toma una fotografía o sube el acta firmada primero', 'warning');
+
+        if (!Array.isArray(Store.data.actasConducta)) Store.data.actasConducta = [];
+        const pNum = this._getActiveParcialObj(course.id).numero || 1;
+        const severeCount = this._getParcialSevereFaults(course.id, pNum).filter(f => String(f.estudianteId) === String(st.id)).length;
+        const corrStr = String(Store.data.actasConducta.length + 1).padStart(3, '0');
+        const anio = Number(String(fecha).slice(0, 4)) || new Date().getFullYear();
+        const codigoCentro = String(course.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
+        const nomenclatura = `ACT-DISC-${corrStr}-${codigoCentro}-${anio}-DCE`;
+
+        Store.data.actasConducta.push({
+            id: 'cact_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            cursoId: course.id,
+            estudianteId: st.id,
+            estudianteNombre: st.nombreCompleto,
+            nomenclatura,
+            fecha,
+            soporte,
+            resolvedAtFaults: severeCount,
+            createdAt: new Date().toISOString()
+        });
+        this._pendingConductActaFile = null;
+        Store.save();
+        UI.closeModal();
+        UI.toast('Acta disciplinaria archivada en Historial · Alerta cerrada', 'success');
+        this._setViewTab('alertas', isModal);
+    },
+
+    viewConductActaSupport(actaId) {
+        const list = Array.isArray(Store.data?.actasConducta) ? Store.data.actasConducta : [];
+        const rec = list.find(x => x && x.id === actaId);
+        if (!rec || !rec.soporte || !rec.soporte.dataUrl) return UI.toast('Sin archivo adjunto', 'info');
+        const isPdf = rec.soporte.type === 'application/pdf' || String(rec.soporte.dataUrl).startsWith('data:application/pdf');
+        const preview = isPdf
+            ? `<div style="text-align:center; padding:24px 12px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;"><div style="font-size:13px; font-weight:800; color:#0f172a; margin-bottom:10px;">${rec.soporte.name || 'Acta_Conducta.pdf'}</div><a href="${rec.soporte.dataUrl}" download="${rec.soporte.name || 'Acta_Conducta.pdf'}" style="display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 16px; border-radius:9px; background:#0b4fa3; color:#ffffff; text-decoration:none; font-size:12px; font-weight:800;">Descargar PDF firmado</a></div>`
+            : `<img src="${rec.soporte.dataUrl}" alt="Acta firmada" style="width:100%; max-height:64vh; object-fit:contain; border-radius:10px; border:1px solid #e2e8f0; background:#f8fafc;">`;
+        const footer = `<button type="button" onclick="UI.closeModal()" style="height:36px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Cerrar</button>`;
+        UI.modal(`Acta firmada · ${rec.estudianteNombre}`, preview, footer, { dialog: true, maxWidth: '500px', bodyPadding: '12px' });
+    },
+
+    deleteConductActa(actaId, isModal = false) {
+        if (!Array.isArray(Store.data?.actasConducta)) return;
+        const doDel = () => {
+            const idx = Store.data.actasConducta.findIndex(x => x && x.id === actaId);
+            if (idx >= 0) {
+                Store.data.actasConducta.splice(idx, 1);
+                Store.save();
+                UI.toast('Acta eliminada del historial', 'info');
+                this._setViewTab(this._viewTab, isModal);
+            }
+        };
+        if (typeof UI !== 'undefined' && typeof UI.confirm === 'function') {
+            UI.confirm('¿Eliminar esta acta?', 'Se quitará del historial de Conducta.', doDel);
+        } else { doDel(); }
+    },
+
+    sendConductWhatsApp(studentId) {
+        const course = this._getCourse();
+        const st = this._getStudent(studentId);
+        if (!course || !st) return;
+        const rawPhone = String(st.telefono || st.telefonoResponsable || st.contactoTelefono || '').replace(/[^0-9]/g, '');
+        const phone = rawPhone.length === 8 ? ('504' + rawPhone) : rawPhone;
+        const encargado = st.contactoResponsable || st.datosPadre || 'Estimado(a) padre, madre o encargado(a)';
+        const escuela = String(course.centroEducativo || 'Centro Educativo').trim();
+        const docente = Store.data?.perfilDocente?.nombre || course.docente || 'Docente Guía';
+        const msg = `Saludos cordiales, ${encargado}.\n\nLe escribimos desde *${escuela}* para solicitar su presencia en el centro educativo con el fin de atender el seguimiento disciplinario de *${st.nombreCompleto}* conforme al Reglamento Interno para la Convivencia Escolar (Acuerdo 0766-SE-2019).\n\nAgradecemos su pronta atención.\n\nAtentamente,\n${docente}`;
+        window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     },
 
     changeParcialFilter(newParcialNum, isModal = false) {
@@ -1535,7 +2152,12 @@ const Views_Conducta = {
             UI.playSound(record.tipo === 'positiva' ? 'success' : 'warning');
         }
 
-        UI.toast(record.tipo === 'positiva' ? 'Conducta positiva registrada y ponderada' : 'Incidencia disciplinaria registrada y ponderada', 'success');
+        const toastMsg = record.tipo === 'positiva'
+            ? 'Mérito registrado y ponderado'
+            : (record.tipo === 'leve'
+                ? 'Llamado de atención registrado (Falta Leve)'
+                : 'Falta registrada · Se activó alerta en Conducta (Convocatoria y Acta)');
+        UI.toast(toastMsg, 'success');
 
         // Refrescar la vista activa (inline o modal) en tiempo real
         this._selectedType = null;
@@ -2348,7 +2970,7 @@ const Views_Conducta = {
                                     <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">
                                         ${recordsForAspect.map(r => `
                                             <span style="background:${r.tipo === 'positiva' ? '#dcfce7' : '#fee2e2'}; color:${r.tipo === 'positiva' ? '#15803d' : '#b91c1c'}; border:1px solid ${r.tipo === 'positiva' ? '#86efac' : '#fca5a5'}; padding:1px 6px; border-radius:6px; font-size:10px; font-weight:700;">
-                                                ${r.tipo === 'positiva' ? '+' : '-'} ${r.nombre} (${r.fecha})
+                                                ${r.tipo === 'positiva' ? '+' : '-'} ${r.nombre} (${this._fmtHNDate(r.fecha)})
                                             </span>
                                         `).join('')}
                                     </div>
@@ -2361,7 +2983,7 @@ const Views_Conducta = {
                 <!-- PANEL 2: FACTORES EVALUADOS AUTOMÁTICAMENTE -->
                 <section class="au2-panel" data-au-panel="factores">
                     <div style="font-size:11px; color:#64748b; font-weight:600; margin-bottom:10px; line-height:1.35;">
-                        Parcial ${ev.parcialRomano} (${ev.fechaInicio} a ${ev.fechaFin}). El sistema cruza asistencia, tareas, notas y convivencia en tiempo real.
+                        Parcial ${ev.parcialRomano} (${this._fmtHNDate(ev.fechaInicio)} a ${this._fmtHNDate(ev.fechaFin)}). El sistema cruza asistencia, tareas, notas y convivencia en tiempo real.
                     </div>
                     <div class="au2-metrics-grid">
                         <div class="au2-metric-card">
@@ -2448,7 +3070,7 @@ const Views_Conducta = {
                                             <strong style="font-size:12.5px; color:#0f172a;">${rec.nombre || 'Conducta'}</strong>
                                         </div>
                                         <div style="font-size:10.5px; color:#64748b; font-weight:600; margin-top:2px;">
-                                            ${rec.fecha || 'Sin fecha'}${rec.hora ? ` · ${rec.hora}` : ''} &middot; ${aspectsTxt}
+                                            ${rec.fecha ? this._fmtHNDate(rec.fecha) : 'Sin fecha'}${rec.hora ? ` · ${rec.hora}` : ''} &middot; ${aspectsTxt}
                                         </div>
                                         ${rec.comentario ? `<div style="font-size:11px; color:#475569; margin-top:4px; font-style:italic;">&ldquo;${rec.comentario}&rdquo;</div>` : ''}
                                     </div>
