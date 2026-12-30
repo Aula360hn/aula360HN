@@ -1060,6 +1060,7 @@ const Views_Conducta = {
                                 <div style="font-size:10px; color:${lastActa && lastActa.soporte ? '#15803d' : '#64748b'}; font-weight:600; margin-top:1px;">${lastActa && !lastActa.soporte ? 'Falta subir foto del acta firmada' : 'Al subir el acta firmada la alerta pasa al Historial'}</div>
                             </div>
                             <div style="display:inline-flex; gap:5px; flex-shrink:0;">
+                                <button type="button" onclick="Views.Conducta.openGenerateConductActaModal('${s.id}', ${isModal})" style="${miniBtn('#ffffff', '#0b4fa3', '1px solid #bfdbfe')}">Generar Acta</button>
                                 <button type="button" onclick="Views.Conducta.openConductActaModal('${s.id}', ${isModal})" style="${miniBtn('#059669', '#ffffff')}">Subir acta</button>
                             </div>
                         </div>
@@ -1406,6 +1407,168 @@ const Views_Conducta = {
         if (typeof UI !== 'undefined' && typeof UI.confirm === 'function') {
             UI.confirm('¿Eliminar esta convocatoria?', 'Se quitará del historial de Conducta.', doDel);
         } else { doDel(); }
+    },
+
+    openGenerateConductActaModal(studentId, isModal = false) {
+        const course = this._getCourse();
+        const st = this._getStudent(studentId);
+        if (!course || !st) return UI.toast('Estudiante no encontrado', 'warning');
+        const todayStr = this._todayLocalStr();
+        const sysCfg = (Store.data && Store.data.configCentro) || {};
+        const lugarParts = [
+            course.aldea || sysCfg.aldea || sysCfg.comunidad || '',
+            course.municipio || sysCfg.municipio || '',
+            course.departamento || sysCfg.departamento || ''
+        ].filter(Boolean);
+        const lugarDefault = String(sysCfg.lugarConvocatoria || lugarParts.join(', ') || 'Honduras').trim();
+        const gradoCompleto = this._formatGradoCompleto(course.grado || '');
+        const pNum = this._getActiveParcialObj(course.id).numero || 1;
+        const stFaultsAll = this._getParcialFaultsBySeverity(course.id, pNum).filter(f => String(f.estudianteId) === String(st.id));
+        const esc = this._evaluateStudentEscalation(stFaultsAll);
+        const hallazgosDefault = esc.alertFaults.length
+            ? `Seguimiento disciplinario por ${esc.alertFaults.map(f => `${f.nombre} (${this._fmtHNDate(f.fecha)})`).slice(0, 3).join(', ')}.`
+            : 'Seguimiento disciplinario y acompañamiento formativo del estudiante.';
+        const acuerdosDefault = 'Garantizar el cumplimiento de las normas de convivencia escolar, respeto mutuo y comunicación oportuna entre familia y centro educativo.';
+
+        const body = `
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <div>
+                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Estudiante</label>
+                    <div style="padding:9px 11px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:13px; font-weight:800; color:#0f172a;">${st.nombreCompleto}${gradoCompleto ? ` <span style="font-weight:600; color:#475569;">(${gradoCompleto})</span>` : ''}</div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div>
+                        <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Fecha del acta</label>
+                        <input type="date" id="cond-gen-acta-fecha" value="${todayStr}" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:12.5px; font-weight:700; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Lugar</label>
+                        <input type="text" id="cond-gen-acta-lugar" value="${lugarDefault}" placeholder="Ej. San Carlos, Omoa, Cortés" style="width:100%; height:38px; border-radius:9px; border:1px solid #cbd5e1; padding:0 10px; font-size:12.5px; font-weight:600; box-sizing:border-box;">
+                    </div>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Antecedentes / hechos tratados</label>
+                    <textarea id="cond-gen-acta-hallazgos" rows="2" style="width:100%; border-radius:9px; border:1px solid #cbd5e1; padding:8px 10px; font-size:12px; font-family:inherit; box-sizing:border-box;">${hallazgosDefault}</textarea>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:4px; text-transform:uppercase;">Acuerdos y compromisos</label>
+                    <textarea id="cond-gen-acta-acuerdos" rows="3" style="width:100%; border-radius:9px; border:1px solid #cbd5e1; padding:8px 10px; font-size:12px; font-family:inherit; box-sizing:border-box;">${acuerdosDefault}</textarea>
+                </div>
+            </div>
+        `;
+        const footer = `
+            <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#475569; font-size:12.5px; font-weight:700; cursor:pointer;">Cancelar</button>
+            <button type="button" onclick="Views.Conducta.generateConductActaPdf('${st.id}', ${isModal})" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">Generar PDF del Acta</button>
+        `;
+        UI.modal('Generar Acta de Comparecencia', body, footer, { dialog: true, maxWidth: '450px', bodyPadding: '14px' });
+    },
+
+    generateConductActaPdf(studentId, isModal = false) {
+        const course = this._getCourse();
+        const st = this._getStudent(studentId);
+        if (!course || !st) return;
+        const fecha = document.getElementById('cond-gen-acta-fecha')?.value || this._todayLocalStr();
+        const lugar = (document.getElementById('cond-gen-acta-lugar')?.value || '').trim() || 'Honduras';
+        const hallazgos = (document.getElementById('cond-gen-acta-hallazgos')?.value || '').trim() || 'Seguimiento disciplinario del estudiante.';
+        const acuerdos = (document.getElementById('cond-gen-acta-acuerdos')?.value || '').trim() || 'Cumplimiento de normas de convivencia escolar y acompañamiento familiar.';
+
+        if (!Store.data.configCentro) Store.data.configCentro = {};
+        if (lugar && lugar !== 'Honduras') Store.data.configCentro.lugarConvocatoria = lugar;
+
+        const existingActas = this._getConductActas(course.id);
+        const corrStr = String(existingActas.length + 1).padStart(4, '0');
+        const p = String(fecha || '').split('-');
+        const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+        const anio = Number(p[0]) || new Date().getFullYear();
+        const fechaLarga = p.length === 3 ? `${Number(p[2])} de ${meses[Number(p[1]) - 1] || ''} de ${p[0]}` : this._fmtHNDate(fecha);
+        const fechaEmisionLinea = `${lugar}, ${fechaLarga}.`;
+        const codigoCentro = String(course.codigoCentro || Store.data?.configCentro?.codigoCentro || '0000000000').trim() || '0000000000';
+        const nomenclatura = `ACT - ${corrStr} - ${codigoCentro} - ${anio}`;
+        const archivoCode = `ARCH. ACT - ${corrStr} - CE${codigoCentro} - ${anio}`;
+
+        const docente = Store.data?.perfilDocente?.nombre || course.docente || 'Docente Guía';
+        const director = course.director || Store.data?.configCentro?.director || 'Director(a)';
+        const escuela = course.centroEducativo || 'Centro Educativo';
+        const encargado = st.contactoResponsable || st.datosPadre || 'Padre, Madre o Encargado(a)';
+        const gradoCompleto = this._formatGradoCompleto(course.grado || '');
+        const cargoDocente = (window.Views && Views.Asistencia && typeof Views.Asistencia._inferDocenteCargo === 'function')
+            ? Views.Asistencia._inferDocenteCargo(docente)
+            : 'Docente Guía';
+        const docenteCorto = (window.Views && Views.Asistencia && typeof Views.Asistencia._formatTeacherShortName === 'function')
+            ? Views.Asistencia._formatTeacherShortName(docente)
+            : docente;
+
+        const saludo = `Compareciente: ${encargado} · Estudiante: ${st.nombreCompleto}${gradoCompleto ? ` (${gradoCompleto})` : ''}`;
+        const parrafo1 = `En ${lugar}, en fecha ${fechaLarga}, en las instalaciones de ${escuela}, compareció ${encargado} del estudiante ${st.nombreCompleto}${gradoCompleto ? `, estudiante de ${gradoCompleto}` : ''}, para atender seguimiento de conducta y convivencia escolar. Hechos tratados: ${hallazgos}`;
+        const parrafo2 = `Acuerdos y compromisos asumidos: ${acuerdos}`;
+
+        const sheetHtml = `
+            <div style="font-family:Arial,Helvetica,sans-serif; color:#111827; padding:26px 28px; font-size:13px; line-height:1.65; background:#ffffff;">
+                <h1 style="text-align:center; font-size:18px; font-weight:700; letter-spacing:.04em; margin:0 0 10px; text-transform:uppercase;">ACTA DE COMPARECENCIA Y COMPROMISO</h1>
+                <div style="text-align:right; margin-bottom:20px;">
+                    <div style="font-size:12.5px; font-weight:700; color:#111827;">${nomenclatura}</div>
+                    <div style="font-size:12.5px; color:#111827; margin-top:2px;">${fechaEmisionLinea}</div>
+                </div>
+                <p style="margin:0 0 12px; font-weight:700;">${saludo}</p>
+                <p style="margin:0 0 14px; text-align:justify;">${parrafo1}</p>
+                <p style="margin:0 0 22px; text-align:justify;">${parrafo2}</p>
+                <p style="margin:0 0 42px;">En fe de lo actuado y acordado, firmamos para constancia:</p>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-bottom:34px;">
+                    <div style="font-size:12px; line-height:1.45; text-align:center;">
+                        <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${docente}</div>
+                        <div>${cargoDocente}</div>
+                    </div>
+                    <div style="font-size:12px; line-height:1.45; text-align:center;">
+                        <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">${encargado}</div>
+                        <div>Padre, Madre o Encargado(a)</div>
+                        <div>Firma y/o Huella</div>
+                    </div>
+                </div>
+                <div style="max-width:260px; margin:0 auto 24px; font-size:12px; line-height:1.45; text-align:center;">
+                    <div style="border-top:1px solid #111827; padding-top:6px; margin-bottom:2px; font-weight:700;">Vo. Bo. ${director}</div>
+                    <div>Director(a)</div>
+                </div>
+                <div style="font-size:11px; line-height:1.5; color:#1f2937;">
+                    <div>Cc: Expediente estudiantil · Archivo</div>
+                    <div>${archivoCode}</div>
+                    <div>/ ${docenteCorto}</div>
+                </div>
+            </div>
+        `;
+
+        const safeFile = `Acta_Comparecencia_${corrStr}_${String(st.nombreCompleto || 'Estudiante').replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+/g, '_')}.pdf`;
+        const shareText = `*ACTA DE COMPARECENCIA Y COMPROMISO*\n${nomenclatura}\n${fechaEmisionLinea}\n\n${saludo}\n\n${parrafo1}\n\n${parrafo2}`;
+        const docData = {
+            title: 'ACTA DE COMPARECENCIA Y COMPROMISO',
+            nomenclatura,
+            fechaEmisionLinea,
+            saludo,
+            parrafo1,
+            parrafo2,
+            despedida1: 'En fe de lo actuado y acordado, firmamos para constancia:',
+            despedida2: '',
+            cargoDocente,
+            docente,
+            director,
+            escuela,
+            archivoCode,
+            docenteCorto
+        };
+
+        UI.closeModal();
+        if (window.Views && Views.Asistencia && typeof Views.Asistencia._openPrintableDocModal === 'function') {
+            Views.Asistencia._openPrintableDocModal({
+                title: `Acta ${nomenclatura}`,
+                fileName: safeFile,
+                shareText,
+                sheetHtml,
+                docData
+            });
+        } else {
+            const body = `<div id="cond-acta-printable" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:auto; max-height:66vh;">${sheetHtml}</div>`;
+            const footer = `<button type="button" onclick="Views.Conducta._printHtmlBox('cond-acta-printable', 'Acta de Comparecencia')" style="height:36px; padding:0 14px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Imprimir / PDF</button>`;
+            UI.modal(`Acta · ${st.nombreCompleto}`, body, footer, { dialog: true, maxWidth: '580px', bodyPadding: '12px' });
+        }
     },
 
     openConductActaModal(studentId, isModal = false) {
