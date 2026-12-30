@@ -17432,19 +17432,6 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         ${pctMonthTNum > 0 ? `<div style="width:${pctMonthTNum}%; background:#f59e0b;"></div>` : ''}
         ${pctMonthJNum > 0 ? `<div style="width:${pctMonthJNum}%; background:#0284c7;"></div>` : ''}
       </div>
-      ${hasAlerts ? `
-      <details style="border-top:1px solid #f1f5f9; padding-top:6px;">
-        <summary style="list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 6px; border-radius:8px; background:#fff5f5; border:1px solid #fecaca;">
-          <span style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; color:#dc2626;">
-            <i data-lucide="bell-ring" style="width:14px; height:14px;"></i>
-            <span>${alertCount} ${alertCount === 1 ? 'alerta SART este mes' : 'alertas SART este mes'}</span>
-          </span>
-          <span style="font-size:10.5px; font-weight:800; color:#b91c1c;">Ver ▾</span>
-        </summary>
-        <div style="margin-top:6px; border:1px solid #f1f5f9; border-radius:10px; overflow:hidden; background:#ffffff; max-height:220px; overflow-y:auto;">
-          ${alertsListHTML}
-        </div>
-      </details>` : ''}
     </div>` : ''}
     <!-- Selector de Semanas con Lógica Inteligente (Rojo / Amarillo / Verde) -->
     <div class="att-week-tabs-bar" style="gap:8px;">
