@@ -17601,30 +17601,94 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             Router.navigate('asistencia');
         },
 
+        _groupExcusesByProof(recs) {
+            const map = new Map();
+            (recs || []).forEach(r => {
+                if (!r) return;
+                const j = r.justificacion || {};
+                const adjName = (j.adjunto && j.adjunto.name) ? String(j.adjunto.name).trim() : '';
+                const key = j.batchId
+                    ? String(j.batchId)
+                    : `${r.estudianteId}|${j.fechaRecepcion || ''}|${j.motivo || ''}|${adjName}|${r.estado || 'J'}`;
+                if (!map.has(key)) {
+                    map.set(key, {
+                        key,
+                        estudianteId: r.estudianteId,
+                        estado: r.estado || 'J',
+                        justificacion: j,
+                        dates: [],
+                        records: []
+                    });
+                }
+                const g = map.get(key);
+                if (r.fecha && !g.dates.includes(r.fecha)) g.dates.push(r.fecha);
+                g.records.push(r);
+                // Conservar el adjunto si alguno de los días lo trae
+                if ((!g.justificacion || !g.justificacion.adjunto) && j.adjunto) {
+                    g.justificacion = j;
+                }
+            });
+            return [...map.values()].map(g => {
+                g.dates.sort();
+                g.latestDate = g.dates[g.dates.length - 1] || '';
+                g.firstDate = g.dates[0] || '';
+                return g;
+            }).sort((a, b) => String(b.latestDate).localeCompare(String(a.latestDate)));
+        },
+
+        _isAlertResolvedByActa(studentId, courseId, totalMonthA, latestAbsDate) {
+            const segs = this._getSeguimientoList(courseId).filter(x =>
+                x && x.estudianteId === studentId && (x.tipo === 'visita' || x.tipo === 'acta') && x.soporte && x.soporte.dataUrl
+            );
+            if (!segs.length) return false;
+            return segs.some(sg => {
+                if (typeof sg.resolvedAtAbsences === 'number' && totalMonthA > 0) {
+                    return sg.resolvedAtAbsences >= totalMonthA;
+                }
+                if (sg.fecha && latestAbsDate) {
+                    return String(sg.fecha).slice(0, 10) >= String(latestAbsDate).slice(0, 10);
+                }
+                return true;
+            });
+        },
+
         _renderMobileTabsBar(c, activeStudents) {
             const attRecords = (typeof Store !== 'undefined' ? Store.get('asistencia') : []) || [];
             const activeIds = new Set(activeStudents.map(s => s.id));
             const monthPrefixMob = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-`;
-            const mobExcusasCount = attRecords.filter(a => a && a.cursoId === c.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && activeIds.has(a.estudianteId)).length;
+            const pendingAllMob = this._getArt36PendingList(c, activeStudents);
+            const mobPendingExcuseStudents = new Set(pendingAllMob.map(x => x.st.id)).size;
+
             const mobArt36Ids = new Set(
-                this._getArt36PendingList(c, activeStudents)
-                    .filter(x => x.remaining >= 0)
-                    .map(x => x.st.id)
+                pendingAllMob.filter(x => x.remaining >= 0).map(x => x.st.id)
             );
             const mobSartIds = new Set(
                 activeStudents.filter(s => {
                     const r = this._getStudentAbsenceRisk(s.id, c.id);
                     const tCnt = attRecords.filter(a => a && a.cursoId === c.id && a.estudianteId === s.id && a.fecha && a.fecha.startsWith(monthPrefixMob) && a.estado === 'T' && !this.getNonSchoolDayInfo(a.fecha, c.id)).length;
-                    return r.triggered || r.totalMonthA >= 2 || tCnt >= 3;
+                    const triggered = r.triggered || r.totalMonthA >= 2 || tCnt >= 3;
+                    if (!triggered) return false;
+                    const latestAbs = r.absDates && r.absDates.length ? r.absDates[r.absDates.length - 1] : '';
+                    return !this._isAlertResolvedByActa(s.id, c.id, r.totalMonthA, latestAbs);
                 }).map(s => s.id)
             );
             const mobAlertsTotal = new Set([...mobArt36Ids, ...mobSartIds]).size;
+
+            // Conteo real de elementos en Historial (Excusas agrupadas por comprobante + Convocatorias + Actas)
+            const histExcuses = this._groupExcusesByProof(
+                attRecords.filter(a => a && a.cursoId === c.id && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && activeIds.has(a.estudianteId))
+            );
+            const histConvs = (Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : []).filter(cv => cv && (!cv.cursoId || cv.cursoId === c.id));
+            const histActas = this._getSeguimientoList(c.id);
+            const mobHistorialTotal = histExcuses.length + histConvs.length + histActas.length;
+
             const activeTab = this._mobileTab || 'hoy';
-            const safeActiveTab = (activeTab === 'historial' || activeTab === 'legal') ? 'hoy' : activeTab;
+            const safeActiveTab = (activeTab === 'legal') ? 'hoy' : activeTab;
             const tabs = [
                 { id: 'hoy', label: 'Hoy' },
-                { id: 'excusas', label: mobExcusasCount > 0 ? `Excusas (${mobExcusasCount})` : 'Excusas' },
+                { id: 'excusas', label: mobPendingExcuseStudents > 0 ? `Excusas (${mobPendingExcuseStudents})` : 'Excusas' },
                 { id: 'alertas', label: mobAlertsTotal > 0 ? `Alertas (${mobAlertsTotal})` : 'Alertas' },
+                { id: 'historial', label: mobHistorialTotal > 0 ? `Historial (${mobHistorialTotal})` : 'Historial' },
                 { id: 'estadisticas', label: 'Estadísticas' }
             ];
             return `
@@ -17759,7 +17823,12 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
         },
 
         _mobileSetTab(tab) {
-            this._mobileTab = (tab && tab !== 'historial') ? tab : 'hoy';
+            this._mobileTab = tab || 'hoy';
+            Router.navigate('asistencia');
+        },
+
+        _setHistorialSubTab(subTab) {
+            this._historialSubTab = subTab || 'excusas';
             Router.navigate('asistencia');
         },
 
@@ -18114,6 +18183,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const corrStr = String(sameTypeCount + 1).padStart(3, '0');
             const nomenclatura = `${prefix}-${corrStr}-${codigoCentro}-${anio}-DCE`;
 
+            const riskAtSave = this._getStudentAbsenceRisk(st.id, c.id);
             const rec = {
                 id: 'seg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 tipo,
@@ -18123,13 +18193,14 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 nomenclatura,
                 fecha,
                 soporte,
+                resolvedAtAbsences: (riskAtSave && riskAtSave.totalMonthA) ? riskAtSave.totalMonthA : 0,
                 createdAt: new Date().toISOString()
             };
             Store.data.seguimientoAsistencia.push(rec);
             this._pendingSeguimientoFile = null;
             Store.save();
             UI.closeModal();
-            UI.toast(tipo === 'visita' ? 'Soporte de visita guardado' : 'Soporte de acta guardado', 'success');
+            UI.toast(tipo === 'visita' ? 'Acta de visita guardada y archivada en Historial' : 'Acta de comparecencia guardada y archivada en Historial', 'success');
             Router.navigate('asistencia');
         },
 
@@ -18191,11 +18262,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             if (!rec) return;
             const soporte = this._pendingSeguimientoFile || null;
             if (!soporte) return UI.toast('Toma una fotografía o sube un archivo primero', 'warning');
+            const riskUp = this._getStudentAbsenceRisk(rec.estudianteId, c.id);
             rec.soporte = soporte;
+            rec.resolvedAtAbsences = (riskUp && riskUp.totalMonthA) ? riskUp.totalMonthA : 0;
             this._pendingSeguimientoFile = null;
             Store.save();
             UI.closeModal();
-            UI.toast('Soporte firmado archivado correctamente', 'success');
+            UI.toast('Acta firmada archivada en Historial', 'success');
             Router.navigate('asistencia');
         },
 
@@ -18248,7 +18321,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return pts.length === 3 ? `${pts[2]}/${pts[1]}/${pts[0]}` : (iso || '');
             };
 
-            // Datos de alertas activas
+            // Datos de alertas activas (excluyendo estudiantes ya cerrados mediante Acta firmada)
             const pendingArt36 = this._getArt36PendingList(c, activeStudents).filter(x => x.remaining >= 0);
             const urgentArt36 = pendingArt36.sort((a, b) => a.remaining - b.remaining);
             const flagged = activeStudents.map(s => {
@@ -18256,97 +18329,18 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 const tardies = allAtt.filter(a => a.estudianteId === s.id && a.estado === 'T').length;
                 const level = risk.triggered ? 3 : (risk.totalMonthA >= 2 ? 2 : (tardies >= 3 ? 1 : 0));
                 const latestAbsDate = risk.absDates && risk.absDates.length ? risk.absDates[risk.absDates.length - 1] : this._todayLocalStr();
-                return { s, risk, tardies, level, latestAbsDate };
-            }).filter(x => x.level > 0).sort((a, b) => b.level - a.level || b.risk.totalMonthA - a.risk.totalMonthA);
+                const resolved = level > 0 && this._isAlertResolvedByActa(s.id, c.id, risk.totalMonthA, latestAbsDate);
+                return { s, risk, tardies, level, latestAbsDate, resolved };
+            }).filter(x => x.level > 0 && !x.resolved).sort((a, b) => b.level - a.level || b.risk.totalMonthA - a.risk.totalMonthA);
 
-            // Registros de seguimiento del curso (Excusas + Convocatorias + Visitas + Actas)
-            const courseExcuses = (Store.get('asistencia') || [])
-                .filter(a => a && a.cursoId === c.id && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E'));
             const courseConvs = (Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [])
                 .filter(cv => cv && (!cv.cursoId || cv.cursoId === c.id));
             const courseSegs = this._getSeguimientoList(c.id);
 
-            // Agrupar expedientes por estudiante (Excusas -> Convocatorias -> Visitas -> Actas)
-            const dossierMap = new Map();
-            const ensureDossier = (sid, sName) => {
-                const key = sid || ('NM:' + normName(sName));
-                if (!dossierMap.has(key)) {
-                    const stObj = sid ? stMapAll.get(sid) : null;
-                    dossierMap.set(key, {
-                        studentId: sid || '',
-                        studentName: (stObj && stObj.nombreCompleto) || sName || 'Estudiante',
-                        items: []
-                    });
-                }
-                return dossierMap.get(key);
-            };
-
-            courseExcuses.forEach(ex => {
-                const stObj = stMapAll.get(ex.estudianteId);
-                const d = ensureDossier(ex.estudianteId, stObj ? stObj.nombreCompleto : 'Estudiante');
-                const estadoLbl = ex.estado === 'PM' ? 'Permiso (PM)' : (ex.estado === 'E' ? 'Excusa (E)' : 'Falta Justificada (J)');
-                d.items.push({
-                    kind: 'excusa',
-                    id: ex.id || `${ex.estudianteId}_${ex.fecha}`,
-                    studentId: ex.estudianteId,
-                    title: estadoLbl,
-                    code: ex.motivo || ex.observacion || 'Justificación registrada',
-                    date: ex.fecha || '',
-                    soporte: ex.soporte || null
-                });
-            });
-            courseConvs.forEach(cv => {
-                const d = ensureDossier(cv.estudianteId, cv.estudianteNombre);
-                d.items.push({
-                    kind: 'convocatoria',
-                    id: cv.id,
-                    title: `Convocatoria ${cv.llamadoNumero || 1}`,
-                    code: cv.nomenclatura || 'CONVC',
-                    date: cv.fecha || '',
-                    soporte: null
-                });
-            });
-            courseSegs.forEach(sg => {
-                const d = ensureDossier(sg.estudianteId, sg.estudianteNombre);
-                d.items.push({
-                    kind: sg.tipo === 'visita' ? 'visita' : 'acta',
-                    id: sg.id,
-                    title: sg.tipo === 'visita' ? 'Visita Domiciliaria' : 'Acta de Comparecencia',
-                    code: sg.nomenclatura || (sg.tipo === 'visita' ? 'VIS' : 'ACT'),
-                    date: sg.fecha || '',
-                    soporte: sg.soporte || null,
-                    hasPdf: !!(sg.sheetHtml || sg.docData)
-                });
-            });
-
-            const dossiers = [...dossierMap.values()].map(d => {
-                d.items.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-                d.latestDate = d.items[0]?.date || '';
-                return d;
-            }).sort((a, b) => String(b.latestDate).localeCompare(String(a.latestDate)));
-
-            const activeCount = new Set([
-                ...urgentArt36.map(x => x.st.id),
-                ...flagged.map(x => x.s.id)
-            ]).size;
-            const subTab = this._alertsSubTab === 'historial' ? 'historial' : 'activas';
-            const subBarHtml = `
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-                    <button type="button" onclick="Views.Asistencia._setAlertsSubTab('activas')"
-                        style="height:38px; border-radius:10px; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; transition:all 0.16s ease; background:${subTab === 'activas' ? '#0b4fa3' : '#ffffff'}; color:${subTab === 'activas' ? '#ffffff' : '#0f172a'}; border:1.5px solid ${subTab === 'activas' ? '#0b4fa3' : '#cbd5e1'}; box-shadow:${subTab === 'activas' ? '0 2px 8px rgba(11,79,163,0.22)' : '0 1px 2px rgba(15,23,42,0.05)'};">
-                        <span>Activas</span>
-                        <span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:${subTab === 'activas' ? 'rgba(255,255,255,0.22)' : (activeCount > 0 ? '#fee2e2' : '#e2e8f0')}; color:${subTab === 'activas' ? '#ffffff' : (activeCount > 0 ? '#dc2626' : '#475569')};">${activeCount}</span>
-                    </button>
-                    <button type="button" onclick="Views.Asistencia._setAlertsSubTab('historial')"
-                        style="height:38px; border-radius:10px; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; transition:all 0.16s ease; background:${subTab === 'historial' ? '#0b4fa3' : '#ffffff'}; color:${subTab === 'historial' ? '#ffffff' : '#0f172a'}; border:1.5px solid ${subTab === 'historial' ? '#0b4fa3' : '#cbd5e1'}; box-shadow:${subTab === 'historial' ? '0 2px 8px rgba(11,79,163,0.22)' : '0 1px 2px rgba(15,23,42,0.05)'};">
-                        <span>Seguimiento</span>
-                        <span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:${subTab === 'historial' ? 'rgba(255,255,255,0.22)' : '#e2e8f0'}; color:${subTab === 'historial' ? '#ffffff' : '#334155'};">${dossiers.length}</span>
-                    </button>
-                </div>
-            `;
-
-            // Sub-pestaña SEGUIMIENTO: Expediente unificado por estudiante (Excusas -> Convocatorias -> Visitas -> Actas)
-            if (subTab === 'historial') {
+            // Alertas ya NO lleva sub-pestañas (Activas | Seguimiento): Historial vive en su propia pestaña principal
+            const subBarHtml = '';
+            const dossiers = [];
+            if (false) {
                 const quickAddBar = `
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:10px;">
                         <button type="button" onclick="Views.Asistencia._mobileSetTab('excusas')" style="height:34px; border-radius:9px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
@@ -18639,6 +18633,179 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             return subBarHtml + art36Html + rows;
         },
 
+        _renderHistorialView(c, activeStudents) {
+            const stMap = new Map((Store.get('estudiantes') || []).map(s => [s.id, s]));
+            const activeIds = new Set(activeStudents.map(s => s.id));
+            const fmtHNDate = (iso) => {
+                const pts = String(iso || '').slice(0, 10).split('-');
+                return pts.length === 3 ? `${pts[2]}/${pts[1]}/${pts[0]}` : (iso || '');
+            };
+            const fmtShort = (iso) => {
+                const pts = String(iso || '').slice(0, 10).split('-');
+                return pts.length === 3 ? `${pts[2]}/${pts[1]}` : (iso || '');
+            };
+
+            const rawExcuseRecs = (Store.get('asistencia') || [])
+                .filter(a => a && a.cursoId === c.id && (a.estado === 'J' || a.estado === 'PM' || a.estado === 'E') && activeIds.has(a.estudianteId));
+            const groupedExcuses = this._groupExcusesByProof(rawExcuseRecs);
+            const convs = (Array.isArray(Store.data?.convocatorias) ? Store.data.convocatorias : [])
+                .filter(cv => cv && (!cv.cursoId || cv.cursoId === c.id))
+                .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
+            const actas = this._getSeguimientoList(c.id)
+                .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
+
+            const activeSub = ['excusas', 'convocatorias', 'actas'].includes(this._historialSubTab) ? this._historialSubTab : 'excusas';
+            const subBtns = [
+                { id: 'excusas', label: 'Excusas', count: groupedExcuses.length },
+                { id: 'convocatorias', label: 'Convocatorias', count: convs.length },
+                { id: 'actas', label: 'Actas', count: actas.length }
+            ];
+            const subBarHtml = `
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:12px;">
+                    ${subBtns.map(b => {
+                        const isAct = activeSub === b.id;
+                        return `
+                        <button type="button" onclick="Views.Asistencia._setHistorialSubTab('${b.id}')"
+                            style="height:36px; border-radius:10px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; transition:all 0.16s ease; background:${isAct ? '#0b4fa3' : '#ffffff'}; color:${isAct ? '#ffffff' : '#0f172a'}; border:1.5px solid ${isAct ? '#0b4fa3' : '#cbd5e1'}; box-shadow:${isAct ? '0 2px 6px rgba(11,79,163,0.2)' : '0 1px 2px rgba(15,23,42,0.04)'};">
+                            <span>${b.label}</span>
+                            <span style="font-size:10px; font-weight:800; padding:1px 6px; border-radius:999px; background:${isAct ? 'rgba(255,255,255,0.22)' : '#e2e8f0'}; color:${isAct ? '#ffffff' : '#334155'};">${b.count}</span>
+                        </button>`;
+                    }).join('')}
+                </div>
+            `;
+
+            if (activeSub === 'excusas') {
+                if (!groupedExcuses.length) {
+                    return subBarHtml + `
+                        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:28px 16px; text-align:center;">
+                            <div style="font-size:14px; font-weight:800; color:#0f172a;">Sin excusas archivadas</div>
+                            <div style="font-size:12px; color:#64748b; margin-top:4px;">Cuando justifiques una inasistencia en <strong>Excusas</strong>, el comprobante aparecerá archivado aquí.</div>
+                        </div>
+                    `;
+                }
+                const cardsHtml = groupedExcuses.map(g => {
+                    const st = stMap.get(g.estudianteId);
+                    const j = g.justificacion || {};
+                    const hasAdj = !!(j.adjunto && j.adjunto.dataUrl);
+                    const isPdf = hasAdj && (j.adjunto.type === 'application/pdf' || String(j.adjunto.dataUrl).startsWith('data:application/pdf'));
+                    const pat = this._describeAbsencePattern(g.dates, c.id);
+                    const primaryDate = g.firstDate || g.latestDate;
+                    const plazoTag = j.fechaRecepcion
+                        ? (j.dentroPlazo3Dias !== false
+                            ? `<span style="font-size:10px; font-weight:800; color:#15803d;">En plazo (Art. 36)</span>`
+                            : `<span style="font-size:10px; font-weight:800; color:#b45309;">Fuera de plazo</span>`)
+                        : '';
+                    return `
+                        <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+                            <div style="display:flex; align-items:flex-start; gap:10px; min-width:0; flex:1;">
+                                ${hasAdj
+                                    ? (isPdf
+                                        ? `<div onclick="Views.Asistencia.viewJustificationAttachment('${g.estudianteId}', '${primaryDate}')" style="width:40px; height:40px; border-radius:8px; background:#fee2e2; color:#b91c1c; display:grid; place-items:center; flex-shrink:0; font-size:10.5px; font-weight:900; cursor:pointer;">PDF</div>`
+                                        : `<img src="${j.adjunto.dataUrl}" alt="Constancia" onclick="Views.Asistencia.viewJustificationAttachment('${g.estudianteId}', '${primaryDate}')" style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; flex-shrink:0; cursor:pointer;">`)
+                                    : `<div style="width:40px; height:40px; border-radius:8px; background:#f0f9ff; color:#0284c7; display:grid; place-items:center; flex-shrink:0; font-size:12px; font-weight:900;">J</div>`}
+                                <div style="min-width:0; flex:1;">
+                                    <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${st ? st.nombreCompleto : 'Estudiante'}</div>
+                                    <div style="font-size:11.5px; color:#334155; margin-top:2px;">${g.dates.length > 1 ? `<strong>${g.dates.length} días cubiertos</strong> (${pat.range})` : `Fecha: <strong>${fmtHNDate(primaryDate)}</strong>`}${j.fechaRecepcion ? ` · Recibida: ${fmtShort(j.fechaRecepcion)}` : ''}</div>
+                                    <div style="font-size:11px; color:#64748b; margin-top:2px;">${j.motivo || 'Inasistencia justificada'}${plazoTag ? ' · ' + plazoTag : ''}</div>
+                                    ${g.dates.length > 1 ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">${g.dates.map(d => `<span style="font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px; background:#f1f5f9; color:#334155;">${fmtShort(d)}</span>`).join('')}</div>` : ''}
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
+                                ${hasAdj ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${g.estudianteId}', '${primaryDate}')" style="height:28px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver excusa</button>` : ''}
+                                <button type="button" onclick="Views.Asistencia.openJustificationModal('${g.estudianteId}', '${primaryDate}', null, () => Router.navigate('asistencia'))" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:700; cursor:pointer;">Editar</button>
+                                <button type="button" onclick="Views.Asistencia.deleteJustification('${g.estudianteId}', '${primaryDate}')" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:800; cursor:pointer;">Eliminar</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                return subBarHtml + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${cardsHtml}</div>`;
+            }
+
+            if (activeSub === 'convocatorias') {
+                const addConvBar = `
+                    <div style="margin-bottom:10px;">
+                        <button type="button" onclick="Views.Asistencia.openCitatorioDesercion('', 'asistencia')" style="width:100%; height:36px; border-radius:9px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;">
+                            <i data-lucide="send" style="width:14px; height:14px;"></i>
+                            <span>+ Nueva convocatoria</span>
+                        </button>
+                    </div>
+                `;
+                if (!convs.length) {
+                    return subBarHtml + addConvBar + `
+                        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:28px 16px; text-align:center;">
+                            <div style="font-size:14px; font-weight:800; color:#0f172a;">Sin convocatorias registradas</div>
+                            <div style="font-size:12px; color:#64748b; margin-top:4px;">Cada citatorio enviado a padres de familia aparecerá archivado aquí.</div>
+                        </div>
+                    `;
+                }
+                const convCards = convs.map(cv => `
+                    <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:6px;">
+                        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                            <div style="min-width:0; flex:1;">
+                                <div style="font-size:13px; font-weight:800; color:#0f172a;">${cv.estudianteNombre || 'Estudiante'}</div>
+                                <div style="font-size:11.5px; color:#475569; margin-top:2px;">Convocatoria ${cv.llamadoNumero || 1}${cv.fecha ? ' · ' + fmtHNDate(cv.fecha) : ''}</div>
+                                ${cv.nomenclatura ? `<div style="font-size:10px; color:#0b4fa3; font-weight:700; margin-top:2px; word-break:break-word;">${cv.nomenclatura}</div>` : ''}
+                            </div>
+                            <span style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; background:#eff6ff; color:#0b4fa3; flex-shrink:0;">Convocatoria</span>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                            <button type="button" onclick="Views.Asistencia.reopenConvocatoria('${cv.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver PDF</button>
+                            ${cv.estudianteId ? `<button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('acta', '${cv.estudianteId}')" style="height:28px; padding:0 10px; border-radius:7px; border:1px solid #ddd6fe; background:#f5f3ff; color:#6d28d9; font-size:11px; font-weight:800; cursor:pointer;">+ Subir acta</button>` : ''}
+                            <button type="button" onclick="Views.Asistencia.deleteConvocatoria('${cv.id}')" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:700; cursor:pointer;">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('');
+                return subBarHtml + addConvBar + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${convCards}</div>`;
+            }
+
+            // Sub-pestaña ACTAS (Actas de Visita Domiciliaria + Actas de Comparecencia unificadas)
+            const addActaBar = `
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                    <button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('visita', '')" style="height:36px; border-radius:9px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
+                        <i data-lucide="home" style="width:14px; height:14px;"></i>
+                        <span>+ Acta de Visita</span>
+                    </button>
+                    <button type="button" onclick="Views.Asistencia.openSeguimientoDocModal('acta', '')" style="height:36px; border-radius:9px; border:1px solid #ddd6fe; background:#f5f3ff; color:#6d28d9; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;">
+                        <i data-lucide="file-signature" style="width:14px; height:14px;"></i>
+                        <span>+ Acta Comparecencia</span>
+                    </button>
+                </div>
+            `;
+            if (!actas.length) {
+                return subBarHtml + addActaBar + `
+                    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:28px 16px; text-align:center;">
+                        <div style="font-size:14px; font-weight:800; color:#0f172a;">Sin actas archivadas</div>
+                        <div style="font-size:12px; color:#64748b; margin-top:4px;">Aquí se archivan tanto las <strong>Actas de Visita Domiciliaria</strong> como las <strong>Actas de Comparecencia</strong> firmadas.</div>
+                    </div>
+                `;
+            }
+            const actaCards = actas.map(sg => {
+                const isVisita = sg.tipo === 'visita';
+                const hasSop = !!(sg.soporte && sg.soporte.dataUrl);
+                const hasPdf = !!(sg.sheetHtml || sg.docData);
+                return `
+                    <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:6px;">
+                        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                            <div style="min-width:0; flex:1;">
+                                <div style="font-size:13px; font-weight:800; color:#0f172a;">${sg.estudianteNombre || 'Estudiante'}</div>
+                                <div style="font-size:11.5px; color:#475569; margin-top:2px;">${isVisita ? 'Acta de Visita Domiciliaria' : 'Acta de Comparecencia'}${sg.fecha ? ' · ' + fmtHNDate(sg.fecha) : ''}</div>
+                                ${sg.nomenclatura ? `<div style="font-size:10px; color:#0b4fa3; font-weight:700; margin-top:2px; word-break:break-word;">${sg.nomenclatura}</div>` : ''}
+                            </div>
+                            <span style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; background:${isVisita ? '#f0fdf4' : '#f5f3ff'}; color:${isVisita ? '#15803d' : '#6d28d9'}; flex-shrink:0;">${isVisita ? 'Visita' : 'Comparecencia'}</span>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                            ${hasPdf ? `<button type="button" onclick="Views.Asistencia.reopenSeguimientoPdf('${sg.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver PDF</button>` : ''}
+                            ${hasSop
+                                ? `<button type="button" onclick="Views.Asistencia.viewSeguimientoSupport('${sg.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:11px; font-weight:800; cursor:pointer;">✓ Ver acta firmada</button>`
+                                : `<button type="button" onclick="Views.Asistencia.openUploadSeguimientoSupport('${sg.id}')" style="height:28px; padding:0 10px; border-radius:7px; border:1px solid #fcd34d; background:#fffbeb; color:#b45309; font-size:11px; font-weight:800; cursor:pointer;">Subir foto</button>`}
+                            <button type="button" onclick="Views.Asistencia.deleteSeguimientoRecord('${sg.id}')" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:700; cursor:pointer;">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            return subBarHtml + addActaBar + `<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">${actaCards}</div>`;
+        },
+
         _renderExcusesView(c, activeStudents) {
             const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
             const monthLabel = `${monthNames[this.currentMonth] || ''} ${this.currentYear}`;
@@ -18697,55 +18864,24 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 </div>
             ` : '';
 
-            const archiveHtml = recs.length === 0 ? `
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:22px 16px; text-align:center;">
-                    <div style="font-size:13.5px; font-weight:800; color:#0f172a;">Sin excusas archivadas en ${monthLabel}</div>
-                    <div style="font-size:12px; color:#64748b; margin-top:4px;">Al tocar <strong>Justificar</strong> y adjuntar foto o PDF, la constancia queda archivada aquí.</div>
-                </div>
-            ` : `
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
-                    <div style="padding:11px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                        <span style="font-size:13px; font-weight:800; color:#0f172a;">Archivo de Excusas · ${monthLabel}</span>
-                        <span style="font-size:11px; font-weight:800; color:#0b4fa3;">${recs.length} ${recs.length === 1 ? 'registro' : 'registros'}</span>
+            const groupedArchivedCount = this._groupExcusesByProof(recs).length;
+            const archiveLinkHtml = `
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <div style="min-width:0; flex:1;">
+                        <div style="font-size:12.5px; font-weight:800; color:#0f172a;">Excusas ya registradas (${groupedArchivedCount})</div>
+                        <div style="font-size:11px; color:#64748b; margin-top:2px;">Al justificar una falta, el comprobante pasa automáticamente al Historial.</div>
                     </div>
-                    ${recs.map(r => {
-                        const st = stMap.get(r.estudianteId);
-                        const j = r.justificacion || {};
-                        const hasAdj = !!(j.adjunto && j.adjunto.dataUrl);
-                        const isPdf = hasAdj && (j.adjunto.type === 'application/pdf' || String(j.adjunto.dataUrl).startsWith('data:application/pdf'));
-                        const plazoTag = j.fechaRecepcion
-                            ? (j.dentroPlazo3Dias !== false
-                                ? `<span style="font-size:10.5px; font-weight:800; color:#15803d;">En plazo (Art. 36)</span>`
-                                : `<span style="font-size:10.5px; font-weight:800; color:#b45309;">Fuera de plazo (${j.diasTranscurridos || '>3'} días)</span>`)
-                            : '';
-
-                        return `
-                            <div style="padding:12px 14px; border-bottom:1px solid #e2e8f0; display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
-                                <div style="display:flex; align-items:flex-start; gap:10px; min-width:0; flex:1;">
-                                    ${hasAdj
-                                        ? (isPdf
-                                            ? `<div onclick="Views.Asistencia.viewJustificationAttachment('${r.estudianteId}', '${r.fecha}')" style="width:40px; height:40px; border-radius:8px; background:#fee2e2; color:#b91c1c; display:grid; place-items:center; flex-shrink:0; font-size:10.5px; font-weight:900; cursor:pointer;">PDF</div>`
-                                            : `<img src="${j.adjunto.dataUrl}" alt="Constancia" onclick="Views.Asistencia.viewJustificationAttachment('${r.estudianteId}', '${r.fecha}')" style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; flex-shrink:0; cursor:pointer;">`)
-                                        : `<div style="width:40px; height:40px; border-radius:8px; background:#f0f9ff; color:#0284c7; display:grid; place-items:center; flex-shrink:0; font-size:12px; font-weight:900;">J</div>`}
-                                    <div style="min-width:0; flex:1;">
-                                        <div style="font-size:13px; font-weight:800; color:#0f172a; line-height:1.25;">${st ? st.nombreCompleto : 'Estudiante'}</div>
-                                        <div style="font-size:11.5px; color:#334155; margin-top:2px;">Falta: <strong>${r.fecha}</strong>${j.fechaRecepcion ? ` · Recibida: ${j.fechaRecepcion}` : ''}</div>
-                                        <div style="font-size:11.5px; color:#64748b; margin-top:2px;">${j.motivo || 'Inasistencia justificada'}${plazoTag ? ' · ' + plazoTag : ''}</div>
-                                        ${j.observacion ? `<div style="font-size:11px; color:#64748b; margin-top:2px; font-style:italic;">"${j.observacion}"</div>` : ''}
-                                    </div>
-                                </div>
-                                <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
-                                    ${hasAdj ? `<button type="button" onclick="Views.Asistencia.viewJustificationAttachment('${r.estudianteId}', '${r.fecha}')" style="height:28px; padding:0 9px; border-radius:7px; border:none; background:#0b4fa3; color:#ffffff; font-size:11px; font-weight:800; cursor:pointer;">Ver excusa</button>` : ''}
-                                    <button type="button" onclick="Views.Asistencia.openJustificationModal('${r.estudianteId}', '${r.fecha}', null, () => Router.navigate('asistencia'))" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:700; cursor:pointer;">Editar</button>
-                                    <button type="button" onclick="Views.Asistencia.deleteJustification('${r.estudianteId}', '${r.fecha}')" style="height:28px; padding:0 9px; border-radius:7px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:11px; font-weight:800; cursor:pointer;">Eliminar</button>
-                                </div>
-                            </div>
-                        `;
-                    }).join('')}
+                    <button type="button" onclick="Views.Asistencia._historialSubTab='excusas'; Views.Asistencia._mobileSetTab('historial');" style="height:32px; padding:0 12px; border-radius:8px; border:1px solid #bfdbfe; background:#eff6ff; color:#0b4fa3; font-size:11.5px; font-weight:800; cursor:pointer; white-space:nowrap; flex-shrink:0;">Ver Historial →</button>
                 </div>
             `;
+            const emptyPendingHtml = !pendingGroups.length ? `
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:24px 16px; text-align:center; margin-bottom:12px;">
+                    <div style="font-size:14px; font-weight:800; color:#0f172a;">Sin ausencias pendientes por excusar</div>
+                    <div style="font-size:12px; color:#64748b; margin-top:4px;">Todas las faltas de ${monthLabel} están al día o ya pasaron al Historial.</div>
+                </div>
+            ` : '';
 
-            return pendingHtml + archiveHtml;
+            return (pendingHtml || emptyPendingHtml) + archiveLinkHtml;
         },
 
         _setStatsScope(scope) {
@@ -20493,11 +20629,13 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return UI.toast('Selecciona al menos una fecha a justificar', 'warning');
             }
 
+            const batchId = 'exc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
             const collection = Store.get('asistencia');
             let lastPayload = null;
             targetDates.forEach(dStr => {
                 const diasTranscurridos = this._calcDaysDiff(dStr, fechaRecepcion);
                 const payload = {
+                    batchId,
                     motivo,
                     fechaRecepcion,
                     diasTranscurridos,
@@ -20642,7 +20780,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             const dPctP = dayTotalRecs > 0 ? Number(Math.max(0, 100 - dPctA - dPctT - dPctJ).toFixed(1)) : 0;
             const fmtDayPct = (n) => `${Number(n.toFixed(1))}%`;
 
-            const safeActiveTab = (activeTab === 'historial') ? 'hoy' : activeTab;
+            const safeActiveTab = activeTab || 'hoy';
             const tabsHtml = '';
 
             let tabBodyHtml = '';
@@ -21005,6 +21143,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 tabBodyHtml = this._renderAlertsView(c, activeStudents);
             } else if (safeActiveTab === 'excusas') {
                 tabBodyHtml = this._renderExcusesView(c, activeStudents);
+            } else if (safeActiveTab === 'historial') {
+                tabBodyHtml = this._renderHistorialView(c, activeStudents);
             } else if (safeActiveTab === 'legal') {
                 tabBodyHtml = window.BibliotecaLegalHN ? BibliotecaLegalHN.render('asistencia', this._detectCourseLevel(c)) : '';
             }
