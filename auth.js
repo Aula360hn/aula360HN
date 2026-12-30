@@ -63,17 +63,12 @@
 
         init() {
             this._loadSession();
-            // Detectar regreso desde enlace de verificación en URL (?verified=1 o mode=verifyEmail)
+            // Detectar regreso desde enlace de verificación en URL: nunca confiar a ciegas en el parámetro;
+            // se marca para revalidar directamente contra el servidor de Firebase Auth (user.reload()).
             try {
                 const params = new URLSearchParams(global.location.search || '');
                 if (params.get('verified') === '1' || params.get('mode') === 'verifyEmail') {
-                    if (this._state.user) {
-                        this._state.user.emailVerified = true;
-                        this._saveSession(this._state.user);
-                        if (!this._state.user.onboardingCompleted && global.Views && Views.Onboarding) {
-                            setTimeout(() => Views.Onboarding.start(1), 400);
-                        }
-                    }
+                    this._pendingVerifyRecheck = true;
                 }
             } catch (_) {}
 
@@ -351,6 +346,107 @@
             };
         },
 
+        async checkLeakedPassword(pwd) {
+            const p = String(pwd || '');
+            const common = new Set([
+                'password1', 'password123', 'qwerty123', 'qwerty1234', '12345678', '123456789',
+                '1234567890', 'admin123', 'admin1234', 'welcome1', 'abc12345', 'letmein1',
+                'iloveyou1', 'honduras1', 'honduras123', 'docente1', 'docente123', 'aula3601', 'aula360123'
+            ]);
+            if (common.has(p.toLowerCase())) {
+                return { leaked: true, reason: 'common' };
+            }
+            // Consulta anónima k-Anonymity (solo envía los primeros 5 caracteres del hash SHA-1, jamás la contraseña)
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                return { leaked: false };
+            }
+            try {
+                let sha1Hex = '';
+                if (global.crypto && global.crypto.subtle && typeof TextEncoder !== 'undefined') {
+                    const buf = await global.crypto.subtle.digest('SHA-1', new TextEncoder().encode(p));
+                    sha1Hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+                } else if (global.CryptoJS && global.CryptoJS.SHA1) {
+                    sha1Hex = global.CryptoJS.SHA1(p).toString().toUpperCase();
+                }
+                if (sha1Hex.length !== 40 || typeof fetch !== 'function') return { leaked: false };
+
+                const prefix = sha1Hex.slice(0, 5);
+                const suffix = sha1Hex.slice(5);
+                const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
+                const resp = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+                    method: 'GET',
+                    headers: { 'Add-Padding': 'true' },
+                    signal: ctrl ? ctrl.signal : undefined
+                });
+                if (timer) clearTimeout(timer);
+                if (!resp.ok) return { leaked: false };
+                const text = await resp.text();
+                const lines = text.split(/\r?\n/);
+                for (let i = 0; i < lines.length; i++) {
+                    const parts = lines[i].split(':');
+                    if (parts[0] && parts[0].trim().toUpperCase() === suffix && parseInt(parts[1] || '0', 10) > 0) {
+                        return { leaked: true, count: parseInt(parts[1], 10) };
+                    }
+                }
+            } catch (_) {
+                // Sin conexión o timeout: no bloquear al docente offline
+            }
+            return { leaked: false };
+        },
+
+        _getLoginRateLimitMap() {
+            try { return JSON.parse(localStorage.getItem('aula360_login_rl_v1') || '{}'); } catch (_) { return {}; }
+        },
+
+        _saveLoginRateLimitMap(map) {
+            try { localStorage.setItem('aula360_login_rl_v1', JSON.stringify(map || {})); } catch (_) {}
+        },
+
+        _checkLoginRateLimit(email) {
+            const key = String(email || '').trim().toLowerCase() || '_global';
+            const map = this._getLoginRateLimitMap();
+            const rec = map[key];
+            if (!rec) return { blocked: false };
+            const now = Date.now();
+            if (rec.lockedUntil && now < rec.lockedUntil) {
+                const secs = Math.max(1, Math.ceil((rec.lockedUntil - now) / 1000));
+                return { blocked: true, seconds: secs };
+            }
+            return { blocked: false };
+        },
+
+        _recordLoginFailure(email) {
+            const key = String(email || '').trim().toLowerCase() || '_global';
+            const map = this._getLoginRateLimitMap();
+            const now = Date.now();
+            const windowMs = 15 * 60 * 1000;
+            const prev = map[key] || { count: 0, firstAt: now, lockouts: 0, lockedUntil: 0 };
+            if ((now - (prev.firstAt || 0)) > windowMs) {
+                prev.count = 0;
+                prev.firstAt = now;
+            }
+            prev.count += 1;
+            if (prev.count >= 5) {
+                prev.lockouts = (prev.lockouts || 0) + 1;
+                const penaltyMs = prev.lockouts >= 2 ? 180000 : 60000;
+                prev.lockedUntil = now + penaltyMs;
+                prev.count = 0;
+                prev.firstAt = now;
+            }
+            map[key] = prev;
+            this._saveLoginRateLimitMap(map);
+        },
+
+        _clearLoginFailures(email) {
+            const key = String(email || '').trim().toLowerCase() || '_global';
+            const map = this._getLoginRateLimitMap();
+            if (map[key]) {
+                delete map[key];
+                this._saveLoginRateLimitMap(map);
+            }
+        },
+
         _getEmailActionSettings() {
             const proto = (global.location && global.location.protocol) || '';
             if (proto === 'http:' || proto === 'https:') {
@@ -369,6 +465,10 @@
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return { ok: false, error: 'Ingresa un correo electrónico válido.' };
             const pwdCheck = this.validatePassword(password);
             if (!pwdCheck.valid) return { ok: false, error: 'La contraseña debe tener mínimo 8 caracteres, 1 mayúscula, 1 minúscula y 1 número.' };
+            const leakedCheck = await this.checkLeakedPassword(password);
+            if (leakedCheck.leaked) {
+                return { ok: false, error: 'Esta contraseña aparece en filtraciones públicas de internet o es demasiado común. Elige una más segura.' };
+            }
             if (!acceptedTerms) return { ok: false, error: 'Debes aceptar los términos y condiciones.' };
 
             if (this._state.firebaseReady && global.firebase && global.firebase.auth) {
@@ -407,7 +507,7 @@
                 uid: 'local_' + Date.now(),
                 name: fullName,
                 email: cleanEmail,
-                passwordHash: this._simpleHash(password),
+                passwordHash: this._hashPasswordSecure(password),
                 emailVerified: false,
                 provider: 'password',
                 plan: 'trial',
@@ -425,10 +525,15 @@
         async loginWithEmail({ email, password }) {
             const cleanEmail = (email || '').trim().toLowerCase();
             if (!cleanEmail || !password) return { ok: false, error: 'Completa correo y contraseña.' };
+            const rl = this._checkLoginRateLimit(cleanEmail);
+            if (rl.blocked) {
+                return { ok: false, error: `Demasiados intentos fallidos. Espera ${rl.seconds} segundos antes de volver a intentar.` };
+            }
 
             if (this._state.firebaseReady && global.firebase && global.firebase.auth) {
                 try {
                     const cred = await global.firebase.auth().signInWithEmailAndPassword(cleanEmail, password);
+                    this._clearLoginFailures(cleanEmail);
                     const fbUser = cred.user;
                     const prev = (this._state.user && this._state.user.uid === fbUser.uid) ? this._state.user : null;
                     const userObj = {
@@ -446,14 +551,22 @@
                     this._saveSession(userObj);
                     return { ok: true, needsVerification: !fbUser.emailVerified, user: userObj };
                 } catch (err) {
+                    this._recordLoginFailure(cleanEmail);
                     return { ok: false, error: this._mapFirebaseError(err) };
                 }
             }
 
             const accounts = this._getLocalAccounts();
-            const found = accounts.find(a => a.email === cleanEmail && a.passwordHash === this._simpleHash(password));
+            const found = accounts.find(a => a.email === cleanEmail && this._verifyPasswordSecure(password, a.passwordHash));
             if (!found) {
+                this._recordLoginFailure(cleanEmail);
                 return { ok: false, error: 'Correo o contraseña incorrectos.' };
+            }
+            this._clearLoginFailures(cleanEmail);
+            // Actualizar automáticamente hashes locales antiguos a PBKDF2 con salt
+            if (found.passwordHash && !String(found.passwordHash).startsWith('pbkdf2$')) {
+                found.passwordHash = this._hashPasswordSecure(password);
+                this._saveLocalAccounts(accounts);
             }
             this._saveSession(found);
             return { ok: true, needsVerification: !found.emailVerified, user: found, localMode: true };
@@ -749,6 +862,29 @@
                 h |= 0;
             }
             return 'h_' + h;
+        },
+
+        _hashPasswordSecure(pwd, existingSalt = null) {
+            const p = String(pwd || '');
+            if (global.CryptoJS && global.CryptoJS.PBKDF2) {
+                const salt = existingSalt || (global.CryptoJS.lib && global.CryptoJS.lib.WordArray
+                    ? global.CryptoJS.lib.WordArray.random(16).toString()
+                    : (Date.now().toString(36) + Math.random().toString(36).slice(2)));
+                const derived = global.CryptoJS.PBKDF2(p, salt, { keySize: 8, iterations: 10000 }).toString();
+                return `pbkdf2$${salt}$${derived}`;
+            }
+            return this._simpleHash(p);
+        },
+
+        _verifyPasswordSecure(pwd, storedHash) {
+            if (!storedHash) return false;
+            const s = String(storedHash);
+            if (s.startsWith('pbkdf2$')) {
+                const parts = s.split('$');
+                if (parts.length !== 3) return false;
+                return this._hashPasswordSecure(pwd, parts[1]) === s;
+            }
+            return this._simpleHash(pwd) === s;
         },
 
         _mapFirebaseError(err) {
