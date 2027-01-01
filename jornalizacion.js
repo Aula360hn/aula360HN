@@ -93,6 +93,7 @@
         _catSoc9: null,
         _catMat7: null,
         _catMat8: null,
+        _catMat9: null,
         _openPanels: { dias: false, examenes: false, eventos: false },
 
         toggleConfigPanel: function (key) {
@@ -196,6 +197,13 @@
                 .catch(() => null);
         },
 
+        _preloadCatalogMat9: function () {
+            if (this._catMat9) return Promise.resolve(this._catMat9);
+            return this._loadLocalCatalogJson('catalogo_matematicas_9.json', '?v=20270101164500')
+                .then(json => { if (json && Array.isArray(json.lecciones)) this._catMat9 = json; return this._catMat9; })
+                .catch(() => null);
+        },
+
         _getCatalogGradeNum: function (gradoRaw) {
             const clean = String(gradoRaw || '').toLowerCase();
             if (/\b9\s*[°º]?\b|9no|noven/.test(clean)) return '9';
@@ -209,6 +217,7 @@
             const g = this._getCatalogGradeNum(grado);
             if (/matem[aá]tic|math/.test(asig)) {
                 if (g === '8') return this._catMat8;
+                if (g === '9') return this._catMat9;
                 return (!g || g === '7') ? this._catMat7 : null;
             }
             if (/social|ccss|eess/.test(asig)) {
@@ -231,6 +240,7 @@
             const g = this._getCatalogGradeNum(grado);
             if (/matem[aá]tic|math/.test(asig)) {
                 if (g === '8') return this._preloadCatalogMat8();
+                if (g === '9') return this._preloadCatalogMat9();
                 return (!g || g === '7') ? this._preloadCatalogMat7() : Promise.resolve(null);
             }
             if (/social|ccss|eess/.test(asig)) {
@@ -743,6 +753,7 @@
             this._preloadCatalogSoc9();
             this._preloadCatalogMat7();
             this._preloadCatalogMat8();
+            this._preloadCatalogMat9();
             const c = container || document.getElementById('content') || document.getElementById('main-view');
             if (!c) return;
             const d = this._ensureDraft();
