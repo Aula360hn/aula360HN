@@ -183,7 +183,7 @@
 
         _preloadCatalogMat7: function () {
             if (this._catMat7) return Promise.resolve(this._catMat7);
-            return this._loadLocalCatalogJson('catalogo_matematicas_7.json', '?v=20270101145700')
+            return this._loadLocalCatalogJson('catalogo_matematicas_7.json', '?v=20270101150500')
                 .then(json => { if (json && Array.isArray(json.lecciones)) this._catMat7 = json; return this._catMat7; })
                 .catch(() => null);
         },

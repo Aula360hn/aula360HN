@@ -896,7 +896,7 @@
             const ready = this._getCatalogMat7();
             if (ready) return Promise.resolve(ready);
             if (this._catMat7Promise) return this._catMat7Promise;
-            this._catMat7Promise = this._loadLocalCatalogJson('catalogo_matematicas_7.json', '?v=20270101145700')
+            this._catMat7Promise = this._loadLocalCatalogJson('catalogo_matematicas_7.json', '?v=20270101150500')
                 .then(json => {
                     this._catMat7Promise = null;
                     if (json && Array.isArray(json.lecciones)) {

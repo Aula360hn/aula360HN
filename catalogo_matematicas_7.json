@@ -9,7 +9,7 @@
   "grado": "7º",
   "ciclo": "III Ciclo de Educación Básica",
   "libro": "Libro del Estudiante y Guía del Docente Matemáticas 7.° grado (SEDUC / PROMETAM Fase III, 2018)",
-  "version_esquema": "5.2-JerarquiaCurricularCompleta-P1-P2",
+  "version_esquema": "5.2-JerarquiaCurricularCompleta-P1-P2-P3",
   "meta_catalogo": {
     "sistema": "Aula 360 HN",
     "asignatura": "Matemáticas",
@@ -57,17 +57,23 @@
     "unidades_incluidas": [
       1,
       2,
-      3
+      3,
+      4,
+      5
     ],
     "estado_unidades": {
       "1": "completa",
       "2": "completa",
       "3": "completa",
-      "4": "pendiente"
+      "4": "completa",
+      "5": "completa",
+      "6": "pendiente",
+      "7": "pendiente"
     },
     "parciales_incluidos": [
       "I Parcial",
-      "II Parcial"
+      "II Parcial",
+      "III Parcial"
     ]
   },
   "unidad_info": {
@@ -188,6 +194,56 @@
           "x + 3 = 7: Institutos 43%, CEB 19% (2017).",
           "2x + 4 = 10: Institutos 38%, CEB 12% (2017).",
           "Asegurar el dominio con números enteros sencillos antes de pasar a negativos, fracciones y decimales."
+        ]
+      }
+    },
+    {
+      "unidad": 4,
+      "parcial": "III Parcial",
+      "parcial_num": 3,
+      "meses": "julio",
+      "titulo": "Conjunto de puntos",
+      "bloque_curricular": "Bloque 3: Geometría",
+      "bloque_catalogo": "Bloque 3: Geometría",
+      "horas_totales": 5,
+      "paginas_libro": "85-98",
+      "paginas_guia": "105-122",
+      "lecciones": 2,
+      "descripcion": "Explora intuitivamente los conceptos primitivos de punto, recta y plano, define y designa rayos y segmentos, longitud y distancia entre puntos, congruencia de segmentos con regla y compás, punto medio, bisector de un segmento y puntos colineales.",
+      "expectativas_logro": [
+        "Apropian los conceptos de punto, recta y plano como conjunto de puntos.",
+        "Usan divisiones de líneas para construir rayos y segmentos."
+      ],
+      "diagnostico_prometam_gd": {
+        "fuente": "GD-MAT7-2018.pdf, p. 107",
+        "resultados": [
+          "Puntos colineales AB=2, AC=7, BC=?: Institutos 31%, CEB 13% (2016).",
+          "Asegurar que se enseñe esta unidad fundamental para todo el bloque de Geometría."
+        ]
+      }
+    },
+    {
+      "unidad": 5,
+      "parcial": "III Parcial",
+      "parcial_num": 3,
+      "meses": "julio y agosto",
+      "titulo": "Ángulos",
+      "bloque_curricular": "Bloque 3: Geometría",
+      "bloque_catalogo": "Bloque 3: Geometría",
+      "horas_totales": 8,
+      "paginas_libro": "99-118",
+      "paginas_guia": "123-146",
+      "lecciones": 3,
+      "descripcion": "Define, mide y traza ángulos con transportador; clasifica ángulos (agudo, recto, obtuso, llano, complementarios, suplementarios y opuestos por el vértice); construye bisectrices, rectas perpendiculares y mediatrices con regla y compás, y determina la distancia de un punto a una recta.",
+      "expectativas_logro": [
+        "Operan ángulos y sus relaciones con líneas.",
+        "Reconocen y miden ángulos en la vida real."
+      ],
+      "diagnostico_prometam_gd": {
+        "fuente": "GD-MAT7-2018.pdf, p. 125",
+        "resultados": [
+          "Cálculo de ángulo b con 80° y 35°: Institutos 18%, CEB 0% (2017).",
+          "Contenidos indispensables para Triángulos, Cuadriláteros y Semejanza en 8.° y 9.° grado."
         ]
       }
     }
@@ -6006,6 +6062,1306 @@
           }
         ]
       }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U4-L1",
+      "unidad": 4,
+      "parcial": "III Parcial",
+      "parcial_num": 3,
+      "leccion": 1,
+      "bloque_curricular": "Bloque 3: Geometría",
+      "titulo": "Puntos, rectas y planos",
+      "horas_clase": 1,
+      "paginas_libro": "86-87",
+      "paginas_guia": "110-111",
+      "resumen_jornalizacion": "Exploración intuitiva, representación y notación convencional de punto, recta y plano.",
+      "resumen_planificacion": "Introduce los tres conceptos primitivos de la geometría y ejemplos concretos del entorno.",
+      "eje_transversal_dcnb": "Observación geométrica del entorno y precisión en notación.",
+      "estandares": [
+        "Construyen y designan puntos, rectas, planos, rayos, segmentos congruentes, punto medio, bisectores y puntos colineales."
+      ],
+      "expectativas_logro": [
+        "Apropian los conceptos de punto, recta y plano como conjunto de puntos."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 3: Geometría",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Puntos, rectas y planos"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno",
+        "Regla"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U4-L1-S1-01",
+            "sesion": "1/1",
+            "tema": "Punto, recta y plano",
+            "pagina_le": "86-87",
+            "pagina_gd": "110-111",
+            "texto_literal": "El punto no tiene dimensiones y solo representa una posición (letras mayúsculas). La recta carece de ancho y se extiende infinitamente en ambos sentidos (minúscula o dos puntos). El plano se extiende ilimitadamente en todas direcciones (paralelogramo y letra mayúscula)."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U4-L1-S1-01",
+            "titulo": "Punto, recta y plano",
+            "texto": "El punto no tiene dimensiones y solo representa una posición (letras mayúsculas). La recta carece de ancho y se extiende infinitamente en ambos sentidos (minúscula o dos puntos). El plano se extiende ilimitadamente en todas direcciones (paralelogramo y letra mayúscula).",
+            "pagina": "86-87"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/1",
+          "seccion": "Sección 1: Puntos, rectas y planos",
+          "paginas": "LE 86-87 / GD 110-111",
+          "paginas_libro": "86-87",
+          "paginas_guia": "110-111",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 3: Geometría",
+          "estandar_nacional": "Construyen y designan puntos, rectas, planos, rayos, segmentos congruentes, punto medio, bisectores y puntos colineales.",
+          "expectativa_logro": "Apropian los conceptos de punto, recta y plano como conjunto de puntos.",
+          "indicador_logro_literal": "Nombran puntos, rectas y planos usando letras.",
+          "objetivo_operativo_clase": "Explorar, designar y trazar las nociones intuitivas de punto, recta y plano mediante representaciones gráficas y objetos del entorno, aplicando su notación convencional.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Explorar",
+            "contenido": "las nociones de punto, recta y plano",
+            "condicion": "mediante marcas con lápiz, regla y caras de cubos",
+            "finalidad_criterio": "nombrando cada objeto con letras mayúsculas o minúsculas según corresponda"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Hacen una marca fina con la punta del lápiz para abstraer la idea de punto (sin dimensiones, solo posición; nombrado con letras mayúsculas A, B, C).",
+            "desarrollo_15_min": "Trazan puntos por el borde de una regla para explorar la recta (largo infinito, sin ancho; nombrada con minúscula m, ℓ o dos puntos recta AB).",
+            "cierre_15_min": "Observan la cara de un cubo extendida ilimitadamente para concebir el plano (representado por un paralelogramo y letra mayúscula P) y citan ejemplos del entorno."
+          },
+          "plan_pizarra": {
+            "tema": "Puntos, rectas y planos",
+            "esquema": [
+              "Punto: sin dimensiones, indica posición (A, B, C).",
+              "Recta: ilimitada por ambos extremos (m, ℓ o recta AB).",
+              "Plano: se extiende ilimitadamente en todas direcciones (Plano P)."
+            ],
+            "tarea": "Anotar 3 objetos del hogar o aula que sugieran punto, recta y plano."
+          },
+          "adaptacion_rural": "Usar granos de arena (punto), hilos tensos o bordes del pupitre (recta) y la superficie de la pizarra o mesa (plano).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U4-L1-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Lección 1 (LE pp. 86-87 / GD pp. 110-111)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 4.0,
+              "nombre_corto": "Representación y notación de punto, recta y plano",
+              "texto_docente_plan": "Verifican que tracen y designen correctamente puntos, rectas y planos usando notación convencional.",
+              "consigna_literal_alumno": "Trace y nombre en su cuaderno tres puntos (A, B, C), dos rectas (m y recta CD) y un plano P, dando un ejemplo real de cada uno.",
+              "clave_solucion": "Puntos con mayúscula; rectas con minúscula o dos puntos; plano con paralelogramo y letra mayúscula P.",
+              "producto_evidencia": "Cuadro gráfico y notación en cuaderno.",
+              "instrumento": "Lista de cotejo",
+              "criterios_calificacion": [
+                "Nombra correctamente puntos, rectas y plano (2.0%).",
+                "Aporta ejemplos reales pertinentes de cada concepto (2.0%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U4-L1-001",
+          "leccion_origen": 1,
+          "sesion_origen": "1/1",
+          "capsula_origen_id": "CAP-U4-L1-S1-01",
+          "tipo": "teorico_seleccion",
+          "nivel_cognitivo": "conocimiento",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "¿Cuál de las siguientes figuras se extiende indefinidamente por ambos extremos: a) Segmento, b) Recta, c) Punto?",
+          "respuesta_o_procedimiento_clave": "b) Recta.",
+          "justificacion": "Ejercicios Unidad 4 #3, LE p. 97 / GD p. 121."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [
+          {
+            "id": "ITEM-M7-U4-L1-001",
+            "enunciado": "¿Cuál de las siguientes figuras se extiende indefinidamente por ambos extremos: a) Segmento, b) Recta, c) Punto?",
+            "respuesta": "b) Recta.",
+            "justificacion": "Ejercicios Unidad 4 #3, LE p. 97 / GD p. 121.",
+            "nivel": "conocimiento",
+            "sesion": "1/1"
+          }
+        ],
+        "aplicacion_practica": []
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U4-L2",
+      "unidad": 4,
+      "parcial": "III Parcial",
+      "parcial_num": 3,
+      "leccion": 2,
+      "bloque_curricular": "Bloque 3: Geometría",
+      "titulo": "Rayos y segmentos",
+      "horas_clase": 3,
+      "paginas_libro": "88-96",
+      "paginas_guia": "112-120",
+      "resumen_jornalizacion": "Definición de rayo y segmento, longitud y distancia, segmentos congruentes con compás, punto medio, bisector y puntos colineales.",
+      "resumen_planificacion": "Desarrolla en 3 sesiones el cálculo de longitudes, construcciones con regla y compás y concepto de colinealidad.",
+      "eje_transversal_dcnb": "Rigor en trazos geométricos y trabajo colaborativo.",
+      "estandares": [
+        "Construyen y designan puntos, rectas, planos, rayos, segmentos congruentes, punto medio, bisectores y puntos colineales."
+      ],
+      "expectativas_logro": [
+        "Usan divisiones de líneas para construir rayos y segmentos."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 3: Geometría",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Rayos y segmentos"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno",
+        "Regla",
+        "Compás"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U4-L2-S1-01",
+            "sesion": "1/3",
+            "tema": "Rayo, segmento y distancia",
+            "pagina_le": "88-89",
+            "pagina_gd": "112-113",
+            "texto_literal": "El rayo es la parte de una recta que comienza en un punto y se extiende en un solo sentido. El segmento es la parte de una recta entre dos extremos. El recorrido más corto entre dos puntos es el segmento que los une (distancia o longitud AB)."
+          },
+          {
+            "id": "CAP-U4-L2-S2-01",
+            "sesion": "2/3",
+            "tema": "Segmentos congruentes, punto medio y bisector",
+            "pagina_le": "91-94",
+            "pagina_gd": "115-118",
+            "texto_literal": "Dos segmentos son congruentes (≅) si tienen la misma longitud. El punto medio dista lo mismo de ambos extremos. La recta que pasa por el punto medio se llama bisector del segmento."
+          },
+          {
+            "id": "CAP-U4-L2-S3-01",
+            "sesion": "3/3",
+            "tema": "Puntos colineales y planos",
+            "pagina_le": "94-95",
+            "pagina_gd": "118-119",
+            "texto_literal": "Por un punto pasan infinitas rectas, pero dos puntos definen una y solo una recta. Dos o más puntos son colineales si están en una misma recta. Tres puntos no colineales (o una recta y un punto fuera) definen un plano."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U4-L2-S1-01",
+            "titulo": "Rayo, segmento y distancia",
+            "texto": "El rayo es la parte de una recta que comienza en un punto y se extiende en un solo sentido. El segmento es la parte de una recta entre dos extremos. El recorrido más corto entre dos puntos es el segmento que los une (distancia o longitud AB).",
+            "pagina": "88-89"
+          },
+          {
+            "id": "CAP-U4-L2-S2-01",
+            "titulo": "Segmentos congruentes, punto medio y bisector",
+            "texto": "Dos segmentos son congruentes (≅) si tienen la misma longitud. El punto medio dista lo mismo de ambos extremos. La recta que pasa por el punto medio se llama bisector del segmento.",
+            "pagina": "91-94"
+          },
+          {
+            "id": "CAP-U4-L2-S3-01",
+            "titulo": "Puntos colineales y planos",
+            "texto": "Por un punto pasan infinitas rectas, pero dos puntos definen una y solo una recta. Dos o más puntos son colineales si están en una misma recta. Tres puntos no colineales (o una recta y un punto fuera) definen un plano.",
+            "pagina": "94-95"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/3",
+          "seccion": "Sección 1: Rayos y segmentos",
+          "paginas": "LE 88-90 / GD 112-114",
+          "paginas_libro": "88-90",
+          "paginas_guia": "112-114",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 3: Geometría",
+          "estandar_nacional": "Construyen y designan puntos, rectas, planos, rayos, segmentos congruentes, punto medio, bisectores y puntos colineales.",
+          "expectativa_logro": "Usan divisiones de líneas para construir rayos y segmentos.",
+          "indicador_logro_literal": "El punto B está en el segmento AC. Si AC = 7 y AB = 4, ¿cuál es la longitud del segmento BC?",
+          "objetivo_operativo_clase": "Definir y designar rayos y segmentos, trazar segmentos de longitud dada y calcular longitudes faltantes aplicando AB + BC = AC (Ejemplos 2.1 a 2.5).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Definir",
+            "contenido": "rayos, segmentos y distancia entre dos puntos",
+            "condicion": "mediante regla y ecuación de longitudes (Ejemplos 2.1–2.5)",
+            "finalidad_criterio": "resolviendo los Ejercicios 2.1 y 2.2 con precisión"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_12_min": "Trabajan Ejemplo 2.1 (rayo AB: inicia en A y se extiende en un sentido) y Ejemplo 2.2 (segmento AB entre extremos A y B).",
+            "desarrollo_18_min": "Estudian Ejemplo 2.3 (el segmento es el recorrido más corto = distancia; diferencia entre segmento AB y longitud AB = 8 cm), Ejemplo 2.4 y resuelven Ejercicio 2.1 (trazar AB = 8 cm).",
+            "cierre_15_min": "Analizan Ejemplo 2.5 (AC = 7, AB = 4 → BC = 3) y resuelven Ejercicio 2.2 (FH = 9, GH = 2 → FG = 7)."
+          },
+          "plan_pizarra": {
+            "tema": "Rayos, segmentos y longitud",
+            "esquema": [
+              "Rayo AB (1 extremo) | Segmento AB (2 extremos)",
+              "Distancia = longitud del segmento más corto (AB = 8 cm).",
+              "Ejemplo 2.5: AB + BC = AC → 4 + BC = 7 → BC = 3"
+            ],
+            "tarea": "Medir 3 objetos del aula con regla expresando su longitud como AB = __ cm."
+          },
+          "adaptacion_rural": "Comparar caminos rectos vs curvos en el patio de la escuela para verificar que el segmento es la distancia más corta.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U4-L2-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.1 y 2.2 (LE p. 90 / GD p. 114)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 4.0,
+              "nombre_corto": "Trazo y cálculo de longitud de segmentos",
+              "texto_docente_plan": "Verifican el trazo exacto de 8 cm en el Ejercicio 2.1 y el cálculo de longitud en el Ejercicio 2.2.",
+              "consigna_literal_alumno": "Ej. 2.1: Trace el segmento AB con 8 cm de longitud. Ej. 2.2: El punto G está en el segmento FH. Si FH = 9 y GH = 2, ¿cuál es la longitud del segmento FG?",
+              "clave_solucion": "Ej. 2.1: Segmento AB medido exactamente de 8 cm | Ej. 2.2: FG + 2 = 9 → FG = 7.",
+              "producto_evidencia": "Trazo con regla y cálculo en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Traza AB = 8 cm con precisión (2.0%).",
+                "Calcula correctamente FG = 7 (2.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/3",
+          "seccion": "Sección 1: Rayos y segmentos",
+          "paginas": "LE 91-94 / GD 115-118",
+          "paginas_libro": "91-94",
+          "paginas_guia": "115-118",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 3: Geometría",
+          "estandar_nacional": "Construyen y designan puntos, rectas, planos, rayos, segmentos congruentes, punto medio, bisectores y puntos colineales.",
+          "expectativa_logro": "Usan divisiones de líneas para construir rayos y segmentos.",
+          "indicador_logro_literal": "Identifique cuál de los puntos del segmento PT es el punto medio si PT = 10. Explique por qué.",
+          "objetivo_operativo_clase": "Definir y construir segmentos congruentes con regla y compás, determinar el punto medio y trazar bisectores de un segmento (Ejemplos 2.6 a 2.9).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Construir",
+            "contenido": "segmentos congruentes, punto medio y bisectores",
+            "condicion": "utilizando regla y compás (Ejemplos 2.6–2.9)",
+            "finalidad_criterio": "resolviendo los Ejercicios 2.3, 2.4 y 2.5 con justificación"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Compás"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Construyen CD ≅ AB usando regla y compás (Ejemplo 2.6) e introducen el símbolo ≅ y las marcas de congruencia.",
+            "desarrollo_20_min": "Analizan Ejemplo 2.7 (OQ = 4, OP = PQ → OP = PQ = 2; definición de punto medio), resuelven Ejercicio 2.3 (AC = 6), estudian Ejemplo 2.8 y resuelven Ejercicio 2.4 (PT = 10 → R es punto medio a distancia 5).",
+            "cierre_15_min": "Trabajan Ejemplo 2.9 (recta que pasa por punto medio = bisector) y resuelven Ejercicio 2.5 trazando 3 bisectores de FH por su punto medio G."
+          },
+          "plan_pizarra": {
+            "tema": "Congruencia, punto medio y bisector",
+            "esquema": [
+              "Segmentos congruentes: AB = CD → AB ≅ CD",
+              "Punto medio: dista lo mismo de ambos extremos (Ej. 2.3: AC = 6).",
+              "Bisector: recta que pasa por el punto medio (existen infinitos)."
+            ],
+            "tarea": "Practicar copiado de 2 segmentos con compás en el cuaderno."
+          },
+          "adaptacion_rural": "Usar un cordel doblado a la mitad para comprobar físicamente el punto medio antes de pasar a la regla y el compás.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U4-L2-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.3, 2.4 y 2.5 (LE pp. 93-94 / GD pp. 117-118)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 4.0,
+              "nombre_corto": "Punto medio y trazado de bisectores",
+              "texto_docente_plan": "Comprueban el cálculo de longitud, identificación de punto medio y trazo de bisectores en los Ejercicios 2.3, 2.4 y 2.5.",
+              "consigna_literal_alumno": "Ej. 2.3: B es punto medio de AC; si AB = 3, halle AC. Ej. 2.4: Si PT = 10, identifique el punto medio y explique. Ej. 2.5: Trace a lo sumo 3 bisectores del segmento FH por su punto medio G.",
+              "clave_solucion": "Ej. 2.3: AC = 6 | Ej. 2.4: R es punto medio porque dista 5 de P y de T | Ej. 2.5: 3 rectas distintas pasando por G.",
+              "producto_evidencia": "Ejercicios 2.3–2.5 resueltos y trazados.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Resuelve AC = 6 y justifica punto medio R (2.0%).",
+                "Traza correctamente 3 bisectores por G (2.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/3",
+          "seccion": "Sección 1: Rayos y segmentos",
+          "paginas": "LE 94-96 / GD 118-120",
+          "paginas_libro": "94-96",
+          "paginas_guia": "118-120",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 3: Geometría",
+          "estandar_nacional": "Construyen y designan puntos, rectas, planos, rayos, segmentos congruentes, punto medio, bisectores y puntos colineales.",
+          "expectativa_logro": "Usan divisiones de líneas para construir rayos y segmentos.",
+          "indicador_logro_literal": "Trace y designe una recta a través de grupos de tres puntos colineales.",
+          "objetivo_operativo_clase": "Definir e identificar puntos colineales y determinar cuándo puntos o rectas definen un plano (Ejemplos 2.10 a 2.13; Ejercicios 2.6 y 2.7).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Identificar",
+            "contenido": "puntos colineales y determinación de rectas y planos",
+            "condicion": "trazando rectas con regla sobre grupos de puntos (Ejemplos 2.10–2.13)",
+            "finalidad_criterio": "resolviendo los Ejercicios 2.6 y 2.7 con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Trabajan Ejemplos 2.10 y 2.11: por un punto pasan infinitas rectas, pero dos puntos distintos definen una y solo una recta.",
+            "desarrollo_25_min": "Estudian Ejemplo 2.12 (puntos colineales vs tres puntos no colineales que definen un plano) y resuelven Ejercicio 2.6 (inciso b son colineales).",
+            "cierre_10_min": "Analizan Ejemplo 2.13 (puntos B, D y F colineales), resuelven Ejercicio 2.7 y realizan cierre actitudinal y de lámina geométrica de Unidad 4."
+          },
+          "plan_pizarra": {
+            "tema": "Puntos colineales",
+            "esquema": [
+              "Por 1 punto: infinitas rectas | Por 2 puntos: 1 sola recta.",
+              "Puntos colineales: están en una misma recta.",
+              "3 puntos no colineales (o 1 recta y 1 punto fuera) definen un plano."
+            ],
+            "tarea": "Ejercicios de la Unidad 4 (LE pp. 97-98 / GD pp. 121-122)."
+          },
+          "adaptacion_rural": "Alinear tres pupitres o tres piedras en el suelo con un hilo tenso para comprobar visualmente la colinealidad.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U4-L2-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.6 y 2.7 (LE pp. 95-96 / GD pp. 119-120)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 4.0,
+              "nombre_corto": "Identificación y trazo de puntos colineales",
+              "texto_docente_plan": "Verifican la identificación de puntos colineales y el trazo preciso con regla en los Ejercicios 2.6 y 2.7.",
+              "consigna_literal_alumno": "Ej. 2.6: ¿En cuál de los casos los tres puntos son colineales? Ej. 2.7: Encuentre los tres puntos colineales y trace la recta que los contiene.",
+              "clave_solucion": "Ej. 2.6: En el inciso b) los tres puntos D, E, F son colineales | Ej. 2.7: Trazo de la recta exacta pasando por los 3 puntos alineados.",
+              "producto_evidencia": "Ejercicios 2.6 y 2.7 resueltos con regla.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Identifica correctamente inciso b) en Ej. 2.6 (2.0%).",
+                "Traza la recta sobre los 3 puntos colineales en Ej. 2.7 (2.0%)."
+              ]
+            },
+            {
+              "id": "M7-U4-L2-S3-ACT",
+              "momento": "Sumativa",
+              "seccion_libro": "Cierre Unidad 4 (LE pp. 86-98 / GD pp. 110-122)",
+              "rubro_iii_ciclo": "Actitudes y Valores",
+              "valor": 2.5,
+              "nombre_corto": "Cuidado de instrumentos y precisión (Unidad 4)",
+              "texto_docente_plan": "Evalúan el uso responsable de regla y compás, limpieza de trazos y cumplimiento en la Unidad 4.",
+              "consigna_literal_alumno": "Presente su cuaderno de Unidad 4 con trazos limpios y ordenados.",
+              "clave_solucion": "Evaluación actitudinal continua de Unidad 4 (2.5%).",
+              "producto_evidencia": "Cuaderno de Unidad 4.",
+              "instrumento": "Lista de cotejo actitudinal",
+              "criterios_calificacion": [
+                "Trae y cuida su juego geométrico (1.25%).",
+                "Mantiene orden y puntualidad en clase (1.25%)."
+              ]
+            },
+            {
+              "id": "M7-U4-L2-S3-EXP",
+              "momento": "Sumativa",
+              "seccion_libro": "Lámina geométrica Unidad 4 (LE pp. 86-96)",
+              "rubro_iii_ciclo": "Expresiones Artísticas, Humanísticas y Deportivas",
+              "valor": 2.5,
+              "nombre_corto": "Lámina creativa de conjunto de puntos (U4)",
+              "texto_docente_plan": "Elaboran una lámina ilustrada integrando punto, recta, plano, rayo, segmento, punto medio y puntos colineales.",
+              "consigna_literal_alumno": "Diseñe una lámina creativa con regla y compás representando los conceptos de la Unidad 4 en un dibujo de su entorno.",
+              "clave_solucion": "Lámina con trazos geométricos identificados y notación correcta (2.5%).",
+              "producto_evidencia": "Lámina geométrica ilustrada.",
+              "instrumento": "Rúbrica creativa y geométrica",
+              "criterios_calificacion": [
+                "Integra correctamente los conceptos y notación (1.25%).",
+                "Presenta diseño limpio y creativo (1.25%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U4-L2-001",
+          "leccion_origen": 2,
+          "sesion_origen": "1/3",
+          "capsula_origen_id": "CAP-U4-L2-S1-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Si B está entre A y C en un segmento y AC = 31, AB = 11, encuentre BC.",
+          "respuesta_o_procedimiento_clave": "11 + BC = 31 → BC = 20.",
+          "justificacion": "Ejercicios Unidad 4 #7 b), LE p. 98 / GD p. 122."
+        },
+        {
+          "id": "ITEM-M7-U4-L2-002",
+          "leccion_origen": 2,
+          "sesion_origen": "2/3",
+          "capsula_origen_id": "CAP-U4-L2-S2-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Si O es el punto medio del segmento PQ y PQ = 20, ¿cuánto mide PO?",
+          "respuesta_o_procedimiento_clave": "PO = 20 ÷ 2 = 10.",
+          "justificacion": "Ejercicios Unidad 4 #9 b), LE p. 98 / GD p. 122."
+        },
+        {
+          "id": "ITEM-M7-U4-L2-003",
+          "leccion_origen": 2,
+          "sesion_origen": "3/3",
+          "capsula_origen_id": "CAP-U4-L2-S3-01",
+          "tipo": "teorico_seleccion",
+          "nivel_cognitivo": "comprension",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "¿Cuántas rectas determinan 4 puntos colineales? ¿Y 4 puntos donde no hay 3 colineales?",
+          "respuesta_o_procedimiento_clave": "4 puntos colineales determinan 1 recta; 4 puntos sin 3 colineales determinan 6 rectas.",
+          "justificacion": "Ejercicios Unidad 4 #10 y #11, LE p. 98 / GD p. 122."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [
+          {
+            "id": "ITEM-M7-U4-L2-003",
+            "enunciado": "¿Cuántas rectas determinan 4 puntos colineales? ¿Y 4 puntos donde no hay 3 colineales?",
+            "respuesta": "4 puntos colineales determinan 1 recta; 4 puntos sin 3 colineales determinan 6 rectas.",
+            "justificacion": "Ejercicios Unidad 4 #10 y #11, LE p. 98 / GD p. 122.",
+            "nivel": "comprension",
+            "sesion": "3/3"
+          }
+        ],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U4-L2-001",
+            "enunciado": "Si B está entre A y C en un segmento y AC = 31, AB = 11, encuentre BC.",
+            "respuesta": "11 + BC = 31 → BC = 20.",
+            "justificacion": "Ejercicios Unidad 4 #7 b), LE p. 98 / GD p. 122.",
+            "nivel": "aplicacion",
+            "sesion": "1/3"
+          },
+          {
+            "id": "ITEM-M7-U4-L2-002",
+            "enunciado": "Si O es el punto medio del segmento PQ y PQ = 20, ¿cuánto mide PO?",
+            "respuesta": "PO = 20 ÷ 2 = 10.",
+            "justificacion": "Ejercicios Unidad 4 #9 b), LE p. 98 / GD p. 122.",
+            "nivel": "aplicacion",
+            "sesion": "2/3"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U5-L1",
+      "unidad": 5,
+      "parcial": "III Parcial",
+      "parcial_num": 3,
+      "leccion": 1,
+      "bloque_curricular": "Bloque 3: Geometría",
+      "titulo": "Ángulos",
+      "horas_clase": 2,
+      "paginas_libro": "100-105",
+      "paginas_guia": "128-133",
+      "resumen_jornalizacion": "Definición, notación, medición y construcción de ángulos con transportador; clasificación, complementarios, suplementarios y opuestos por el vértice.",
+      "resumen_planificacion": "Combina manejo instrumental del transportador con la primera deducción geométrica de congruencia en ángulos opuestos por el vértice.",
+      "eje_transversal_dcnb": "Razonamiento deductivo y precisión en medidas.",
+      "estandares": [
+        "Miden, clasifican y construyen ángulos, bisectrices, rectas perpendiculares y mediatrices usando transportador, regla y compás."
+      ],
+      "expectativas_logro": [
+        "Reconocen y miden ángulos en la vida real.",
+        "Operan ángulos y sus relaciones con líneas."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 3: Geometría",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Definición de ángulo, medida y congruencia",
+            "Sección 2: Clasificación de ángulos"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno",
+        "Regla",
+        "Compás",
+        "Transportador"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U5-L1-S1-01",
+            "sesion": "1/2",
+            "tema": "Ángulo y congruencia de ángulos",
+            "pagina_le": "100-101",
+            "pagina_gd": "128-129",
+            "texto_literal": "Un ángulo es la abertura que forman dos rayos con un origen común llamado vértice. Dos ángulos con la misma medida son congruentes (∠A ≅ ∠B)."
+          },
+          {
+            "id": "CAP-U5-L1-S2-01",
+            "sesion": "2/2",
+            "tema": "Clasificación, complementarios, suplementarios y opuestos",
+            "pagina_le": "102-105",
+            "pagina_gd": "130-133",
+            "texto_literal": "Agudo (0°<m<90°), Recto (90°), Obtuso (90°<m<180°), Llano (180°). Complementarios suman 90°; suplementarios suman 180°. Los ángulos opuestos por el vértice son congruentes."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U5-L1-S1-01",
+            "titulo": "Ángulo y congruencia de ángulos",
+            "texto": "Un ángulo es la abertura que forman dos rayos con un origen común llamado vértice. Dos ángulos con la misma medida son congruentes (∠A ≅ ∠B).",
+            "pagina": "100-101"
+          },
+          {
+            "id": "CAP-U5-L1-S2-01",
+            "titulo": "Clasificación, complementarios, suplementarios y opuestos",
+            "texto": "Agudo (0°<m<90°), Recto (90°), Obtuso (90°<m<180°), Llano (180°). Complementarios suman 90°; suplementarios suman 180°. Los ángulos opuestos por el vértice son congruentes.",
+            "pagina": "102-105"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/2",
+          "seccion": "Sección 1: Definición de ángulo, medida y congruencia",
+          "paginas": "LE 100-102 / GD 128-130",
+          "paginas_libro": "100-102",
+          "paginas_guia": "128-130",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 3: Geometría",
+          "estandar_nacional": "Miden, clasifican y construyen ángulos, bisectrices, rectas perpendiculares y mediatrices usando transportador, regla y compás.",
+          "expectativa_logro": "Reconocen y miden ángulos en la vida real.",
+          "indicador_logro_literal": "¿Cuál es la medida del ángulo? (Uso del transportador).",
+          "objetivo_operativo_clase": "Definir y designar ángulos, medirlos con transportador leyendo correctamente las graduaciones interior y exterior, y trazar ángulos de medida dada (Ejemplos 1.1 y 1.2).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Medir",
+            "contenido": "y construir ángulos con transportador",
+            "condicion": "alineando centro en vértice y marca 0° sobre un lado (Ejemplos 1.1 y 1.2)",
+            "finalidad_criterio": "resolviendo los Ejercicios 1.1 y 1.2 con precisión"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Compás",
+            "Transportador"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Recuerdan definición de ángulo (vértice, lados, notación ∠A, ∠BAC, ∠x; distinto de '<') y partes del transportador (grado °, 360°).",
+            "desarrollo_15_min": "Miden ∠BAC = 40° (Ejemplo 1.1), definen ángulos congruentes (∠A ≅ ∠B) y resuelven Ejercicio 1.1 (a) 30°, b) 135°, c) 90°).",
+            "cierre_20_min": "Trazan ∠AOB = 30° siguiendo los 3 pasos del Ejemplo 1.2 y resuelven Ejercicio 1.2 (45°, 140°, 160°)."
+          },
+          "plan_pizarra": {
+            "tema": "Medida, congruencia y trazo de ángulos",
+            "esquema": [
+              "Vértice siempre al centro en ∠BAC | m∠BAC = 40°",
+              "Congruentes: igual medida (∠A ≅ ∠B).",
+              "Pasos: rayo OA → alinear 0° → marcar grado → trazar OB."
+            ],
+            "tarea": "Ejercicios adicionales GD p. 130: trazar 50°, 110° y 180°."
+          },
+          "adaptacion_rural": "Medir ángulos reales en esquinas del aula, puertas entreabiertas o tijeras abiertas usando el transportador.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U5-L1-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.1 y 1.2 (LE pp. 101-102 / GD pp. 129-130)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 4.0,
+              "nombre_corto": "Medición y construcción de ángulos",
+              "texto_docente_plan": "Verifican las mediciones del Ejercicio 1.1 y los tres trazos con transportador del Ejercicio 1.2.",
+              "consigna_literal_alumno": "Ej. 1.1: Encuentre la medida de los ángulos x, y, z. Ej. 1.2: Trace ángulos de a) 45°, b) 140°, c) 160°.",
+              "clave_solucion": "Ej. 1.1: a) 30°, b) 135°, c) 90° | Ej. 1.2: Ángulos trazados exactamente a 45°, 140° y 160°.",
+              "producto_evidencia": "Mediciones y trazos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Mide correctamente en Ej. 1.1 usando la escala adecuada (2.0%).",
+                "Traza con precisión los 3 ángulos en Ej. 1.2 (2.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/2",
+          "seccion": "Sección 2: Clasificación de ángulos",
+          "paginas": "LE 102-105 / GD 130-133",
+          "paginas_libro": "102-105",
+          "paginas_guia": "130-133",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 3: Geometría",
+          "estandar_nacional": "Miden, clasifican y construyen ángulos, bisectrices, rectas perpendiculares y mediatrices usando transportador, regla y compás.",
+          "expectativa_logro": "Operan ángulos y sus relaciones con líneas.",
+          "indicador_logro_literal": "Encuentre las medidas de los ángulos a, b, c y d formados por dos rectas que se cortan.",
+          "objetivo_operativo_clase": "Clasificar ángulos según su medida (agudo, recto, obtuso, llano), calcular complementos y suplementos, y deducir medidas de ángulos opuestos por el vértice (Ejemplos 1.3 a 1.5).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Clasificar",
+            "contenido": "ángulos y deducir medidas en rectas secantes",
+            "condicion": "aplicando complementarios (90°), suplementarios (180°) y opuestos por el vértice (Ejemplos 1.3–1.5)",
+            "finalidad_criterio": "resolviendo los Ejercicios 1.3, 1.4 y 1.5 con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Compás",
+            "Transportador"
+          ],
+          "secuencia_didactica": {
+            "inicio_12_min": "Clasifican ángulos (agudo, recto, obtuso, llano; Ejemplo 1.3) y resuelven Ejercicio 1.3 (180° llano, 30° agudo, 150° obtuso).",
+            "desarrollo_18_min": "Definen complementarios (90°) y suplementarios (180°), trabajan Ejemplo 1.4 (50°→40°; 160°→20°), resuelven Ejercicio 1.4 (65°, 130°) y definen ángulos opuestos por el vértice.",
+            "cierre_15_min": "Deducen en Ejemplo 1.5 (si m∠a=40° → b=140°, c=40°, d=140°) que los opuestos por el vértice son congruentes y resuelven Ejercicio 1.5."
+          },
+          "plan_pizarra": {
+            "tema": "Clasificación y relaciones entre ángulos",
+            "esquema": [
+              "Agudo (<90°) | Recto (90°) | Obtuso (90°-180°) | Llano (180°)",
+              "Complementarios: suman 90° | Suplementarios: suman 180°.",
+              "Opuestos por el vértice son congruentes (∠a ≅ ∠c, ∠b ≅ ∠d)."
+            ],
+            "tarea": "Ejercicio adicional GD p. 133: a=60°, b=90°, c=60°, d=30°."
+          },
+          "adaptacion_rural": "Cruzar dos lápices o reglas en forma de X para observar cómo al abrir un ángulo su opuesto abre exactamente igual.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U5-L1-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.3, 1.4 y 1.5 (LE pp. 103-105 / GD pp. 131-133)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 4.0,
+              "nombre_corto": "Clasificación, complemento, suplemento y opuestos",
+              "texto_docente_plan": "Comprueban la clasificación, cálculo de complementos/suplementos y ángulos opuestos en los Ejercicios 1.3, 1.4 y 1.5.",
+              "consigna_literal_alumno": "Ej. 1.3: Clasifique 180°, 30°, 150°. Ej. 1.4: Complemento de 25° y suplemento de 50°. Ej. 1.5: Encuentre m∠a, m∠b, m∠c, m∠d (con datos 80° y 35°).",
+              "clave_solucion": "Ej. 1.3: llano, agudo, obtuso | Ej. 1.4: a) 65°, b) 130° | Ej. 1.5: m∠a=80°, m∠b=65°, m∠c=35°, m∠d=65°.",
+              "producto_evidencia": "Ejercicios 1.3–1.5 resueltos con procedimiento.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Clasifica y halla complemento/suplemento correctamente (2.0%).",
+                "Deduce las 4 medidas del Ejercicio 1.5 (2.0%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U5-L1-001",
+          "leccion_origen": 1,
+          "sesion_origen": "2/2",
+          "capsula_origen_id": "CAP-U5-L1-S2-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Encuentre: a) El complemento de 32°   b) El suplemento de 121°.",
+          "respuesta_o_procedimiento_clave": "a) 90° - 32° = 58°   b) 180° - 121° = 59°.",
+          "justificacion": "Ejercicios Unidad 5 #2 b) y #3 b), LE p. 116 / GD p. 144."
+        },
+        {
+          "id": "ITEM-M7-U5-L1-002",
+          "leccion_origen": 1,
+          "sesion_origen": "2/2",
+          "capsula_origen_id": "CAP-U5-L1-S2-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Dos rectas se cortan formando un ángulo de 40°. Encuentre la medida de los otros tres ángulos.",
+          "respuesta_o_procedimiento_clave": "140°, 40° y 140° (suplementarios y opuestos por el vértice).",
+          "justificacion": "Ejemplo 1.5, LE pp. 104-105 / GD pp. 132-133."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U5-L1-001",
+            "enunciado": "Encuentre: a) El complemento de 32°   b) El suplemento de 121°.",
+            "respuesta": "a) 90° - 32° = 58°   b) 180° - 121° = 59°.",
+            "justificacion": "Ejercicios Unidad 5 #2 b) y #3 b), LE p. 116 / GD p. 144.",
+            "nivel": "aplicacion",
+            "sesion": "2/2"
+          },
+          {
+            "id": "ITEM-M7-U5-L1-002",
+            "enunciado": "Dos rectas se cortan formando un ángulo de 40°. Encuentre la medida de los otros tres ángulos.",
+            "respuesta": "140°, 40° y 140° (suplementarios y opuestos por el vértice).",
+            "justificacion": "Ejemplo 1.5, LE pp. 104-105 / GD pp. 132-133.",
+            "nivel": "aplicacion",
+            "sesion": "2/2"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U5-L2",
+      "unidad": 5,
+      "parcial": "III Parcial",
+      "parcial_num": 3,
+      "leccion": 2,
+      "bloque_curricular": "Bloque 3: Geometría",
+      "titulo": "Construcción de ángulos",
+      "horas_clase": 1,
+      "paginas_libro": "106-108",
+      "paginas_guia": "134-136",
+      "resumen_jornalizacion": "Construcción de la bisectriz de un ángulo usando regla y compás mediante las propiedades de las diagonales del rombo.",
+      "resumen_planificacion": "Consolida el concepto de construcción geométrica pura (regla y compás) diferenciando bisector y bisectriz.",
+      "eje_transversal_dcnb": "Estética, simetría y precisión en construcciones geométricas.",
+      "estandares": [
+        "Miden, clasifican y construyen ángulos, bisectrices, rectas perpendiculares y mediatrices usando transportador, regla y compás."
+      ],
+      "expectativas_logro": [
+        "Operan ángulos y sus relaciones con líneas."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 3: Geometría",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Construcción de la bisectriz"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno",
+        "Regla",
+        "Compás",
+        "Transportador"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U5-L2-S1-01",
+            "sesion": "1/1",
+            "tema": "Construcción de la bisectriz",
+            "pagina_le": "106-107",
+            "pagina_gd": "134-135",
+            "texto_literal": "Construir figuras es dibujarlas solo con regla y compás. La bisectriz divide un ángulo en dos ángulos de igual medida y se construye aprovechando que las diagonales de un rombo son bisectrices de sus ángulos opuestos."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U5-L2-S1-01",
+            "titulo": "Construcción de la bisectriz",
+            "texto": "Construir figuras es dibujarlas solo con regla y compás. La bisectriz divide un ángulo en dos ángulos de igual medida y se construye aprovechando que las diagonales de un rombo son bisectrices de sus ángulos opuestos.",
+            "pagina": "106-107"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/1",
+          "seccion": "Sección 1: Construcción de la bisectriz",
+          "paginas": "LE 106-108 / GD 134-136",
+          "paginas_libro": "106-108",
+          "paginas_guia": "134-136",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 3: Geometría",
+          "estandar_nacional": "Miden, clasifican y construyen ángulos, bisectrices, rectas perpendiculares y mediatrices usando transportador, regla y compás.",
+          "expectativa_logro": "Operan ángulos y sus relaciones con líneas.",
+          "indicador_logro_literal": "Construya la bisectriz de un ángulo con regla y compás.",
+          "objetivo_operativo_clase": "Construir la bisectriz de un ángulo usando exclusivamente regla y compás con fundamento en las propiedades de las diagonales del rombo (Ejemplos 2.1 y 2.2).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Construir",
+            "contenido": "la bisectriz de un ángulo",
+            "condicion": "usando regla y compás a partir de las propiedades del rombo (Ejemplos 2.1 y 2.2)",
+            "finalidad_criterio": "verificando que divide el ángulo en dos ángulos congruentes en el Ejercicio 2.1"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Compás",
+            "Transportador"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Recuerdan propiedades del rombo y miden ángulos en Ejemplo 2.1 comprobando que sus diagonales son bisectrices.",
+            "desarrollo_25_min": "Ejecutan los 3 pasos del Ejemplo 2.2 (arco desde O cortando C y D; dos arcos iguales desde C y D cortando en E; trazar rayo OE) y confirman que ODEC es un rombo.",
+            "cierre_10_min": "Resuelven Ejercicio 2.1 construyendo la bisectriz de los tres ángulos (a, b y c) y distinguen bisector (segmento) de bisectriz (ángulo)."
+          },
+          "plan_pizarra": {
+            "tema": "Construcción de la bisectriz",
+            "esquema": [
+              "Construir = solo regla y compás.",
+              "Paso 1: arco centro O → C y D | Paso 2: arcos igual radio desde C y D → E | Paso 3: rayo OE.",
+              "ODEC es un rombo → OE es bisectriz de ∠AOB."
+            ],
+            "tarea": "Verificar con transportador las 3 bisectrices del Ejercicio 2.1 (LE p. 108)."
+          },
+          "adaptacion_rural": "Doblar una hoja de papel haciendo coincidir los dos lados de un ángulo para confirmar que el pliegue coincide con la bisectriz construida con compás.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U5-L2-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.1 (LE p. 108 / GD p. 136)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 4.0,
+              "nombre_corto": "Construcción de bisectriz con regla y compás",
+              "texto_docente_plan": "Verifican el trazado visible de los arcos auxiliares y la exactitud de la bisectriz en los 3 incisos del Ejercicio 2.1.",
+              "consigna_literal_alumno": "Usando la propiedad del rombo, construya con regla y compás la bisectriz de los ángulos: a) ∠BPA, b) ∠CPA, c) ∠BPA.",
+              "clave_solucion": "Arcos desde vértice y desde puntos de corte formando rombo y rayo bisectriz exacto en los 3 ángulos.",
+              "producto_evidencia": "Construcciones del Ejercicio 2.1 con marcas de compás.",
+              "instrumento": "Lista de cotejo",
+              "criterios_calificacion": [
+                "Conserva visibles y precisos los arcos de compás (2.0%).",
+                "Divide correctamente los 3 ángulos en partes iguales (2.0%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U5-L2-001",
+          "leccion_origen": 2,
+          "sesion_origen": "1/1",
+          "capsula_origen_id": "CAP-U5-L2-S1-01",
+          "tipo": "teorico_seleccion",
+          "nivel_cognitivo": "comprension",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "¿Cuál es la diferencia entre el bisector de un segmento y la bisectriz de un ángulo?",
+          "respuesta_o_procedimiento_clave": "El bisector divide un segmento por su punto medio; la bisectriz divide un ángulo en dos ángulos congruentes.",
+          "justificacion": "GD p. 135."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [
+          {
+            "id": "ITEM-M7-U5-L2-001",
+            "enunciado": "¿Cuál es la diferencia entre el bisector de un segmento y la bisectriz de un ángulo?",
+            "respuesta": "El bisector divide un segmento por su punto medio; la bisectriz divide un ángulo en dos ángulos congruentes.",
+            "justificacion": "GD p. 135.",
+            "nivel": "comprension",
+            "sesion": "1/1"
+          }
+        ],
+        "aplicacion_practica": []
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U5-L3",
+      "unidad": 5,
+      "parcial": "III Parcial",
+      "parcial_num": 3,
+      "leccion": 3,
+      "bloque_curricular": "Bloque 3: Geometría",
+      "titulo": "Perpendicularidad",
+      "horas_clase": 3,
+      "paginas_libro": "108-115",
+      "paginas_guia": "136-143",
+      "resumen_jornalizacion": "Rectas perpendiculares, construcción por punto interior y exterior, mediatriz de un segmento, punto equidistante a tres puntos y distancia de un punto a una recta.",
+      "resumen_planificacion": "Desarrolla en 3 sesiones las construcciones clave de perpendicularidad y mediatriz con aplicaciones a distancias mínimas.",
+      "eje_transversal_dcnb": "Aplicación de la geometría a problemas prácticos de la comunidad.",
+      "estandares": [
+        "Miden, clasifican y construyen ángulos, bisectrices, rectas perpendiculares y mediatrices usando transportador, regla y compás."
+      ],
+      "expectativas_logro": [
+        "Operan ángulos y sus relaciones con líneas.",
+        "Reconocen y miden ángulos en la vida real."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 3: Geometría",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Rectas perpendiculares y mediatriz de un segmento",
+            "Sección 2: Construcción de la mediatriz",
+            "Sección 3: Construcción de una perpendicular usando la definición de mediatriz"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno",
+        "Regla",
+        "Compás",
+        "Transportador",
+        "Hoja de papel para doblez"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U5-L3-S1-01",
+            "sesion": "1/3",
+            "tema": "Rectas perpendiculares",
+            "pagina_le": "108",
+            "pagina_gd": "136",
+            "texto_literal": "Dos rectas, rayos o segmentos son perpendiculares (⊥) cuando tienen un punto en común formando un ángulo recto (90°)."
+          },
+          {
+            "id": "CAP-U5-L3-S2-01",
+            "sesion": "2/3",
+            "tema": "Mediatriz de un segmento",
+            "pagina_le": "111",
+            "pagina_gd": "139",
+            "texto_literal": "La mediatriz de un segmento es la recta perpendicular al segmento que pasa por su punto medio. Las distancias desde cualquier punto de la mediatriz a los dos extremos del segmento son iguales."
+          },
+          {
+            "id": "CAP-U5-L3-S3-01",
+            "sesion": "3/3",
+            "tema": "Distancia de un punto a una recta",
+            "pagina_le": "114",
+            "pagina_gd": "142",
+            "texto_literal": "La distancia entre un punto y una recta es la longitud del segmento que une el punto con la recta y que es perpendicular a dicha recta."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U5-L3-S1-01",
+            "titulo": "Rectas perpendiculares",
+            "texto": "Dos rectas, rayos o segmentos son perpendiculares (⊥) cuando tienen un punto en común formando un ángulo recto (90°).",
+            "pagina": "108"
+          },
+          {
+            "id": "CAP-U5-L3-S2-01",
+            "titulo": "Mediatriz de un segmento",
+            "texto": "La mediatriz de un segmento es la recta perpendicular al segmento que pasa por su punto medio. Las distancias desde cualquier punto de la mediatriz a los dos extremos del segmento son iguales.",
+            "pagina": "111"
+          },
+          {
+            "id": "CAP-U5-L3-S3-01",
+            "titulo": "Distancia de un punto a una recta",
+            "texto": "La distancia entre un punto y una recta es la longitud del segmento que une el punto con la recta y que es perpendicular a dicha recta.",
+            "pagina": "114"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/3",
+          "seccion": "Sección 1: Rectas perpendiculares y mediatriz de un segmento",
+          "paginas": "LE 108-110 / GD 136-138",
+          "paginas_libro": "108-110",
+          "paginas_guia": "136-138",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 3: Geometría",
+          "estandar_nacional": "Miden, clasifican y construyen ángulos, bisectrices, rectas perpendiculares y mediatrices usando transportador, regla y compás.",
+          "expectativa_logro": "Operan ángulos y sus relaciones con líneas.",
+          "indicador_logro_literal": "Construya la perpendicular a la recta m que pase por el punto F.",
+          "objetivo_operativo_clase": "Definir y designar rectas perpendiculares (⊥) y construirlas con regla y compás pasando por un punto sobre la recta o fuera de ella (Ejemplos 3.1, 3.2 y 3.3).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Construir",
+            "contenido": "rectas perpendiculares con regla y compás",
+            "condicion": "por un punto sobre la recta y por un punto exterior (Ejemplos 3.1–3.3)",
+            "finalidad_criterio": "resolviendo los Ejercicios 3.1 y 3.2 con precisión"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Compás",
+            "Transportador"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Definen rectas perpendiculares (forman 90°, símbolo ⊥) e identifican CD ⊥ m en Ejemplo 3.1.",
+            "desarrollo_17_min": "Construyen perpendicular por punto E sobre m (Ejemplo 3.2 en 3 pasos) y resuelven Ejercicio 3.1 (por punto F).",
+            "cierre_18_min": "Construyen perpendicular por punto P exterior a m (Ejemplo 3.3) y resuelven Ejercicio 3.2 (PR ⊥ m)."
+          },
+          "plan_pizarra": {
+            "tema": "Rectas perpendiculares (⊥)",
+            "esquema": [
+              "Definición: se cortan formando ángulo recto (CD ⊥ m).",
+              "Punto sobre m (Ej. 3.2) y punto exterior P (Ej. 3.3) usando arcos que determinan un rombo."
+            ],
+            "tarea": "Comprobar con escuadra o transportador los 90° en Ejercicios 3.1 y 3.2."
+          },
+          "adaptacion_rural": "Relacionar la perpendicularidad con postes de luz respecto al suelo o esquinas de bloques y ladrillos en construcciones locales.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U5-L3-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 3.1 y 3.2 (LE pp. 109-110 / GD pp. 137-138)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 4.0,
+              "nombre_corto": "Construcción de perpendiculares con compás",
+              "texto_docente_plan": "Verifican la construcción con regla y compás de perpendiculares desde punto interior (Ej. 3.1) y exterior (Ej. 3.2).",
+              "consigna_literal_alumno": "Ej. 3.1: Construya la perpendicular a la recta m por el punto F (sobre m). Ej. 3.2: Construya la perpendicular a la recta m por el punto P fuera de ella.",
+              "clave_solucion": "Ej. 3.1: Arcos en C, D → F, G → recta ⊥ m por F | Ej. 3.2: Arco desde P → C, D; arcos → R; recta PR ⊥ m.",
+              "producto_evidencia": "Construcciones 3.1 y 3.2 en cuaderno.",
+              "instrumento": "Lista de cotejo",
+              "criterios_calificacion": [
+                "Construye perpendicular por punto en la recta (2.0%).",
+                "Construye perpendicular por punto exterior (2.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/3",
+          "seccion": "Sección 2: Construcción de la mediatriz",
+          "paginas": "LE 110-113 / GD 138-141",
+          "paginas_libro": "110-113",
+          "paginas_guia": "138-141",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 3: Geometría",
+          "estandar_nacional": "Miden, clasifican y construyen ángulos, bisectrices, rectas perpendiculares y mediatrices usando transportador, regla y compás.",
+          "expectativa_logro": "Operan ángulos y sus relaciones con líneas.",
+          "indicador_logro_literal": "Construya con regla y compás la mediatriz del segmento AB.",
+          "objetivo_operativo_clase": "Definir la mediatriz de un segmento y su propiedad de equidistancia, construirla con regla y compás y hallar el punto equidistante a tres puntos no alineados (Ejemplos 3.4 y 3.5).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Construir",
+            "contenido": "la mediatriz de un segmento y puntos equidistantes",
+            "condicion": "mediante doblez de papel y regla y compás (Ejemplos 3.4 y 3.5)",
+            "finalidad_criterio": "resolviendo los Ejercicios 3.3 y 3.4 con precisión"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Compás",
+            "Transportador",
+            "Hoja de papel para doblez"
+          ],
+          "secuencia_didactica": {
+            "inicio_16_min": "Doblan una hoja sobreponiendo A con B para descubrir la mediatriz (perpendicular por el punto medio) y verificar AP = BP (AP ≅ BP).",
+            "desarrollo_17_min": "Construyen la mediatriz con compás (radio > mitad de AB, Ejemplo 3.4) y resuelven Ejercicio 3.3 (mediatriz de BC en △ABC).",
+            "cierre_12_min": "Analizan Ejemplo 3.5 (punto P sobre recta ℓ equidistante a A y B) y resuelven Ejercicio 3.4 (punto O intersección de mediatrices de AB y BC)."
+          },
+          "plan_pizarra": {
+            "tema": "Mediatriz de un segmento",
+            "esquema": [
+              "Definición: recta perpendicular al segmento que pasa por su punto medio.",
+              "Propiedad: todo punto en la mediatriz equidista de los extremos (AP = BP).",
+              "Ej. 3.4: intersección de dos mediatrices da el punto equidistante a A, B y C."
+            ],
+            "tarea": "Verificar con compás haciendo centro en O que pasa por A, B y C (Ej. 3.4)."
+          },
+          "adaptacion_rural": "Plantear dónde ubicar un pozo de agua o antena que quede a la misma distancia de tres casas (puntos A, B y C).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U5-L3-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 3.3 y 3.4 (LE pp. 112-113 / GD pp. 140-141)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 4.0,
+              "nombre_corto": "Construcción de mediatriz y circuncentro",
+              "texto_docente_plan": "Comprueban la construcción de la mediatriz en el triángulo (Ej. 3.3) y el punto equidistante O (Ej. 3.4).",
+              "consigna_literal_alumno": "Ej. 3.3: Trace con regla y compás la mediatriz de BC en △ABC. Ej. 3.4: Encuentre el punto O que dista lo mismo de los 3 puntos A, B y C.",
+              "clave_solucion": "Ej. 3.3: Arcos desde B y C (radio > BC/2) → recta EF ⊥ BC por punto medio | Ej. 3.4: Intersección O de mediatrices de AB y BC.",
+              "producto_evidencia": "Construcciones 3.3 y 3.4 en cuaderno.",
+              "instrumento": "Rúbrica geométrica",
+              "criterios_calificacion": [
+                "Traza la mediatriz de BC con arcos precisos (2.0%).",
+                "Ubica el punto O equidistante a A, B y C (2.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/3",
+          "seccion": "Sección 3: Construcción de una perpendicular usando la definición de mediatriz",
+          "paginas": "LE 114-115 / GD 142-143",
+          "paginas_libro": "114-115",
+          "paginas_guia": "142-143",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 3: Geometría",
+          "estandar_nacional": "Miden, clasifican y construyen ángulos, bisectrices, rectas perpendiculares y mediatrices usando transportador, regla y compás.",
+          "expectativa_logro": "Reconocen y miden ángulos en la vida real.",
+          "indicador_logro_literal": "Encuentre el punto O en la recta m tal que la longitud de PO sea la distancia entre el punto P y la recta m.",
+          "objetivo_operativo_clase": "Determinar y construir la distancia entre un punto exterior y una recta mediante la perpendicular basada en la mediatriz (Ejemplo 3.6 y Ejercicio 3.5), cerrando la Unidad 5.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Construir",
+            "contenido": "la distancia mínima entre un punto exterior y una recta",
+            "condicion": "trazando el segmento perpendicular PO con regla y compás (Ejemplo 3.6)",
+            "finalidad_criterio": "resolviendo el Ejercicio 3.5 y consolidando el portafolio geométrico"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Compás",
+            "Transportador"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Comparan longitudes de segmentos desde P hasta distintos puntos de la recta m para concluir que el perpendicular PO es la distancia mínima.",
+            "desarrollo_20_min": "Construyen PO ⊥ ℓ en 3 pasos (Ejemplo 3.6: arco desde P → A y B; arcos desde A y B → Q; recta PQ corta ℓ en O).",
+            "cierre_15_min": "Resuelven Ejercicio 3.5 (incisos a y b) y completan el cierre actitudinal y portafolio geométrico del III Parcial."
+          },
+          "plan_pizarra": {
+            "tema": "Distancia de un punto a una recta",
+            "esquema": [
+              "Distancia de P a recta m = longitud del segmento perpendicular PO.",
+              "Construcción: arco desde P → A, B; arcos → Q; PQ corta m en O."
+            ],
+            "tarea": "Ejercicios de la Unidad 5 (LE pp. 116-117 / GD pp. 144-145)."
+          },
+          "adaptacion_rural": "Explicar que la tubería de agua más corta desde una calle recta hasta una casa siempre va en ángulo de 90° (perpendicular).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U5-L3-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 3.5 (LE p. 115 / GD p. 143)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 4.0,
+              "nombre_corto": "Distancia de un punto exterior a una recta",
+              "texto_docente_plan": "Verifican la construcción de la perpendicular y ubicación del pie O en ambos incisos del Ejercicio 3.5.",
+              "consigna_literal_alumno": "Encuentre el punto O en la recta m tal que la longitud de PO sea la distancia entre el punto P y la recta m (incisos a y b).",
+              "clave_solucion": "Arco desde P cortando m en C, D; arcos de igual radio → R; recta PR corta m en O (PO ⊥ m = distancia mínima).",
+              "producto_evidencia": "Construcciones del Ejercicio 3.5 a) y b).",
+              "instrumento": "Lista de cotejo",
+              "criterios_calificacion": [
+                "Construye los arcos y recta PR ⊥ m en ambos incisos (2.0%).",
+                "Identifica y marca el segmento distancia PO (2.0%)."
+              ]
+            },
+            {
+              "id": "M7-U5-L3-S3-ACT",
+              "momento": "Sumativa",
+              "seccion_libro": "Cierre Unidad 5 (LE pp. 100-117 / GD pp. 128-145)",
+              "rubro_iii_ciclo": "Actitudes y Valores",
+              "valor": 2.5,
+              "nombre_corto": "Precisión geométrica, orden y respeto (Unidad 5)",
+              "texto_docente_plan": "Evalúan el cuidado del estuche geométrico, constancia en trazos y respeto en la Unidad 5.",
+              "consigna_literal_alumno": "Presente su cuaderno de Unidad 5 completo y ordenado.",
+              "clave_solucion": "Evaluación actitudinal continua de Unidad 5 (2.5%).",
+              "producto_evidencia": "Cuaderno completo de Unidad 5.",
+              "instrumento": "Lista de cotejo actitudinal",
+              "criterios_calificacion": [
+                "Mantiene trazos limpios y exactos (1.25%).",
+                "Demuestra responsabilidad y colaboración (1.25%)."
+              ]
+            },
+            {
+              "id": "M7-U5-L3-S3-EXP",
+              "momento": "Sumativa",
+              "seccion_libro": "Portafolio geométrico Unidad 5 (LE pp. 100-115)",
+              "rubro_iii_ciclo": "Expresiones Artísticas, Humanísticas y Deportivas",
+              "valor": 2.5,
+              "nombre_corto": "Portafolio ilustrado de construcciones (U5)",
+              "texto_docente_plan": "Presentan un portafolio geométrico con regla y compás mostrando bisectriz, perpendicular, mediatriz y distancia punto-recta.",
+              "consigna_literal_alumno": "Elabore una lámina artística usando bisectrices, mediatrices y perpendiculares construidas con regla y compás.",
+              "clave_solucion": "Portafolio con las 4 construcciones fundamentales verificadas (2.5%).",
+              "producto_evidencia": "Lámina / Portafolio geométrico.",
+              "instrumento": "Rúbrica creativa y geométrica",
+              "criterios_calificacion": [
+                "Aplica las 4 construcciones con regla y compás (1.25%).",
+                "Presentación estética, color y limpieza (1.25%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U5-L3-001",
+          "leccion_origen": 3,
+          "sesion_origen": "2/3",
+          "capsula_origen_id": "CAP-U5-L3-S2-01",
+          "tipo": "teorico_seleccion",
+          "nivel_cognitivo": "comprension",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Si una recta es la mediatriz del segmento AB y P es cualquier punto sobre ella, ¿qué relación existe entre las longitudes AP y BP?",
+          "respuesta_o_procedimiento_clave": "Son iguales (AP = BP, es decir, AP ≅ BP).",
+          "justificacion": "LE p. 111 / GD p. 139."
+        },
+        {
+          "id": "ITEM-M7-U5-L3-002",
+          "leccion_origen": 3,
+          "sesion_origen": "3/3",
+          "capsula_origen_id": "CAP-U5-L3-S3-01",
+          "tipo": "teorico_seleccion",
+          "nivel_cognitivo": "conocimiento",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "¿Cómo se define la distancia entre un punto exterior P y una recta m?",
+          "respuesta_o_procedimiento_clave": "Es la longitud del segmento PO que une el punto P con la recta m formando un ángulo recto (PO ⊥ m).",
+          "justificacion": "LE p. 114 / GD p. 142."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [
+          {
+            "id": "ITEM-M7-U5-L3-001",
+            "enunciado": "Si una recta es la mediatriz del segmento AB y P es cualquier punto sobre ella, ¿qué relación existe entre las longitudes AP y BP?",
+            "respuesta": "Son iguales (AP = BP, es decir, AP ≅ BP).",
+            "justificacion": "LE p. 111 / GD p. 139.",
+            "nivel": "comprension",
+            "sesion": "2/3"
+          },
+          {
+            "id": "ITEM-M7-U5-L3-002",
+            "enunciado": "¿Cómo se define la distancia entre un punto exterior P y una recta m?",
+            "respuesta": "Es la longitud del segmento PO que une el punto P con la recta m formando un ángulo recto (PO ⊥ m).",
+            "justificacion": "LE p. 114 / GD p. 142.",
+            "nivel": "conocimiento",
+            "sesion": "3/3"
+          }
+        ],
+        "aplicacion_practica": []
+      }
     }
   ],
   "ejercicios_cierre_unidad": {
@@ -6600,6 +7956,140 @@
       "enunciado": "José necesita dos cintas (verde y amarilla). La verde mide 10 cm más que la amarilla y juntas suman 100 cm. ¿Cuánto mide cada una?",
       "respuesta_o_procedimiento_clave": "x + (x + 10) = 100 → 2x = 90 → x = 45. Amarilla: 45 cm; verde: 55 cm.",
       "justificacion": "Ejercicio 2.4, LE p. 82 / GD p. 102."
+    },
+    {
+      "id": "ITEM-M7-U4-L1-001",
+      "leccion_origen": 1,
+      "sesion_origen": "1/1",
+      "capsula_origen_id": "CAP-U4-L1-S1-01",
+      "tipo": "teorico_seleccion",
+      "nivel_cognitivo": "conocimiento",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "¿Cuál de las siguientes figuras se extiende indefinidamente por ambos extremos: a) Segmento, b) Recta, c) Punto?",
+      "respuesta_o_procedimiento_clave": "b) Recta.",
+      "justificacion": "Ejercicios Unidad 4 #3, LE p. 97 / GD p. 121."
+    },
+    {
+      "id": "ITEM-M7-U4-L2-001",
+      "leccion_origen": 2,
+      "sesion_origen": "1/3",
+      "capsula_origen_id": "CAP-U4-L2-S1-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Si B está entre A y C en un segmento y AC = 31, AB = 11, encuentre BC.",
+      "respuesta_o_procedimiento_clave": "11 + BC = 31 → BC = 20.",
+      "justificacion": "Ejercicios Unidad 4 #7 b), LE p. 98 / GD p. 122."
+    },
+    {
+      "id": "ITEM-M7-U4-L2-002",
+      "leccion_origen": 2,
+      "sesion_origen": "2/3",
+      "capsula_origen_id": "CAP-U4-L2-S2-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Si O es el punto medio del segmento PQ y PQ = 20, ¿cuánto mide PO?",
+      "respuesta_o_procedimiento_clave": "PO = 20 ÷ 2 = 10.",
+      "justificacion": "Ejercicios Unidad 4 #9 b), LE p. 98 / GD p. 122."
+    },
+    {
+      "id": "ITEM-M7-U4-L2-003",
+      "leccion_origen": 2,
+      "sesion_origen": "3/3",
+      "capsula_origen_id": "CAP-U4-L2-S3-01",
+      "tipo": "teorico_seleccion",
+      "nivel_cognitivo": "comprension",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "¿Cuántas rectas determinan 4 puntos colineales? ¿Y 4 puntos donde no hay 3 colineales?",
+      "respuesta_o_procedimiento_clave": "4 puntos colineales determinan 1 recta; 4 puntos sin 3 colineales determinan 6 rectas.",
+      "justificacion": "Ejercicios Unidad 4 #10 y #11, LE p. 98 / GD p. 122."
+    },
+    {
+      "id": "ITEM-M7-U5-L1-001",
+      "leccion_origen": 1,
+      "sesion_origen": "2/2",
+      "capsula_origen_id": "CAP-U5-L1-S2-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Encuentre: a) El complemento de 32°   b) El suplemento de 121°.",
+      "respuesta_o_procedimiento_clave": "a) 90° - 32° = 58°   b) 180° - 121° = 59°.",
+      "justificacion": "Ejercicios Unidad 5 #2 b) y #3 b), LE p. 116 / GD p. 144."
+    },
+    {
+      "id": "ITEM-M7-U5-L1-002",
+      "leccion_origen": 1,
+      "sesion_origen": "2/2",
+      "capsula_origen_id": "CAP-U5-L1-S2-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Dos rectas se cortan formando un ángulo de 40°. Encuentre la medida de los otros tres ángulos.",
+      "respuesta_o_procedimiento_clave": "140°, 40° y 140° (suplementarios y opuestos por el vértice).",
+      "justificacion": "Ejemplo 1.5, LE pp. 104-105 / GD pp. 132-133."
+    },
+    {
+      "id": "ITEM-M7-U5-L2-001",
+      "leccion_origen": 2,
+      "sesion_origen": "1/1",
+      "capsula_origen_id": "CAP-U5-L2-S1-01",
+      "tipo": "teorico_seleccion",
+      "nivel_cognitivo": "comprension",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "¿Cuál es la diferencia entre el bisector de un segmento y la bisectriz de un ángulo?",
+      "respuesta_o_procedimiento_clave": "El bisector divide un segmento por su punto medio; la bisectriz divide un ángulo en dos ángulos congruentes.",
+      "justificacion": "GD p. 135."
+    },
+    {
+      "id": "ITEM-M7-U5-L3-001",
+      "leccion_origen": 3,
+      "sesion_origen": "2/3",
+      "capsula_origen_id": "CAP-U5-L3-S2-01",
+      "tipo": "teorico_seleccion",
+      "nivel_cognitivo": "comprension",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Si una recta es la mediatriz del segmento AB y P es cualquier punto sobre ella, ¿qué relación existe entre las longitudes AP y BP?",
+      "respuesta_o_procedimiento_clave": "Son iguales (AP = BP, es decir, AP ≅ BP).",
+      "justificacion": "LE p. 111 / GD p. 139."
+    },
+    {
+      "id": "ITEM-M7-U5-L3-002",
+      "leccion_origen": 3,
+      "sesion_origen": "3/3",
+      "capsula_origen_id": "CAP-U5-L3-S3-01",
+      "tipo": "teorico_seleccion",
+      "nivel_cognitivo": "conocimiento",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "¿Cómo se define la distancia entre un punto exterior P y una recta m?",
+      "respuesta_o_procedimiento_clave": "Es la longitud del segmento PO que une el punto P con la recta m formando un ángulo recto (PO ⊥ m).",
+      "justificacion": "LE p. 114 / GD p. 142."
     }
   ],
   "ejercicios_cierre_unidades": {
@@ -6622,6 +8112,20 @@
       "paginas_libro": "83-84",
       "paginas_guia": "103-104",
       "objetivo": "Confirmar lo aprendido sobre ecuaciones de primer grado en una variable y resolución de problemas aplicados."
+    },
+    "4": {
+      "titulo": "Ejercicios de la Unidad 4 (1/1)",
+      "horas": 1,
+      "paginas_libro": "97-98",
+      "paginas_guia": "121-122",
+      "objetivo": "Confirmar lo aprendido sobre conjunto de puntos, segmentos, punto medio y puntos colineales."
+    },
+    "5": {
+      "titulo": "Ejercicios de la Unidad 5 (1/2 y 2/2)",
+      "horas": 2,
+      "paginas_libro": "116-117",
+      "paginas_guia": "144-145",
+      "objetivo": "Confirmar lo aprendido sobre ángulos, bisectriz, mediatriz y perpendicularidad."
     }
   }
 }
