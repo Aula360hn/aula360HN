@@ -90,6 +90,7 @@
         _catEsp9: null,
         _catIng7: null,
         _catIng8: null,
+        _catSoc7: null,
         _catSoc9: null,
         _catMat7: null,
         _catMat8: null,
@@ -176,6 +177,13 @@
                 .catch(() => null);
         },
 
+        _preloadCatalogSoc7: function () {
+            if (this._catSoc7) return Promise.resolve(this._catSoc7);
+            return this._loadLocalCatalogJson('catalogo_sociales_7.json', '?v=20270101171500')
+                .then(json => { if (json && Array.isArray(json.lecciones)) this._catSoc7 = json; return this._catSoc7; })
+                .catch(() => null);
+        },
+
         _preloadCatalogSoc9: function () {
             if (this._catSoc9) return Promise.resolve(this._catSoc9);
             return this._loadLocalCatalogJson('catalogo_sociales_9.json', '?v=20261219010500')
@@ -221,6 +229,7 @@
                 return (!g || g === '7') ? this._catMat7 : null;
             }
             if (/social|ccss|eess/.test(asig)) {
+                if (g === '7') return this._catSoc7;
                 return (!g || g === '9') ? this._catSoc9 : null;
             }
             if (/ingl[eé]s|english/.test(asig)) {
@@ -244,6 +253,7 @@
                 return (!g || g === '7') ? this._preloadCatalogMat7() : Promise.resolve(null);
             }
             if (/social|ccss|eess/.test(asig)) {
+                if (g === '7') return this._preloadCatalogSoc7();
                 return (!g || g === '9') ? this._preloadCatalogSoc9() : Promise.resolve(null);
             }
             if (/ingl[eé]s|english/.test(asig)) {
@@ -750,6 +760,7 @@
             this._preloadCatalogEsp9();
             this._preloadCatalogIng7();
             this._preloadCatalogIng8();
+            this._preloadCatalogSoc7();
             this._preloadCatalogSoc9();
             this._preloadCatalogMat7();
             this._preloadCatalogMat8();

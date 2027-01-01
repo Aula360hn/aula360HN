@@ -568,6 +568,7 @@
             this._preloadCatalogEsp9();
             this._preloadCatalogIng7();
             this._preloadCatalogIng8();
+            this._preloadCatalogSoc7();
             this._preloadCatalogSoc9();
             this._preloadCatalogMat7();
             this._preloadCatalogMat8();
@@ -882,6 +883,35 @@
             return this._catSoc9Promise;
         },
 
+        _getCatalogSoc7: function () {
+            if (this._catSoc7 && Array.isArray(this._catSoc7.lecciones)) return this._catSoc7;
+            try {
+                const jCat = window.Views && Views.Jornalizacion && Views.Jornalizacion._catSoc7;
+                if (jCat && Array.isArray(jCat.lecciones)) {
+                    this._catSoc7 = jCat;
+                    return this._catSoc7;
+                }
+            } catch (_) {}
+            return null;
+        },
+
+        _preloadCatalogSoc7: function () {
+            const ready = this._getCatalogSoc7();
+            if (ready) return Promise.resolve(ready);
+            if (this._catSoc7Promise) return this._catSoc7Promise;
+            this._catSoc7Promise = this._loadLocalCatalogJson('catalogo_sociales_7.json', '?v=20270101171500')
+                .then(json => {
+                    this._catSoc7Promise = null;
+                    if (json && Array.isArray(json.lecciones)) {
+                        this._catSoc7 = json;
+                        if (this.viewMode === 'wizard' && (this.step === 2 || this.step === 3)) this.render();
+                    }
+                    return this._catSoc7;
+                })
+                .catch(() => { this._catSoc7Promise = null; return null; });
+            return this._catSoc7Promise;
+        },
+
         _getCatalogMat7: function () {
             if (this._catMat7 && Array.isArray(this._catMat7.lecciones)) return this._catMat7;
             try {
@@ -990,6 +1020,7 @@
                 return (!gNorm || gNorm === '7') ? this._getCatalogMat7() : null;
             }
             if (asig.includes('social') || asig.includes('ccss') || asig.includes('eess')) {
+                if (gNorm === '7') return this._getCatalogSoc7();
                 return (!gNorm || gNorm === '9') ? this._getCatalogSoc9() : null;
             }
             if (asig.includes('ingl') || asig.includes('english')) {
@@ -1015,6 +1046,7 @@
                     if (gNorm === '9') return await this._preloadCatalogMat9();
                     if (!gNorm || gNorm === '7') return await this._preloadCatalogMat7();
                 } else if (asig.includes('social') || asig.includes('ccss') || asig.includes('eess')) {
+                    if (gNorm === '7') return await this._preloadCatalogSoc7();
                     if (!gNorm || gNorm === '9') return await this._preloadCatalogSoc9();
                 } else if (asig.includes('ingl') || asig.includes('english')) {
                     if (gNorm === '8') return await this._preloadCatalogIng8();
@@ -4444,6 +4476,11 @@
             }
             if (typeof this._preloadCatalogIng8 === 'function' && !this._getCatalogIng8()) {
                 this._preloadCatalogIng8().then(() => {
+                    if (window.Router && Router.current === 'evaluacion-hn') this.activeEvalDoc = null;
+                });
+            }
+            if (typeof this._preloadCatalogSoc7 === 'function' && !this._getCatalogSoc7()) {
+                this._preloadCatalogSoc7().then(() => {
                     if (window.Router && Router.current === 'evaluacion-hn') this.activeEvalDoc = null;
                 });
             }

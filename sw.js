@@ -1,6 +1,6 @@
 // VERSIÓN: v107 — Arranque instantáneo + Soporte 100% Offline
 // Estrategia: HTML Network-First (con timeout rápido) + Assets estáticos Stale-While-Revalidate.
-const CACHE_NAME = 'aula360-20270101224143';
+const CACHE_NAME = 'aula360-20270101231322';
 const STATIC_ASSETS = [
   'index.html',
   'aula360.html',
