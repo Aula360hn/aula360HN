@@ -1701,6 +1701,7 @@ const UI = {
                         subItems: [
                             { id: 'evaluacion', label: 'Actividades de Evaluación', icon: 'sliders-horizontal', color: '#0b4fa3' },
                             { id: 'evaluacion-hn', label: 'Instrumentos de Evaluación', icon: 'file-check-2', color: '#0f766e' },
+                            { id: 'banco-rubricas', label: 'Banco de Rúbricas', icon: 'list-checks', color: '#0284c7' },
                             { id: 'cuadro', label: 'Cuadro Controlador', icon: 'table-2', color: '#0b4fa3' },
                             { id: 'pruebas-diagnosticas', label: 'Pruebas Diagnósticas', icon: 'compass', color: '#d97706' },
                             { id: 'pruebas-formativas', label: 'Pruebas Formativas', icon: 'trending-up', color: '#7c3aed' },
@@ -1710,15 +1711,11 @@ const UI = {
                     },
                     { id: 'clase-menu', icon: 'presentation', label: 'Gestión de Clase', color: '#0b4fa3', locked: false,
                         subItems: [
-                            { id: 'agenda', label: 'Agenda Escolar', icon: 'calendar-clock', color: '#0b4fa3' },
-                            { id: 'equipos-trabajo', label: 'Equipos de Trabajo', icon: 'users', color: '#ea580c' },
-                            { id: 'horario-aseo', label: 'Rol de Aseo', icon: 'list-todo', color: '#0284c7' },
-                            { id: 'organizacion-grado', label: 'Organización de Grado', icon: 'network', color: '#d97706' },
-                            { id: 'libreria-todas', label: 'Librería Digital', icon: 'folder-open', color: '#4f46e5' },
-                            { id: 'pizarra', label: 'Pizarra Digital', icon: 'presentation', color: '#0f766e' },
                             { id: 'jornalizacion-hn', label: 'Jornalización HN', icon: 'calendar-range', color: '#0284c7' },
                             { id: 'planificacion-hn', label: 'Planificación HN', icon: 'notebook-pen', color: '#0b4fa3' },
-                            { id: 'evaluacion-hn', label: 'Instrumentos de Evaluación', icon: 'file-check-2', color: '#0f766e' },
+                            { id: 'pizarra', label: 'Pizarra Digital', icon: 'presentation', color: '#0f766e' },
+                            { id: 'agenda', label: 'Agenda Escolar', icon: 'calendar-clock', color: '#0b4fa3' },
+                            { id: 'libreria-todas', label: 'Librería Digital', icon: 'folder-open', color: '#4f46e5' },
                             { id: 'enlace-familiar', label: 'Comunicados', icon: 'mail-open', color: '#059669' }
                         ]
                     }
@@ -1731,7 +1728,10 @@ const UI = {
                         subItems: [
                             { id: 'cursos', label: 'Mis Cursos', icon: 'book-open', color: '#0b4fa3' },
                             { id: 'estudiantes', label: 'Control de Matrícula', icon: 'user-check', color: '#4338ca' },
-                            { id: 'horario', label: 'Horario', icon: 'clock', color: '#7c3aed' }
+                            { id: 'horario', label: 'Horario', icon: 'clock', color: '#7c3aed' },
+                            { id: 'equipos-trabajo', label: 'Equipos de Trabajo', icon: 'users', color: '#ea580c' },
+                            { id: 'horario-aseo', label: 'Rol de Aseo', icon: 'list-todo', color: '#0284c7' },
+                            { id: 'organizacion-grado', label: 'Organización de Grado', icon: 'network', color: '#d97706' }
                         ]
                     },
                     { id: 'reportes', icon: 'file-text', label: 'Reportes y Estadísticas', color: '#0284c7', locked: !course },

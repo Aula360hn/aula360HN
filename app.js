@@ -1754,8 +1754,9 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                         '<div style="font-size:24px; font-weight:800; color:#0f172a; line-height:1.15;">' + courseSummaries.length + ' <span style="font-size:13.5px; font-weight:600; color:#64748b;">cursos · ' + totalAlumnosGlobal + ' est.</span></div>' +
                         '<div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">Horarios, grupos, matrícula y secciones</div>' +
                     '</div>' +
-                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
+                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
                         '<button type="button" onclick="Router.navigate(\'cursos\')" style="' + pillarBtnSolid('#0b4fa3') + '">Mis Cursos</button>' +
+                        '<button type="button" onclick="Router.navigate(\'estudiantes\')" style="' + pillarLinkSec + '"><i data-lucide="user-check" style="width:14px; height:14px; color:#4338ca;"></i><span>Matrícula</span></button>' +
                         '<button type="button" onclick="Router.navigate(\'horario\')" style="' + pillarLinkSec + '"><i data-lucide="clock" style="width:14px; height:14px; color:#475569;"></i><span>Horario</span></button>' +
                     '</div>' +
                 '</div>' +
@@ -1819,8 +1820,8 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             const sectionHeadingLabel = catTitleMap[activeCat] || 'Accesos rápidos';
             const isPairGrid = !isSummaryHome && visibleTools.length <= 2;
 
-            const ecoHtml = visibleTools.map((t, idx) => {
-                const isLastOrphan = (visibleTools.length % 2 === 1) && (idx === visibleTools.length - 1);
+            const renderPortalTiles = (toolsList) => toolsList.map((t, idx) => {
+                const isLastOrphan = (toolsList.length % 2 === 1) && (idx === toolsList.length - 1);
                 const iconInner = t.lucideIcon
                     ? '<i data-lucide="' + t.lucideIcon + '" style="width:22px; height:22px; color:' + (t.accent || '#0b4fa3') + ';"></i>'
                     : (UI.getSaceIconSvg ? UI.getSaceIconSvg(t.saceIcon, t.saceIcon === 'sart' ? 32 : 26) : UI.getModuleIconHtml(t.id, false, 22));
@@ -1833,6 +1834,21 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                     '</div>' +
                 '</button>';
             }).join('');
+            const ecoHtml = renderPortalTiles(visibleTools);
+            const moreCoursesGridHtml = (activeCat === 'herramientas')
+                ? '<div style="display:flex; flex-direction:column; gap:10px; width:100%;">' +
+                    '<div style="font-size:10.5px; font-weight:900; color:#4338ca; text-transform:uppercase; letter-spacing:0.06em; display:flex; align-items:center; gap:6px; padding:2px 2px 0;">' +
+                        '<span style="width:6px; height:6px; border-radius:2px; background:#4338ca; display:inline-block;"></span>' +
+                        '<span>Cursos y Matrícula</span>' +
+                    '</div>' +
+                    '<div class="sace-portal-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; width:100%;">' + renderPortalTiles((catSpecificTools.cursos || []).filter(Boolean)) + '</div>' +
+                    '<div style="font-size:10.5px; font-weight:900; color:#475569; text-transform:uppercase; letter-spacing:0.06em; display:flex; align-items:center; gap:6px; padding:8px 2px 0;">' +
+                        '<span style="width:6px; height:6px; border-radius:2px; background:#475569; display:inline-block;"></span>' +
+                        '<span>Reportes y Herramientas</span>' +
+                    '</div>' +
+                    '<div class="sace-portal-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; width:100%;">' + ecoHtml + '</div>' +
+                  '</div>'
+                : '<div class="sace-portal-grid' + (isPairGrid ? ' is-cat-pair' : '') + '" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; width:100%;">' + ecoHtml + '</div>';
 
             const activeCourseChipText = c
                 ? (activeCourseLabel + (c.grado ? ' · ' + c.grado + (c.seccion ? ' "' + c.seccion + '"' : '') : ''))
@@ -1961,7 +1977,7 @@ var Views = window.Views = Object.assign(window.Views || {}, {
                 '</div>' +
                 (isSummaryHome
                     ? homePulseHtml + pillarsHtml
-                    : '<div class="sace-portal-grid' + (isPairGrid ? ' is-cat-pair' : '') + '" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; width:100%;">' + ecoHtml + '</div>'
+                    : moreCoursesGridHtml
                 ) +
                 '<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:12px 14px 14px; margin-top:4px; margin-bottom:20px; box-shadow:0 2px 8px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">' +
                     '<div style="font-size:10.5px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.06em; display:flex; align-items:center; gap:6px;">' +
