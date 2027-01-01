@@ -3032,6 +3032,19 @@
             return 'El docente realizará una readecuación curricular para asegurar el logro de las expectativas de aprendizaje que debieron programarse en esta fecha.';
         },
 
+        _adaptEventLabelForSubject: function (label) {
+            const txt = String(label || '').trim();
+            if (!txt) return '';
+            const asig = String((this.draft && this.draft.asignatura) || '').toLowerCase();
+            if (/matem[aá]tic|math/.test(asig)) {
+                return txt.replace(/espa[ñn]ol\s+y\s+matem[aá]ticas?/gi, 'Matemáticas');
+            }
+            if (asig.includes('espa')) {
+                return txt.replace(/espa[ñn]ol\s+y\s+matem[aá]ticas?/gi, 'Español');
+            }
+            return txt;
+        },
+
         _getCivicAndAgendaForDate: function (isoDate, mmdd) {
             const notes = [];
             let isFeriado = false;
@@ -3041,7 +3054,7 @@
             const customNoClass = this._getApplicableNoClassDays().find(x => this._normalizeIsoDate(x.fecha) === isoDate);
             if (customNoClass) {
                 isFeriado = true;
-                feriadoLabel = customNoClass.motivo || 'Actividad escolar programada';
+                feriadoLabel = this._adaptEventLabelForSubject(customNoClass.motivo || 'Actividad escolar programada');
                 seenEv.add(feriadoLabel.toLowerCase());
                 notes.push(feriadoLabel);
             }
@@ -3086,7 +3099,8 @@
                 agendaList.forEach(ev => {
                     if (!ev || ev.type === 'evaluacion' || ev.tipo === 'revision_extemporanea' || ev.type === 'revision_extemporanea') return;
                     const evDate = this._normalizeIsoDate(ev.start || ev.fecha || ev.date || '');
-                    const evTitle = String(ev.title || ev.titulo || ev.razon || ev.nombre || ev.actividad || ev.descripcion || '').trim();
+                    const evTitleRaw = String(ev.title || ev.titulo || ev.razon || ev.nombre || ev.actividad || ev.descripcion || '').trim();
+                    const evTitle = this._adaptEventLabelForSubject(evTitleRaw);
                     if (!evDate || !isoDate || evDate !== isoDate || !evTitle) return;
                     if (seenEv.has(evTitle.toLowerCase())) return;
                     // Si el evento pertenece a otro curso distinto y NO es general/institucional, solo ignorar si explicitamente es de otra asignatura distinta
@@ -3138,10 +3152,17 @@
             };
             // Esquema v5.0-AlineacionEstricta: evaluacion_sesion viene vinculada 1-a-1 dentro de cada sesión
             const v5Evals = (Array.isArray(daySesiones) ? daySesiones : [])
-                .flatMap(s => (s && Array.isArray(s.evaluacion_sesion)) ? s.evaluacion_sesion.map(ev => ({ ...ev, _sesPag: s.paginas || '' })) : []);
+                .flatMap(s => (s && Array.isArray(s.evaluacion_sesion)) ? s.evaluacion_sesion.map(ev => {
+                    const rubroRaw = String((ev && (ev.rubro_iii_ciclo || ev.rubro)) || '').trim();
+                    const rawPts = this._toPctVal(ev && ev.valor, true);
+                    const effMomento = (ev && ev.momento === 'Formativa' && rawPts > 0 && !/no calificable/i.test(rubroRaw))
+                        ? 'Sumativa'
+                        : (ev && ev.momento);
+                    return { ...ev, _effMomento: effMomento, _sesPag: s.paginas || '' };
+                }) : []);
             if (v5Evals.length) {
                 ['Diagnóstica', 'Formativa', 'Sumativa'].forEach(momento => {
-                    const matched = v5Evals.filter(ev => ev && ev.momento === momento);
+                    const matched = v5Evals.filter(ev => ev && ev._effMomento === momento);
                     if (!matched.length) return;
                     let ptsSum = 0;
                     const detalles = matched.map(ev => {
@@ -3314,13 +3335,14 @@
             const unidadNum = normP === 'Parcial 2' ? 2 : (normP === 'Parcial 3' ? 3 : (normP === 'Parcial 4' ? 4 : 1));
             const isEsp = (d.asignatura || '').toLowerCase().includes('espa');
             const isIng = /ingl[eé]s|english/.test((d.asignatura || '').toLowerCase());
+            const isMatEarly = /matem[aá]tic|math/.test((d.asignatura || '').toLowerCase());
             let esp8Unidad = (activeCat && Array.isArray(activeCat.lecciones))
                 ? activeCat.lecciones.filter(l => Number(l.unidad) === unidadNum)
                 : [];
             const totalWeeks = (esp8Unidad.length > 8) ? esp8Unidad.length : 8;
             const totalTeachingDays = totalWeeks * daysPerWeek;
             const teachingDates = this._nextTeachingDates(d.fechaInicioParcial, activeDays, totalTeachingDays, d.horasPorDia);
-            const isChapterFlow = isIng && esp8Unidad.length > 0 && esp8Unidad.length < 8;
+            const isChapterFlow = (isIng || isMatEarly) && esp8Unidad.length > 0 && esp8Unidad.length < 8;
             const flatIngSessions = isChapterFlow
                 ? esp8Unidad.flatMap(lec => (Array.isArray(lec.sesiones) ? lec.sesiones : []).map(ses => ({ lec, ses })))
                 : [];
@@ -3501,7 +3523,7 @@
                     let dayLec = esp8Lec;
                     let effHoras = horasDia;
                     if (isChapterFlow && flatIngSessions.length) {
-                        const isFinalIngSlot = (w === 8 && dIdx === daysPerWeek - 1);
+                        const isFinalIngSlot = isIng && (w === 8 && dIdx === daysPerWeek - 1);
                         const slicePairs = isFinalIngSlot
                             ? flatIngSessions.slice(flatSesCursor)
                             : flatIngSessions.slice(flatSesCursor, flatSesCursor + horasDia);
@@ -3509,6 +3531,7 @@
                         if (slicePairs[0] && slicePairs[0].lec) dayLec = slicePairs[0].lec;
                         flatSesCursor += slicePairs.length;
                         if (slicePairs.length > horasDia) effHoras = slicePairs.length;
+                        else if (slicePairs.length > 0 && slicePairs.length < horasDia) effHoras = slicePairs.length;
                     } else if (dayLec && Array.isArray(dayLec.sesiones)) {
                         // Verificar si quedan más días lectivos activos en esta semana (si no, absorber sesiones restantes como El valor de lo que sé)
                         let hasMoreTeachingDays = false;
@@ -3559,10 +3582,11 @@
                             }
                             const cIdx = (hourCursor + hh) % dayConts.length;
                             const cObj = dayConts[cIdx];
-                            if (cObj && !seenCats.has(cObj.categoria)) {
-                                seenCats.add(cObj.categoria);
+                            const catLbl = (cObj && (cObj.categoria || cObj.tipo)) || (dayLec && dayLec.bloque_curricular) || 'Contenidos';
+                            if (cObj && !seenCats.has(catLbl)) {
+                                seenCats.add(catLbl);
                                 const itemsTxt = Array.isArray(cObj.items) ? cObj.items.join(' · ') : '';
-                                dayBlocks.push(`${cObj.categoria}: ${itemsTxt}`);
+                                dayBlocks.push(`${catLbl}: ${itemsTxt}`);
                                 const matchedStd = esp8StdArr[cIdx] || esp8StdArr[0] || '';
                                 if (matchedStd && !seenStds.has(matchedStd)) {
                                     seenStds.add(matchedStd);
@@ -3607,11 +3631,14 @@
                                 continue;
                             }
                             const ses = rawDaySesiones[hh] || rawDaySesiones[rawDaySesiones.length - 1];
+                            const sesTok = (isChapterFlow && ses && ses.sesion) ? String(ses.sesion) : hcTok;
                             const sesIsLast = (hcNum === hcSem);
                             const sesEval = this._buildDayEvalData(dayLec, ses ? [ses] : [], sesIsLast, w, String(hcNum), hcSem, dayTemaLimpio, sesIsLast ? valor : '');
                             const sesItems = (ses && Array.isArray(ses.contenidos_conceptuales) && ses.contenidos_conceptuales.length)
                                 ? ses.contenidos_conceptuales
-                                : ((ses && Array.isArray(ses.contenidos_especificos) && ses.contenidos_especificos.length) ? ses.contenidos_especificos : null);
+                                : ((ses && Array.isArray(ses.contenidos_especificos) && ses.contenidos_especificos.length)
+                                    ? ses.contenidos_especificos
+                                    : ((ses && ses.seccion) ? [ses.seccion] : null));
                             const sesHeading = (ses && (ses.componente || ses.bloque_curricular)) || (isIng ? 'Language Focus' : 'Contenidos');
                             const sesConts = sesItems
                                 ? `${sesHeading}${ses.paginas ? ` (Pág. ${ses.paginas})` : ''}: ${sesItems.join(' · ')}`
@@ -3620,7 +3647,7 @@
                             if (hh === 0) civicInfo.notes.forEach(cn => sesObs.push(cn));
                             if (sesEval.instrumentos.length) sesObs.push(`Instrumento: ${sesEval.instrumentos.join('; ')}`);
                             subRowsData.push({
-                                hc: hcTok,
+                                hc: sesTok,
                                 estandar: (ses && (ses.estandar_nacional || ses.estandar_asociado)) || dayEstandar,
                                 expectativa: (ses && (ses.expectativa_logro || ses.expectativa_logro_sesion)) || '',
                                 componente: sesConts,
@@ -4119,9 +4146,12 @@
                             .flatMap(s => (s && Array.isArray(s.evaluacion_sesion)) ? s.evaluacion_sesion : [])
                             .filter(ev => {
                                 if (!ev || this._isExcludedFromSumativas(ev)) return false;
-                                if (!(this._toPctVal(ev.valor, isIng) > 0)) return false;
+                                if (!(this._toPctVal(ev.valor, true) > 0)) return false;
                                 const rubro = String(ev.rubro_iii_ciclo || ev.rubro || '').trim();
-                                return isIng ? (/actividades\s+de\s+aula/i.test(rubro) || (!rubro && ev.momento === 'Sumativa')) : (ev.momento === 'Sumativa');
+                                if (isIng || /matem[aá]tic|math/i.test(String(d.asignatura || ''))) {
+                                    return /actividades\s+de\s+aula/i.test(rubro) || (!rubro && ev.momento === 'Sumativa');
+                                }
+                                return ev.momento === 'Sumativa' || (/actividades\s+de\s+aula/i.test(rubro) && !/no calificable/i.test(rubro));
                             });
                         if (v5Sum.length) {
                             v5Sum.forEach(ev => {

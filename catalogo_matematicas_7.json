@@ -721,6 +721,7 @@
       ],
       "contenidos": [
         {
+          "categoria": "Números y Operaciones",
           "tipo": "Conceptuales y Procedimentales",
           "items": [
             "Sección 1: Uso de los números positivos y negativos",
@@ -1348,6 +1349,7 @@
       ],
       "contenidos": [
         {
+          "categoria": "Números y Operaciones",
           "tipo": "Conceptuales y Procedimentales",
           "items": [
             "Sección 1: Adición de números con igual signo",
@@ -2496,6 +2498,7 @@
       ],
       "contenidos": [
         {
+          "categoria": "Números y Operaciones",
           "tipo": "Conceptuales y Procedimentales",
           "items": [
             "Sección 1: Multiplicación",
