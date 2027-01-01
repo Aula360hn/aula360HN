@@ -896,7 +896,7 @@
             const ready = this._getCatalogMat7();
             if (ready) return Promise.resolve(ready);
             if (this._catMat7Promise) return this._catMat7Promise;
-            this._catMat7Promise = this._loadLocalCatalogJson('catalogo_matematicas_7.json', '?v=20270101004000')
+            this._catMat7Promise = this._loadLocalCatalogJson('catalogo_matematicas_7.json', '?v=20270101145700')
                 .then(json => {
                     this._catMat7Promise = null;
                     if (json && Array.isArray(json.lecciones)) {
@@ -969,7 +969,7 @@
             const unitNum = Number(uNum) || 1;
             const isMulti = Array.isArray(lNumOrArr) && lNumOrArr.length > 0;
             const lecNum = (!isMulti && Number(lNumOrArr)) ? Number(lNumOrArr) : 0;
-            let unitLecs = activeCat.lecciones.filter(l => Number(l.unidad) === unitNum);
+            let unitLecs = activeCat.lecciones.filter(l => Number(l.parcial_num || l.unidad) === unitNum);
             if (!unitLecs.length) unitLecs = activeCat.lecciones.slice();
             let orderedLecs = unitLecs.slice();
             if (isMulti) {
@@ -1182,7 +1182,7 @@
             const cat = this._getCatalogFor(asignatura, grado);
             const isEsp = Boolean(cat);
             const catUnitLecs = (cat && isEsp && Array.isArray(cat.lecciones))
-                ? cat.lecciones.filter(l => Number(l.unidad) === uNum)
+                ? cat.lecciones.filter(l => Number(l.parcial_num || l.unidad) === uNum)
                 : [];
 
             // Verificar si una jornalización corresponde realmente a la Unidad elegida (por títulos de lección o parcial cuando no hay catálogo por unidad)
@@ -1197,7 +1197,7 @@
                     });
                     if (hasTitleMatch) return true;
                     // Si contiene lecciones de OTRA unidad del catálogo, no mezclarlas en esta unidad
-                    const otherTits = cat.lecciones.filter(l => Number(l.unidad) !== uNum).map(l => this._normText(l.titulo)).filter(Boolean);
+                    const otherTits = cat.lecciones.filter(l => Number(l.parcial_num || l.unidad) !== uNum).map(l => this._normText(l.titulo)).filter(Boolean);
                     const hasOtherUnit = j.weeks.some(w => {
                         if (!w || w.locked) return false;
                         const wt = this._normText(w.titulo);
@@ -1255,7 +1255,7 @@
             const catEsp = this._getCatalogFor(d.asignatura, d.grado);
             const asigNorm = this._normText(d.asignatura);
             const isEspCat = Boolean(catEsp && Array.isArray(catEsp.lecciones));
-            const catLecs = isEspCat ? catEsp.lecciones.filter(l => Number(l.unidad) === uNum) : [];
+            const catLecs = isEspCat ? catEsp.lecciones.filter(l => Number(l.parcial_num || l.unidad) === uNum) : [];
             const jorn = this._findMatchingJornalizacion(d.asignatura, d.grado, uNum, d.centro);
 
             // Prioridad 1: Lecciones reales conectadas desde la Jornalización guardada
@@ -4086,7 +4086,7 @@
             const uNum = Number(f.unidadNum) || this._normalizeParcialNum(f.parcial);
             const activeCat = this._getCatalogFor ? this._getCatalogFor(f.asignatura, f.grado) : null;
             const unitLecs = (activeCat && Array.isArray(activeCat.lecciones))
-                ? activeCat.lecciones.filter(l => Number(l.unidad) === uNum)
+                ? activeCat.lecciones.filter(l => Number(l.parcial_num || l.unidad) === uNum)
                 : [];
             const allNums = unitLecs.map(l => Number(l.leccion)).filter(Boolean).sort((a, b) => a - b);
             const mid = Math.ceil(allNums.length / 2);
@@ -4402,7 +4402,7 @@
             const uNum = readyForTopics ? (Number(f.unidadNum) || this._normalizeParcialNum(f.parcial)) : 0;
             const activeCat = (readyForTopics && this._getCatalogFor) ? this._getCatalogFor(f.asignatura, f.grado) : null;
             const catLecs = (readyForTopics && activeCat && Array.isArray(activeCat.lecciones))
-                ? activeCat.lecciones.filter(l => Number(l.unidad) === uNum)
+                ? activeCat.lecciones.filter(l => Number(l.parcial_num || l.unidad) === uNum)
                 : [];
             const asigNorm = this._normText(f.asignatura);
             const gNorm = this._normalizeGradoNum(f.grado);

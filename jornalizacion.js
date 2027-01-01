@@ -183,7 +183,7 @@
 
         _preloadCatalogMat7: function () {
             if (this._catMat7) return Promise.resolve(this._catMat7);
-            return this._loadLocalCatalogJson('catalogo_matematicas_7.json', '?v=20270101004000')
+            return this._loadLocalCatalogJson('catalogo_matematicas_7.json', '?v=20270101145700')
                 .then(json => { if (json && Array.isArray(json.lecciones)) this._catMat7 = json; return this._catMat7; })
                 .catch(() => null);
         },
@@ -3336,7 +3336,7 @@
             const isIng = /ingl[eé]s|english/.test((d.asignatura || '').toLowerCase());
             const isMatEarly = /matem[aá]tic|math/.test((d.asignatura || '').toLowerCase());
             let esp8Unidad = (activeCat && Array.isArray(activeCat.lecciones))
-                ? activeCat.lecciones.filter(l => Number(l.unidad) === unidadNum)
+                ? activeCat.lecciones.filter(l => Number(l.parcial_num || l.unidad) === unidadNum)
                 : [];
             const totalWeeks = (esp8Unidad.length > 8) ? esp8Unidad.length : 8;
             const totalTeachingDays = totalWeeks * daysPerWeek;
@@ -3435,7 +3435,13 @@
                 const match = primaryCatalog[w - 1] || null;
                 const lecDisplayNum = (esp8Lec && Number(esp8Lec.leccion)) ? Number(esp8Lec.leccion) : (isEsp ? w : w + lessonOffset);
                 const def = defaultLessons[w - 1] || [`Bloque ${w}`, `Lección ${lecDisplayNum}: Contenido progresivo de ${d.asignatura}`];
-                const lecPrefix = (esp8Lec && esp8Lec.chapter) ? `Chapter ${esp8Lec.chapter}` : (isIng ? `Chapter ${Math.ceil(w / 2)}` : `Lección ${lecDisplayNum}`);
+                const lecPrefix = (esp8Lec && esp8Lec.chapter)
+                    ? `Chapter ${esp8Lec.chapter}`
+                    : (isIng
+                        ? `Chapter ${Math.ceil(w / 2)}`
+                        : ((esp8Lec && esp8Lec.unidad && esp8Unidad.some(x => Number(x.unidad) !== Number(esp8Lec.unidad)))
+                            ? `U${esp8Lec.unidad} · Lección ${lecDisplayNum}`
+                            : `Lección ${lecDisplayNum}`));
                 const leccionTitle = bookLessons[w - 1]
                     || (esp8Lec ? `${lecPrefix}: ${esp8Lec.titulo}${esp8Lec.lectura ? ' / Lectura: ' + esp8Lec.lectura : (esp8Lec.lectura_base ? ' / Reading: ' + esp8Lec.lectura_base : '')}` : null)
                     || (match ? (isIng ? `Module ${w}: ${match.tema}` : `Lección ${lecDisplayNum}: ${match.tema}`) : def[1]);
@@ -3554,7 +3560,11 @@
                         }
                     }
                     const hcRange = Array.from({ length: effHoras }, (_, k) => hourCursor + k + 1).join(',');
-                    const dayPrefix = (dayLec && dayLec.chapter) ? `Chapter ${dayLec.chapter}` : lecPrefix;
+                    const dayPrefix = (dayLec && dayLec.chapter)
+                        ? `Chapter ${dayLec.chapter}`
+                        : ((dayLec && dayLec.unidad && esp8Unidad.some(x => Number(x.unidad) !== Number(dayLec.unidad)))
+                            ? `U${dayLec.unidad} · Lección ${Number(dayLec.leccion) || lecDisplayNum}`
+                            : lecPrefix);
                     const dayLecTitle = bookLessons[w - 1]
                         || (dayLec ? `${dayPrefix}: ${dayLec.titulo}${dayLec.lectura ? ' / Lectura: ' + dayLec.lectura : (dayLec.lectura_base ? ' / Reading: ' + dayLec.lectura_base : '')}` : leccionTitle);
                     const dayWeekShortTitle = dayLec ? `${dayPrefix}: ${dayLec.titulo}` : leccionTitle;
@@ -3926,7 +3936,7 @@
             const cat = await this._preloadCatalogFor(d.asignatura, d.grado);
             let esp8Lec = null;
             if (cat && Array.isArray(cat.lecciones)) {
-                const unitLecs = cat.lecciones.filter(l => Number(l.unidad) === unidadNum);
+                const unitLecs = cat.lecciones.filter(l => Number(l.parcial_num || l.unidad) === unidadNum);
                 esp8Lec = unitLecs.find(l => Number(l.leccion) === Number(w.semana)) || unitLecs[wIdx] || null;
             }
             if (esp8Lec) {
@@ -4028,7 +4038,7 @@
             const unidadNum = normP === 'Parcial 2' ? 2 : (normP === 'Parcial 3' ? 3 : (normP === 'Parcial 4' ? 4 : 1));
             const activeCat = this._getCatalogFor(d.asignatura, d.grado);
             const catUnitLecs = (activeCat && Array.isArray(activeCat.lecciones))
-                ? activeCat.lecciones.filter(l => Number(l.unidad) === unidadNum)
+                ? activeCat.lecciones.filter(l => Number(l.parcial_num || l.unidad) === unidadNum)
                 : [];
             const isChapterMode = isIng && catUnitLecs.length > 0 && catUnitLecs.length < 8;
             const cotejo = [];

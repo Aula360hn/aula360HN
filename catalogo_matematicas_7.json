@@ -9,7 +9,7 @@
   "grado": "7º",
   "ciclo": "III Ciclo de Educación Básica",
   "libro": "Libro del Estudiante y Guía del Docente Matemáticas 7.° grado (SEDUC / PROMETAM Fase III, 2018)",
-  "version_esquema": "5.1-JerarquiaCurricularCompleta-U1",
+  "version_esquema": "5.2-JerarquiaCurricularCompleta-P1-P2",
   "meta_catalogo": {
     "sistema": "Aula 360 HN",
     "asignatura": "Matemáticas",
@@ -55,14 +55,20 @@
       "nota_codigo_dcnb": "El extracto adjunto de dcnb_tercer_ciclo.pdf cubre hasta el Capítulo 10 (Comunicación); el Capítulo 13 (Matemáticas) aparece en el índice sin cuerpo completo."
     },
     "unidades_incluidas": [
-      1
+      1,
+      2,
+      3
     ],
     "estado_unidades": {
       "1": "completa",
-      "2": "pendiente",
-      "3": "pendiente",
+      "2": "completa",
+      "3": "completa",
       "4": "pendiente"
-    }
+    },
+    "parciales_incluidos": [
+      "I Parcial",
+      "II Parcial"
+    ]
   },
   "unidad_info": {
     "unidad": 1,
@@ -131,7 +137,59 @@
         ]
       },
       "bloque_curricular": "Bloque 1: Números y Operaciones",
-      "meses": "febrero (desde 2.ª semana), marzo y abril (corte P en 3.ª semana)"
+      "meses": "febrero (desde 2.ª semana), marzo y abril (corte P en 3.ª semana)",
+      "parcial_num": 1
+    },
+    {
+      "unidad": 2,
+      "parcial": "II Parcial",
+      "parcial_num": 2,
+      "meses": "abril y mayo",
+      "titulo": "Variables y expresiones",
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "bloque_catalogo": "Bloque 2: Álgebra",
+      "horas_totales": 22,
+      "paginas_libro": "39-62",
+      "paginas_guia": "48-76",
+      "lecciones": 2,
+      "descripcion": "Introduce el concepto de variable y expresión algebraica, reglas convencionales de notación en multiplicación y división, expresión de cantidades geométricas y cotidianas con variables, cálculo de valor numérico, términos y coeficientes, reducción de términos semejantes, adición, sustracción, producto y división de expresiones algebraicas por un número.",
+      "expectativas_logro": [
+        "Desarrollan el concepto de variables y expresiones algebraicas.",
+        "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real."
+      ],
+      "diagnostico_prometam_gd": {
+        "fuente": "GD-MAT7-2018.pdf, p. 49",
+        "resultados": [
+          "Simplifique términos semejantes 3x + 1 + x + 2: Institutos 18% -> 31%, CEB 0% -> 3% (2016-2017).",
+          "Tratar con números sencillos al inicio para afianzar el concepto de variable."
+        ]
+      }
+    },
+    {
+      "unidad": 3,
+      "parcial": "II Parcial",
+      "parcial_num": 2,
+      "meses": "mayo y junio",
+      "titulo": "Ecuaciones de primer grado en una variable",
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "bloque_catalogo": "Bloque 2: Álgebra",
+      "horas_totales": 18,
+      "paginas_libro": "63-84",
+      "paginas_guia": "77-104",
+      "lecciones": 2,
+      "descripcion": "Introduce el concepto de ecuación de primer grado en una variable, solución y comprobación, propiedades de la igualdad mediante balanzas, transposición de términos, resolución de ecuaciones con signos de agrupación, decimales y fracciones, y resolución de problemas cotidianos de dinero, distribución, distancia y tiempo.",
+      "expectativas_logro": [
+        "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+        "Resuelven problemas mediante ecuaciones lineales."
+      ],
+      "diagnostico_prometam_gd": {
+        "fuente": "GD-MAT7-2018.pdf, p. 79",
+        "resultados": [
+          "x + 3 = 7: Institutos 43%, CEB 19% (2017).",
+          "2x + 4 = 10: Institutos 38%, CEB 12% (2017).",
+          "Asegurar el dominio con números enteros sencillos antes de pasar a negativos, fracciones y decimales."
+        ]
+      }
     }
   ],
   "lecciones": [
@@ -784,7 +842,9 @@
           }
         ],
         "aplicacion_practica": []
-      }
+      },
+      "parcial": "I Parcial",
+      "parcial_num": 1
     },
     {
       "codigo_dcnb": "no_especificado_en_fuente",
@@ -1507,7 +1567,9 @@
             "sesion": "5/7"
           }
         ]
-      }
+      },
+      "parcial": "I Parcial",
+      "parcial_num": 1
     },
     {
       "codigo_dcnb": "no_especificado_en_fuente",
@@ -2797,6 +2859,3152 @@
             "sesion": "12/12"
           }
         ]
+      },
+      "parcial": "I Parcial",
+      "parcial_num": 1
+    },
+    {
+      "codigo_dcnb": "MAT-7-U2-L1",
+      "unidad": 2,
+      "parcial": "II Parcial",
+      "parcial_num": 2,
+      "leccion": 1,
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "titulo": "Variables y expresiones",
+      "horas_clase": 11,
+      "paginas_libro": "40-50",
+      "paginas_guia": "54-64",
+      "resumen_jornalizacion": "Introducción a variables y expresiones algebraicas, reglas convencionales de multiplicación y división, traducción de cantidades geométricas y cotidianas, y cálculo de valor numérico.",
+      "resumen_planificacion": "Desarrolla en 11 sesiones literales de la GD el concepto de variable, notación convencional, expresiones con una y dos variables y valor numérico con enteros, cocientes y potencias.",
+      "eje_transversal_dcnb": "Trabajo, orden y pensamiento lógico-matemático en la vida cotidiana.",
+      "estandares": [
+        "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+        "Calculan el valor numérico de expresiones algebraicas usando números racionales."
+      ],
+      "expectativas_logro": [
+        "Desarrollan el concepto de variables y expresiones algebraicas.",
+        "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Expresión algebraica",
+            "Sección 2: Reglas convencionales acerca de las expresiones algebraicas",
+            "Sección 3: Expresión de cantidades con variables",
+            "Sección 4: Valor numérico de expresiones algebraicas"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno",
+        "Marcadores de colores (verde, negro, rojo)",
+        "Regla",
+        "Cinta de papel de 50 cm",
+        "Tijeras"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U2-L1-S1-01",
+            "sesion": "1/11",
+            "tema": "Expresión con variable",
+            "pagina_le": "40",
+            "pagina_gd": "54",
+            "texto_literal": "Usando una letra 'a' en lugar de número de mesas, se expresa la cantidad de personas que se pueden sentar: 4 × a + 2."
+          },
+          {
+            "id": "CAP-U2-L1-S2-01",
+            "sesion": "2/11",
+            "tema": "Definición de expresión algebraica",
+            "pagina_le": "41",
+            "pagina_gd": "49",
+            "texto_literal": "A la combinación de números y variables (letras) unidos por los signos de las operaciones básicas se les llama expresión algebraica."
+          },
+          {
+            "id": "CAP-U2-L1-S3-01",
+            "sesion": "3/11",
+            "tema": "Mayúsculas y minúsculas como variables distintas",
+            "pagina_le": "42",
+            "pagina_gd": "56",
+            "texto_literal": "Las letras mayúsculas y minúsculas son variables diferentes. Ejemplo: 2 × n + 3 no es lo mismo que 2 × N + 3."
+          },
+          {
+            "id": "CAP-U2-L1-S4-01",
+            "sesion": "4/11",
+            "tema": "Reglas convencionales de multiplicación",
+            "pagina_le": "43",
+            "pagina_gd": "57",
+            "texto_literal": "1) Se escribe primero el número antes de la variable. 2) En productos con la misma variable se escribe en forma de potencia. 3) Se omite el signo × fuera del paréntesis. 4) Con dos o más variables se escriben en orden alfabético. En 1×a se escribe a y en -1×a se escribe -a."
+          },
+          {
+            "id": "CAP-U2-L1-S5-01",
+            "sesion": "5/11",
+            "tema": "División como fracción",
+            "pagina_le": "44",
+            "pagina_gd": "58",
+            "texto_literal": "La división en una expresión algebraica se escribe como fracción: a ÷ 5 = a/5 = (1/5)a y (a+b) ÷ 5 = (a+b)/5 = (1/5)(a+b)."
+          },
+          {
+            "id": "CAP-U2-L1-S9-01",
+            "sesion": "9/11",
+            "tema": "Valor numérico",
+            "pagina_le": "48",
+            "pagina_gd": "62",
+            "texto_literal": "El valor numérico de una expresión algebraica es el valor obtenido al sustituir las variables por los números. En caso de sustituir por un valor negativo no olvide escribir paréntesis ( )."
+          },
+          {
+            "id": "CAP-U2-L1-S10-01",
+            "sesion": "10/11",
+            "tema": "Diferencia entre -a² y (-a)²",
+            "pagina_le": "49",
+            "pagina_gd": "63",
+            "texto_literal": "-a² ≠ (-a)² porque -a² = -(a × a), mientras que (-a)² = (-a) × (-a) = a²."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U2-L1-S1-01",
+            "titulo": "Expresión con variable",
+            "texto": "Usando una letra 'a' en lugar de número de mesas, se expresa la cantidad de personas que se pueden sentar: 4 × a + 2.",
+            "pagina": "40"
+          },
+          {
+            "id": "CAP-U2-L1-S2-01",
+            "titulo": "Definición de expresión algebraica",
+            "texto": "A la combinación de números y variables (letras) unidos por los signos de las operaciones básicas se les llama expresión algebraica.",
+            "pagina": "41"
+          },
+          {
+            "id": "CAP-U2-L1-S3-01",
+            "titulo": "Mayúsculas y minúsculas como variables distintas",
+            "texto": "Las letras mayúsculas y minúsculas son variables diferentes. Ejemplo: 2 × n + 3 no es lo mismo que 2 × N + 3.",
+            "pagina": "42"
+          },
+          {
+            "id": "CAP-U2-L1-S4-01",
+            "titulo": "Reglas convencionales de multiplicación",
+            "texto": "1) Se escribe primero el número antes de la variable. 2) En productos con la misma variable se escribe en forma de potencia. 3) Se omite el signo × fuera del paréntesis. 4) Con dos o más variables se escriben en orden alfabético. En 1×a se escribe a y en -1×a se escribe -a.",
+            "pagina": "43"
+          },
+          {
+            "id": "CAP-U2-L1-S5-01",
+            "titulo": "División como fracción",
+            "texto": "La división en una expresión algebraica se escribe como fracción: a ÷ 5 = a/5 = (1/5)a y (a+b) ÷ 5 = (a+b)/5 = (1/5)(a+b).",
+            "pagina": "44"
+          },
+          {
+            "id": "CAP-U2-L1-S9-01",
+            "titulo": "Valor numérico",
+            "texto": "El valor numérico de una expresión algebraica es el valor obtenido al sustituir las variables por los números. En caso de sustituir por un valor negativo no olvide escribir paréntesis ( ).",
+            "pagina": "48"
+          },
+          {
+            "id": "CAP-U2-L1-S10-01",
+            "titulo": "Diferencia entre -a² y (-a)²",
+            "texto": "-a² ≠ (-a)² porque -a² = -(a × a), mientras que (-a)² = (-a) × (-a) = a².",
+            "pagina": "49"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/11",
+          "seccion": "Sección 1: Expresión algebraica",
+          "paginas": "LE 40 / GD 54",
+          "paginas_libro": "40",
+          "paginas_guia": "54",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "¿Cuántas personas se pueden sentar en 4, 5 y 6 mesas?",
+          "objetivo_operativo_clase": "Definir el concepto de variable y expresión algebraica a partir del patrón de mesas unidas (Ejemplo 1.1), completando la tabla y generalizando con la letra a.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Definir",
+            "contenido": "el concepto de variable y expresión algebraica",
+            "condicion": "a partir del patrón de mesas unidas (Ejemplo 1.1)",
+            "finalidad_criterio": "generalizando la relación como 4 × a + 2"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Marcadores de colores (verde, negro, rojo)"
+          ],
+          "secuencia_didactica": {
+            "inicio_5_min": "Observan el dibujo de una mesa donde se sientan 6 personas (Ejemplo 1.1) y responden cuántas personas caben en 1, 2 y 3 mesas usando colores.",
+            "desarrollo_30_min": "Identifican el patrón 4 × (número de mesas) + 2 (25 min + 5 min de generalización) y completan la tabla del Ejercicio 1.1 para 4, 5 y 6 mesas.",
+            "cierre_10_min": "Sustituyen 'número de mesas' por la letra 'a' escribiendo la expresión 4 × a + 2 y verifican las respuestas en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Expresión algebraica",
+            "esquema": [
+              "1 mesa: 4×1+2=6 | 2 mesas: 4×2+2=10 | 3 mesas: 4×3+2=14",
+              "Generalización: 4 × a + 2 (donde 'a' es el número de mesas)."
+            ],
+            "tarea": "Verificar tabla completa del Ejercicio 1.1 (LE p. 40)."
+          },
+          "adaptacion_rural": "Simular las mesas con pupitres del aula o fichas/tapones en el escritorio para contar visualmente los puestos de los extremos.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.1 (LE p. 40 / GD p. 54)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Patrón de mesas y expresión con variable",
+              "texto_docente_plan": "Verifican que completen la tabla del Ejercicio 1.1 para 4, 5 y 6 mesas y expresen el patrón con la letra a.",
+              "consigna_literal_alumno": "Complete la tabla y responda ¿Cuántas personas se pueden sentar en 4, 5 y 6 mesas?",
+              "clave_solucion": "4 mesas: 4×4+2 = 18 personas | 5 mesas: 4×5+2 = 22 personas | 6 mesas: 4×6+2 = 26 personas | Expresión general: 4 × a + 2.",
+              "producto_evidencia": "Tabla resuelta y expresión general en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Completa correctamente 4, 5 y 6 mesas (0.5%).",
+                "Formula correctamente 4 × a + 2 (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/11",
+          "seccion": "Sección 1: Expresión algebraica",
+          "paginas": "LE 41 / GD 55",
+          "paginas_libro": "41",
+          "paginas_guia": "55",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "expectativa_logro": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "indicador_logro_literal": "¿Cuál es el precio de y camisas si cuestan 150 lempiras cada una y z camisetas que cuestan 60 lempiras cada una?",
+          "objetivo_operativo_clase": "Expresar con variables problemas verbales de costos totales con una y dos variables (Ejemplos 1.2 y 1.3), formulando expresiones algebraicas con sus unidades en lempiras.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Expresar",
+            "contenido": "problemas verbales de costos totales con variables",
+            "condicion": "mediante tablas de precios (Ejemplos 1.2 y 1.3)",
+            "finalidad_criterio": "escribiendo expresiones algebraicas con unidad en lempiras"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan el Ejemplo 1.2: costo de n cuadernos a 20 lempiras cada uno (20 × n) y definen qué es una variable (3 min).",
+            "desarrollo_23_min": "Resuelven Ejercicio 1.2 (5 min), trabajan Ejemplo 1.3 con dos artículos (a cuadernos y b bolígrafos) y definen expresión algebraica (15 min).",
+            "cierre_12_min": "Resuelven Ejercicio 1.3 y verifican las expresiones resultantes en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Variable y expresión algebraica",
+            "esquema": [
+              "Ejemplo 1.2: 20 × n (lempiras)",
+              "Ejemplo 1.3: precio total de dos artículos con variables a y b.",
+              "Definición: combinación de números y variables unidos por operaciones básicas."
+            ],
+            "tarea": "Ejercicio adicional GD p. 55: 20y - 10 (lempiras)."
+          },
+          "adaptacion_rural": "Usar precios reales de la pulpería local (cuadernos, lápices, tortillas) para que inventen expresiones en lempiras.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.2 y 1.3 (LE p. 41 / GD p. 55)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Precio total con una y dos variables",
+              "texto_docente_plan": "Verifican que expresen correctamente el precio total de artículos en los Ejercicios 1.2 y 1.3 incluyendo la unidad lempiras.",
+              "consigna_literal_alumno": "Ejercicio 1.2: Exprese el precio de y artículos a 90 lempiras. Ejercicio 1.3: a) c artículos a L.80 y d a L.20; b) y camisas a L.150 y z camisetas a L.60.",
+              "clave_solucion": "Ej. 1.2: 90 × y (lempiras) | Ej. 1.3: a) 80 × c + 20 × d (lempiras), b) 150 × y + 60 × z (lempiras).",
+              "producto_evidencia": "Ejercicios 1.2 y 1.3 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Formula correctamente el producto con una variable (0.5%).",
+                "Formula correctamente la suma con dos variables y unidad (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/11",
+          "seccion": "Sección 1: Expresión algebraica",
+          "paginas": "LE 42 / GD 56",
+          "paginas_libro": "42",
+          "paginas_guia": "56",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "¿Cuál es la variable en la expresión 5 × d - 3?",
+          "objetivo_operativo_clase": "Identificar variables y construir expresiones algebraicas con adición y sustracción (Ejemplos 1.4, 1.5 y 1.6), distinguiendo letras mayúsculas y minúsculas.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Identificar",
+            "contenido": "variables y expresiones algebraicas de suma y resta",
+            "condicion": "a partir de frases temporales ('dentro de', 'hace')",
+            "finalidad_criterio": "distinguiendo variables minúsculas con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 1.4 ('edad de Carlos dentro de 5 años': b + 5) y Ejemplo 1.5 ('edad de José hace 5 años': a - 5).",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.4 (15 min) y analizan Ejemplo 1.6 identificando variables en 3×m+1 y 5+2×n (5 min).",
+            "cierre_10_min": "Completan la tabla del Ejercicio 1.5 y aclaran que 2×n+3 es distinto de 2×N+3."
+          },
+          "plan_pizarra": {
+            "tema": "Identificación de variables",
+            "esquema": [
+              "'Dentro de' → suma (+) | 'Hace' → resta (-)",
+              "Ejemplo 1.6: 3×m+1 → variable m | 5+2×n → variable n",
+              "Nota: letras mayúsculas y minúsculas son variables diferentes."
+            ],
+            "tarea": "Ejercicios adicionales GD p. 56: identificar variables en 3×a+1, 5×b+2×c+5, -5×d-2."
+          },
+          "adaptacion_rural": "Relacionar 'dentro de' y 'hace' con edades de familiares o ciclos de siembra en la comunidad.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.4 y 1.5 (LE p. 42 / GD p. 56)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Edades con variables e identificación de variable",
+              "texto_docente_plan": "Verifican las expresiones de edades del Ejercicio 1.4 y la tabla de identificación de variables del Ejercicio 1.5.",
+              "consigna_literal_alumno": "Ej. 1.4: a) Edad de Donaldo dentro de 6 años (b); b) Edad de Gustavo hace 10 años (c). Ej. 1.5: Complete la tabla identificando la variable en 5×d-3, 2×c-1, 3-z+5, 2+c+7, 4×e-3, 3+6×a.",
+              "clave_solucion": "Ej. 1.4: a) b + 6 (años), b) c - 10 (años) | Ej. 1.5: variables d, c, z, c, e, a respectivamente.",
+              "producto_evidencia": "Ejercicios 1.4 y 1.5 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Asocia correctamente suma/resta en Ej. 1.4 (0.75%).",
+                "Identifica todas las variables en la tabla de Ej. 1.5 (0.75%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "4/11",
+          "seccion": "Sección 2: Reglas convencionales acerca de las expresiones algebraicas",
+          "paginas": "LE 43 / GD 57",
+          "paginas_libro": "43",
+          "paginas_guia": "57",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "¿Cómo se escribiría la expresión d × 4 en forma abreviada?",
+          "objetivo_operativo_clase": "Aplicar las reglas convencionales para escribir multiplicaciones de expresiones algebraicas omitiendo el signo × (Ejemplos 1.7, 1.8 y 1.9).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Aplicar",
+            "contenido": "las reglas convencionales de multiplicación algebraica",
+            "condicion": "mediante los Ejemplos 1.7, 1.8 y 1.9",
+            "finalidad_criterio": "reescribiendo productos, potencias y coeficientes 1 y -1 correctamente"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.7 (a × b = ab) y copian en pizarra las 4 reglas convencionales de multiplicación.",
+            "desarrollo_20_min": "Resuelven Ejemplo 1.8 (5a, a², 2(a+b), abc), Ejercicio 1.6 (5 min) y Ejemplo 1.9 (1×a = a, -1×a = -a).",
+            "cierre_10_min": "Resuelven Ejercicios 1.7 y 1.8 y verifican equivalencias conmutativas en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Reglas convencionales de multiplicación",
+            "esquema": [
+              "1. Número antes de variable: a×5 = 5a",
+              "2. Misma variable → potencia: a×a = a²",
+              "3. Omitir × fuera de paréntesis: 2×(a+b) = 2(a+b)",
+              "4. Orden alfabético: c×b×a = abc | 1×a = a, -1×a = -a"
+            ],
+            "tarea": "Repasar las 4 reglas con los incisos de Ejercicios 1.6–1.8 (LE p. 43)."
+          },
+          "adaptacion_rural": "Comparar la notación abreviada con siglas cotidianas conocidas por los estudiantes en Honduras.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S4-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.6, 1.7 y 1.8 (LE p. 43 / GD p. 57)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Reglas convencionales de multiplicación",
+              "texto_docente_plan": "Comprueban que apliquen las reglas convencionales omitiendo y restituyendo el signo × en los Ejercicios 1.6, 1.7 y 1.8.",
+              "consigna_literal_alumno": "Ej. 1.6: Omita × en c×d, d×4, a×a×a, 3×(b+c). Ej. 1.7: 1×b, c×1, -1×d, e×(-1). Ej. 1.8: Escriba con ×: 5m, b², 2y², -c.",
+              "clave_solucion": "Ej. 1.6: a) cd, b) 4d, c) a³, d) 3(b+c) | Ej. 1.7: a) b, b) c, c) -d, d) -e | Ej. 1.8: a) 5×m, b) b×b, c) 2×y×y, d) -1×c.",
+              "producto_evidencia": "Ejercicios 1.6, 1.7 y 1.8 en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica orden numérico, potencias y paréntesis (0.5%).",
+                "Maneja correctamente coeficientes 1 y -1 (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "5/11",
+          "seccion": "Sección 2: Reglas convencionales acerca de las expresiones algebraicas",
+          "paginas": "LE 44 / GD 58",
+          "paginas_libro": "44",
+          "paginas_guia": "58",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Escriba como fracción b ÷ 3",
+          "objetivo_operativo_clase": "Expresar la división de expresiones algebraicas como fracción omitiendo los signos × y ÷ (Ejemplos 1.10 y 1.11).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Expresar",
+            "contenido": "la división de expresiones algebraicas como fracción",
+            "condicion": "mediante los Ejemplos 1.10 y 1.11",
+            "finalidad_criterio": "respetando el papel de los paréntesis en numeradores compuestos"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.10: a ÷ 5 = a/5 = (1/5)a y (a+b) ÷ 5 = (a+b)/5 = (1/5)(a+b).",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.9 (10 min) y Ejercicio 1.10 (10 min), enfatizando que x + y ÷ 2 ≠ (x + y) ÷ 2.",
+            "cierre_10_min": "Trabajan Ejemplo 1.11 (a×3 + b÷2 = 3a + b/2) y resuelven Ejercicio 1.11."
+          },
+          "plan_pizarra": {
+            "tema": "División como fracción en expresiones algebraicas",
+            "esquema": [
+              "a ÷ 5 = a/5 = (1/5)a | (a+b) ÷ 5 = (a+b)/5",
+              "Ejemplo 1.11: a×3 + b÷2 = 3a + b/2"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 58: 2+3a, -b+2, 5-a, 5-n/2."
+          },
+          "adaptacion_rural": "Relacionar la fracción con repartir equitativamente granos o dinero entre varios miembros de un grupo.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S5-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.9, 1.10 y 1.11 (LE p. 44 / GD p. 58)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "División algebraica en forma fraccionaria",
+              "texto_docente_plan": "Verifican la conversión entre división y fracción y la omisión combinada de × y ÷ en los Ejercicios 1.9, 1.10 y 1.11.",
+              "consigna_literal_alumno": "Ej. 1.9: Escriba como fracción b÷3, 3÷b, x÷y, (x+y)÷4. Ej. 1.10: Escriba con ÷: y/5, 2/x, (x+y)/2, (a-b)/5. Ej. 1.11: Omita × y ÷ en 10×m + n÷5 y x÷2 - 2×y.",
+              "clave_solucion": "Ej. 1.9: a) b/3, b) 3/b, c) x/y, d) (x+y)/4 | Ej. 1.10: a) y÷5, b) 2÷x, c) (x+y)÷2, d) (a-b)÷5 | Ej. 1.11: a) 10m + n/5, b) x/2 - 2y.",
+              "producto_evidencia": "Ejercicios 1.9–1.11 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Convierte correctamente divisiones en fracciones (0.5%).",
+                "Usa paréntesis y omite × y ÷ sin errores (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "6/11",
+          "seccion": "Sección 3: Expresión de cantidades con variables",
+          "paginas": "LE 45 / GD 59",
+          "paginas_libro": "45",
+          "paginas_guia": "59",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "expectativa_logro": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "indicador_logro_literal": "¿Cuál es el perímetro de un pentágono regular (lados iguales) cuyos lados miden y cm?",
+          "objetivo_operativo_clase": "Expresar área, perímetro y volumen de figuras geométricas con variables (Ejemplos 1.12, 1.13 y 1.14), distinguiendo unidades cm, cm² y cm³.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Expresar",
+            "contenido": "área, perímetro y volumen de figuras geométricas con variables",
+            "condicion": "mediante fórmulas geométricas (Ejemplos 1.12–1.14)",
+            "finalidad_criterio": "conservando unidades lineales, cuadradas y cúbicas"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 1.12 (rectángulo a×b: Área ab cm², Perímetro 2a+2b cm) y Ejemplo 1.13 (cuadrado de lado a: Área a² cm², Perímetro 4a cm), aclarando que 4a ≠ a⁴.",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.12 (pentágono regular de lado y cm: 5y cm) y Ejemplo 1.14 (volumen de cubo de lado a cm: a³ cm³).",
+            "cierre_10_min": "Resuelven Ejercicio 1.13 (volumen de caja b × b × 20 cm) y revisan solución en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Expresión de cantidades geométricas con variables",
+            "esquema": [
+              "Rectángulo: A = ab cm², P = 2a+2b cm",
+              "Cuadrado: A = a² cm², P = 4a cm (Ojo: 4a ≠ a⁴)",
+              "Cubo: V = a³ cm³ | Caja: V = 20b² cm³"
+            ],
+            "tarea": "Ejercicio adicional GD p. 59: volumen de pila a m × b m × 3 m = 3ab m³."
+          },
+          "adaptacion_rural": "Medir el largo y ancho del salón o de una caja de cartón reciclada para conectar área y volumen con variables.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S6-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.12 y 1.13 (LE p. 45 / GD p. 59)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Perímetro y volumen con variables",
+              "texto_docente_plan": "Verifican que expresen perímetro y volumen con notación convencional y unidades correctas en los Ejercicios 1.12 y 1.13.",
+              "consigna_literal_alumno": "Ej. 1.12: ¿Cuál es el perímetro de un pentágono regular cuyos lados miden y cm? Ej. 1.13: Encuentre el volumen de una caja de medidas b cm, b cm y 20 cm.",
+              "clave_solucion": "Ej. 1.12: 5y (cm) | Ej. 1.13: 20 × b × b = 20b² (cm³).",
+              "producto_evidencia": "Dibujos y cálculos de Ejercicios 1.12 y 1.13.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Calcula perímetro 5y cm sin confundir con y⁵ (0.5%).",
+                "Calcula volumen 20b² cm³ con unidad cúbica (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "7/11",
+          "seccion": "Sección 3: Expresión de cantidades con variables",
+          "paginas": "LE 46 / GD 60",
+          "paginas_libro": "46",
+          "paginas_guia": "60",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "expectativa_logro": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "indicador_logro_literal": "Si tenemos n huevos y cada uno cuesta 3 lempiras ¿Cómo se representaría el costo total?",
+          "objetivo_operativo_clase": "Expresar con variables problemas verbales de compra, reparto equitativo y longitud restante con más de una operación (Ejemplos 1.15, 1.16 y 1.17).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Expresar",
+            "contenido": "problemas verbales de compra, reparto y cortes con variables",
+            "condicion": "mediante representación concreta con cinta de papel (Ejemplos 1.15–1.17)",
+            "finalidad_criterio": "formulando expresiones abreviadas con unidades"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Cinta de papel de 50 cm",
+            "Tijeras"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Resuelven Ejemplo 1.15 (a cuadernos a L.30 → 30a) y Ejercicio 1.14 (n huevos a L.3 → 3n lempiras).",
+            "desarrollo_15_min": "Trabajan Ejemplo 1.16 (m lempiras entre 10 niños → m/10) y resuelven Ejercicio 1.15 (n lempiras entre 20 niños → n/20).",
+            "cierre_15_min": "Realizan la demostración concreta con la cinta de 50 cm cortando 3 trozos de b cm (Ejemplo 1.17: 50 - 3b cm)."
+          },
+          "plan_pizarra": {
+            "tema": "Problemas verbales con variables",
+            "esquema": [
+              "Compra: 30a (L.) | Reparto: m/10 (L.)",
+              "Cordón de 50 cm con 3 cortes de b cm: sobra 50 - 3b (cm)."
+            ],
+            "tarea": "Ejercicios adicionales GD p. 60: 5n y a/5 m/min."
+          },
+          "adaptacion_rural": "Usar un cordón real o tira de papel de 50 cm en el aula para hacer físicamente los 3 cortes de longitud b.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S7-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.14 y 1.15 (LE p. 46 / GD p. 60)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Costo total y reparto con variables",
+              "texto_docente_plan": "Verifican que traduzcan problemas de compra y reparto equitativo en los Ejercicios 1.14 y 1.15.",
+              "consigna_literal_alumno": "Ej. 1.14: Si tenemos n huevos y cada uno cuesta 3 lempiras, ¿cómo se expresaría el costo total? Ej. 1.15: Pedro va a repartir n lempiras en partes iguales a 20 niños, ¿cómo expresaría la cantidad dada a cada niño?",
+              "clave_solucion": "Ej. 1.14: 3 × n = 3n (lempiras) | Ej. 1.15: n ÷ 20 = n/20 (lempiras).",
+              "producto_evidencia": "Ejercicios 1.14 y 1.15 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Representa el producto 3n con unidad (0.75%).",
+                "Representa el reparto como fracción n/20 con unidad (0.75%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "8/11",
+          "seccion": "Sección 3: Expresión de cantidades con variables",
+          "paginas": "LE 47 / GD 61",
+          "paginas_libro": "47",
+          "paginas_guia": "61",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "expectativa_logro": "Usan variables y expresiones algebraicas para formalizar matemáticamente frases de la vida real.",
+          "indicador_logro_literal": "¿Cuál es la cantidad de naranjas que quedan en el árbol si se cosechan b naranjas de a naranjas que había?",
+          "objetivo_operativo_clase": "Expresar problemas verbales con dos variables aplicando sumas, restas y valor posicional (Ejemplo 1.18 y Ejercicio 1.16).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Expresar",
+            "contenido": "problemas verbales con dos variables",
+            "condicion": "mediante análisis de datos y operaciones (Ejemplo 1.18)",
+            "finalidad_criterio": "resolviendo los 5 enunciados del Ejercicio 1.16 con unidades"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.18: Dolores compró 5 bolígrafos negros a a lempiras y 7 azules a b lempiras → 5a + 7b (lempiras).",
+            "desarrollo_25_min": "Resuelven en forma individual y guiada los incisos a) al e) del Ejercicio 1.16 (naranjas, cinta, decenas/unidades, bolígrafos, salarios).",
+            "cierre_5_min": "Socializan respuestas en pizarra, destacando el valor posicional 10a + b."
+          },
+          "plan_pizarra": {
+            "tema": "Problemas con dos variables",
+            "esquema": [
+              "Ejemplo 1.18: 5a + 7b (lempiras)",
+              "Valor posicional: decena a, unidad b → 10a + b"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 61: 100c+10b+a y 36-5y pulgadas."
+          },
+          "adaptacion_rural": "Plantear compras de la comunidad (cosecha de naranjas, jornales diarios de trabajadores) usando dos variables.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S8-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.16 (LE p. 47 / GD p. 61)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Enunciados cotidianos con dos variables",
+              "texto_docente_plan": "Verifican la traducción algebraica de los cinco enunciados del Ejercicio 1.16.",
+              "consigna_literal_alumno": "Exprese en forma algebraica: a) naranjas restantes (a y b); b) cinta de 60 cm con 4 cortes de y cm; c) número con decena a y unidad b; d) x bolígrafos a L.4 y y a L.3; e) a trabajadores a L.300 y b a L.400.",
+              "clave_solucion": "a) a - b (naranjas) | b) 60 - 4y (cm) | c) 10a + b | d) 4x + 3y (lempiras) | e) 300a + 400b (lempiras).",
+              "producto_evidencia": "Los 5 incisos del Ejercicio 1.16 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Traduce correctamente al menos 4 de los 5 incisos con unidad (1.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "9/11",
+          "seccion": "Sección 4: Valor numérico de expresiones algebraicas",
+          "paginas": "LE 48-49 / GD 62-63",
+          "paginas_libro": "48-49",
+          "paginas_guia": "62-63",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Calculan el valor numérico de expresiones algebraicas usando números racionales.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Sea a el pago diario que recibe un obrero. Si recibe una bonificación de 150 lempiras, ¿cuánto recibe de salario al día si a = 200?",
+          "objetivo_operativo_clase": "Calcular el valor numérico de expresiones algebraicas con una variable sustituyendo enteros positivos y negativos mediante paréntesis (Ejemplos 1.19, 1.20 y 1.21).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "el valor numérico de expresiones con una variable",
+            "condicion": "sustituyendo enteros con paréntesis (Ejemplos 1.19–1.21)",
+            "finalidad_criterio": "obteniendo resultados exactos en Ejercicios 1.17–1.19"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.19 (salario a - 80 con a = 300 → 220 lempiras) y definen valor numérico (3 min).",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.17 (7 min), trabajan Ejemplo 1.20 (4x - 8 con x=2 y x=-3 usando paréntesis) y resuelven Ejercicio 1.18 (5 min).",
+            "cierre_10_min": "Estudian Ejemplo 1.21 (-a con a=-3 → 3) y resuelven Ejercicio 1.19 (-a - 3 para a=3 y a=-4)."
+          },
+          "plan_pizarra": {
+            "tema": "Valor numérico con una variable",
+            "esquema": [
+              "Definición: valor obtenido al sustituir variables por números.",
+              "Correcto: 4×(-3)-8 = -20 | Incorrecto: 4×-3-8",
+              "Ejemplo 1.21: si a=-3, -a = -(-3) = 3"
+            ],
+            "tarea": "Repasar sustitución con paréntesis en Ejercicios 1.17–1.19 (LE pp. 48-49)."
+          },
+          "adaptacion_rural": "Usar el cálculo de salario diario menos gastos de transporte o comida para contextualizar la sustitución.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S9-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.17, 1.18 y 1.19 (LE pp. 48-49 / GD pp. 62-63)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Valor numérico con enteros positivos y negativos",
+              "texto_docente_plan": "Verifican la sustitución con paréntesis y las leyes de los signos en los Ejercicios 1.17, 1.18 y 1.19.",
+              "consigna_literal_alumno": "Ej. 1.17: a+150 para a=200 y a=300. Ej. 1.18: 10-2x para x=6 y x=-6. Ej. 1.19: -a-3 para a=3 y a=-4.",
+              "clave_solucion": "Ej. 1.17: a) 350 L., b) 450 L. | Ej. 1.18: a) -2, b) 22 | Ej. 1.19: a) -6, b) 1.",
+              "producto_evidencia": "Ejercicios 1.17–1.19 resueltos con desarrollo.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Usa paréntesis al sustituir valores negativos (0.5%).",
+                "Obtiene los 6 valores numéricos exactos (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "10/11",
+          "seccion": "Sección 4: Valor numérico de expresiones algebraicas",
+          "paginas": "LE 49 / GD 63",
+          "paginas_libro": "49",
+          "paginas_guia": "63",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Calculan el valor numérico de expresiones algebraicas usando números racionales.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Encuentre el valor numérico de las siguientes expresiones: a) 12/x si x = -2  b) -a² si a = 2",
+          "objetivo_operativo_clase": "Encontrar el valor numérico de cocientes y potencias con una variable (Ejemplos 1.22 y 1.23), diferenciando claramente a², (-a)² y -a².",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Encontrar",
+            "contenido": "el valor numérico de cocientes y potencias algebraicas",
+            "condicion": "mediante los Ejemplos 1.22 y 1.23",
+            "finalidad_criterio": "distinguiendo con precisión -a² de (-a)²"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 1.22: 6/a cuando a = -2 → -6/2 = -3 (signo negativo delante de la fracción).",
+            "desarrollo_25_min": "Resuelven Ejercicio 1.20 (10 min) y estudian Ejemplo 1.23 (a² y -a² cuando a = -3 → 9 y -9), enfatizando que -a² ≠ (-a)².",
+            "cierre_10_min": "Resuelven Ejercicio 1.21 (a² y -a² para a = 2 y a = -1) y comparan resultados en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Valor numérico en cocientes y potencias",
+            "esquema": [
+              "6/a con a=-2 → -6/2 = -3",
+              "Si a=-3: a² = (-3)² = 9 | -a² = -(-3)² = -9",
+              "Clave: -a² = -(a×a) ≠ (-a)²"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 63 (x=-4): -4/x=1, -12/x=3, -5x²=-80."
+          },
+          "adaptacion_rural": "Escribir en una ficha de cartulina la diferencia visual entre (-3)² y -3² para consulta permanente en el aula.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S10-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.20 y 1.21 (LE p. 49 / GD p. 63)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Valor numérico de cocientes y potencias",
+              "texto_docente_plan": "Verifican el cálculo de cocientes y la distinción de signos en potencias en los Ejercicios 1.20 y 1.21.",
+              "consigna_literal_alumno": "Ej. 1.20: Si x=-2, calcule a) 12/x, b) -14/x. Ej. 1.21: Calcule a² y -a² si a) a=2, b) a=-1.",
+              "clave_solucion": "Ej. 1.20: a) -6, b) 7 | Ej. 1.21: a) a²=4, -a²=-4; b) a²=1, -a²=-1.",
+              "producto_evidencia": "Ejercicios 1.20 y 1.21 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Calcula cocientes con signo correcto (0.5%).",
+                "Distingue correctamente a² y -a² (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "11/11",
+          "seccion": "Sección 4: Valor numérico de expresiones algebraicas",
+          "paginas": "LE 50 / GD 64",
+          "paginas_libro": "50",
+          "paginas_guia": "64",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Calculan el valor numérico de expresiones algebraicas usando números racionales.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Si a = -2 y b = 6 encuentre el valor numérico de la expresión 2a + b.",
+          "objetivo_operativo_clase": "Encontrar el valor numérico de expresiones algebraicas con dos variables (Ejemplos 1.24 y 1.25), incluyendo coeficientes enteros y fraccionarios.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Encontrar",
+            "contenido": "el valor numérico de expresiones con dos variables",
+            "condicion": "mediante sustitución simultánea con paréntesis (Ejemplos 1.24 y 1.25)",
+            "finalidad_criterio": "resolviendo los Ejercicios 1.22 y 1.23 sin errores de signo"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_17_min": "Trabajan Ejemplo 1.24 (2x+3y con x=4, y=5 → 23) y Ejemplo 1.25 (-3x-2y con x=4, y=-5 → -2).",
+            "desarrollo_14_min": "Resuelven Ejercicio 1.22 (a=-2, b=6 en cuatro expresiones, incluyendo (5/2)a + b).",
+            "cierre_14_min": "Resuelven Ejercicio 1.23 (a=3, b=-6 en cuatro expresiones, incluyendo -2a + (1/2)b) y revisan en plenaria."
+          },
+          "plan_pizarra": {
+            "tema": "Valor numérico con dos variables",
+            "esquema": [
+              "Ejemplo 1.24: 2(4)+3(5) = 8+15 = 23",
+              "Ejemplo 1.25: -3(4)-2(-5) = -12+10 = -2"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 64 (x=3, y=-4): 7, 15, -7, 3."
+          },
+          "adaptacion_rural": "Evaluar fórmulas de presupuesto familiar con dos productos (ej. 2a + 3b) cambiando precios locales.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L1-S11-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.22 y 1.23 (LE p. 50 / GD p. 64)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Valor numérico con dos variables y fracciones",
+              "texto_docente_plan": "Comprueban la sustitución simultánea de dos variables y simplificación de fracciones en los Ejercicios 1.22 y 1.23.",
+              "consigna_literal_alumno": "Ej. 1.22 (a=-2, b=6): 2a+b, 2a-3b, -a+b, (5/2)a+b. Ej. 1.23 (a=3, b=-6): 2a+3b, a-b, a-2b, -2a+(1/2)b.",
+              "clave_solucion": "Ej. 1.22: a) 2, b) -22, c) 8, d) 1 | Ej. 1.23: a) -12, b) 9, c) 15, d) -9.",
+              "producto_evidencia": "Ejercicios 1.22 y 1.23 resueltos paso a paso.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Sustituye ambas variables respetando paréntesis (0.75%).",
+                "Obtiene resultados exactos en enteros y fracciones (0.75%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U2-L1-001",
+          "leccion_origen": 1,
+          "sesion_origen": "4/11",
+          "capsula_origen_id": "CAP-U2-L1-S4-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Escriba aplicando las reglas convencionales: a) d × 4   b) a × a × a   c) -1 × d   d) 3 × (b + c)",
+          "respuesta_o_procedimiento_clave": "a) 4d   b) a³   c) -d   d) 3(b + c)",
+          "justificacion": "LE p. 43 / GD p. 57."
+        },
+        {
+          "id": "ITEM-M7-U2-L1-002",
+          "leccion_origen": 1,
+          "sesion_origen": "5/11",
+          "capsula_origen_id": "CAP-U2-L1-S5-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "Omita los signos × y ÷ en las expresiones: a) 10 × m + n ÷ 5   b) x ÷ 2 - 2 × y",
+          "respuesta_o_procedimiento_clave": "a) 10m + n/5   b) x/2 - 2y",
+          "justificacion": "LE p. 44 / GD p. 58."
+        },
+        {
+          "id": "ITEM-M7-U2-L1-003",
+          "leccion_origen": 1,
+          "sesion_origen": "8/11",
+          "capsula_origen_id": "CAP-U2-L1-S2-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "De una cinta que mide 60 cm se cortan 4 pedazos de y cm cada uno y sobra cinta. Exprese algebraicamente la longitud que sobra.",
+          "respuesta_o_procedimiento_clave": "60 - 4y (cm).",
+          "justificacion": "Ejercicio 1.16 b), LE p. 47 / GD p. 61."
+        },
+        {
+          "id": "ITEM-M7-U2-L1-004",
+          "leccion_origen": 1,
+          "sesion_origen": "10/11",
+          "capsula_origen_id": "CAP-U2-L1-S10-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "Si a = -3, calcule el valor numérico de: a) a²   b) -a²",
+          "respuesta_o_procedimiento_clave": "a) (-3)² = 9   b) -(-3)² = -9.",
+          "justificacion": "Ejemplo 1.23, LE p. 49 / GD p. 63."
+        },
+        {
+          "id": "ITEM-M7-U2-L1-005",
+          "leccion_origen": 1,
+          "sesion_origen": "11/11",
+          "capsula_origen_id": "CAP-U2-L1-S9-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Si a = -2 y b = 6, encuentre el valor numérico de: a) 2a - 3b   b) (5/2)a + b",
+          "respuesta_o_procedimiento_clave": "a) 2(-2) - 3(6) = -22   b) (5/2)(-2) + 6 = -5 + 6 = 1.",
+          "justificacion": "Ejercicio 1.22, LE p. 50 / GD p. 64."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U2-L1-001",
+            "enunciado": "Escriba aplicando las reglas convencionales: a) d × 4   b) a × a × a   c) -1 × d   d) 3 × (b + c)",
+            "respuesta": "a) 4d   b) a³   c) -d   d) 3(b + c)",
+            "justificacion": "LE p. 43 / GD p. 57.",
+            "nivel": "aplicacion",
+            "sesion": "4/11"
+          },
+          {
+            "id": "ITEM-M7-U2-L1-002",
+            "enunciado": "Omita los signos × y ÷ en las expresiones: a) 10 × m + n ÷ 5   b) x ÷ 2 - 2 × y",
+            "respuesta": "a) 10m + n/5   b) x/2 - 2y",
+            "justificacion": "LE p. 44 / GD p. 58.",
+            "nivel": "aplicacion",
+            "sesion": "5/11"
+          },
+          {
+            "id": "ITEM-M7-U2-L1-003",
+            "enunciado": "De una cinta que mide 60 cm se cortan 4 pedazos de y cm cada uno y sobra cinta. Exprese algebraicamente la longitud que sobra.",
+            "respuesta": "60 - 4y (cm).",
+            "justificacion": "Ejercicio 1.16 b), LE p. 47 / GD p. 61.",
+            "nivel": "aplicacion",
+            "sesion": "8/11"
+          },
+          {
+            "id": "ITEM-M7-U2-L1-004",
+            "enunciado": "Si a = -3, calcule el valor numérico de: a) a²   b) -a²",
+            "respuesta": "a) (-3)² = 9   b) -(-3)² = -9.",
+            "justificacion": "Ejemplo 1.23, LE p. 49 / GD p. 63.",
+            "nivel": "aplicacion",
+            "sesion": "10/11"
+          },
+          {
+            "id": "ITEM-M7-U2-L1-005",
+            "enunciado": "Si a = -2 y b = 6, encuentre el valor numérico de: a) 2a - 3b   b) (5/2)a + b",
+            "respuesta": "a) 2(-2) - 3(6) = -22   b) (5/2)(-2) + 6 = -5 + 6 = 1.",
+            "justificacion": "Ejercicio 1.22, LE p. 50 / GD p. 64.",
+            "nivel": "aplicacion",
+            "sesion": "11/11"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U2-L2",
+      "unidad": 2,
+      "parcial": "II Parcial",
+      "parcial_num": 2,
+      "leccion": 2,
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "titulo": "Operaciones con expresiones algebraicas",
+      "horas_clase": 9,
+      "paginas_libro": "51-59",
+      "paginas_guia": "65-73",
+      "resumen_jornalizacion": "Términos y coeficientes, reducción de términos semejantes, adición y sustracción con paréntesis y forma vertical, producto y división de expresiones algebraicas por un número o fracción.",
+      "resumen_planificacion": "Cubre en 9 sesiones literales las operaciones fundamentales con expresiones algebraicas y la propiedad distributiva como base para las ecuaciones.",
+      "eje_transversal_dcnb": "Rigor procedimental y colaboración en la resolución de ejercicios.",
+      "estandares": [
+        "Simplifican y realizan operaciones básicas (adición, sustracción, multiplicación y división por un número) con expresiones algebraicas."
+      ],
+      "expectativas_logro": [
+        "Desarrollan el concepto de variables y expresiones algebraicas."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Términos y coeficientes en las expresiones algebraicas",
+            "Sección 2: Adición y sustracción de expresiones algebraicas",
+            "Sección 3: Producto y división de expresiones algebraicas"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U2-L2-S1-01",
+            "sesion": "1/9",
+            "tema": "Término y coeficiente",
+            "pagina_le": "51",
+            "pagina_gd": "65",
+            "texto_literal": "Se llama término a toda expresión algebraica que está separada por el signo de la operación suma (+); la parte numérica del término con variable se llama coeficiente."
+          },
+          {
+            "id": "CAP-U2-L2-S2-01",
+            "sesion": "2/9",
+            "tema": "Términos semejantes y simplificación",
+            "pagina_le": "52",
+            "pagina_gd": "66",
+            "texto_literal": "Dos o más términos son semejantes si tienen la misma variable con el mismo exponente. Simplificar una expresión algebraica consiste en agrupar los términos semejantes y calcular separadamente."
+          },
+          {
+            "id": "CAP-U2-L2-S3-01",
+            "sesion": "3/9",
+            "tema": "Eliminación de paréntesis negativo",
+            "pagina_le": "53",
+            "pagina_gd": "67",
+            "texto_literal": "Cuando un paréntesis está precedido por signo negativo (-), se multiplica por (-1) cada término dentro del paréntesis, cambiando todos sus signos."
+          },
+          {
+            "id": "CAP-U2-L2-S5-01",
+            "sesion": "5/9",
+            "tema": "Producto de un término por un número",
+            "pagina_le": "55",
+            "pagina_gd": "69",
+            "texto_literal": "Para multiplicar una expresión algebraica de un término por un número, se multiplica el coeficiente del término por el número y se copia la variable."
+          },
+          {
+            "id": "CAP-U2-L2-S6-01",
+            "sesion": "6/9",
+            "tema": "Simplificación de fracciones algebraicas",
+            "pagina_le": "56",
+            "pagina_gd": "70",
+            "texto_literal": "Cuando una expresión algebraica tiene la forma de fracción se simplificará a su mínima expresión. Para dividir entre una fracción se multiplica por su recíproco: a ÷ (m/n) = a × (n/m)."
+          },
+          {
+            "id": "CAP-U2-L2-S7-01",
+            "sesion": "7/9",
+            "tema": "Propiedad distributiva",
+            "pagina_le": "57",
+            "pagina_gd": "71",
+            "texto_literal": "(a + b) × c = a × c + b × c y c × (a + b) = c × a + c × b."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U2-L2-S1-01",
+            "titulo": "Término y coeficiente",
+            "texto": "Se llama término a toda expresión algebraica que está separada por el signo de la operación suma (+); la parte numérica del término con variable se llama coeficiente.",
+            "pagina": "51"
+          },
+          {
+            "id": "CAP-U2-L2-S2-01",
+            "titulo": "Términos semejantes y simplificación",
+            "texto": "Dos o más términos son semejantes si tienen la misma variable con el mismo exponente. Simplificar una expresión algebraica consiste en agrupar los términos semejantes y calcular separadamente.",
+            "pagina": "52"
+          },
+          {
+            "id": "CAP-U2-L2-S3-01",
+            "titulo": "Eliminación de paréntesis negativo",
+            "texto": "Cuando un paréntesis está precedido por signo negativo (-), se multiplica por (-1) cada término dentro del paréntesis, cambiando todos sus signos.",
+            "pagina": "53"
+          },
+          {
+            "id": "CAP-U2-L2-S5-01",
+            "titulo": "Producto de un término por un número",
+            "texto": "Para multiplicar una expresión algebraica de un término por un número, se multiplica el coeficiente del término por el número y se copia la variable.",
+            "pagina": "55"
+          },
+          {
+            "id": "CAP-U2-L2-S6-01",
+            "titulo": "Simplificación de fracciones algebraicas",
+            "texto": "Cuando una expresión algebraica tiene la forma de fracción se simplificará a su mínima expresión. Para dividir entre una fracción se multiplica por su recíproco: a ÷ (m/n) = a × (n/m).",
+            "pagina": "56"
+          },
+          {
+            "id": "CAP-U2-L2-S7-01",
+            "titulo": "Propiedad distributiva",
+            "texto": "(a + b) × c = a × c + b × c y c × (a + b) = c × a + c × b.",
+            "pagina": "57"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/9",
+          "seccion": "Sección 1: Términos y coeficientes en las expresiones algebraicas",
+          "paginas": "LE 51 / GD 65",
+          "paginas_libro": "51",
+          "paginas_guia": "65",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Simplifican y realizan operaciones básicas (adición, sustracción, multiplicación y división por un número) con expresiones algebraicas.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "¿Cuáles son los términos y el coeficiente de la variable en la expresión 3x + 2?",
+          "objetivo_operativo_clase": "Identificar los términos y los coeficientes en expresiones algebraicas convirtiendo sustracciones en adiciones (Ejemplo 2.1 y Ejercicio 2.1).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Identificar",
+            "contenido": "términos y coeficientes en expresiones algebraicas",
+            "condicion": "convirtiendo restas en sumas con signo (Ejemplo 2.1)",
+            "finalidad_criterio": "clasificando coeficientes enteros, fraccionarios, 1 y -1"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_5_min": "Observan 4x + 2 y 5x - 3 = 5x + (-3) para distinguir término y coeficiente.",
+            "desarrollo_23_min": "Completan la tabla del Ejemplo 2.1 (x - 6y + 2 y a/2 - b) identificando términos, variables y coeficientes (20 min) y copian definición de término (3 min).",
+            "cierre_17_min": "Resuelven Ejercicio 2.1 (3x+2, x-5, -y+3, 4x-8y+2) y revisan en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Términos y coeficientes",
+            "esquema": [
+              "x - 6y + 2 = x + (-6y) + 2 → Términos: x, -6y, 2 | Coef: 1, -6",
+              "a/2 - b = (1/2)a + (-1)b → Coef: 1/2, -1"
+            ],
+            "tarea": "Tabla adicional GD p. 65."
+          },
+          "adaptacion_rural": "Encerrar cada término junto con el signo que le precede usando lápiz de color o recuadros en el cuaderno.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L2-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.1 (LE p. 51 / GD p. 65)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Identificación de términos y coeficientes",
+              "texto_docente_plan": "Verifican que identifiquen todos los términos con signo y los coeficientes de cada variable en el Ejercicio 2.1.",
+              "consigna_literal_alumno": "¿Cuáles son los términos y el coeficiente de la variable en cada expresión algebraica? a) 3x+2, b) x-5, c) -y+3, d) 4x-8y+2.",
+              "clave_solucion": "a) Términos: 3x, 2; coef x=3 | b) Términos: x, -5; coef x=1 | c) Términos: -y, 3; coef y=-1 | d) Términos: 4x, -8y, 2; coef x=4, y=-8.",
+              "producto_evidencia": "Clasificación del Ejercicio 2.1 en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Incluye el signo en cada término negativo (0.5%).",
+                "Identifica coeficientes 1 y -1 correctamente (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/9",
+          "seccion": "Sección 2: Adición y sustracción de expresiones algebraicas",
+          "paginas": "LE 52 / GD 66",
+          "paginas_libro": "52",
+          "paginas_guia": "66",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Simplifican y realizan operaciones básicas (adición, sustracción, multiplicación y división por un número) con expresiones algebraicas.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Simplifique a un solo término: 4x + 3x",
+          "objetivo_operativo_clase": "Reducir dos o más términos semejantes en una expresión algebraica a partir del modelo geométrico de áreas (Ejemplos 2.2, 2.3 y 2.4).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Reducir",
+            "contenido": "términos semejantes en expresiones algebraicas",
+            "condicion": "a partir del área de rectángulos compuestos (Ejemplos 2.2–2.4)",
+            "finalidad_criterio": "agrupando y sumando coeficientes con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_18_min": "Trabajan Ejemplo 2.2 separando el rectángulo de base (3+5) cm y altura x cm en A₁=3x y A₂=5x para concluir 3x + 5x = (3+5)x = 8x y definir términos semejantes.",
+            "desarrollo_22_min": "Analizan Ejemplo 2.3 (2a-4a = -2a, 4b-b = 3b) y resuelven Ejercicio 2.2 (15 min).",
+            "cierre_5_min": "Introducen Ejemplo 2.4 (8a+4-6a+2 = 2a+6) agrupando términos semejantes y constantes separadamente."
+          },
+          "plan_pizarra": {
+            "tema": "Términos semejantes",
+            "esquema": [
+              "Definición: misma variable con el mismo exponente.",
+              "3x + 5x = (3+5)x = 8x",
+              "Ejemplo 2.4: 8a+4-6a+2 = (8a-6a)+(4+2) = 2a+6"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 66: -5y-8y+6y = -7y; 4x-3-7x+2 = -3x-1."
+          },
+          "adaptacion_rural": "Recortar dos tiras de papel de igual altura x y bases 3 cm y 5 cm para unirlas y comprobar visualmente 3x + 5x = 8x.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L2-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.2 (LE p. 52 / GD p. 66)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Reducción de términos semejantes",
+              "texto_docente_plan": "Comprueban que reduzcan correctamente los cinco incisos del Ejercicio 2.2 a un solo término.",
+              "consigna_literal_alumno": "Simplifique los términos semejantes a un solo término: a) 4x+3x, b) x-6x, c) -2y+9y, d) -4a-7a, e) y+y.",
+              "clave_solucion": "a) 7x | b) -5x | c) 7y | d) -11a | e) 2y.",
+              "producto_evidencia": "Ejercicio 2.2 resuelto en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Opera correctamente coeficientes enteros y signos (0.5%).",
+                "Conserva la variable en todos los incisos (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/9",
+          "seccion": "Sección 2: Adición y sustracción de expresiones algebraicas",
+          "paginas": "LE 53 / GD 67",
+          "paginas_libro": "53",
+          "paginas_guia": "67",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Simplifican y realizan operaciones básicas (adición, sustracción, multiplicación y división por un número) con expresiones algebraicas.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Calcule: a) 2x + (3 - x)   b) 4x - (x - 1)",
+          "objetivo_operativo_clase": "Sumar y restar expresiones algebraicas eliminando paréntesis precedidos por signo + o - (Ejemplos 2.5 y 2.6; Ejercicios 2.3, 2.4 y 2.5).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Sumar",
+            "contenido": "y restar expresiones algebraicas con paréntesis",
+            "condicion": "aplicando -(5a-2) = (-1)×(5a-2) (Ejemplos 2.5 y 2.6)",
+            "finalidad_criterio": "cambiando el signo a todos los términos dentro del paréntesis negativo"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Resuelven Ejercicio 2.3 (simplificación de 6 expresiones con varios términos) verificando signos.",
+            "desarrollo_23_min": "Analizan Ejemplo 2.5 (3a+(5a-2)=8a-2), resuelven Ejercicio 2.4 (5 min), y estudian Ejemplo 2.6 (3a-(5a-2)=-2a+2) advirtiendo el error común de multiplicar por -1 solo al primer término.",
+            "cierre_7_min": "Resuelven Ejercicio 2.5 y verifican ambos incisos en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Adición y sustracción con paréntesis",
+            "esquema": [
+              "3a + (5a - 2) = 3a + 5a - 2 = 8a - 2",
+              "3a - (5a - 2) = 3a - 5a + 2 = -2a + 2",
+              "Ojo: el signo '-' afecta a TODOS los términos dentro del paréntesis."
+            ],
+            "tarea": "Ejercicios adicionales GD p. 67: 15x-2, x+5, 2a-8."
+          },
+          "adaptacion_rural": "Subrayar con flechas el signo menos delante del paréntesis apuntando hacia cada término interno.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L2-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.3, 2.4 y 2.5 (LE p. 53 / GD p. 67)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Eliminación de paréntesis en suma y resta",
+              "texto_docente_plan": "Verifican la simplificación y eliminación correcta de paréntesis en los Ejercicios 2.3, 2.4 y 2.5.",
+              "consigna_literal_alumno": "Ej. 2.3: Simplifique 6 expresiones. Ej. 2.4: a) 2x+(3-x), b) 6y-2+(-4y-2). Ej. 2.5: a) 4x-(x-1), b) 6y-(-5y+2).",
+              "clave_solucion": "Ej. 2.3: a) 8a+5, b) -x+4, c) -2x-1, d) -7, e) 17y-2, f) a-1 | Ej. 2.4: a) x+3, b) 2y-4 | Ej. 2.5: a) 3x+1, b) 11y-2.",
+              "producto_evidencia": "Ejercicios 2.3–2.5 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Agrupa y reduce semejantes sin error (0.5%).",
+                "Cambia correctamente los signos tras el paréntesis negativo (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "4/9",
+          "seccion": "Sección 2: Adición y sustracción de expresiones algebraicas",
+          "paginas": "LE 54 / GD 68",
+          "paginas_libro": "54",
+          "paginas_guia": "68",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Simplifican y realizan operaciones básicas (adición, sustracción, multiplicación y división por un número) con expresiones algebraicas.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Calcule utilizando la forma vertical: (5x + 3) + (8x - 2)",
+          "objetivo_operativo_clase": "Sumar y restar expresiones algebraicas de dos términos en forma vertical y horizontal (Ejemplos 2.7, 2.8 y 2.9).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Sumar",
+            "contenido": "y restar expresiones algebraicas en forma vertical y horizontal",
+            "condicion": "mediante los Ejemplos 2.7, 2.8 y 2.9",
+            "finalidad_criterio": "alineando términos semejantes y aplicando el opuesto del sustraendo"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_5_min": "Estudian Ejemplo 2.7 sumando (3a+4) + (5a-6) en columna vertical → 8a - 2.",
+            "desarrollo_30_min": "Resuelven Ejercicio 2.6 en forma vertical (15 min), analizan Ejemplos 2.8 y 2.9 de sustracción cambiando signos del sustraendo (15 min).",
+            "cierre_10_min": "Resuelven Ejercicio 2.7 y revisan en pizarra los 4 incisos."
+          },
+          "plan_pizarra": {
+            "tema": "Suma vertical y resta de expresiones",
+            "esquema": [
+              "Vertical: (3a+4) + (5a-6) = 8a - 2",
+              "Resta: (5a+6)-(3a+2) = 2a+4 | (3a+4)-(5a-6) = -2a+10"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 68: -x+10, 5x-4, -3."
+          },
+          "adaptacion_rural": "Usar el cuaderno cuadriculado en columnas (columna de variables | columna de números) para evitar errores de alineación.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L2-S4-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.6 y 2.7 (LE p. 54 / GD p. 68)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.0,
+              "nombre_corto": "Adición vertical y sustracción de binomios",
+              "texto_docente_plan": "Comprueban la suma vertical del Ejercicio 2.6 y la sustracción de binomios del Ejercicio 2.7.",
+              "consigna_literal_alumno": "Ej. 2.6 (forma vertical): a) (5x+3)+(8x-2), b) (4x+2)+(x-2), c) (-8m+4)+(m-9), d) (3x-7)+(-3x-5). Ej. 2.7: a) (5x+3)-(8x-2), b) (4x+2)-(x-2), c) (-8m+4)-(m-9), d) (3x-7)-(-3x-5).",
+              "clave_solucion": "Ej. 2.6: a) 13x+1, b) 5x, c) -7m-5, d) -12 | Ej. 2.7: a) -3x+5, b) 3x+4, c) -9m+13, d) 6x-2.",
+              "producto_evidencia": "Ejercicios 2.6 y 2.7 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Alinea y suma verticalmente en Ej. 2.6 (0.5%).",
+                "Cambia signos y resta correctamente en Ej. 2.7 (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "5/9",
+          "seccion": "Sección 3: Producto y división de expresiones algebraicas",
+          "paginas": "LE 55 / GD 69",
+          "paginas_libro": "55",
+          "paginas_guia": "69",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Simplifican y realizan operaciones básicas (adición, sustracción, multiplicación y división por un número) con expresiones algebraicas.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Calcule 5m × 3",
+          "objetivo_operativo_clase": "Calcular el producto de una expresión algebraica de un término por un número aplicando la ley de los signos (Ejemplos 2.10 y 2.11).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "el producto de un término algebraico por un número",
+            "condicion": "mediante modelo de área y ley de signos (Ejemplos 2.10 y 2.11)",
+            "finalidad_criterio": "multiplicando coeficientes y copiando la variable"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 2.10 con el rectángulo de base 3x cm y altura 4 cm → 3x × 4 = 12x cm².",
+            "desarrollo_15_min": "Analizan Ejemplo 2.11 (2a×5 = 10a; 6x×(-2) = -12x) recordando la ley de los signos.",
+            "cierre_15_min": "Resuelven Ejercicio 2.8 (5 incisos) y verifican en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Producto de un término por un número",
+            "esquema": [
+              "Regla: multiplicar el coeficiente por el número y copiar la variable.",
+              "Ejemplo 2.11: 2a×5 = 10a | 6x×(-2) = -12x"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 69: -21a, (2/3)m, -4a, 2a, -3.5y."
+          },
+          "adaptacion_rural": "Repasar rápidamente la tabla de signos (+)(+)=+, (-)(-)=+, (+)(-)=-, (-)(+)=- antes de resolver el ejercicio.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L2-S5-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.8 (LE p. 55 / GD p. 69)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Producto de un término por un número",
+              "texto_docente_plan": "Verifican el cálculo de los cinco productos del Ejercicio 2.8 respetando la ley de los signos.",
+              "consigna_literal_alumno": "Calcule el producto: a) 5m×3, b) 8t×(-2), c) (-a)×(-7), d) -5b×3, e) -5x×(-6).",
+              "clave_solucion": "a) 15m | b) -16t | c) 7a | d) -15b | e) 30x.",
+              "producto_evidencia": "Ejercicio 2.8 resuelto en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Multiplica coeficientes correctamente (0.5%).",
+                "Aplica ley de signos en todos los incisos (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "6/9",
+          "seccion": "Sección 3: Producto y división de expresiones algebraicas",
+          "paginas": "LE 56 / GD 70",
+          "paginas_libro": "56",
+          "paginas_guia": "70",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Simplifican y realizan operaciones básicas (adición, sustracción, multiplicación y división por un número) con expresiones algebraicas.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Calcule 14x ÷ 7",
+          "objetivo_operativo_clase": "Calcular la división de una expresión algebraica de un término entre un número entero o fraccionario usando fracción o recíproco (Ejemplos 2.12 y 2.13).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "la división de un término algebraico entre un número o fracción",
+            "condicion": "mediante simplificación fraccionaria y recíproco (Ejemplos 2.12 y 2.13)",
+            "finalidad_criterio": "expresando el cociente en su mínima expresión"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_7_min": "Analizan Ejemplo 2.12: 6a ÷ 3 = 6a/3 = 2a simplificando numerador y denominador.",
+            "desarrollo_23_min": "Resuelven Ejercicio 2.9 (15 min) y estudian Ejemplo 2.13: 4x ÷ (-2/3) = 4x × (-3/2) = -6x usando el recíproco (8 min).",
+            "cierre_15_min": "Resuelven Ejercicio 2.10 y confirman que toda fracción algebraica debe simplificarse."
+          },
+          "plan_pizarra": {
+            "tema": "División de un término entre un número",
+            "esquema": [
+              "a) Como fracción: 6a ÷ 3 = 6a/3 = 2a",
+              "b) Por recíproco: 4x ÷ (-2/3) = 4x × (-3/2) = -6x"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 70: 3x, 3x, -2x, 12x, -4x, -x."
+          },
+          "adaptacion_rural": "Reforzar el paso de invertir el divisor fraccionario con ejemplos sencillos en la pizarra.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L2-S6-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.9 y 2.10 (LE p. 56 / GD p. 70)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.0,
+              "nombre_corto": "División de un término entre entero y fracción",
+              "texto_docente_plan": "Comprueban la simplificación fraccionaria y uso del recíproco en los Ejercicios 2.9 y 2.10.",
+              "consigna_literal_alumno": "Ej. 2.9: a) 14x÷7, b) 18x÷(-3), c) (-8a)÷(-2), d) -5t÷5. Ej. 2.10: a) 9x÷(-3/2), b) 9y÷(3/4).",
+              "clave_solucion": "Ej. 2.9: a) 2x, b) -6x, c) 4a, d) -t | Ej. 2.10: a) -6x, b) 12y.",
+              "producto_evidencia": "Ejercicios 2.9 y 2.10 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Simplifica divisiones entre enteros (0.5%).",
+                "Aplica el recíproco correctamente en fracciones (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "7/9",
+          "seccion": "Sección 3: Producto y división de expresiones algebraicas",
+          "paginas": "LE 57 / GD 71",
+          "paginas_libro": "57",
+          "paginas_guia": "71",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Simplifican y realizan operaciones básicas (adición, sustracción, multiplicación y división por un número) con expresiones algebraicas.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Calcule el producto de (2x + 8) × 10",
+          "objetivo_operativo_clase": "Calcular la multiplicación de una expresión algebraica de dos términos por un número aplicando la propiedad distributiva (Ejemplos 2.14 y 2.15).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "la multiplicación de binomios por un número",
+            "condicion": "aplicando la propiedad distributiva y modelo de áreas (Ejemplos 2.14 y 2.15)",
+            "finalidad_criterio": "obteniendo productos simplificados con signos exactos"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.14: rectángulo de base (x+3) cm y altura 2 cm → 2(x+3) = 2x + 6 cm².",
+            "desarrollo_25_min": "Resuelven Ejercicio 2.11 (15 min) y estudian Ejemplo 2.15: (2x-4)×(-3) = -6x + 12 aplicando distributiva con factor negativo (10 min).",
+            "cierre_10_min": "Resuelven Ejercicio 2.12 y revisan signos en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Propiedad distributiva en expresiones algebraicas",
+            "esquema": [
+              "a(b + c) = ab + ac",
+              "Ejemplo 2.14: (x+3)×2 = 2x + 6",
+              "Ejemplo 2.15: (2x-4)×(-3) = -6x + 12"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 71: -3x+6, 16x+4, -2b+11."
+          },
+          "adaptacion_rural": "Dibujar flechas desde el número exterior hacia ambos términos internos del paréntesis para no olvidar el segundo término.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L2-S7-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.11 y 2.12 (LE p. 57 / GD p. 71)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.0,
+              "nombre_corto": "Propiedad distributiva con números positivos y negativos",
+              "texto_docente_plan": "Verifican la aplicación de la propiedad distributiva y ley de signos en los Ejercicios 2.11 y 2.12.",
+              "consigna_literal_alumno": "Ej. 2.11: a) (2x+8)×10, b) 7×(5x+3), c) 2(6x-4). Ej. 2.12: a) (4x-1)×(-8), b) (2x-1)×(-1), c) -2(2x+4).",
+              "clave_solucion": "Ej. 2.11: a) 20x+80, b) 35x+21, c) 12x-8 | Ej. 2.12: a) -32x+8, b) -2x+1, c) -4x-8.",
+              "producto_evidencia": "Ejercicios 2.11 y 2.12 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Distribuye a ambos términos en Ej. 2.11 (0.5%).",
+                "Aplica ley de signos en factores negativos de Ej. 2.12 (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "8/9",
+          "seccion": "Sección 3: Producto y división de expresiones algebraicas",
+          "paginas": "LE 58 / GD 72",
+          "paginas_libro": "58",
+          "paginas_guia": "72",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Simplifican y realizan operaciones básicas (adición, sustracción, multiplicación y división por un número) con expresiones algebraicas.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Calcule: a) (-4x + 6) × (1/2)   b) (8a + 6) ÷ 2",
+          "objetivo_operativo_clase": "Calcular la multiplicación de una fracción por una expresión de dos términos y la división de una expresión de dos términos entre un número o fracción (Ejemplos 2.16 y 2.17).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "productos por fracciones y divisiones de binomios",
+            "condicion": "mediante distributiva, separación (a+b)/c y recíproco (Ejemplos 2.16 y 2.17)",
+            "finalidad_criterio": "simplificando antes de operar"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_18_min": "Analizan Ejemplo 2.16: (3/2)(6x-2) = 9x - 3 (8 min) y resuelven Ejercicio 2.13 (10 min).",
+            "desarrollo_15_min": "Trabajan Ejemplo 2.17: a) (6a+12)÷(-3) = -2a-4 y b) (12x-18)÷(3/2) = (12x-18)×(2/3) = 8x-12.",
+            "cierre_12_min": "Resuelven Ejercicio 2.14 (4 incisos) y verifican la simplificación en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Multiplicación fraccionaria y división de binomios",
+            "esquema": [
+              "(a+b)/c = a/c + b/c",
+              "(6a+12)÷(-3) = -2a-4 | (12x-18)÷(3/2) = 8x-12"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 72: 8n+12, 15a-6, 6x-30, 9b+15."
+          },
+          "adaptacion_rural": "Enfatizar el truco de simplificar numerador y denominador antes de multiplicar para trabajar con números pequeños.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L2-S8-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.13 y 2.14 (LE p. 58 / GD p. 72)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.0,
+              "nombre_corto": "Productos fraccionarios y divisiones de binomios",
+              "texto_docente_plan": "Verifican la simplificación y aplicación del recíproco en los Ejercicios 2.13 y 2.14.",
+              "consigna_literal_alumno": "Ej. 2.13: a) (2/3)(12x-6), b) (-4x+6)×(1/2). Ej. 2.14: a) (8a+6)÷2, b) (6x-9)÷(-3), c) (27a-6)÷(3/2), d) (-6x+8)÷(-2/5).",
+              "clave_solucion": "Ej. 2.13: a) 8x-4, b) -2x+3 | Ej. 2.14: a) 4a+3, b) -2x+3, c) 18a-4, d) 15x-20.",
+              "producto_evidencia": "Ejercicios 2.13 y 2.14 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Simplifica fracciones en Ej. 2.13 (0.5%).",
+                "Divide binomios por enteros y fracciones en Ej. 2.14 (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "9/9",
+          "seccion": "Sección 3: Producto y división de expresiones algebraicas",
+          "paginas": "LE 59 / GD 73",
+          "paginas_libro": "59",
+          "paginas_guia": "73",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Simplifican y realizan operaciones básicas (adición, sustracción, multiplicación y división por un número) con expresiones algebraicas.",
+          "expectativa_logro": "Desarrollan el concepto de variables y expresiones algebraicas.",
+          "indicador_logro_literal": "Calcule: a) ((5m + 1)/3) × 9   b) 5(x - 3) - (x + 1)",
+          "objetivo_operativo_clase": "Calcular la multiplicación de un número por una expresión de dos términos con denominador y sumar/restar expresiones que implican multiplicación (Ejemplos 2.18 y 2.19).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "operaciones combinadas con denominadores y distributiva",
+            "condicion": "mediante simplificación previa y reducción de términos semejantes (Ejemplos 2.18 y 2.19)",
+            "finalidad_criterio": "integrando todas las operaciones de la Unidad 2"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.18: 6 × ((3a+4)/3) = 2(3a+4) = 6a + 8 simplificando 6 y 3 antes de distribuir.",
+            "desarrollo_25_min": "Resuelven Ejercicio 2.15 (15 min) y estudian Ejemplo 2.19: a) 2(x+4)+3(2x-1)=8x+5 y b) 2(3x-4)-4(2x-1)=-2x-4 (10 min).",
+            "cierre_10_min": "Resuelven Ejercicio 2.16 y realizan cierre formativo y de proyecto de la Unidad 2."
+          },
+          "plan_pizarra": {
+            "tema": "Operaciones combinadas con expresiones algebraicas",
+            "esquema": [
+              "6 × (3a+4)/3 = 2(3a+4) = 6a + 8",
+              "2(x+4) + 3(2x-1) = 2x+8+6x-3 = 8x+5",
+              "2(3x-4) - 4(2x-1) = 6x-8-8x+4 = -2x-4"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 73: 4x+6, 9x-30, (9x+15)/4, -2x-5."
+          },
+          "adaptacion_rural": "Revisar en parejas paso a paso: 1) simplificar denominador, 2) distribuir signos, 3) reducir términos semejantes.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U2-L2-S9-ACT",
+              "momento": "Sumativa",
+              "seccion_libro": "Cierre Unidad 2 (LE pp. 40-59 / GD pp. 54-73)",
+              "rubro_iii_ciclo": "Actitudes y Valores",
+              "valor": 2.5,
+              "nombre_corto": "Orden, rigor de signos y responsabilidad (Unidad 2)",
+              "texto_docente_plan": "Evalúan la constancia, orden del cuaderno y respeto al trabajo en equipo a lo largo de la Unidad 2.",
+              "consigna_literal_alumno": "Presente su cuaderno completo y ordenado con los procedimientos de la Unidad 2.",
+              "clave_solucion": "Evaluación continua de cuaderno, participación y respeto (2.5%).",
+              "producto_evidencia": "Cuaderno completo de Unidad 2.",
+              "instrumento": "Lista de cotejo actitudinal",
+              "criterios_calificacion": [
+                "Mantiene cuaderno ordenado y completo (1.25%).",
+                "Participa con respeto y responsabilidad (1.25%)."
+              ]
+            },
+            {
+              "id": "M7-U2-L2-S9-EXP",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.15 y 2.16 + Guía visual U2 (LE p. 59 / GD p. 73)",
+              "rubro_iii_ciclo": "Expresiones Artísticas, Humanísticas y Deportivas",
+              "valor": 2.5,
+              "nombre_corto": "Cartel / Ficha ilustrada de reglas algebraicas (U2)",
+              "texto_docente_plan": "Elaboran una ficha visual ilustrada de reglas convencionales y operaciones algebraicas aplicando los Ejercicios 2.15 y 2.16.",
+              "consigna_literal_alumno": "Resuelva Ej. 2.15 y Ej. 2.16 y elabore una ficha visual resumiendo las reglas clave de Variables y Expresiones.",
+              "clave_solucion": "Ej. 2.15: a) 15m+3, b) 3a-3, c) (-3x-5)/2 | Ej. 2.16: a) 16x+8, b) 9a, c) 4x-16, d) -2x+11.",
+              "producto_evidencia": "Ejercicios 2.15–2.16 y ficha visual creativa.",
+              "instrumento": "Rúbrica de expresión y exactitud",
+              "criterios_calificacion": [
+                "Resuelve correctamente Ej. 2.15 y 2.16 (1.25%).",
+                "Presenta ficha visual clara y creativa (1.25%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U2-L2-001",
+          "leccion_origen": 2,
+          "sesion_origen": "1/9",
+          "capsula_origen_id": "CAP-U2-L2-S1-01",
+          "tipo": "teorico_seleccion",
+          "nivel_cognitivo": "conocimiento",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "Indique los términos y coeficientes de la expresión 4x - 8y + 2.",
+          "respuesta_o_procedimiento_clave": "Términos: 4x, -8y, 2. Coeficiente de x: 4; coeficiente de y: -8.",
+          "justificacion": "Ejercicio 2.1 d), LE p. 51 / GD p. 65."
+        },
+        {
+          "id": "ITEM-M7-U2-L2-002",
+          "leccion_origen": 2,
+          "sesion_origen": "3/9",
+          "capsula_origen_id": "CAP-U2-L2-S3-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Calcule: a) 4x - (x - 1)   b) 6y - (-5y + 2)",
+          "respuesta_o_procedimiento_clave": "a) 4x - x + 1 = 3x + 1   b) 6y + 5y - 2 = 11y - 2.",
+          "justificacion": "Ejercicio 2.5, LE p. 53 / GD p. 67."
+        },
+        {
+          "id": "ITEM-M7-U2-L2-003",
+          "leccion_origen": 2,
+          "sesion_origen": "4/9",
+          "capsula_origen_id": "CAP-U2-L2-S2-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Calcule: a) (5x + 3) + (8x - 2)   b) (5x + 3) - (8x - 2)",
+          "respuesta_o_procedimiento_clave": "a) 13x + 1   b) -3x + 5.",
+          "justificacion": "Ejercicios 2.6 a) y 2.7 a), LE p. 54 / GD p. 68."
+        },
+        {
+          "id": "ITEM-M7-U2-L2-004",
+          "leccion_origen": 2,
+          "sesion_origen": "8/9",
+          "capsula_origen_id": "CAP-U2-L2-S6-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Calcule: a) (2/3)(12x - 6)   b) (27a - 6) ÷ (3/2)",
+          "respuesta_o_procedimiento_clave": "a) 8x - 4   b) (27a - 6) × (2/3) = 18a - 4.",
+          "justificacion": "Ejercicios 2.13 a) y 2.14 c), LE p. 58 / GD p. 72."
+        },
+        {
+          "id": "ITEM-M7-U2-L2-005",
+          "leccion_origen": 2,
+          "sesion_origen": "9/9",
+          "capsula_origen_id": "CAP-U2-L2-S7-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Calcule: a) ((5m + 1)/3) × 9   b) 5(x - 3) - (x + 1)",
+          "respuesta_o_procedimiento_clave": "a) 3(5m + 1) = 15m + 3   b) 5x - 15 - x - 1 = 4x - 16.",
+          "justificacion": "Ejercicios 2.15 a) y 2.16 c), LE p. 59 / GD p. 73."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [
+          {
+            "id": "ITEM-M7-U2-L2-001",
+            "enunciado": "Indique los términos y coeficientes de la expresión 4x - 8y + 2.",
+            "respuesta": "Términos: 4x, -8y, 2. Coeficiente de x: 4; coeficiente de y: -8.",
+            "justificacion": "Ejercicio 2.1 d), LE p. 51 / GD p. 65.",
+            "nivel": "conocimiento",
+            "sesion": "1/9"
+          }
+        ],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U2-L2-002",
+            "enunciado": "Calcule: a) 4x - (x - 1)   b) 6y - (-5y + 2)",
+            "respuesta": "a) 4x - x + 1 = 3x + 1   b) 6y + 5y - 2 = 11y - 2.",
+            "justificacion": "Ejercicio 2.5, LE p. 53 / GD p. 67.",
+            "nivel": "aplicacion",
+            "sesion": "3/9"
+          },
+          {
+            "id": "ITEM-M7-U2-L2-003",
+            "enunciado": "Calcule: a) (5x + 3) + (8x - 2)   b) (5x + 3) - (8x - 2)",
+            "respuesta": "a) 13x + 1   b) -3x + 5.",
+            "justificacion": "Ejercicios 2.6 a) y 2.7 a), LE p. 54 / GD p. 68.",
+            "nivel": "aplicacion",
+            "sesion": "4/9"
+          },
+          {
+            "id": "ITEM-M7-U2-L2-004",
+            "enunciado": "Calcule: a) (2/3)(12x - 6)   b) (27a - 6) ÷ (3/2)",
+            "respuesta": "a) 8x - 4   b) (27a - 6) × (2/3) = 18a - 4.",
+            "justificacion": "Ejercicios 2.13 a) y 2.14 c), LE p. 58 / GD p. 72.",
+            "nivel": "aplicacion",
+            "sesion": "8/9"
+          },
+          {
+            "id": "ITEM-M7-U2-L2-005",
+            "enunciado": "Calcule: a) ((5m + 1)/3) × 9   b) 5(x - 3) - (x + 1)",
+            "respuesta": "a) 3(5m + 1) = 15m + 3   b) 5x - 15 - x - 1 = 4x - 16.",
+            "justificacion": "Ejercicios 2.15 a) y 2.16 c), LE p. 59 / GD p. 73.",
+            "nivel": "aplicacion",
+            "sesion": "9/9"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U3-L1",
+      "unidad": 3,
+      "parcial": "II Parcial",
+      "parcial_num": 2,
+      "leccion": 1,
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "titulo": "Ecuaciones de primer grado en una variable",
+      "horas_clase": 12,
+      "paginas_libro": "64-78",
+      "paginas_guia": "84-98",
+      "resumen_jornalizacion": "Definición y comprobación de ecuaciones, modelo de balanzas, cuatro propiedades de la igualdad, transposición de términos y resolución con paréntesis, decimales y fracciones.",
+      "resumen_planificacion": "Desarrolla en 12 sesiones literales el dominio progresivo del despeje de ecuaciones de primer grado con enteros, signos de agrupación, decimales y fracciones.",
+      "eje_transversal_dcnb": "Equidad, equilibrio lógico y verificación sistemática de resultados.",
+      "estandares": [
+        "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales)."
+      ],
+      "expectativas_logro": [
+        "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Ecuaciones de primer grado",
+            "Sección 2: Propiedades de la igualdad",
+            "Sección 3: Aplicación de las propiedades de la igualdad en la solución de ecuaciones de primer grado",
+            "Sección 4: Solución de ecuaciones de primer grado por transposición de términos",
+            "Sección 5: Resolución de ecuaciones de primer grado"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno",
+        "Balanza o dibujo en pizarra con marcadores de colores",
+        "Marcadores de dos colores",
+        "Marcadores de colores"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U3-L1-S1-01",
+            "sesion": "1/12",
+            "tema": "Ecuación, miembros y solución",
+            "pagina_le": "64-65",
+            "pagina_gd": "84-85",
+            "texto_literal": "Una ecuación es una igualdad con una o más variables cuyo valor o valores deben encontrarse. Solución de una ecuación son los valores que hacen que la igualdad sea verdadera. Resolver una ecuación es encontrar la solución de la ecuación."
+          },
+          {
+            "id": "CAP-U3-L1-S2-01",
+            "sesion": "2/12",
+            "tema": "Principio de equilibrio de la balanza",
+            "pagina_le": "66",
+            "pagina_gd": "86",
+            "texto_literal": "Si existe equilibrio en una balanza, se puede quitar o agregar la misma cantidad a cada lado de la balanza y esta seguirá en equilibrio."
+          },
+          {
+            "id": "CAP-U3-L1-S4-01",
+            "sesion": "4/12",
+            "tema": "Propiedades 1 y 2 de la igualdad",
+            "pagina_le": "68",
+            "pagina_gd": "88",
+            "texto_literal": "Propiedad 1: Si A = B entonces A + C = B + C. Propiedad 2: Si A = B entonces A - C = B - C."
+          },
+          {
+            "id": "CAP-U3-L1-S5-01",
+            "sesion": "5/12",
+            "tema": "Propiedades 3 y 4 de la igualdad",
+            "pagina_le": "70",
+            "pagina_gd": "90",
+            "texto_literal": "Propiedad 3: Si A = B entonces A × C = B × C. Propiedad 4: Si A = B y C ≠ 0 entonces A ÷ C = B ÷ C (o A/C = B/C)."
+          },
+          {
+            "id": "CAP-U3-L1-S7-01",
+            "sesion": "7/12",
+            "tema": "Transposición de términos",
+            "pagina_le": "73",
+            "pagina_gd": "93",
+            "texto_literal": "El proceso de trasladar un término de un lado de la ecuación al otro lado cambiando su signo se llama transposición."
+          },
+          {
+            "id": "CAP-U3-L1-S8-01",
+            "sesion": "8/12",
+            "tema": "Procedimiento general para resolver ecuaciones",
+            "pagina_le": "74",
+            "pagina_gd": "94",
+            "texto_literal": "1) Transponer los términos con x al lado izquierdo y los otros al lado derecho. 2) Reducir los términos semejantes en cada lado y escribir la ecuación en la forma ax = b. 3) Dividir ambos miembros entre a (a ≠ 0)."
+          },
+          {
+            "id": "CAP-U3-L1-S10-01",
+            "sesion": "10/12",
+            "tema": "Ecuaciones con coeficientes decimales",
+            "pagina_le": "76",
+            "pagina_gd": "96",
+            "texto_literal": "Cuando se tienen ecuaciones con coeficientes y términos decimales se multiplica cada uno de los términos por 10, 100 o 1000 tomando como referencia el término con más cifras decimales para convertirlos a enteros."
+          },
+          {
+            "id": "CAP-U3-L1-S11-01",
+            "sesion": "11/12",
+            "tema": "Ecuaciones con fracciones",
+            "pagina_le": "77",
+            "pagina_gd": "97",
+            "texto_literal": "Cuando se tienen ecuaciones con fracciones, una forma de resolverlas es multiplicar cada uno de los términos por el mínimo común múltiplo (m.c.m.) de todos sus denominadores para convertir los coeficientes a enteros."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U3-L1-S1-01",
+            "titulo": "Ecuación, miembros y solución",
+            "texto": "Una ecuación es una igualdad con una o más variables cuyo valor o valores deben encontrarse. Solución de una ecuación son los valores que hacen que la igualdad sea verdadera. Resolver una ecuación es encontrar la solución de la ecuación.",
+            "pagina": "64-65"
+          },
+          {
+            "id": "CAP-U3-L1-S2-01",
+            "titulo": "Principio de equilibrio de la balanza",
+            "texto": "Si existe equilibrio en una balanza, se puede quitar o agregar la misma cantidad a cada lado de la balanza y esta seguirá en equilibrio.",
+            "pagina": "66"
+          },
+          {
+            "id": "CAP-U3-L1-S4-01",
+            "titulo": "Propiedades 1 y 2 de la igualdad",
+            "texto": "Propiedad 1: Si A = B entonces A + C = B + C. Propiedad 2: Si A = B entonces A - C = B - C.",
+            "pagina": "68"
+          },
+          {
+            "id": "CAP-U3-L1-S5-01",
+            "titulo": "Propiedades 3 y 4 de la igualdad",
+            "texto": "Propiedad 3: Si A = B entonces A × C = B × C. Propiedad 4: Si A = B y C ≠ 0 entonces A ÷ C = B ÷ C (o A/C = B/C).",
+            "pagina": "70"
+          },
+          {
+            "id": "CAP-U3-L1-S7-01",
+            "titulo": "Transposición de términos",
+            "texto": "El proceso de trasladar un término de un lado de la ecuación al otro lado cambiando su signo se llama transposición.",
+            "pagina": "73"
+          },
+          {
+            "id": "CAP-U3-L1-S8-01",
+            "titulo": "Procedimiento general para resolver ecuaciones",
+            "texto": "1) Transponer los términos con x al lado izquierdo y los otros al lado derecho. 2) Reducir los términos semejantes en cada lado y escribir la ecuación en la forma ax = b. 3) Dividir ambos miembros entre a (a ≠ 0).",
+            "pagina": "74"
+          },
+          {
+            "id": "CAP-U3-L1-S10-01",
+            "titulo": "Ecuaciones con coeficientes decimales",
+            "texto": "Cuando se tienen ecuaciones con coeficientes y términos decimales se multiplica cada uno de los términos por 10, 100 o 1000 tomando como referencia el término con más cifras decimales para convertirlos a enteros.",
+            "pagina": "76"
+          },
+          {
+            "id": "CAP-U3-L1-S11-01",
+            "titulo": "Ecuaciones con fracciones",
+            "texto": "Cuando se tienen ecuaciones con fracciones, una forma de resolverlas es multiplicar cada uno de los términos por el mínimo común múltiplo (m.c.m.) de todos sus denominadores para convertir los coeficientes a enteros.",
+            "pagina": "77"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/12",
+          "seccion": "Sección 1: Ecuaciones de primer grado",
+          "paginas": "LE 64-65 / GD 84-85",
+          "paginas_libro": "64-65",
+          "paginas_guia": "84-85",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Para cuáles de las siguientes ecuaciones x = 3 es solución: a) x - 8 = 5  b) 4x - 5 = 7  c) 12 - x = 8",
+          "objetivo_operativo_clase": "Definir una ecuación de primer grado, sus miembros y su solución a partir del problema de las 45 tortillas (Ejemplo 1.1), comprobando valores mediante sustitución.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Definir",
+            "contenido": "una ecuación de primer grado, sus miembros y solución",
+            "condicion": "a partir del problema de las 45 tortillas (Ejemplo 1.1)",
+            "finalidad_criterio": "comprobando la igualdad en el Ejercicio 1.1 con el símbolo =?"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.1 (familia Hernández: 7 platos con x tortillas + 24 en canasta = 45 tortillas → 7x + 24 = 45) y definen ecuación.",
+            "desarrollo_18_min": "Identifican primer y segundo miembro (5 min), comprueban x = 3 en 7x+24=45 usando '=?' hasta confirmar 45=45 (10 min), y distinguen 'solución' de 'resolver' (3 min).",
+            "cierre_12_min": "Resuelven Ejercicio 1.1 verificando en cuáles ecuaciones x = 3 es solución."
+          },
+          "plan_pizarra": {
+            "tema": "Ecuaciones de primer grado",
+            "esquema": [
+              "7x + 24 = 45 (primer miembro = segundo miembro)",
+              "Comprobación x=3: 7(3)+24 =? 45 → 45 = 45 (Sí es solución)."
+            ],
+            "tarea": "Ejercicio adicional GD p. 85 (x=2): a) Sí, b) No, c) Sí, d) No."
+          },
+          "adaptacion_rural": "Plantear el ejemplo de las tortillas con la cantidad real de integrantes de las familias de los estudiantes.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.1 (LE p. 65 / GD p. 85)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Comprobación de solución de ecuaciones",
+              "texto_docente_plan": "Verifican que comprueben si x = 3 satisface cada una de las tres ecuaciones del Ejercicio 1.1.",
+              "consigna_literal_alumno": "Para cuáles de las siguientes ecuaciones x = 3 es una solución: a) x - 8 = 5, b) 4x - 5 = 7, c) 12 - x = 8.",
+              "clave_solucion": "a) No (-5 ≠ 5) | b) Sí (7 = 7) | c) No (9 ≠ 8).",
+              "producto_evidencia": "Comprobaciones paso a paso en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Sustituye x = 3 en los tres incisos (0.5%).",
+                "Concluye correctamente Sí/No con comprobación (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/12",
+          "seccion": "Sección 2: Propiedades de la igualdad",
+          "paginas": "LE 66 / GD 86",
+          "paginas_libro": "66",
+          "paginas_guia": "86",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Seleccione qué pasaría en la balanza si agregamos 3 gramos a cada uno de sus lados (1. Izquierda, 2. Equilibrio, 3. Derecha).",
+          "objetivo_operativo_clase": "Resolver ecuaciones de primer grado utilizando el modelo concreto o gráfico de la balanza en equilibrio (Ejemplo 1.2 y Ejercicio 1.2).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "ecuaciones sencillas utilizando balanzas en equilibrio",
+            "condicion": "retirando o agregando igual peso en ambos platos (Ejemplo 1.2)",
+            "finalidad_criterio": "justificando por qué se mantiene la igualdad"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Balanza o dibujo en pizarra con marcadores de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Observan el dibujo de la balanza del Ejemplo 1.2: caja x + 2 g en izquierda y 10 g en derecha (x + 2 = 10).",
+            "desarrollo_20_min": "Retiran 2 g de ambos lados de la balanza (x + 2 - 2 = 10 - 2 → x = 8) y concluyen la regla del equilibrio.",
+            "cierre_15_min": "Resuelven Ejercicio 1.2 y justifican oralmente que la balanza se mantiene en equilibrio."
+          },
+          "plan_pizarra": {
+            "tema": "Propiedades de la igualdad con balanzas",
+            "esquema": [
+              "x + 2 = 10 → x + 2 - 2 = 10 - 2 → x = 8 g",
+              "Si se agrega o quita la misma cantidad a ambos lados, la balanza sigue en equilibrio."
+            ],
+            "tarea": "Dibujar un ejemplo propio de balanza en equilibrio en el cuaderno."
+          },
+          "adaptacion_rural": "Construir una balanza casera con una regla, cuerda y dos vasos desechables o dibujarla con colores en la pizarra.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.2 (LE p. 66 / GD p. 86)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Equilibrio de la balanza en igualdades",
+              "texto_docente_plan": "Verifican que seleccionen y justifiquen el equilibrio de la balanza en el Ejercicio 1.2.",
+              "consigna_literal_alumno": "Seleccione qué pasaría en la balanza si agregamos 3 gramos a cada uno de sus lados: 1. Se inclina a la izquierda, 2. Se mantiene en equilibrio, 3. Se inclina a la derecha.",
+              "clave_solucion": "Opción 2: Se mantiene en equilibrio porque se agrega la misma cantidad a ambos lados.",
+              "producto_evidencia": "Respuesta justificada en cuaderno.",
+              "instrumento": "Lista de cotejo",
+              "criterios_calificacion": [
+                "Selecciona opción 2 (0.5%).",
+                "Explica con sus palabras la conservación de la igualdad (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/12",
+          "seccion": "Sección 2: Propiedades de la igualdad",
+          "paginas": "LE 67 / GD 87",
+          "paginas_libro": "67",
+          "paginas_guia": "87",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Observe la balanza, complete la ecuación en el paso 1 y qué significa x en el paso 2.",
+          "objetivo_operativo_clase": "Resolver ecuaciones de la forma ax = b utilizando balanzas (Ejemplo 1.3), repartiendo equitativamente ambos platos para hallar el valor de x.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "ecuaciones multiplicativas usando balanzas",
+            "condicion": "dividiendo ambos platos en partes iguales (Ejemplo 1.3)",
+            "finalidad_criterio": "completando las ecuaciones y valores de x en el Ejercicio 1.3"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 1.3: dos cajas x equilibran 8 gramos (2x = 8).",
+            "desarrollo_15_min": "Separan cada plato en 2 partes iguales para deducir que x = 4 gramos.",
+            "cierre_20_min": "Resuelven los tres incisos (a, b, c) del Ejercicio 1.3 y socializan en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Ecuaciones ax = b con balanzas",
+            "esquema": [
+              "2x = 8 → cada x equivale a 4 gramos (x = 4).",
+              "Paso 1: ecuación completa | Paso 2: valor de una sola x."
+            ],
+            "tarea": "Ejercicio adicional GD p. 87: a) 2x=6, b) 5x=10, c) 2x=4."
+          },
+          "adaptacion_rural": "Usar bolsitas idénticas con semillas o piedras del mismo peso para representar 2x = 8 o 3x = 9.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.3 (LE p. 67 / GD p. 87)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Ecuaciones ax = b desde balanzas",
+              "texto_docente_plan": "Comprueban la escritura de la ecuación en el Paso 1 y el valor de x en el Paso 2 en el Ejercicio 1.3.",
+              "consigna_literal_alumno": "Observe la balanza, complete la ecuación en el paso 1 y qué significa x en el paso 2 (incisos a, b y c).",
+              "clave_solucion": "a) 3x = 9 → x = 3 g | b) 2x = 10 → x = 5 g | c) 4x = 12 → x = 3 g.",
+              "producto_evidencia": "Los 3 incisos del Ejercicio 1.3 completados.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Plantea correctamente las 3 ecuaciones (0.75%).",
+                "Determina el valor de x en los 3 incisos (0.75%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "4/12",
+          "seccion": "Sección 2: Propiedades de la igualdad",
+          "paginas": "LE 68-69 / GD 88-89",
+          "paginas_libro": "68-69",
+          "paginas_guia": "88-89",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Resuelva aplicando las propiedades 1 y 2 de la igualdad: a) x - 4 = 3   b) x + 2 = 10",
+          "objetivo_operativo_clase": "Resolver ecuaciones de primer grado aplicando las propiedades 1 (suma) y 2 (resta) de la igualdad (Ejemplos 1.4, 1.5 y 1.6), comprobando cada solución.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "ecuaciones con las propiedades 1 y 2 de la igualdad",
+            "condicion": "sumando o restando el mismo número a ambos lados (Ejemplos 1.4–1.6)",
+            "finalidad_criterio": "comprobando la solución por sustitución"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Marcadores de dos colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.4 y formalizan Propiedad 1 (A=B → A+C=B+C) y Propiedad 2 (A=B → A-C=B-C).",
+            "desarrollo_20_min": "Resuelven Ejemplo 1.5 (x-5=1 → x=6) con comprobación, Ejercicio 1.4 (7 min) y Ejemplo 1.6 (x+7=5 → x=-2).",
+            "cierre_10_min": "Resuelven Ejercicio 1.5 y comprueban ambas soluciones en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Propiedades 1 y 2 de la igualdad",
+            "esquema": [
+              "Prop. 1: A=B → A+C = B+C (Ej: x-5=1 → x-5+5=1+5 → x=6)",
+              "Prop. 2: A=B → A-C = B-C (Ej: x+7=5 → x+7-7=5-7 → x=-2)"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 89: x=6, x=8, x=6, x=4."
+          },
+          "adaptacion_rural": "Usar lápiz de otro color para escribir el '+5' o '-7' que se agrega a ambos lados de la igualdad.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S4-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.4 y 1.5 (LE p. 69 / GD p. 89)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Ecuaciones con propiedades 1 y 2 de igualdad",
+              "texto_docente_plan": "Verifican la aplicación paso a paso de las propiedades 1 y 2 en los Ejercicios 1.4 y 1.5.",
+              "consigna_literal_alumno": "Ej. 1.4 (Propiedad 1): a) x-4=3, b) x-1=7. Ej. 1.5 (Propiedad 2): a) x+2=10, b) x+4=15.",
+              "clave_solucion": "Ej. 1.4: a) x = 7, b) x = 8 | Ej. 1.5: a) x = 8, b) x = 11.",
+              "producto_evidencia": "Ejercicios 1.4 y 1.5 resueltos y comprobados.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica Prop. 1 y 2 en ambos miembros (0.5%).",
+                "Obtiene y comprueba las 4 soluciones exactas (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "5/12",
+          "seccion": "Sección 2: Propiedades de la igualdad",
+          "paginas": "LE 70-71 / GD 90-91",
+          "paginas_libro": "70-71",
+          "paginas_guia": "90-91",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Resuelva aplicando las propiedades 3 y 4 de la igualdad: a) x/5 = -1   b) 5x = 40",
+          "objetivo_operativo_clase": "Resolver ecuaciones de primer grado utilizando las propiedades 3 (multiplicación) y 4 (división, C ≠ 0) de la igualdad (Ejemplos 1.7, 1.8 y 1.9).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "ecuaciones con las propiedades 3 y 4 de la igualdad",
+            "condicion": "multiplicando o dividiendo ambos miembros por el mismo número (Ejemplos 1.7–1.9)",
+            "finalidad_criterio": "dejando despejada la variable en la forma x = valor"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 1.7 (duplicar y reducir a la mitad ambos platos) y formalizan Propiedad 3 (A×C = B×C) y Propiedad 4 (A÷C = B÷C, C ≠ 0).",
+            "desarrollo_15_min": "Analizan Ejemplo 1.8 (x/3 = 4 → x = 12) y resuelven Ejercicio 1.6 (8 min).",
+            "cierre_15_min": "Estudian Ejemplo 1.9 (2x = 6 → x = 3) y resuelven Ejercicio 1.7 (10 min)."
+          },
+          "plan_pizarra": {
+            "tema": "Propiedades 3 y 4 de la igualdad",
+            "esquema": [
+              "Prop. 3: A=B → A×C = B×C (Ej: x/3=4 → x=12)",
+              "Prop. 4: A=B, C≠0 → A÷C = B÷C (Ej: 2x=6 → x=3)"
+            ],
+            "tarea": "Ejercicio adicional GD p. 91: x=2, x=-6, x=-3, x=30."
+          },
+          "adaptacion_rural": "Relacionar 'duplicar' con multiplicar por 2 y 'mitad' con dividir entre 2 en medidas cotidianas.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S5-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.6 y 1.7 (LE pp. 70-71 / GD pp. 90-91)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Ecuaciones con propiedades 3 y 4 de igualdad",
+              "texto_docente_plan": "Verifican la aplicación de las propiedades 3 y 4 y la ley de signos en los Ejercicios 1.6 y 1.7.",
+              "consigna_literal_alumno": "Ej. 1.6 (Propiedad 3): a) x/5 = -1, b) x/4 = -3, c) x/3 = 2. Ej. 1.7 (Propiedad 4): a) 5x = 40, b) 7x = -21, c) -8x = -16.",
+              "clave_solucion": "Ej. 1.6: a) x = -5, b) x = -12, c) x = 6 | Ej. 1.7: a) x = 8, b) x = -3, c) x = 2.",
+              "producto_evidencia": "Ejercicios 1.6 y 1.7 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Cancela denominadores con Prop. 3 (0.5%).",
+                "Despeja coeficientes con Prop. 4 y signos exactos (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "6/12",
+          "seccion": "Sección 3: Aplicación de las propiedades de la igualdad en la solución de ecuaciones de primer grado",
+          "paginas": "LE 72 / GD 92",
+          "paginas_libro": "72",
+          "paginas_guia": "92",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Resuelva 6x + 3 = 21 aplicando las propiedades de la igualdad.",
+          "objetivo_operativo_clase": "Aplicar de manera combinada las cuatro propiedades de la igualdad para resolver ecuaciones de dos pasos con coeficientes enteros y fraccionarios (Ejemplo 1.10).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Aplicar",
+            "contenido": "de forma combinada las propiedades de la igualdad",
+            "condicion": "encadenando suma/resta y multiplicación/división (Ejemplo 1.10)",
+            "finalidad_criterio": "resolviendo los 6 incisos del Ejercicio 1.8 con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Marcadores de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 1.10 a) 3x-7=5 (Prop. 1 y Prop. 4 → x=4) y b) (1/3)x+7=11 (Prop. 2 y Prop. 3 → x=12).",
+            "desarrollo_15_min": "Estudian Ejemplo 1.10 c) (3/2)x - 3 = 3 por dos caminos (Prop. 1, 3 y 4 o multiplicando por el recíproco 2/3 → x=4).",
+            "cierre_20_min": "Resuelven los seis incisos del Ejercicio 1.8 y revisan respuestas en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Aplicación combinada de las 4 propiedades",
+            "esquema": [
+              "3x - 7 = 5 → +7 → 3x = 12 → ÷3 → x = 4",
+              "(3/2)x - 3 = 3 → (3/2)x = 6 → ×(2/3) → x = 4"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 92: x=6, x=-24, x=2, x=24."
+          },
+          "adaptacion_rural": "Indicar en cada renglón el número de propiedad aplicada (1, 2, 3 o 4) para fijar el orden lógico del despeje.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S6-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.8 (LE p. 72 / GD p. 92)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Ecuaciones combinando propiedades de igualdad",
+              "texto_docente_plan": "Verifican la resolución ordenada de los seis incisos del Ejercicio 1.8 aplicando propiedades de la igualdad.",
+              "consigna_literal_alumno": "Resuelva aplicando propiedades de la igualdad: a) 6x+3=21, b) 4x-1=7, c) (1/5)x+2=4, d) (1/2)x+10=14, e) (2/5)x=6, f) (4/3)x-2=2.",
+              "clave_solucion": "a) x = 3 | b) x = 2 | c) x = 10 | d) x = 8 | e) x = 15 | f) x = 3.",
+              "producto_evidencia": "Los 6 incisos del Ejercicio 1.8 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Combina correctamente propiedades 1/2 y 3/4 (0.5%).",
+                "Obtiene las 6 soluciones exactas (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "7/12",
+          "seccion": "Sección 4: Solución de ecuaciones de primer grado por transposición de términos",
+          "paginas": "LE 73 / GD 93",
+          "paginas_libro": "73",
+          "paginas_guia": "93",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Resuelva 4x - 5 = 3 utilizando transposición.",
+          "objetivo_operativo_clase": "Encontrar la solución de ecuaciones de primer grado usando la transposición de términos constantes y con variable (Ejemplos 1.11 y 1.12).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Encontrar",
+            "contenido": "la solución de ecuaciones mediante transposición",
+            "condicion": "comparando Caso 1 (propiedades) y Caso 2 (transposición directa)",
+            "finalidad_criterio": "cambiando el signo al trasladar términos de un miembro al otro"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Marcadores de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Comparan Caso 1 y Caso 2 en Ejemplo 1.11 (x-4=5 → x=5+4 → x=9) y definen transposición de términos (5 min).",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.9 (10 min) y estudian Ejemplo 1.12 aplicando transposición a términos con variable (5x = 4x + 12 → 5x - 4x = 12 → x = 12).",
+            "cierre_10_min": "Resuelven Ejercicio 1.10 y confirman que variables van a la izquierda y constantes a la derecha."
+          },
+          "plan_pizarra": {
+            "tema": "Transposición de términos",
+            "esquema": [
+              "Definición: trasladar un término al otro lado cambiando su signo.",
+              "x - 4 = 5 → x = 5 + 4 = 9 | 5x = 4x + 12 → 5x - 4x = 12"
+            ],
+            "tarea": "Ejercicio adicional GD p. 93: x=3, x=-2, x=4."
+          },
+          "adaptacion_rural": "Dibujar flechas curvas de color sobre el signo '=' mostrando cómo cambia el signo del término al cruzar.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S7-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.9 y 1.10 (LE p. 73 / GD p. 93)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Transposición de términos constantes y con x",
+              "texto_docente_plan": "Verifican el uso correcto de la transposición en los Ejercicios 1.9 y 1.10.",
+              "consigna_literal_alumno": "Ej. 1.9: a) x-1=8, b) 4x-5=3. Ej. 1.10: a) 6x = 8 - 2x, b) 5x = 7x + 2.",
+              "clave_solucion": "Ej. 1.9: a) x = 9, b) x = 2 | Ej. 1.10: a) x = 1, b) x = -1.",
+              "producto_evidencia": "Ejercicios 1.9 y 1.10 resueltos por transposición.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Cambia el signo al transponer términos (0.5%).",
+                "Obtiene las 4 soluciones exactas (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "8/12",
+          "seccion": "Sección 4: Solución de ecuaciones de primer grado por transposición de términos",
+          "paginas": "LE 74 / GD 94",
+          "paginas_libro": "74",
+          "paginas_guia": "94",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Resuelva por transposición de términos: 9x - 3 = 5x + 9",
+          "objetivo_operativo_clase": "Aplicar el procedimiento general de tres pasos (transponer, reducir a ax = b y dividir entre a) para resolver ecuaciones con variables en ambos miembros (Ejemplos 1.13 y 1.14).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Aplicar",
+            "contenido": "el procedimiento general de resolución por transposición",
+            "condicion": "transponiendo términos con x a la izquierda y constantes a la derecha (Ejemplos 1.13 y 1.14)",
+            "finalidad_criterio": "resolviendo los Ejercicios 1.11 y 1.12 con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_17_min": "Trabajan Ejemplo 1.13 (5x-4=3x+6 → 2x=10 → x=5) y resuelven Ejercicio 1.11 (12 min).",
+            "desarrollo_13_min": "Analizan Ejemplo 1.14 (7x-3 = 9x+23 → -2x=26 → x=-13) y formalizan los 3 pasos del procedimiento general (5 min).",
+            "cierre_15_min": "Resuelven los seis incisos del Ejercicio 1.12 y verifican respuestas en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Procedimiento general para resolver ecuaciones",
+            "esquema": [
+              "1. Transponer términos con x a la izquierda y números a la derecha.",
+              "2. Reducir términos semejantes hasta ax = b.",
+              "3. Dividir entre a (a ≠ 0) para hallar x."
+            ],
+            "tarea": "Verificar las 6 soluciones del Ejercicio 1.12 por sustitución."
+          },
+          "adaptacion_rural": "Anotar los 3 pasos numerados en la esquina superior de la pizarra como lista de verificación durante toda la clase.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S8-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.11 y 1.12 (LE p. 74 / GD p. 94)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Transposición bilateral y procedimiento general",
+              "texto_docente_plan": "Comprueban la aplicación de los 3 pasos del procedimiento general en los Ejercicios 1.11 y 1.12.",
+              "consigna_literal_alumno": "Ej. 1.11: a) 2x-5=-4x+7, b) 4x+1=x+4, c) 6x-5=2x+7, d) -2x-1=3x+14. Ej. 1.12: a) 9x-3=5x+9, b) -x+5=-3x-1, c) 2x+5=4x-3, d) 8x-2=6x+10, e) 4x+8=20+2x, f) 9x+4=25+2x.",
+              "clave_solucion": "Ej. 1.11: a) 2, b) 1, c) 3, d) -3 | Ej. 1.12: a) 3, b) 3, c) 4, d) 6, e) 6, f) 3.",
+              "producto_evidencia": "Ejercicios 1.11 y 1.12 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Transpone y reduce correctamente a ax=b (0.75%).",
+                "Obtiene las soluciones exactas con signo (0.75%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "9/12",
+          "seccion": "Sección 5: Resolución de ecuaciones de primer grado",
+          "paginas": "LE 75 / GD 95",
+          "paginas_libro": "75",
+          "paginas_guia": "95",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Resuelva la siguiente ecuación: 3(x - 2) = -x + 6",
+          "objetivo_operativo_clase": "Encontrar la solución de ecuaciones de primer grado con signos de agrupación aplicando primero la propiedad distributiva (Ejemplos 1.15 y 1.16).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Encontrar",
+            "contenido": "la solución de ecuaciones con paréntesis",
+            "condicion": "eliminando signos de agrupación mediante distributiva (Ejemplos 1.15 y 1.16)",
+            "finalidad_criterio": "reduciendo términos semejantes antes de transponer"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 1.15: 2(x-3) = -x+9 → 2x-6 = -x+9 → 3x=15 → x=5 (nota: verificar en clase 3x=15 → x=5; GD muestra paso distributivo).",
+            "desarrollo_25_min": "Resuelven Ejercicio 1.13 (15 min) y estudian Ejemplo 1.16 con paréntesis en ambos miembros: 4(x-2)+1 = -5(x-5)-5 → 4x-7 = -5x+20 → 9x=27 → x=3 (10 min).",
+            "cierre_10_min": "Resuelven Ejercicio 1.14 en trabajo individual y en parejas."
+          },
+          "plan_pizarra": {
+            "tema": "Ecuaciones con signos de agrupación",
+            "esquema": [
+              "1. Eliminar paréntesis con propiedad distributiva.",
+              "2. Reducir términos semejantes a cada lado.",
+              "3. Transponer y despejar x."
+            ],
+            "tarea": "Ejercicio adicional GD p. 95: x=3, x=-5, x=4."
+          },
+          "adaptacion_rural": "Revisar en parejas el paso de distributiva antes de transponer para detectar errores de signo a tiempo.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S9-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.13 y 1.14 (LE p. 75 / GD p. 95)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Ecuaciones con signos de agrupación",
+              "texto_docente_plan": "Verifican la supresión de paréntesis y despeje correcto en los Ejercicios 1.13 y 1.14.",
+              "consigna_literal_alumno": "Ej. 1.13: a) 3(5x-4)=10x+8, b) 3(x-2)=-x+6, c) 4x-2=3(x+1). Ej. 1.14: a) 5(3x-2)=2(x+3)-3, b) 5-4(3x+1)=1+4(2x+20).",
+              "clave_solucion": "Ej. 1.13: a) x = 4, b) x = 3, c) x = 5 | Ej. 1.14: a) x = 1, b) x = -4.",
+              "producto_evidencia": "Ejercicios 1.13 y 1.14 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica propiedad distributiva sin omitir signos (0.5%).",
+                "Obtiene las 5 soluciones exactas (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "10/12",
+          "seccion": "Sección 5: Resolución de ecuaciones de primer grado",
+          "paginas": "LE 76 / GD 96",
+          "paginas_libro": "76",
+          "paginas_guia": "96",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Resuelva la siguiente ecuación: 0.4x - 0.2 = 0.6",
+          "objetivo_operativo_clase": "Encontrar la solución de ecuaciones de primer grado con coeficientes decimales multiplicando todos los términos por 10, 100 o 1000 (Ejemplos 1.17 y 1.18).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Encontrar",
+            "contenido": "la solución de ecuaciones con coeficientes decimales",
+            "condicion": "multiplicando por 10 o 100 según la mayor cantidad de cifras decimales (Ejemplos 1.17 y 1.18)",
+            "finalidad_criterio": "convirtiendo la ecuación a coeficientes enteros antes de despejar"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.17: x + 0.6 = 0.2x + 3 (multiplicando por 10 → 10x + 6 = 2x + 30 → 8x = 24 → x = 3).",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.15 (10 min) y estudian Ejemplo 1.18 con centésimas: -0.2x + 0.15 = -0.25x (multiplicando por 100 → -20x + 15 = -25x → 5x = -15 → x = -3).",
+            "cierre_10_min": "Resuelven Ejercicio 1.16 y copian la regla de potencias de 10."
+          },
+          "plan_pizarra": {
+            "tema": "Ecuaciones con coeficientes decimales",
+            "esquema": [
+              "Décimas → multiplicar por 10 | Centésimas → multiplicar por 100.",
+              "Ojo: multiplicar TODOS los términos, incluso los enteros."
+            ],
+            "tarea": "Ejercicio adicional GD p. 96: x=3, x=3, x=-3."
+          },
+          "adaptacion_rural": "Recordar el desplazamiento del punto decimal con precios en lempiras y centavos (ej. L.0.25 × 100 = 25 centavos).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S10-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.15 y 1.16 (LE p. 76 / GD p. 96)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Ecuaciones con coeficientes decimales",
+              "texto_docente_plan": "Verifican la conversión a coeficientes enteros y solución exacta en los Ejercicios 1.15 y 1.16.",
+              "consigna_literal_alumno": "Ej. 1.15: a) 0.4x-0.2=0.6, b) 0.3x+1.8=0.2x+2.2, c) 2x+0.9=x+1.7 (según LE p. 76). Ej. 1.16: a) 4x+5=2x+3.25... (ver LE p. 76), b) 2+1.25x=10-2.75x.",
+              "clave_solucion": "Ej. 1.15: a) x = 2, b) x = 4, c) x = 3 | Ej. 1.16: a) x = -4, b) x = 2.",
+              "producto_evidencia": "Ejercicios 1.15 y 1.16 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Multiplica todos los términos por 10 o 100 correctamente (0.5%).",
+                "Obtiene las soluciones exactas (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "11/12",
+          "seccion": "Sección 5: Resolución de ecuaciones de primer grado",
+          "paginas": "LE 77 / GD 97",
+          "paginas_libro": "77",
+          "paginas_guia": "97",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Resuelva la siguiente ecuación: (3/7)x = (2/7)x + 2",
+          "objetivo_operativo_clase": "Encontrar la solución de ecuaciones con coeficientes fraccionarios de igual y distinto denominador multiplicando por el m.c.m. (Ejemplos 1.19 y 1.20).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Encontrar",
+            "contenido": "la solución de ecuaciones con coeficientes fraccionarios",
+            "condicion": "multiplicando toda la ecuación por el m.c.m. de los denominadores (Ejemplos 1.19 y 1.20)",
+            "finalidad_criterio": "transformando coeficientes fraccionarios a enteros"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Marcadores de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_18_min": "Trabajan Ejemplo 1.19 ((2/3)x = (1/3)x - 1 → (1/3)x = -1 → x = -3) y resuelven Ejercicio 1.17 (8 min).",
+            "desarrollo_15_min": "Analizan Ejemplo 1.20 ((1/2)x - 5 = -(1/3)x) multiplicando toda la ecuación por m.c.m.(2,3) = 6 → 3x - 30 = -2x → 5x = 30 → x = 6.",
+            "cierre_12_min": "Resuelven Ejercicio 1.18 y copian la regla del m.c.m."
+          },
+          "plan_pizarra": {
+            "tema": "Ecuaciones con coeficientes fraccionarios",
+            "esquema": [
+              "Igual denominador: transponer y restar fracciones.",
+              "Distinto denominador: multiplicar TODOS los términos por m.c.m. (Prop. 3)."
+            ],
+            "tarea": "Ejercicio adicional GD p. 97: x=-15, x=2, x=-15, x=-12."
+          },
+          "adaptacion_rural": "Repasar el cálculo rápido del m.c.m. de números pequeños (2, 3, 4, 5) en la pizarra antes de despejar.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S11-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.17 y 1.18 (LE p. 77 / GD p. 97)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Ecuaciones con coeficientes fraccionarios",
+              "texto_docente_plan": "Verifican el uso del m.c.m. y la resolución completa en los Ejercicios 1.17 y 1.18.",
+              "consigna_literal_alumno": "Ej. 1.17: a) (3/7)x = (2/7)x + 2, b) (4/5)x - 1 = (1/5)x... (LE p. 77). Ej. 1.18: a) (1/2)x - 3 = (1/5)x, b) (1/4)x + 2 = (1/2)x, c) (1/3)x - 1 = (1/2)x.",
+              "clave_solucion": "Ej. 1.17: a) x = 14, b) x = 9 | Ej. 1.18: a) x = 10, b) x = 8, c) x = -6.",
+              "producto_evidencia": "Ejercicios 1.17 y 1.18 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Calcula y multiplica correctamente por el m.c.m. (0.5%).",
+                "Obtiene las 5 soluciones exactas (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "12/12",
+          "seccion": "Sección 5: Resolución de ecuaciones de primer grado",
+          "paginas": "LE 78 / GD 98",
+          "paginas_libro": "78",
+          "paginas_guia": "98",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven ecuaciones lineales en una sola variable con coeficientes racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen la aplicabilidad de ecuaciones lineales en situaciones de la vida diaria.",
+          "indicador_logro_literal": "Resuelva la siguiente ecuación: (x - 4)/2 = (x + 2)/4",
+          "objetivo_operativo_clase": "Encontrar la solución de ecuaciones expresadas en forma fraccionaria con numeradores compuestos multiplicando por el m.c.m. de sus denominadores (Ejemplos 1.21 y 1.22).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Encontrar",
+            "contenido": "la solución de ecuaciones con numeradores compuestos",
+            "condicion": "multiplicando por el m.c.m. y protegiendo numeradores con paréntesis (Ejemplos 1.21 y 1.22)",
+            "finalidad_criterio": "resolviendo los Ejercicios 1.19 y 1.20 sin errores de signo"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 1.21: (x-2)/3 = (x+4)/6 multiplicando por m.c.m.(3,6) = 6 → 2(x-2) = x+4 → 2x-4 = x+4 → x = 8.",
+            "desarrollo_25_min": "Resuelven Ejercicio 1.19 (15 min) y estudian Ejemplo 1.22: (x-2)/4 - 1/2 = (x-1)/3 multiplicando por m.c.m.(4,2,3) = 12 → 3(x-2)-6 = 4(x-1) → x = -8 (10 min).",
+            "cierre_10_min": "Resuelven Ejercicio 1.20 y verifican los tres incisos en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Ecuaciones en forma fraccionaria",
+            "esquema": [
+              "(x-2)/3 = (x+4)/6 → ×6 → 2(x-2) = x+4 → x = 8",
+              "(x-2)/4 - 1/2 = (x-1)/3 → ×12 → 3(x-2)-6 = 4(x-1) → x = -8"
+            ],
+            "tarea": "Repasar los 5 tipos de ecuaciones de Lección 1 antes de pasar a problemas."
+          },
+          "adaptacion_rural": "Insistir en encerrar siempre el numerador compuesto entre paréntesis al simplificar con el m.c.m.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L1-S12-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.19 y 1.20 (LE p. 78 / GD p. 98)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Ecuaciones con numeradores fraccionarios compuestos",
+              "texto_docente_plan": "Comprueban la simplificación con el m.c.m., uso de paréntesis y despeje en los Ejercicios 1.19 y 1.20.",
+              "consigna_literal_alumno": "Ej. 1.19: a) (x-4)/2=(x+2)/4, b) (2x-7)/5=(x-5)/10, c) (5x-1)/6=(x+3)/2. Ej. 1.20: a) (x+4)/7+(x-8)/2=3, b) (5-x)/3=(1-x)/2, c) x/2-4=(x-6)/3.",
+              "clave_solucion": "Ej. 1.19: a) x = 10, b) x = 3, c) x = 5 | Ej. 1.20: a) x = 10, b) x = -7, c) x = 12.",
+              "producto_evidencia": "Ejercicios 1.19 y 1.20 resueltos con procedimiento.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Usa m.c.m. y paréntesis en numeradores (1.0%).",
+                "Obtiene las 6 soluciones exactas (1.0%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U3-L1-001",
+          "leccion_origen": 1,
+          "sesion_origen": "1/12",
+          "capsula_origen_id": "CAP-U3-L1-S1-01",
+          "tipo": "teorico_seleccion",
+          "nivel_cognitivo": "comprension",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "Determine para cuál de las siguientes ecuaciones x = 3 es solución: a) x - 8 = 5   b) 4x - 5 = 7   c) 12 - x = 8",
+          "respuesta_o_procedimiento_clave": "Únicamente en b), porque 4(3) - 5 = 12 - 5 = 7.",
+          "justificacion": "Ejercicio 1.1, LE p. 65 / GD p. 85."
+        },
+        {
+          "id": "ITEM-M7-U3-L1-002",
+          "leccion_origen": 1,
+          "sesion_origen": "6/12",
+          "capsula_origen_id": "CAP-U3-L1-S5-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Resuelva aplicando las propiedades de la igualdad: a) 6x + 3 = 21   b) (3/2)x - 3 = 3",
+          "respuesta_o_procedimiento_clave": "a) 6x = 18 → x = 3   b) (3/2)x = 6 → x = 4.",
+          "justificacion": "Ejemplo 1.10 y Ejercicio 1.8 a), LE p. 72 / GD p. 92."
+        },
+        {
+          "id": "ITEM-M7-U3-L1-003",
+          "leccion_origen": 1,
+          "sesion_origen": "8/12",
+          "capsula_origen_id": "CAP-U3-L1-S8-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Resuelva por transposición de términos: a) 9x - 3 = 5x + 9   b) 7x - 3 = 9x + 23",
+          "respuesta_o_procedimiento_clave": "a) 4x = 12 → x = 3   b) -2x = 26 → x = -13.",
+          "justificacion": "Ejemplo 1.14 y Ejercicio 1.12 a), LE p. 74 / GD p. 94."
+        },
+        {
+          "id": "ITEM-M7-U3-L1-004",
+          "leccion_origen": 1,
+          "sesion_origen": "9/12",
+          "capsula_origen_id": "CAP-U3-L1-S8-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Resuelva: a) 3(x - 2) = -x + 6   b) 4(x - 2) + 1 = -5(x - 5) - 5",
+          "respuesta_o_procedimiento_clave": "a) 3x - 6 = -x + 6 → 4x = 12 → x = 3   b) 4x - 7 = -5x + 20 → 9x = 27 → x = 3.",
+          "justificacion": "Ejemplo 1.16 y Ejercicio 1.13 b), LE p. 75 / GD p. 95."
+        },
+        {
+          "id": "ITEM-M7-U3-L1-005",
+          "leccion_origen": 1,
+          "sesion_origen": "12/12",
+          "capsula_origen_id": "CAP-U3-L1-S11-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Resuelva: a) 0.4x - 0.2 = 0.6   b) (x - 4)/2 = (x + 2)/4",
+          "respuesta_o_procedimiento_clave": "a) 4x - 2 = 6 → x = 2   b) ×4 → 2(x - 4) = x + 2 → 2x - 8 = x + 2 → x = 10.",
+          "justificacion": "Ejercicios 1.15 a) y 1.19 a), LE pp. 76, 78 / GD pp. 96, 98."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [
+          {
+            "id": "ITEM-M7-U3-L1-001",
+            "enunciado": "Determine para cuál de las siguientes ecuaciones x = 3 es solución: a) x - 8 = 5   b) 4x - 5 = 7   c) 12 - x = 8",
+            "respuesta": "Únicamente en b), porque 4(3) - 5 = 12 - 5 = 7.",
+            "justificacion": "Ejercicio 1.1, LE p. 65 / GD p. 85.",
+            "nivel": "comprension",
+            "sesion": "1/12"
+          }
+        ],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U3-L1-002",
+            "enunciado": "Resuelva aplicando las propiedades de la igualdad: a) 6x + 3 = 21   b) (3/2)x - 3 = 3",
+            "respuesta": "a) 6x = 18 → x = 3   b) (3/2)x = 6 → x = 4.",
+            "justificacion": "Ejemplo 1.10 y Ejercicio 1.8 a), LE p. 72 / GD p. 92.",
+            "nivel": "aplicacion",
+            "sesion": "6/12"
+          },
+          {
+            "id": "ITEM-M7-U3-L1-003",
+            "enunciado": "Resuelva por transposición de términos: a) 9x - 3 = 5x + 9   b) 7x - 3 = 9x + 23",
+            "respuesta": "a) 4x = 12 → x = 3   b) -2x = 26 → x = -13.",
+            "justificacion": "Ejemplo 1.14 y Ejercicio 1.12 a), LE p. 74 / GD p. 94.",
+            "nivel": "aplicacion",
+            "sesion": "8/12"
+          },
+          {
+            "id": "ITEM-M7-U3-L1-004",
+            "enunciado": "Resuelva: a) 3(x - 2) = -x + 6   b) 4(x - 2) + 1 = -5(x - 5) - 5",
+            "respuesta": "a) 3x - 6 = -x + 6 → 4x = 12 → x = 3   b) 4x - 7 = -5x + 20 → 9x = 27 → x = 3.",
+            "justificacion": "Ejemplo 1.16 y Ejercicio 1.13 b), LE p. 75 / GD p. 95.",
+            "nivel": "aplicacion",
+            "sesion": "9/12"
+          },
+          {
+            "id": "ITEM-M7-U3-L1-005",
+            "enunciado": "Resuelva: a) 0.4x - 0.2 = 0.6   b) (x - 4)/2 = (x + 2)/4",
+            "respuesta": "a) 4x - 2 = 6 → x = 2   b) ×4 → 2(x - 4) = x + 2 → 2x - 8 = x + 2 → x = 10.",
+            "justificacion": "Ejercicios 1.15 a) y 1.19 a), LE pp. 76, 78 / GD pp. 96, 98.",
+            "nivel": "aplicacion",
+            "sesion": "12/12"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U3-L2",
+      "unidad": 3,
+      "parcial": "II Parcial",
+      "parcial_num": 2,
+      "leccion": 2,
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "titulo": "Aplicación de las ecuaciones de primer grado",
+      "horas_clase": 4,
+      "paginas_libro": "79-82",
+      "paginas_guia": "99-102",
+      "resumen_jornalizacion": "Proceso de 5 pasos y resolución de problemas aplicados de dinero, distribución (sobrantes/faltantes), distancia-velocidad-tiempo y cantidades relacionadas.",
+      "resumen_planificacion": "Aplica en 4 sesiones literales las ecuaciones lineales a situaciones reales de compras, repartos, recorridos y medidas.",
+      "eje_transversal_dcnb": "Educación financiera básica y resolución de problemas comunitarios.",
+      "estandares": [
+        "Resuelven problemas de la vida cotidiana que impliquen ecuaciones lineales en una sola variable con coeficientes racionales."
+      ],
+      "expectativas_logro": [
+        "Resuelven problemas mediante ecuaciones lineales."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Proceso de resolución de problemas con ecuaciones de primer grado",
+            "Sección 2: Resolución de problemas con ecuaciones de primer grado"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno",
+        "Tarjetas o fichas simulando galletas/confites",
+        "Regla"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U3-L2-S1-01",
+            "sesion": "1/4",
+            "tema": "Pasos para resolver problemas con ecuaciones",
+            "pagina_le": "79",
+            "pagina_gd": "81",
+            "texto_literal": "1) Elaborar un dibujo; 2) Determinar datos dados y buscados; 3) Nombrar con x el dato desconocido y expresar los otros en términos de x; 4) Expresar una ecuación; 5) Resolver y comprobar que el resultado sea adecuado al problema."
+          },
+          {
+            "id": "CAP-U3-L2-S2-01",
+            "sesion": "2/4",
+            "tema": "Regla en problemas de distribución",
+            "pagina_le": "80",
+            "pagina_gd": "100",
+            "texto_literal": "Cuando sobran objetos, estos se suman a la cantidad que se repartió; cuando hacen falta, se restan de la cantidad repartida."
+          },
+          {
+            "id": "CAP-U3-L2-S3-01",
+            "sesion": "3/4",
+            "tema": "Fórmula de distancia recorrida",
+            "pagina_le": "81",
+            "pagina_gd": "101",
+            "texto_literal": "Distancia recorrida = velocidad × tiempo. Cuando dos personas o vehículos se alcanzan habiendo salido del mismo punto, ambos han recorrido la misma distancia."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U3-L2-S1-01",
+            "titulo": "Pasos para resolver problemas con ecuaciones",
+            "texto": "1) Elaborar un dibujo; 2) Determinar datos dados y buscados; 3) Nombrar con x el dato desconocido y expresar los otros en términos de x; 4) Expresar una ecuación; 5) Resolver y comprobar que el resultado sea adecuado al problema.",
+            "pagina": "79"
+          },
+          {
+            "id": "CAP-U3-L2-S2-01",
+            "titulo": "Regla en problemas de distribución",
+            "texto": "Cuando sobran objetos, estos se suman a la cantidad que se repartió; cuando hacen falta, se restan de la cantidad repartida.",
+            "pagina": "80"
+          },
+          {
+            "id": "CAP-U3-L2-S3-01",
+            "titulo": "Fórmula de distancia recorrida",
+            "texto": "Distancia recorrida = velocidad × tiempo. Cuando dos personas o vehículos se alcanzan habiendo salido del mismo punto, ambos han recorrido la misma distancia.",
+            "pagina": "81"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/4",
+          "seccion": "Sección 1: Proceso de resolución de problemas con ecuaciones de primer grado",
+          "paginas": "LE 79 / GD 99",
+          "paginas_libro": "79",
+          "paginas_guia": "99",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven problemas de la vida cotidiana que impliquen ecuaciones lineales en una sola variable con coeficientes racionales.",
+          "expectativa_logro": "Resuelven problemas mediante ecuaciones lineales.",
+          "indicador_logro_literal": "Carlos compró 3 lápices y un cuaderno a 15 lempiras. Si pagó por todo 45 lempiras, ¿cuánto vale cada lápiz?",
+          "objetivo_operativo_clase": "Resolver problemas de dinero aplicando los 5 pasos del proceso de resolución con ecuaciones de primer grado (Ejemplo 2.1 y Ejercicio 2.1).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas cotidianos de compras y dinero",
+            "condicion": "siguiendo los 5 pasos (dibujo, datos, variable x, ecuación y resolución)",
+            "finalidad_criterio": "redactando la respuesta final con unidad en lempiras"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Leen en voz alta el Ejemplo 2.1 (Ana compró 3 cuadernos y 2 lápices de L.7 pagando L.41) sin abrir el libro todavía y elaboran el dibujo.",
+            "desarrollo_15_min": "Siguen los 5 pasos: datos, x = precio de un cuaderno, ecuación 3x + 14 = 41 → 3x = 27 → x = 9 lempiras.",
+            "cierre_20_min": "Resuelven Ejercicio 2.1 (Carlos: 3x + 15 = 45) y verifican en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Proceso de resolución de problemas (5 pasos)",
+            "esquema": [
+              "1. Dibujo | 2. Datos | 3. Definir x | 4. Plantear ecuación | 5. Resolver y responder.",
+              "Ejemplo 2.1: 3x + 14 = 41 → x = 9 lempiras."
+            ],
+            "tarea": "Ejercicio adicional GD p. 99: 2x+15=75 → x=30 lempiras."
+          },
+          "adaptacion_rural": "Simular una compra en la tienda escolar usando útiles reales (cuadernos y lápices) para visualizar la ecuación.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L2-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.1 (LE p. 79 / GD p. 99)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Problemas de compras con ecuaciones lineales",
+              "texto_docente_plan": "Verifican que definan la variable x, planteen la ecuación, despejen y redacten la respuesta con unidad en el Ejercicio 2.1.",
+              "consigna_literal_alumno": "Carlos compró 3 lápices y un cuaderno que vale 15 lempiras. Si pagó por todo 45 lempiras, ¿cuánto vale cada lápiz?",
+              "clave_solucion": "x = precio de un lápiz | 3x + 15 = 45 → 3x = 30 → x = 10. Respuesta: Cada lápiz vale 10 lempiras.",
+              "producto_evidencia": "Problema resuelto con los pasos y respuesta.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Define x y plantea 3x + 15 = 45 (0.75%).",
+                "Resuelve y responde con unidad en lempiras (0.75%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/4",
+          "seccion": "Sección 2: Resolución de problemas con ecuaciones de primer grado",
+          "paginas": "LE 80 / GD 100",
+          "paginas_libro": "80",
+          "paginas_guia": "100",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven problemas de la vida cotidiana que impliquen ecuaciones lineales en una sola variable con coeficientes racionales.",
+          "expectativa_logro": "Resuelven problemas mediante ecuaciones lineales.",
+          "indicador_logro_literal": "Se van a repartir confites a varios niños. Si se le dan 8 confites a cada uno hacen falta 3 y si se le dan 7 confites a cada uno sobran 4. ¿Cuántos niños hay en total?",
+          "objetivo_operativo_clase": "Resolver problemas de distribución (sobrantes y faltantes) igualando dos expresiones para la misma cantidad total (Ejemplo 2.2 y Ejercicio 2.2).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas de reparto con sobrantes y faltantes",
+            "condicion": "igualando las dos expresiones del total (Ejemplo 2.2)",
+            "finalidad_criterio": "interpretando que lo que sobra se suma y lo que falta se resta"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Tarjetas o fichas simulando galletas/confites"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.2 (Andrea reparte galletas: si da 6 sobran 7 → 6x+7; si da 9 faltan 2 → 9x-2).",
+            "desarrollo_15_min": "Igualan ambas expresiones (9x - 2 = 6x + 7 → 3x = 9 → x = 3 amigos; total 25 galletas) enfatizando la regla de sobrar (+) y faltar (-).",
+            "cierre_20_min": "Resuelven Ejercicio 2.2 (confites y niños) y comprueban la respuesta en contexto."
+          },
+          "plan_pizarra": {
+            "tema": "Problemas de distribución",
+            "esquema": [
+              "Sobran → sumar (+) | Faltan → restar (-)",
+              "Ejemplo 2.2: 9x - 2 = 6x + 7 → x = 3 amigos (25 galletas)."
+            ],
+            "tarea": "Ejercicio adicional GD p. 100: 6x+8=8x-6 → 7 estudiantes y 50 tarjetas."
+          },
+          "adaptacion_rural": "Repartir semillas o lápices entre 3 voluntarios en el aula para comprobar físicamente por qué sobran (+) o faltan (-).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L2-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.2 (LE p. 80 / GD p. 100)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Problemas de distribución (sobran / faltan)",
+              "texto_docente_plan": "Comprueban el planteamiento de la igualdad y solución contextualizada del Ejercicio 2.2.",
+              "consigna_literal_alumno": "Se van a repartir confites a varios niños. Si se le dan 8 confites a cada uno hacen falta 3 y si se le dan 7 confites a cada uno sobran 4. ¿Cuántos niños hay en total?",
+              "clave_solucion": "x = cantidad de niños | 8x - 3 = 7x + 4 → x = 7. Respuesta: Hay 7 niños en total.",
+              "producto_evidencia": "Planteamiento, ecuación y respuesta en cuaderno.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Plantea correctamente 8x - 3 = 7x + 4 (0.75%).",
+                "Resuelve x = 7 y responde en contexto (0.75%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/4",
+          "seccion": "Sección 2: Resolución de problemas con ecuaciones de primer grado",
+          "paginas": "LE 81 / GD 101",
+          "paginas_libro": "81",
+          "paginas_guia": "101",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven problemas de la vida cotidiana que impliquen ecuaciones lineales en una sola variable con coeficientes racionales.",
+          "expectativa_logro": "Resuelven problemas mediante ecuaciones lineales.",
+          "indicador_logro_literal": "Dos autos A y B salen de una misma ciudad. El auto A sale a 50 km/h. Dos horas después sale el auto B en la misma dirección a 70 km/h. ¿Después de cuántas horas de salida del auto B alcanza al auto A?",
+          "objetivo_operativo_clase": "Resolver problemas de distancia, velocidad y tiempo utilizando la relación Distancia = Velocidad × Tiempo (Ejemplo 2.3 y Ejercicio 2.3).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas de alcance (distancia, velocidad y tiempo)",
+            "condicion": "representando recorridos con esquemas y la fórmula d = v × t (Ejemplo 2.3)",
+            "finalidad_criterio": "igualando distancias recorridas al punto de encuentro"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.3 (Gloria camina a 50 m/min; 6 min después sale Luis a 80 m/min) dibujando el esquema de recorridos.",
+            "desarrollo_15_min": "Plantean distancias: Gloria 50(6+x) y Luis 80x; igualan 80x = 50(6+x) → 30x = 300 → x = 10 minutos.",
+            "cierre_20_min": "Resuelven Ejercicio 2.3 (autos A y B) y verifican paso a paso en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Problemas de distancia y tiempo",
+            "esquema": [
+              "Distancia = Velocidad × Tiempo",
+              "En el alcance, ambas distancias son iguales.",
+              "Ejemplo 2.3: 80x = 50(6 + x) → x = 10 min."
+            ],
+            "tarea": "Ejercicio adicional GD p. 101: x/70 - 3 = x/100 → x = 700 m."
+          },
+          "adaptacion_rural": "Contextualizar con tiempos de caminata o bus desde la comunidad hasta el centro educativo.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L2-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.3 (LE p. 81 / GD p. 101)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Problemas de distancia, velocidad y tiempo",
+              "texto_docente_plan": "Verifican el esquema de recorrido, ecuación de igualdad de distancias y respuesta del Ejercicio 2.3.",
+              "consigna_literal_alumno": "Dos autos A y B salen de una misma ciudad. El auto A sale a 50 km/h. Dos horas después sale el auto B en la misma dirección a 70 km/h. ¿Después de cuántas horas de salida del auto B alcanza al auto A?",
+              "clave_solucion": "Auto A: 50(2+x) | Auto B: 70x | 50(2+x) = 70x → 100+50x = 70x → -20x = -100 → x = 5. Respuesta: Después de 5 horas.",
+              "producto_evidencia": "Esquema, ecuación y respuesta en cuaderno.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Plantea correctamente 50(2+x) = 70x (1.0%).",
+                "Despeja x = 5 y redacta respuesta con unidad (1.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "4/4",
+          "seccion": "Sección 2: Resolución de problemas con ecuaciones de primer grado",
+          "paginas": "LE 82 / GD 102",
+          "paginas_libro": "82",
+          "paginas_guia": "102",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven problemas de la vida cotidiana que impliquen ecuaciones lineales en una sola variable con coeficientes racionales.",
+          "expectativa_logro": "Resuelven problemas mediante ecuaciones lineales.",
+          "indicador_logro_literal": "José necesita 2 cintas, una verde y una amarilla. El largo de la cinta verde es 10 cm más que la amarilla y la suma de ambas es 100 cm. ¿Cuánto mide cada cinta?",
+          "objetivo_operativo_clase": "Resolver problemas con dos cantidades relacionadas expresando una en términos de la otra (Ejemplo 2.4 y Ejercicio 2.4) y consolidar el cierre actitudinal y creativo de la Unidad 3.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas con dos cantidades desconocidas relacionadas",
+            "condicion": "expresando la segunda cantidad en función de x (Ejemplo 2.4)",
+            "finalidad_criterio": "hallando ambos valores y comprobando su suma total"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.4 (Carmen compra 6 manzanas a x y 10 peras a x+6 gastando L.140 → 6x + 10(x+6) = 140 → x = 5, pera = 11).",
+            "desarrollo_15_min": "Resuelven Ejercicio 2.4 (cinta amarilla x, verde x+10, suma 100 cm → 45 cm y 55 cm).",
+            "cierre_20_min": "Revisan resultados, presentan sus problemas ilustrados del Bloque II y realizan la evaluación actitudinal de cierre de Unidad 3."
+          },
+          "plan_pizarra": {
+            "tema": "Problemas con dos cantidades relacionadas",
+            "esquema": [
+              "Manzana: x | Pera: x + 6 → 6x + 10(x+6) = 140 → x = 5 L. y Pera = 11 L.",
+              "Cintas: x + (x+10) = 100 → amarilla 45 cm, verde 55 cm."
+            ],
+            "tarea": "Ejercicio adicional GD p. 102: x+2x+4x=70 → 10, 20 y 40."
+          },
+          "adaptacion_rural": "Usar dos trozos de cordel o cinta de colores para verificar que 45 cm + 55 cm = 100 cm y difieren en 10 cm.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U3-L2-S4-ACT",
+              "momento": "Sumativa",
+              "seccion_libro": "Cierre Unidad 3 (LE pp. 64-82 / GD pp. 84-102)",
+              "rubro_iii_ciclo": "Actitudes y Valores",
+              "valor": 2.5,
+              "nombre_corto": "Perseverancia, comprobación y orden (Unidad 3)",
+              "texto_docente_plan": "Evalúan la disciplina de comprobar soluciones, orden del cuaderno y respeto en la resolución de problemas de la Unidad 3.",
+              "consigna_literal_alumno": "Presente su cuaderno de Unidad 3 con comprobaciones completas y ordenadas.",
+              "clave_solucion": "Evaluación continua actitudinal de Unidad 3 (2.5%).",
+              "producto_evidencia": "Cuaderno completo de Unidad 3.",
+              "instrumento": "Lista de cotejo actitudinal",
+              "criterios_calificacion": [
+                "Comprueba sus ecuaciones de forma sistemática (1.25%).",
+                "Mantiene orden, puntualidad y respeto (1.25%)."
+              ]
+            },
+            {
+              "id": "M7-U3-L2-S4-EXP",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.4 + Álbum de problemas U3 (LE p. 82 / GD p. 102)",
+              "rubro_iii_ciclo": "Expresiones Artísticas, Humanísticas y Deportivas",
+              "valor": 2.5,
+              "nombre_corto": "Álbum ilustrado de problemas con ecuaciones (U3)",
+              "texto_docente_plan": "Resuelven el Ejercicio 2.4 y elaboran un mini-álbum ilustrado con problemas cotidianos resueltos mediante ecuaciones lineales.",
+              "consigna_literal_alumno": "Resuelva el Ejercicio 2.4 e ilustre 2 problemas cotidianos de su comunidad resueltos paso a paso con ecuaciones de primer grado.",
+              "clave_solucion": "Ej. 2.4: x + (x+10) = 100 → 2x = 90 → x = 45. Cinta amarilla: 45 cm; cinta verde: 55 cm.",
+              "producto_evidencia": "Ejercicio 2.4 y mini-álbum ilustrado.",
+              "instrumento": "Rúbrica creativa y matemática",
+              "criterios_calificacion": [
+                "Resuelve correctamente el Ejercicio 2.4 (1.25%).",
+                "Presenta problemas cotidianos bien ilustrados y resueltos (1.25%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U3-L2-001",
+          "leccion_origen": 2,
+          "sesion_origen": "1/4",
+          "capsula_origen_id": "CAP-U3-L2-S1-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Carlos compró 3 lápices y un cuaderno a 15 lempiras. Si pagó por todo 45 lempiras, ¿cuánto vale cada lápiz?",
+          "respuesta_o_procedimiento_clave": "3x + 15 = 45 → 3x = 30 → x = 10 lempiras.",
+          "justificacion": "Ejercicio 2.1, LE p. 79 / GD p. 99."
+        },
+        {
+          "id": "ITEM-M7-U3-L2-002",
+          "leccion_origen": 2,
+          "sesion_origen": "2/4",
+          "capsula_origen_id": "CAP-U3-L2-S2-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Se van a repartir confites a varios niños. Si se dan 8 a cada uno faltan 3; si se dan 7 a cada uno sobran 4. ¿Cuántos niños hay en total?",
+          "respuesta_o_procedimiento_clave": "8x - 3 = 7x + 4 → x = 7 niños.",
+          "justificacion": "Ejercicio 2.2, LE p. 80 / GD p. 100."
+        },
+        {
+          "id": "ITEM-M7-U3-L2-003",
+          "leccion_origen": 2,
+          "sesion_origen": "3/4",
+          "capsula_origen_id": "CAP-U3-L2-S3-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Dos autos A y B salen de una misma ciudad. A sale a 50 km/h y 2 horas después sale B en la misma dirección a 70 km/h. ¿En cuántas horas alcanza B a A?",
+          "respuesta_o_procedimiento_clave": "50(2 + x) = 70x → 100 + 50x = 70x → 20x = 100 → x = 5 horas.",
+          "justificacion": "Ejercicio 2.3, LE p. 81 / GD p. 101."
+        },
+        {
+          "id": "ITEM-M7-U3-L2-004",
+          "leccion_origen": 2,
+          "sesion_origen": "4/4",
+          "capsula_origen_id": "CAP-U3-L2-S1-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "José necesita dos cintas (verde y amarilla). La verde mide 10 cm más que la amarilla y juntas suman 100 cm. ¿Cuánto mide cada una?",
+          "respuesta_o_procedimiento_clave": "x + (x + 10) = 100 → 2x = 90 → x = 45. Amarilla: 45 cm; verde: 55 cm.",
+          "justificacion": "Ejercicio 2.4, LE p. 82 / GD p. 102."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U3-L2-001",
+            "enunciado": "Carlos compró 3 lápices y un cuaderno a 15 lempiras. Si pagó por todo 45 lempiras, ¿cuánto vale cada lápiz?",
+            "respuesta": "3x + 15 = 45 → 3x = 30 → x = 10 lempiras.",
+            "justificacion": "Ejercicio 2.1, LE p. 79 / GD p. 99.",
+            "nivel": "aplicacion",
+            "sesion": "1/4"
+          },
+          {
+            "id": "ITEM-M7-U3-L2-002",
+            "enunciado": "Se van a repartir confites a varios niños. Si se dan 8 a cada uno faltan 3; si se dan 7 a cada uno sobran 4. ¿Cuántos niños hay en total?",
+            "respuesta": "8x - 3 = 7x + 4 → x = 7 niños.",
+            "justificacion": "Ejercicio 2.2, LE p. 80 / GD p. 100.",
+            "nivel": "aplicacion",
+            "sesion": "2/4"
+          },
+          {
+            "id": "ITEM-M7-U3-L2-003",
+            "enunciado": "Dos autos A y B salen de una misma ciudad. A sale a 50 km/h y 2 horas después sale B en la misma dirección a 70 km/h. ¿En cuántas horas alcanza B a A?",
+            "respuesta": "50(2 + x) = 70x → 100 + 50x = 70x → 20x = 100 → x = 5 horas.",
+            "justificacion": "Ejercicio 2.3, LE p. 81 / GD p. 101.",
+            "nivel": "aplicacion",
+            "sesion": "3/4"
+          },
+          {
+            "id": "ITEM-M7-U3-L2-004",
+            "enunciado": "José necesita dos cintas (verde y amarilla). La verde mide 10 cm más que la amarilla y juntas suman 100 cm. ¿Cuánto mide cada una?",
+            "respuesta": "x + (x + 10) = 100 → 2x = 90 → x = 45. Amarilla: 45 cm; verde: 55 cm.",
+            "justificacion": "Ejercicio 2.4, LE p. 82 / GD p. 102.",
+            "nivel": "aplicacion",
+            "sesion": "4/4"
+          }
+        ]
       }
     }
   ],
@@ -3109,6 +6317,311 @@
       "enunciado": "¿Qué ocurre al dividir un número entre cero?",
       "respuesta_o_procedimiento_clave": "La división entre cero no está definida.",
       "justificacion": "Regla literal en LE p. 28 / GD p. 36."
+    },
+    {
+      "id": "ITEM-M7-U2-L1-001",
+      "leccion_origen": 1,
+      "sesion_origen": "4/11",
+      "capsula_origen_id": "CAP-U2-L1-S4-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Escriba aplicando las reglas convencionales: a) d × 4   b) a × a × a   c) -1 × d   d) 3 × (b + c)",
+      "respuesta_o_procedimiento_clave": "a) 4d   b) a³   c) -d   d) 3(b + c)",
+      "justificacion": "LE p. 43 / GD p. 57."
+    },
+    {
+      "id": "ITEM-M7-U2-L1-002",
+      "leccion_origen": 1,
+      "sesion_origen": "5/11",
+      "capsula_origen_id": "CAP-U2-L1-S5-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "Omita los signos × y ÷ en las expresiones: a) 10 × m + n ÷ 5   b) x ÷ 2 - 2 × y",
+      "respuesta_o_procedimiento_clave": "a) 10m + n/5   b) x/2 - 2y",
+      "justificacion": "LE p. 44 / GD p. 58."
+    },
+    {
+      "id": "ITEM-M7-U2-L1-003",
+      "leccion_origen": 1,
+      "sesion_origen": "8/11",
+      "capsula_origen_id": "CAP-U2-L1-S2-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "De una cinta que mide 60 cm se cortan 4 pedazos de y cm cada uno y sobra cinta. Exprese algebraicamente la longitud que sobra.",
+      "respuesta_o_procedimiento_clave": "60 - 4y (cm).",
+      "justificacion": "Ejercicio 1.16 b), LE p. 47 / GD p. 61."
+    },
+    {
+      "id": "ITEM-M7-U2-L1-004",
+      "leccion_origen": 1,
+      "sesion_origen": "10/11",
+      "capsula_origen_id": "CAP-U2-L1-S10-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "Si a = -3, calcule el valor numérico de: a) a²   b) -a²",
+      "respuesta_o_procedimiento_clave": "a) (-3)² = 9   b) -(-3)² = -9.",
+      "justificacion": "Ejemplo 1.23, LE p. 49 / GD p. 63."
+    },
+    {
+      "id": "ITEM-M7-U2-L1-005",
+      "leccion_origen": 1,
+      "sesion_origen": "11/11",
+      "capsula_origen_id": "CAP-U2-L1-S9-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Si a = -2 y b = 6, encuentre el valor numérico de: a) 2a - 3b   b) (5/2)a + b",
+      "respuesta_o_procedimiento_clave": "a) 2(-2) - 3(6) = -22   b) (5/2)(-2) + 6 = -5 + 6 = 1.",
+      "justificacion": "Ejercicio 1.22, LE p. 50 / GD p. 64."
+    },
+    {
+      "id": "ITEM-M7-U2-L2-001",
+      "leccion_origen": 2,
+      "sesion_origen": "1/9",
+      "capsula_origen_id": "CAP-U2-L2-S1-01",
+      "tipo": "teorico_seleccion",
+      "nivel_cognitivo": "conocimiento",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "Indique los términos y coeficientes de la expresión 4x - 8y + 2.",
+      "respuesta_o_procedimiento_clave": "Términos: 4x, -8y, 2. Coeficiente de x: 4; coeficiente de y: -8.",
+      "justificacion": "Ejercicio 2.1 d), LE p. 51 / GD p. 65."
+    },
+    {
+      "id": "ITEM-M7-U2-L2-002",
+      "leccion_origen": 2,
+      "sesion_origen": "3/9",
+      "capsula_origen_id": "CAP-U2-L2-S3-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Calcule: a) 4x - (x - 1)   b) 6y - (-5y + 2)",
+      "respuesta_o_procedimiento_clave": "a) 4x - x + 1 = 3x + 1   b) 6y + 5y - 2 = 11y - 2.",
+      "justificacion": "Ejercicio 2.5, LE p. 53 / GD p. 67."
+    },
+    {
+      "id": "ITEM-M7-U2-L2-003",
+      "leccion_origen": 2,
+      "sesion_origen": "4/9",
+      "capsula_origen_id": "CAP-U2-L2-S2-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Calcule: a) (5x + 3) + (8x - 2)   b) (5x + 3) - (8x - 2)",
+      "respuesta_o_procedimiento_clave": "a) 13x + 1   b) -3x + 5.",
+      "justificacion": "Ejercicios 2.6 a) y 2.7 a), LE p. 54 / GD p. 68."
+    },
+    {
+      "id": "ITEM-M7-U2-L2-004",
+      "leccion_origen": 2,
+      "sesion_origen": "8/9",
+      "capsula_origen_id": "CAP-U2-L2-S6-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Calcule: a) (2/3)(12x - 6)   b) (27a - 6) ÷ (3/2)",
+      "respuesta_o_procedimiento_clave": "a) 8x - 4   b) (27a - 6) × (2/3) = 18a - 4.",
+      "justificacion": "Ejercicios 2.13 a) y 2.14 c), LE p. 58 / GD p. 72."
+    },
+    {
+      "id": "ITEM-M7-U2-L2-005",
+      "leccion_origen": 2,
+      "sesion_origen": "9/9",
+      "capsula_origen_id": "CAP-U2-L2-S7-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Calcule: a) ((5m + 1)/3) × 9   b) 5(x - 3) - (x + 1)",
+      "respuesta_o_procedimiento_clave": "a) 3(5m + 1) = 15m + 3   b) 5x - 15 - x - 1 = 4x - 16.",
+      "justificacion": "Ejercicios 2.15 a) y 2.16 c), LE p. 59 / GD p. 73."
+    },
+    {
+      "id": "ITEM-M7-U3-L1-001",
+      "leccion_origen": 1,
+      "sesion_origen": "1/12",
+      "capsula_origen_id": "CAP-U3-L1-S1-01",
+      "tipo": "teorico_seleccion",
+      "nivel_cognitivo": "comprension",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "Determine para cuál de las siguientes ecuaciones x = 3 es solución: a) x - 8 = 5   b) 4x - 5 = 7   c) 12 - x = 8",
+      "respuesta_o_procedimiento_clave": "Únicamente en b), porque 4(3) - 5 = 12 - 5 = 7.",
+      "justificacion": "Ejercicio 1.1, LE p. 65 / GD p. 85."
+    },
+    {
+      "id": "ITEM-M7-U3-L1-002",
+      "leccion_origen": 1,
+      "sesion_origen": "6/12",
+      "capsula_origen_id": "CAP-U3-L1-S5-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Resuelva aplicando las propiedades de la igualdad: a) 6x + 3 = 21   b) (3/2)x - 3 = 3",
+      "respuesta_o_procedimiento_clave": "a) 6x = 18 → x = 3   b) (3/2)x = 6 → x = 4.",
+      "justificacion": "Ejemplo 1.10 y Ejercicio 1.8 a), LE p. 72 / GD p. 92."
+    },
+    {
+      "id": "ITEM-M7-U3-L1-003",
+      "leccion_origen": 1,
+      "sesion_origen": "8/12",
+      "capsula_origen_id": "CAP-U3-L1-S8-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Resuelva por transposición de términos: a) 9x - 3 = 5x + 9   b) 7x - 3 = 9x + 23",
+      "respuesta_o_procedimiento_clave": "a) 4x = 12 → x = 3   b) -2x = 26 → x = -13.",
+      "justificacion": "Ejemplo 1.14 y Ejercicio 1.12 a), LE p. 74 / GD p. 94."
+    },
+    {
+      "id": "ITEM-M7-U3-L1-004",
+      "leccion_origen": 1,
+      "sesion_origen": "9/12",
+      "capsula_origen_id": "CAP-U3-L1-S8-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Resuelva: a) 3(x - 2) = -x + 6   b) 4(x - 2) + 1 = -5(x - 5) - 5",
+      "respuesta_o_procedimiento_clave": "a) 3x - 6 = -x + 6 → 4x = 12 → x = 3   b) 4x - 7 = -5x + 20 → 9x = 27 → x = 3.",
+      "justificacion": "Ejemplo 1.16 y Ejercicio 1.13 b), LE p. 75 / GD p. 95."
+    },
+    {
+      "id": "ITEM-M7-U3-L1-005",
+      "leccion_origen": 1,
+      "sesion_origen": "12/12",
+      "capsula_origen_id": "CAP-U3-L1-S11-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Resuelva: a) 0.4x - 0.2 = 0.6   b) (x - 4)/2 = (x + 2)/4",
+      "respuesta_o_procedimiento_clave": "a) 4x - 2 = 6 → x = 2   b) ×4 → 2(x - 4) = x + 2 → 2x - 8 = x + 2 → x = 10.",
+      "justificacion": "Ejercicios 1.15 a) y 1.19 a), LE pp. 76, 78 / GD pp. 96, 98."
+    },
+    {
+      "id": "ITEM-M7-U3-L2-001",
+      "leccion_origen": 2,
+      "sesion_origen": "1/4",
+      "capsula_origen_id": "CAP-U3-L2-S1-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Carlos compró 3 lápices y un cuaderno a 15 lempiras. Si pagó por todo 45 lempiras, ¿cuánto vale cada lápiz?",
+      "respuesta_o_procedimiento_clave": "3x + 15 = 45 → 3x = 30 → x = 10 lempiras.",
+      "justificacion": "Ejercicio 2.1, LE p. 79 / GD p. 99."
+    },
+    {
+      "id": "ITEM-M7-U3-L2-002",
+      "leccion_origen": 2,
+      "sesion_origen": "2/4",
+      "capsula_origen_id": "CAP-U3-L2-S2-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Se van a repartir confites a varios niños. Si se dan 8 a cada uno faltan 3; si se dan 7 a cada uno sobran 4. ¿Cuántos niños hay en total?",
+      "respuesta_o_procedimiento_clave": "8x - 3 = 7x + 4 → x = 7 niños.",
+      "justificacion": "Ejercicio 2.2, LE p. 80 / GD p. 100."
+    },
+    {
+      "id": "ITEM-M7-U3-L2-003",
+      "leccion_origen": 2,
+      "sesion_origen": "3/4",
+      "capsula_origen_id": "CAP-U3-L2-S3-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Dos autos A y B salen de una misma ciudad. A sale a 50 km/h y 2 horas después sale B en la misma dirección a 70 km/h. ¿En cuántas horas alcanza B a A?",
+      "respuesta_o_procedimiento_clave": "50(2 + x) = 70x → 100 + 50x = 70x → 20x = 100 → x = 5 horas.",
+      "justificacion": "Ejercicio 2.3, LE p. 81 / GD p. 101."
+    },
+    {
+      "id": "ITEM-M7-U3-L2-004",
+      "leccion_origen": 2,
+      "sesion_origen": "4/4",
+      "capsula_origen_id": "CAP-U3-L2-S1-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "José necesita dos cintas (verde y amarilla). La verde mide 10 cm más que la amarilla y juntas suman 100 cm. ¿Cuánto mide cada una?",
+      "respuesta_o_procedimiento_clave": "x + (x + 10) = 100 → 2x = 90 → x = 45. Amarilla: 45 cm; verde: 55 cm.",
+      "justificacion": "Ejercicio 2.4, LE p. 82 / GD p. 102."
     }
-  ]
+  ],
+  "ejercicios_cierre_unidades": {
+    "1": {
+      "horas_clase": 2,
+      "sesiones": "1/2-2/2",
+      "paginas": "LE 36-38 / GD 44-46",
+      "bloques_ejercicios": "1 al 16"
+    },
+    "2": {
+      "titulo": "Ejercicios de la Unidad 2 (1/2 y 2/2)",
+      "horas": 2,
+      "paginas_libro": "60-62",
+      "paginas_guia": "74-76",
+      "objetivo": "Confirmar lo aprendido sobre variables y expresiones algebraicas (traducción algebraica, reglas convencionales, valor numérico, términos/coeficientes y las cuatro operaciones básicas)."
+    },
+    "3": {
+      "titulo": "Ejercicios de la Unidad 3 (1/2 y 2/2)",
+      "horas": 2,
+      "paginas_libro": "83-84",
+      "paginas_guia": "103-104",
+      "objetivo": "Confirmar lo aprendido sobre ecuaciones de primer grado en una variable y resolución de problemas aplicados."
+    }
+  }
 }
