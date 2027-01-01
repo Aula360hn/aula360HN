@@ -9,7 +9,7 @@
   "grado": "7º",
   "ciclo": "III Ciclo de Educación Básica",
   "libro": "Libro del Estudiante y Guía del Docente Matemáticas 7.° grado (SEDUC / PROMETAM Fase III, 2018)",
-  "version_esquema": "5.2-JerarquiaCurricularCompleta-P1-P2-P3",
+  "version_esquema": "5.2-JerarquiaCurricularCompleta-Anual-4Parciales",
   "meta_catalogo": {
     "sistema": "Aula 360 HN",
     "asignatura": "Matemáticas",
@@ -59,7 +59,9 @@
       2,
       3,
       4,
-      5
+      5,
+      6,
+      7
     ],
     "estado_unidades": {
       "1": "completa",
@@ -67,14 +69,16 @@
       "3": "completa",
       "4": "completa",
       "5": "completa",
-      "6": "pendiente",
-      "7": "pendiente"
+      "6": "completa",
+      "7": "completa"
     },
     "parciales_incluidos": [
       "I Parcial",
       "II Parcial",
-      "III Parcial"
-    ]
+      "III Parcial",
+      "IV Parcial"
+    ],
+    "horas_anuales_oficiales": 115
   },
   "unidad_info": {
     "unidad": 1,
@@ -244,6 +248,58 @@
         "resultados": [
           "Cálculo de ángulo b con 80° y 35°: Institutos 18%, CEB 0% (2017).",
           "Contenidos indispensables para Triángulos, Cuadriláteros y Semejanza en 8.° y 9.° grado."
+        ]
+      }
+    },
+    {
+      "unidad": 6,
+      "parcial": "IV Parcial",
+      "parcial_num": 4,
+      "meses": "septiembre y octubre",
+      "titulo": "Razón, proporcionalidad y porcentaje",
+      "bloque_curricular": "Bloque 1: Números y Operaciones",
+      "bloque_catalogo": "Bloque 1: Números y Operaciones",
+      "horas_totales": 23,
+      "paginas_libro": "119-148",
+      "paginas_guia": "147-182",
+      "lecciones": 5,
+      "descripcion": "Desarrolla los conceptos de razón, razón inversa, valor de la razón, razones equivalentes y simplificadas, proporción y propiedad fundamental (ad = bc), proporcionalidad directa (y = ax), proporcionalidad inversa (y = a/x), aplicaciones en problemas cotidianos y los tres casos de porcentaje.",
+      "expectativas_logro": [
+        "Desarrollan el concepto de razón entre dos números.",
+        "Desarrollan el concepto de proporcionalidad.",
+        "Distinguen entre proporcionalidad directa e inversa.",
+        "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres."
+      ],
+      "diagnostico_prometam_gd": {
+        "fuente": "GD-MAT7-2018.pdf, p. 149",
+        "resultados": [
+          "Constante de proporcionalidad en tabla Chocolates vs Lempiras: Institutos 0%, CEB 0% (2016).",
+          "Tema base indispensable para Función de Primer Grado en 8.° grado."
+        ]
+      }
+    },
+    {
+      "unidad": 7,
+      "parcial": "IV Parcial",
+      "parcial_num": 4,
+      "meses": "octubre y noviembre",
+      "titulo": "Gráficas de faja y circulares",
+      "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+      "bloque_catalogo": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+      "horas_totales": 10,
+      "paginas_libro": "149-160",
+      "paginas_guia": "183-198",
+      "lecciones": 2,
+      "descripcion": "Introduce la lectura, interpretación y construcción de gráficas de faja y gráficas circulares con porcentajes, la relación ángulo central = porcentaje × 3.6° (360° = 100%) y el cálculo de frecuencias absolutas a partir de porcentajes (Dato = Total × % / 100).",
+      "expectativas_logro": [
+        "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material.",
+        "Describen y analizan información estadística en gráficas circulares y de faja."
+      ],
+      "diagnostico_prometam_gd": {
+        "fuente": "GD-MAT7-2018.pdf, p. 185",
+        "resultados": [
+          "Lectura de porcentaje de población de Francisco Morazán en gráfica circular: Institutos 39%, CEB 25% (2017).",
+          "Requiere aplicar los porcentajes de la Unidad 6 para calcular el dato a partir del porcentaje."
         ]
       }
     }
@@ -7362,6 +7418,2596 @@
         ],
         "aplicacion_practica": []
       }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U6-L1",
+      "unidad": 6,
+      "parcial": "IV Parcial",
+      "parcial_num": 4,
+      "leccion": 1,
+      "bloque_curricular": "Bloque 1: Números y Operaciones",
+      "titulo": "Razones y proporciones",
+      "horas_clase": 8,
+      "paginas_libro": "120-129",
+      "paginas_guia": "154-162",
+      "resumen_jornalizacion": "Razón, razón inversa, valor de la razón, razones equivalentes y simplificadas, propiedad fundamental de proporciones y aplicaciones.",
+      "resumen_planificacion": "Desarrolla en 8 sesiones el dominio completo de razones y proporciones con enteros, decimales y fracciones.",
+      "eje_transversal_dcnb": "Equidad en repartos y rigor en cálculos proporcionales.",
+      "estandares": [
+        "Comprenden y aplican los conceptos de razón, razón equivalente, proporción y su propiedad fundamental en la solución de problemas."
+      ],
+      "expectativas_logro": [
+        "Desarrollan el concepto de razón entre dos números.",
+        "Desarrollan el concepto de proporcionalidad.",
+        "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 1: Números y Operaciones",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Razón y razón inversa",
+            "Sección 2: Razones equivalentes y razón en su mínima expresión",
+            "Sección 3: Proporciones, términos de una proporción y propiedad fundamental",
+            "Sección 4: Aplicación de la proporción"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U6-L1-S1-01",
+            "sesion": "1/8",
+            "tema": "Razón, razón inversa y valor de la razón",
+            "pagina_le": "120-122",
+            "pagina_gd": "150",
+            "texto_literal": "La razón entre dos cantidades a y b se escribe a : b y su razón inversa es b : a. El valor de la razón es el cociente a ÷ b = a/b, que expresa cuántas veces es a de b."
+          },
+          {
+            "id": "CAP-U6-L1-S4-01",
+            "sesion": "4/8",
+            "tema": "Razones equivalentes y razón simplificada",
+            "pagina_le": "123-125",
+            "pagina_gd": "150",
+            "texto_literal": "Dos razones son equivalentes si tienen el mismo valor. La razón simplificada (mínima expresión) tiene términos naturales lo más pequeños posibles: (a÷n) : (b÷n)."
+          },
+          {
+            "id": "CAP-U6-L1-S6-01",
+            "sesion": "6/8",
+            "tema": "Propiedad fundamental de las proporciones",
+            "pagina_le": "126",
+            "pagina_gd": "150",
+            "texto_literal": "En toda proporción a : b = c : d, el producto de los extremos es igual al producto de los medios: a × d = b × c."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U6-L1-S1-01",
+            "titulo": "Razón, razón inversa y valor de la razón",
+            "texto": "La razón entre dos cantidades a y b se escribe a : b y su razón inversa es b : a. El valor de la razón es el cociente a ÷ b = a/b, que expresa cuántas veces es a de b.",
+            "pagina": "120-122"
+          },
+          {
+            "id": "CAP-U6-L1-S4-01",
+            "titulo": "Razones equivalentes y razón simplificada",
+            "texto": "Dos razones son equivalentes si tienen el mismo valor. La razón simplificada (mínima expresión) tiene términos naturales lo más pequeños posibles: (a÷n) : (b÷n).",
+            "pagina": "123-125"
+          },
+          {
+            "id": "CAP-U6-L1-S6-01",
+            "titulo": "Propiedad fundamental de las proporciones",
+            "texto": "En toda proporción a : b = c : d, el producto de los extremos es igual al producto de los medios: a × d = b × c.",
+            "pagina": "126"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/8",
+          "seccion": "Sección 1: Razón y razón inversa",
+          "paginas": "LE 120 / GD 154",
+          "paginas_libro": "120",
+          "paginas_guia": "154",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Comprenden y aplican los conceptos de razón, razón equivalente, proporción y su propiedad fundamental en la solución de problemas.",
+          "expectativa_logro": "Desarrollan el concepto de razón entre dos números.",
+          "indicador_logro_literal": "Exprese la razón entre dos cantidades en la forma a : b.",
+          "objetivo_operativo_clase": "Definir el concepto de razón entre dos cantidades a partir de recetas cotidianas (Ejemplos 1.1 y 1.2) y expresar razones en la forma a : b.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Definir",
+            "contenido": "el concepto de razón entre dos cantidades",
+            "condicion": "a partir de recetas de alimentos (Ejemplos 1.1 y 1.2)",
+            "finalidad_criterio": "escribiendo razones en la forma a : b en el Ejercicio 1.1"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Introducen la razón comparando ingredientes en preparación de alimentos (Ejemplo 1.1: 3 : 1).",
+            "desarrollo_20_min": "Definen razón a : b y razón inversa b : a y trabajan Ejemplo 1.2.",
+            "cierre_10_min": "Resuelven Ejercicio 1.1 (solución 1 : 3) y verifican el orden de los términos."
+          },
+          "plan_pizarra": {
+            "tema": "Razón y razón inversa",
+            "esquema": [
+              "Razón de a a b se escribe a : b | Razón inversa: b : a.",
+              "Ejemplo 1.1: 3 : 1 | Ejercicio 1.1: 1 : 3."
+            ],
+            "tarea": "Anotar 2 razones de objetos en su hogar."
+          },
+          "adaptacion_rural": "Comparar cucharadas de azúcar por vasos de fresco o tazas de arroz por agua en recetas hondureñas.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L1-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.1 (LE p. 120 / GD p. 154)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Escritura de razones y razón inversa",
+              "texto_docente_plan": "Verifican que expresen correctamente las razones y respeten el orden de comparación en el Ejercicio 1.1.",
+              "consigna_literal_alumno": "Exprese la razón solicitada en el Ejercicio 1.1 utilizando la notación a : b.",
+              "clave_solucion": "Razón solicitada: 1 : 3 (inversa de 3 : 1).",
+              "producto_evidencia": "Ejercicio 1.1 resuelto en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Usa notación a : b correctamente (0.5%).",
+                "Respeta el orden de las cantidades (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/8",
+          "seccion": "Sección 1: Razón y razón inversa",
+          "paginas": "LE 121 / GD 155",
+          "paginas_libro": "121",
+          "paginas_guia": "155",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Comprenden y aplican los conceptos de razón, razón equivalente, proporción y su propiedad fundamental en la solución de problemas.",
+          "expectativa_logro": "Desarrollan el concepto de razón entre dos números.",
+          "indicador_logro_literal": "Exprese e interprete la razón entre niñas y niños y en recetas cotidianas.",
+          "objetivo_operativo_clase": "Expresar e interpretar razones en situaciones escolares y de cocina (Ejemplo 1.3 y Ejercicio 1.2), redactando enunciados con la estructura 'por cada a hay b'.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Interpretar",
+            "contenido": "razones en situaciones cotidianas",
+            "condicion": "usando la estructura 'por cada a hay b' (Ejemplo 1.3)",
+            "finalidad_criterio": "resolviendo el Ejercicio 1.2 con claridad"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.3: 'Por cada 5 niñas hay 2 niños' (5 : 2) y su inversa 'Por cada 2 niños hay 5 niñas' (2 : 5).",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.2 (recetas de arroz con leche y panqueques: 1 : 4).",
+            "cierre_10_min": "Socializan ejemplos propios de razones redactados por los estudiantes."
+          },
+          "plan_pizarra": {
+            "tema": "Interpretación de razones",
+            "esquema": [
+              "5 : 2 → Por cada 5 niñas hay 2 niños.",
+              "2 : 5 → Por cada 2 niños hay 5 niñas (razón inversa)."
+            ],
+            "tarea": "Redactar dos situaciones reales que se representen con 1 : 4."
+          },
+          "adaptacion_rural": "Contar niñas y varones presentes en la sección para escribir su razón real y su razón inversa.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L1-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.2 (LE p. 121 / GD p. 155)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Interpretación de razones en recetas y aula",
+              "texto_docente_plan": "Verifican la escritura e interpretación verbal de las razones del Ejercicio 1.2.",
+              "consigna_literal_alumno": "Exprese la razón en las recetas del Ejercicio 1.2 (arroz con leche y panqueques) e interprétela.",
+              "clave_solucion": "b) 1 : 4; c) Redacción coherente de ingredientes en panqueques.",
+              "producto_evidencia": "Ejercicio 1.2 resuelto en cuaderno.",
+              "instrumento": "Lista de cotejo",
+              "criterios_calificacion": [
+                "Escribe la razón 1 : 4 correctamente (0.5%).",
+                "Redacta interpretación 'por cada...' (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/8",
+          "seccion": "Sección 1: Razón y razón inversa",
+          "paginas": "LE 122 / GD 156",
+          "paginas_libro": "122",
+          "paginas_guia": "156",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Comprenden y aplican los conceptos de razón, razón equivalente, proporción y su propiedad fundamental en la solución de problemas.",
+          "expectativa_logro": "Desarrollan el concepto de razón entre dos números.",
+          "indicador_logro_literal": "Encuentre el valor de las razones: a) 2 : 5   b) 6 : 9   c) 12 : 3",
+          "objetivo_operativo_clase": "Calcular e interpretar el valor de una razón a : b como el cociente a ÷ b = a/b (Ejemplos 1.4 y 1.5), indicando cuántas veces es a de b.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "el valor de una razón a/b",
+            "condicion": "dividiendo el primer término entre el segundo (Ejemplos 1.4 y 1.5)",
+            "finalidad_criterio": "simplificando el cociente en el Ejercicio 1.3"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 1.4 interpretando cuántas veces es una cantidad de otra y Ejemplo 1.5 (1:2 → 1/2, 6:8 → 3/4, 10:5 → 2).",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.3 hallando razones y valores simplificados.",
+            "cierre_10_min": "Verifican respuestas en pizarra (incluyendo 6:2 → 3 veces → valor 3)."
+          },
+          "plan_pizarra": {
+            "tema": "Valor de una razón",
+            "esquema": [
+              "Valor de a : b = a ÷ b = a/b (expresa cuántas veces es a de b).",
+              "1:2 = 1/2 | 6:8 = 3/4 | 10:5 = 2"
+            ],
+            "tarea": "Hallar el valor de 2:5, 6:9 y 12:3 (GD p. 156)."
+          },
+          "adaptacion_rural": "Comparar cantidades de útiles escolares (borradores y lápices) en cada pupitre para hallar cuántas veces es uno del otro.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L1-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.3 (LE p. 122 / GD p. 156)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Cálculo del valor de una razón",
+              "texto_docente_plan": "Verifican el cálculo y simplificación del valor de cada razón en el Ejercicio 1.3.",
+              "consigna_literal_alumno": "a) Encuentre el valor de las razones dadas en Ej. 1.3. b) Escriba las razones de las situaciones y calcule su valor.",
+              "clave_solucion": "Razón 6 : 2 → 3 veces → valor 6/2 = 3; simplificación exacta de cada inciso.",
+              "producto_evidencia": "Ejercicio 1.3 resuelto con divisiones y simplificaciones.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Divide a ÷ b correctamente (1.0%).",
+                "Simplifica cada valor de razón (1.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "4/8",
+          "seccion": "Sección 2: Razones equivalentes y razón en su mínima expresión",
+          "paginas": "LE 123-124 / GD 157",
+          "paginas_libro": "123-124",
+          "paginas_guia": "157",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Comprenden y aplican los conceptos de razón, razón equivalente, proporción y su propiedad fundamental en la solución de problemas.",
+          "expectativa_logro": "Desarrollan el concepto de razón entre dos números.",
+          "indicador_logro_literal": "Determine si son razones equivalentes: a) 4 : 8 y 8 : 16   b) 3 : 9 y 6 : 8",
+          "objetivo_operativo_clase": "Definir razones equivalentes comparando sus valores y hallar razones equivalentes amplificando y simplificando (Ejemplo 1.6 y Ejercicio 1.4).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Determinar",
+            "contenido": "si dos razones son equivalentes",
+            "condicion": "comparando el valor simplificado a/b de cada razón (Ejemplo 1.6)",
+            "finalidad_criterio": "resolviendo los tres incisos del Ejercicio 1.4"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.6 (borradores a lápices: 2:3 y 4:6 tienen el mismo valor 2/3 → son razones equivalentes).",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.4 verificando equivalencia mediante el valor de cada razón.",
+            "cierre_10_min": "Concluyen que multiplicar o dividir ambos términos por un mismo número distinto de cero produce razones equivalentes."
+          },
+          "plan_pizarra": {
+            "tema": "Razones equivalentes",
+            "esquema": [
+              "2:3 = 2/3 y 4:6 = 2/3 → son equivalentes (2:3 = 4:6).",
+              "Amplificar: (a×n):(b×n) | Simplificar: (a÷n):(b÷n)."
+            ],
+            "tarea": "Escribir 3 razones equivalentes a 2 : 5."
+          },
+          "adaptacion_rural": "Comparar dos mezclas de fresco (1 vaso de concentrado en 3 de agua vs 2 en 6) para explicar equivalencia.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L1-S4-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.4 (LE p. 123 / GD p. 157)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Verificación de razones equivalentes",
+              "texto_docente_plan": "Verifican que determinen correctamente qué parejas son razones equivalentes en el Ejercicio 1.4.",
+              "consigna_literal_alumno": "Determine si las razones son equivalentes: a) 4:8 y 8:16, b) 3:9 y 6:8, c) 5:15 y 1:3.",
+              "clave_solucion": "a) Sí (ambas valen 1/2) | b) No (1/3 ≠ 3/4) | c) Sí (ambas valen 1/3).",
+              "producto_evidencia": "Ejercicio 1.4 resuelto con comprobación.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Calcula el valor de cada razón (0.5%).",
+                "Concluye correctamente en los 3 incisos (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "5/8",
+          "seccion": "Sección 2: Razones equivalentes y razón en su mínima expresión",
+          "paginas": "LE 124-125 / GD 158-159",
+          "paginas_libro": "124-125",
+          "paginas_guia": "158-159",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Comprenden y aplican los conceptos de razón, razón equivalente, proporción y su propiedad fundamental en la solución de problemas.",
+          "expectativa_logro": "Desarrollan el concepto de razón entre dos números.",
+          "indicador_logro_literal": "Encuentre la razón simplificada de: a) 3 : 9   b) 1.1 : 3   c) 2/3 : 5/3",
+          "objetivo_operativo_clase": "Encontrar la razón simplificada (mínima expresión) con términos enteros, decimales y fraccionarios utilizando el M.C.D., potencias de 10 y m.c.m. (Ejemplos 1.7, 1.8 y 1.9).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Simplificar",
+            "contenido": "razones con enteros, decimales y fracciones",
+            "condicion": "usando M.C.D., multiplicación por 10 o m.c.m. (Ejemplos 1.7–1.9)",
+            "finalidad_criterio": "resolviendo los Ejercicios 1.5 y 1.6 en su mínima expresión"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplos 1.7 y 1.8 (6:9 → ÷3 → 2:3; 12:18 → ÷6 → 2:3 usando M.C.D.) y resuelven Ejercicio 1.5 (incluyendo 18 niñas a 22 niños → 9:11).",
+            "desarrollo_20_min": "Trabajan Ejemplo 1.9 con decimales (1.3:1.1 → 13:11; 1.3:2 → 13:20) y fracciones (1/4 : 3/4 → 1:3).",
+            "cierre_10_min": "Resuelven Ejercicio 1.6 (5 incisos) y acuerdan expresar siempre las razones simplificadas."
+          },
+          "plan_pizarra": {
+            "tema": "Razón en su mínima expresión",
+            "esquema": [
+              "Enteros: dividir entre M.C.D. (12:18 → 2:3).",
+              "Decimales: ×10 o ×100 (1.1:3 → 11:30).",
+              "Fracciones: ×m.c.m. (2/3 : 5/3 → 2:5)."
+            ],
+            "tarea": "Ejercicios adicionales GD p. 159: 1:3, 7:4, 17:20, 3:5."
+          },
+          "adaptacion_rural": "Recordar el truco de quitar decimales multiplicando ambos lados por 10 (como en ecuaciones de Unidad 3).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L1-S5-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.5 y 1.6 (LE p. 125 / GD p. 159)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Simplificación de razones (enteros, decimales, fracciones)",
+              "texto_docente_plan": "Verifican la simplificación a mínima expresión en los Ejercicios 1.5 y 1.6.",
+              "consigna_literal_alumno": "Ej. 1.5: Simplifique razones de enteros y de 18 niñas a 22 niños. Ej. 1.6: a) 1.3:1.7, b) 1.1:3, c) 0.9:1.4, d) 2/3:5/3, e) 4/5:3/5.",
+              "clave_solucion": "Ej. 1.5 b) 9 : 11 | Ej. 1.6: a) 13:17, b) 11:30, c) 9:14, d) 2:5, e) 4:3.",
+              "producto_evidencia": "Ejercicios 1.5 y 1.6 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Simplifica razones con enteros (0.5%).",
+                "Simplifica razones con decimales y fracciones (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "6/8",
+          "seccion": "Sección 3: Proporciones, términos de una proporción y propiedad fundamental",
+          "paginas": "LE 126-127 / GD 159-161",
+          "paginas_libro": "126-127",
+          "paginas_guia": "159-161",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Comprenden y aplican los conceptos de razón, razón equivalente, proporción y su propiedad fundamental en la solución de problemas.",
+          "expectativa_logro": "Desarrollan el concepto de proporcionalidad.",
+          "indicador_logro_literal": "Encuentre el valor de x en: a) 12 : 16 = x : 4   b) x : 5 = 32 : 20",
+          "objetivo_operativo_clase": "Definir proporción y sus términos (extremos y medios), deducir la propiedad fundamental (a × d = b × c) y hallar términos desconocidos (Ejemplo 1.10 y Ejercicio 1.7).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "proporciones hallando el término desconocido x",
+            "condicion": "aplicando la propiedad fundamental ad = bc (Ejemplo 1.10)",
+            "finalidad_criterio": "resolviendo los 6 incisos del Ejercicio 1.7"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Definen proporción (igualdad de dos razones a : b = c : d), identifican extremos (a, d) y medios (b, c), y deducen ad = bc.",
+            "desarrollo_15_min": "Resuelven Ejemplo 1.10 encontrando x = 5 y x = 1.2 aplicando producto de extremos = producto de medios.",
+            "cierre_15_min": "Resuelven los seis incisos del Ejercicio 1.7 y verifican en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Propiedad fundamental de las proporciones",
+            "esquema": [
+              "a : b = c : d  ⇔  a × d = b × c",
+              "Producto de extremos = Producto de medios."
+            ],
+            "tarea": "Ejercicios adicionales GD p. 160: x=3, x=8, x=2."
+          },
+          "adaptacion_rural": "Vincular directamente la ecuación ad = bc con el despeje aprendido en la Unidad 3.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L1-S6-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.7 (LE p. 127 / GD p. 161)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Cálculo de incógnita con propiedad fundamental",
+              "texto_docente_plan": "Verifican la aplicación de ad = bc y el despeje de x en los seis incisos del Ejercicio 1.7.",
+              "consigna_literal_alumno": "Encuentre el valor de x aplicando la propiedad fundamental de las proporciones (incisos a al f del Ejercicio 1.7).",
+              "clave_solucion": "a) x = 10 | b) x = 12 | c) x = 4 | d) x = 3.3 | e) x = 2.1 | f) x = 1.8.",
+              "producto_evidencia": "Los 6 incisos del Ejercicio 1.7 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Plantea correctamente ad = bc (0.5%).",
+                "Obtiene los 6 valores exactos de x (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "7/8",
+          "seccion": "Sección 4: Aplicación de la proporción",
+          "paginas": "LE 127-128 / GD 161",
+          "paginas_libro": "127-128",
+          "paginas_guia": "161",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Comprenden y aplican los conceptos de razón, razón equivalente, proporción y su propiedad fundamental en la solución de problemas.",
+          "expectativa_logro": "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres.",
+          "indicador_logro_literal": "Resuelva problemas cotidianos de mezclas, velocidades y repartos aplicando proporciones.",
+          "objetivo_operativo_clase": "Resolver problemas de la vida real mediante proporciones y su propiedad fundamental (Ejemplo 1.11 y Ejercicio 1.8).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas cotidianos usando proporciones",
+            "condicion": "organizando datos en tablas y planteando a : b = c : x (Ejemplo 1.11)",
+            "finalidad_criterio": "hallando las soluciones exactas del Ejercicio 1.8"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 1.11 (dos aplicaciones: 54 cm y 9) verificando que tanto razones equivalentes como ad = bc dan la misma respuesta.",
+            "desarrollo_20_min": "Resuelven los tres problemas del Ejercicio 1.8 (azúcar, velocidad km/h y reparto de lempiras entre hermanos).",
+            "cierre_10_min": "Revisan las tablas de planteamiento y las unidades de respuesta en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Aplicación de las proporciones (Parte 1)",
+            "esquema": [
+              "1. Ordenar datos en tabla | 2. Plantear proporción | 3. Aplicar ad = bc | 4. Responder con unidad."
+            ],
+            "tarea": "Verificar los 3 problemas del Ejercicio 1.8 (60 g, 80 km/h, 240 L.)."
+          },
+          "adaptacion_rural": "Usar repartos de dinero en lempiras y recetas de cocina locales para plantear proporciones reales.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L1-S7-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.8 (LE p. 128 / GD p. 161)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Problemas aplicados con proporciones I",
+              "texto_docente_plan": "Verifican el planteamiento de la proporción y solución contextualizada en los tres problemas del Ejercicio 1.8.",
+              "consigna_literal_alumno": "Resuelva mediante proporciones los problemas a), b) y c) del Ejercicio 1.8 (azúcar, velocidad y reparto de lempiras).",
+              "clave_solucion": "a) 60 g de azúcar | b) 80 km/h | c) 240 lempiras.",
+              "producto_evidencia": "Los 3 problemas del Ejercicio 1.8 resueltos.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Plantea las 3 proporciones respetando el orden (0.5%).",
+                "Obtiene las 3 respuestas exactas con unidad (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "8/8",
+          "seccion": "Sección 4: Aplicación de la proporción",
+          "paginas": "LE 129 / GD 162",
+          "paginas_libro": "129",
+          "paginas_guia": "162",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Comprenden y aplican los conceptos de razón, razón equivalente, proporción y su propiedad fundamental en la solución de problemas.",
+          "expectativa_logro": "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres.",
+          "indicador_logro_literal": "Resuelva problemas de edades, grupos y presupuestos encontrando el término desconocido de una proporción.",
+          "objetivo_operativo_clase": "Resolver problemas aplicados con proporciones de mayor complejidad (Ejemplo 1.12 y Ejercicio 1.9), verificando la coherencia del resultado.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas aplicados de edades, grupos y presupuestos",
+            "condicion": "mediante proporciones y regla de tres (Ejemplo 1.12)",
+            "finalidad_criterio": "completando el Ejercicio 1.9 con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.12 (24 niños y 4500 lempiras) cuidando que ambos términos correspondan a las mismas magnitudes.",
+            "desarrollo_20_min": "Resuelven los tres problemas del Ejercicio 1.9 (edades, conteo y niños).",
+            "cierre_10_min": "Socializan resultados y cierran la Lección 1."
+          },
+          "plan_pizarra": {
+            "tema": "Aplicación de las proporciones (Parte 2)",
+            "esquema": [
+              "Verificar siempre que el orden de las magnitudes coincida en ambos lados de la proporción."
+            ],
+            "tarea": "Repasar Lección 1 para iniciar Proporcionalidad directa."
+          },
+          "adaptacion_rural": "Plantear proporciones con datos reales del centro educativo (niñas y varones, mesas y estudiantes).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L1-S8-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.9 (LE p. 129 / GD p. 162)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Problemas aplicados con proporciones II",
+              "texto_docente_plan": "Comprueban el planteamiento y resolución de los tres problemas del Ejercicio 1.9.",
+              "consigna_literal_alumno": "Resuelva mediante proporciones los problemas a), b) y c) del Ejercicio 1.9.",
+              "clave_solucion": "a) 20 años | b) 24 | c) 50 niños.",
+              "producto_evidencia": "Los 3 problemas del Ejercicio 1.9 resueltos.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Organiza los datos y plantea la proporción correcta (1.0%).",
+                "Calcula y responde con unidad en los 3 casos (1.0%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U6-L1-001",
+          "leccion_origen": 1,
+          "sesion_origen": "5/8",
+          "capsula_origen_id": "CAP-U6-L1-S4-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "Simplifique a su mínima expresión: a) 35 : 105   b) 1.1 : 3   c) 2/3 : 5/3",
+          "respuesta_o_procedimiento_clave": "a) 1 : 3   b) 11 : 30   c) 2 : 5.",
+          "justificacion": "Ejercicios 1.5–1.6, LE p. 125 / GD p. 159."
+        },
+        {
+          "id": "ITEM-M7-U6-L1-002",
+          "leccion_origen": 1,
+          "sesion_origen": "6/8",
+          "capsula_origen_id": "CAP-U6-L1-S6-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Encuentre x en la proporción: 12 : 16 = x : 4.",
+          "respuesta_o_procedimiento_clave": "16x = 12 × 4 = 48 → x = 3.",
+          "justificacion": "GD p. 160."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U6-L1-001",
+            "enunciado": "Simplifique a su mínima expresión: a) 35 : 105   b) 1.1 : 3   c) 2/3 : 5/3",
+            "respuesta": "a) 1 : 3   b) 11 : 30   c) 2 : 5.",
+            "justificacion": "Ejercicios 1.5–1.6, LE p. 125 / GD p. 159.",
+            "nivel": "aplicacion",
+            "sesion": "5/8"
+          },
+          {
+            "id": "ITEM-M7-U6-L1-002",
+            "enunciado": "Encuentre x en la proporción: 12 : 16 = x : 4.",
+            "respuesta": "16x = 12 × 4 = 48 → x = 3.",
+            "justificacion": "GD p. 160.",
+            "nivel": "aplicacion",
+            "sesion": "6/8"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U6-L2",
+      "unidad": 6,
+      "parcial": "IV Parcial",
+      "parcial_num": 4,
+      "leccion": 2,
+      "bloque_curricular": "Bloque 1: Números y Operaciones",
+      "titulo": "Proporcionalidad directa",
+      "horas_clase": 2,
+      "paginas_libro": "130-133",
+      "paginas_guia": "163-166",
+      "resumen_jornalizacion": "Concepto de proporcionalidad directa, constante a = y/x y expresión algebraica y = ax.",
+      "resumen_planificacion": "Conecta tablas proporcionales con la fórmula y = ax como base para funciones en 8.° grado.",
+      "eje_transversal_dcnb": "Análisis de relaciones cotidianas de costo y distancia.",
+      "estandares": [
+        "Identifican y aplican relaciones de proporcionalidad directa e inversa y sus constantes en situaciones cotidianas."
+      ],
+      "expectativas_logro": [
+        "Desarrollan el concepto de proporcionalidad."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 1: Números y Operaciones",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Proporcionalidad directa",
+            "Sección 2: Constante de proporcionalidad y fórmula para expresar la proporcionalidad directa"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U6-L2-S1-01",
+            "sesion": "1/2",
+            "tema": "Proporcionalidad directa y constante a",
+            "pagina_le": "130-132",
+            "pagina_gd": "150",
+            "texto_literal": "Dos cantidades x y y son directamente proporcionales si se relacionan mediante y = ax, donde a = y/x es la constante de proporcionalidad directa."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U6-L2-S1-01",
+            "titulo": "Proporcionalidad directa y constante a",
+            "texto": "Dos cantidades x y y son directamente proporcionales si se relacionan mediante y = ax, donde a = y/x es la constante de proporcionalidad directa.",
+            "pagina": "130-132"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/2",
+          "seccion": "Sección 1: Proporcionalidad directa",
+          "paginas": "LE 130-131 / GD 163-164",
+          "paginas_libro": "130-131",
+          "paginas_guia": "163-164",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Identifican y aplican relaciones de proporcionalidad directa e inversa y sus constantes en situaciones cotidianas.",
+          "expectativa_logro": "Desarrollan el concepto de proporcionalidad.",
+          "indicador_logro_literal": "Exprese la relación de proporcionalidad directa en la forma y = ax a partir de una tabla.",
+          "objetivo_operativo_clase": "Definir la proporcionalidad directa a partir del área de rectángulos y tablas de valores (Ejemplos 2.1 y 2.2), expresando la relación como y = ax.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Definir",
+            "contenido": "la proporcionalidad directa y su expresión y = ax",
+            "condicion": "analizando tablas de variación proporcional (Ejemplos 2.1 y 2.2)",
+            "finalidad_criterio": "resolviendo los Ejercicios 2.1 y 2.2"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 2.1 (rectángulos de base 4 cm y altura x → área y = 4x) y resuelven Ejercicio 2.1 (16 cm², 20 cm²).",
+            "desarrollo_15_min": "Estudian Ejemplo 2.2 (costo en lempiras y = 6x) comprobando que al multiplicar x por 2, 3, 4..., y también se multiplica por 2, 3, 4...",
+            "cierre_15_min": "Resuelven Ejercicio 2.2 (a) 36 lempiras, b) y = 70x, c) 560 km)."
+          },
+          "plan_pizarra": {
+            "tema": "Proporcionalidad directa",
+            "esquema": [
+              "Cuando x crece 2, 3, 4 veces y también crece 2, 3, 4 veces → proporcionalidad directa.",
+              "Fórmula: y = ax (ej. y = 4x, y = 6x, y = 70x)."
+            ],
+            "tarea": "Construir una tabla de proporcionalidad directa para comprar tortillas."
+          },
+          "adaptacion_rural": "Relacionar y = ax con el precio total de compras por unidad (ej. 6 lempiras por cada artículo).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L2-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.1 y 2.2 (LE pp. 130-131 / GD pp. 163-164)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Proporcionalidad directa y fórmula y = ax",
+              "texto_docente_plan": "Verifican la obtención de áreas, la fórmula y = 70x y la distancia de 560 km en los Ejercicios 2.1 y 2.2.",
+              "consigna_literal_alumno": "Ej. 2.1: Calcule áreas (16 cm², 20 cm²). Ej. 2.2: a) Precio para 6 unidades; b) Exprese relación entre tiempo y distancia; c) Distancia recorrida en 8 horas.",
+              "clave_solucion": "Ej. 2.1: a) 16 cm², b) 20 cm² | Ej. 2.2: a) 36 lempiras, b) y = 70x, c) 560 km.",
+              "producto_evidencia": "Ejercicios 2.1 y 2.2 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Identifica la fórmula y = 70x (0.5%).",
+                "Calcula exactamente 36 lempiras y 560 km (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/2",
+          "seccion": "Sección 2: Constante de proporcionalidad y fórmula para expresar la proporcionalidad directa",
+          "paginas": "LE 132-133 / GD 165-166",
+          "paginas_libro": "132-133",
+          "paginas_guia": "165-166",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Identifican y aplican relaciones de proporcionalidad directa e inversa y sus constantes en situaciones cotidianas.",
+          "expectativa_logro": "Desarrollan el concepto de proporcionalidad.",
+          "indicador_logro_literal": "Encuentre la constante de proporcionalidad a = y/x y escriba la fórmula y = ax.",
+          "objetivo_operativo_clase": "Determinar la constante de proporcionalidad directa a = y/x a partir de tablas o un par de valores (x, y) (Ejemplos 2.3 y 2.4; Ejercicios 2.3 y 2.4).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Determinar",
+            "contenido": "la constante de proporcionalidad directa a = y/x",
+            "condicion": "a partir de tablas y pares ordenados (Ejemplos 2.3 y 2.4)",
+            "finalidad_criterio": "resolviendo los Ejercicios 2.3 y 2.4"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 2.3 (a = 80) verificando que el cociente y/x es constante en toda la tabla.",
+            "desarrollo_15_min": "Resuelven Ejercicio 2.3 (a = 8 y a = 1.5) y estudian Ejemplo 2.4 (a = 7).",
+            "cierre_15_min": "Resuelven Ejercicio 2.4 y comprueban sustituyendo en y = ax."
+          },
+          "plan_pizarra": {
+            "tema": "Constante de proporcionalidad directa",
+            "esquema": [
+              "a = y / x (constante para todo par de la tabla).",
+              "Conocida a, se escribe y = ax."
+            ],
+            "tarea": "Verificar la pregunta diagnóstica de chocolates vs lempiras (GD p. 149)."
+          },
+          "adaptacion_rural": "Verificar en tablas de precios del mercado que precio ÷ cantidad siempre da el precio unitario (constante a).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L2-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.3 y 2.4 (LE p. 133 / GD p. 166)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Cálculo de la constante a en proporcionalidad directa",
+              "texto_docente_plan": "Comprueban el cálculo de la constante a = y/x y la escritura de la fórmula en los Ejercicios 2.3 y 2.4.",
+              "consigna_literal_alumno": "Encuentre la constante de proporcionalidad a en las tablas y condiciones de los Ejercicios 2.3 y 2.4.",
+              "clave_solucion": "Ej. 2.3: a) a = 8, b) a = 1.5 | Ej. 2.4: cálculo exacto de a = y/x y fórmula y = ax.",
+              "producto_evidencia": "Ejercicios 2.3 y 2.4 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica correctamente a = y/x (1.0%).",
+                "Escribe la constante y la fórmula y = ax sin error (1.0%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U6-L2-001",
+          "leccion_origen": 2,
+          "sesion_origen": "2/2",
+          "capsula_origen_id": "CAP-U6-L2-S1-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Si y es directamente proporcional a x y cuando x = 4 se tiene y = 32, encuentre la constante a y la fórmula.",
+          "respuesta_o_procedimiento_clave": "a = 32/4 = 8; fórmula y = 8x.",
+          "justificacion": "Ejercicio 2.3 a), LE p. 133 / GD p. 166."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U6-L2-001",
+            "enunciado": "Si y es directamente proporcional a x y cuando x = 4 se tiene y = 32, encuentre la constante a y la fórmula.",
+            "respuesta": "a = 32/4 = 8; fórmula y = 8x.",
+            "justificacion": "Ejercicio 2.3 a), LE p. 133 / GD p. 166.",
+            "nivel": "aplicacion",
+            "sesion": "2/2"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U6-L3",
+      "unidad": 6,
+      "parcial": "IV Parcial",
+      "parcial_num": 4,
+      "leccion": 3,
+      "bloque_curricular": "Bloque 1: Números y Operaciones",
+      "titulo": "Proporcionalidad inversa",
+      "horas_clase": 2,
+      "paginas_libro": "134-136",
+      "paginas_guia": "167-169",
+      "resumen_jornalizacion": "Concepto de proporcionalidad inversa, constante a = xy y expresión y = a/x.",
+      "resumen_planificacion": "Distingue claramente la variación inversa de la directa mediante áreas fijas, velocidad y repartos.",
+      "eje_transversal_dcnb": "Trabajo colaborativo y pensamiento crítico.",
+      "estandares": [
+        "Identifican y aplican relaciones de proporcionalidad directa e inversa y sus constantes en situaciones cotidianas."
+      ],
+      "expectativas_logro": [
+        "Distinguen entre proporcionalidad directa e inversa."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 1: Números y Operaciones",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Proporcionalidad inversa",
+            "Sección 2: Constante de proporcionalidad y fórmula para expresar la proporcionalidad inversa"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U6-L3-S1-01",
+            "sesion": "1/2",
+            "tema": "Proporcionalidad inversa y constante a",
+            "pagina_le": "134-136",
+            "pagina_gd": "150",
+            "texto_literal": "Dos cantidades x y y son inversamente proporcionales si su producto es constante: xy = a, lo cual se expresa como y = a/x."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U6-L3-S1-01",
+            "titulo": "Proporcionalidad inversa y constante a",
+            "texto": "Dos cantidades x y y son inversamente proporcionales si su producto es constante: xy = a, lo cual se expresa como y = a/x.",
+            "pagina": "134-136"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/2",
+          "seccion": "Sección 1: Proporcionalidad inversa",
+          "paginas": "LE 134-135 / GD 167-168",
+          "paginas_libro": "134-135",
+          "paginas_guia": "167-168",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Identifican y aplican relaciones de proporcionalidad directa e inversa y sus constantes en situaciones cotidianas.",
+          "expectativa_logro": "Distinguen entre proporcionalidad directa e inversa.",
+          "indicador_logro_literal": "Exprese la relación de proporcionalidad inversa en la forma y = a/x.",
+          "objetivo_operativo_clase": "Definir la proporcionalidad inversa mediante rectángulos de área fija (xy = 12 → y = 12/x) y repartos equitativos (Ejemplos 3.1 y 3.2; Ejercicios 3.1 y 3.2).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Definir",
+            "contenido": "la proporcionalidad inversa y su fórmula y = a/x",
+            "condicion": "a partir de rectángulos de área constante y repartos (Ejemplos 3.1 y 3.2)",
+            "finalidad_criterio": "distinguiéndola de la proporcionalidad directa"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 3.1 (área fija 12 cm²: xy = 12 → y = 12/x) y resuelven Ejercicio 3.1 (base 8 cm → altura 1.5 cm).",
+            "desarrollo_15_min": "Analizan Ejemplo 3.2 (24 confites: y = 24/x) notando que al multiplicar x por 2, 3, 4..., y se divide entre 2, 3, 4...",
+            "cierre_15_min": "Resuelven Ejercicio 3.2 (a) 4 confites, b) y = 12/x, c) 2 días)."
+          },
+          "plan_pizarra": {
+            "tema": "Proporcionalidad inversa",
+            "esquema": [
+              "Cuando x crece 2, 3, 4 veces, y se reduce a 1/2, 1/3, 1/4 → proporcionalidad inversa.",
+              "xy = a  ⇔  y = a/x (ej. y = 12/x, y = 24/x)."
+            ],
+            "tarea": "Escribir 2 situaciones de la vida diaria que sean inversamente proporcionales."
+          },
+          "adaptacion_rural": "Repartir 24 semillas entre 2, 3, 4 y 6 estudiantes para comprobar que a más personas menos le toca a cada uno.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L3-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 3.1 y 3.2 (LE p. 135 / GD p. 168)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Proporcionalidad inversa y fórmula y = a/x",
+              "texto_docente_plan": "Verifican la obtención de altura, fórmula y valores en los Ejercicios 3.1 y 3.2.",
+              "consigna_literal_alumno": "Ej. 3.1: Altura si base = 8 cm y comportamiento al crecer la base. Ej. 3.2: a) Confites para 6 personas; b) Fórmula y = 12/x; c) Días requeridos.",
+              "clave_solucion": "Ej. 3.1: a) 1.5 cm | Ej. 3.2: a) 4 confites, b) y = 12/x, c) 2 días.",
+              "producto_evidencia": "Ejercicios 3.1 y 3.2 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Distingue la variación inversa (0.5%).",
+                "Obtiene 1.5 cm, 4 confites, y=12/x y 2 días (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/2",
+          "seccion": "Sección 2: Constante de proporcionalidad y fórmula para expresar la proporcionalidad inversa",
+          "paginas": "LE 136 / GD 169",
+          "paginas_libro": "136",
+          "paginas_guia": "169",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Identifican y aplican relaciones de proporcionalidad directa e inversa y sus constantes en situaciones cotidianas.",
+          "expectativa_logro": "Distinguen entre proporcionalidad directa e inversa.",
+          "indicador_logro_literal": "Encuentre la constante de proporcionalidad inversa a = xy y exprese y = a/x.",
+          "objetivo_operativo_clase": "Determinar la constante de proporcionalidad inversa a = xy a partir de tablas de velocidad-tiempo y personas-días (Ejemplos 3.3 y 3.4; Ejercicios 3.3 y 3.4).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Determinar",
+            "contenido": "la constante de proporcionalidad inversa a = xy",
+            "condicion": "comprobando que el producto x × y es constante (Ejemplos 3.3 y 3.4)",
+            "finalidad_criterio": "resolviendo los Ejercicios 3.3 y 3.4"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 3.3 (a = 30) comprobando que en proporcionalidad inversa el producto xy es siempre constante.",
+            "desarrollo_15_min": "Resuelven Ejercicio 3.3 (a) a = 80, b) a = 72) y estudian Ejemplo 3.4 (a = 20).",
+            "cierre_15_min": "Resuelven Ejercicio 3.4 comparando directamente a = y/x (directa) vs a = xy (inversa)."
+          },
+          "plan_pizarra": {
+            "tema": "Constante de proporcionalidad inversa",
+            "esquema": [
+              "En proporcionalidad inversa: a = x × y.",
+              "Directa: a = y/x (y = ax) | Inversa: a = xy (y = a/x)."
+            ],
+            "tarea": "Hacer un cuadro comparativo de proporcionalidad directa vs inversa."
+          },
+          "adaptacion_rural": "Usar ejemplos de tiempo de viaje según velocidad (km/h × horas = distancia fija) para fijar a = xy.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L3-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 3.3 y 3.4 (LE p. 136 / GD p. 169)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Constante a = xy en proporcionalidad inversa",
+              "texto_docente_plan": "Comprueban el cálculo de a = xy y escritura de y = a/x en los Ejercicios 3.3 y 3.4.",
+              "consigna_literal_alumno": "Encuentre la constante de proporcionalidad inversa a en los Ejercicios 3.3 (velocidad-horas y personas-días) y 3.4.",
+              "clave_solucion": "Ej. 3.3: a) a = 80, b) a = 72 | Ej. 3.4: cálculo exacto de a = xy y fórmula y = a/x.",
+              "producto_evidencia": "Ejercicios 3.3 y 3.4 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica correctamente a = xy sin confundir con y/x (1.0%).",
+                "Obtiene a = 80, a = 72 y fórmulas exactas (1.0%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U6-L3-001",
+          "leccion_origen": 3,
+          "sesion_origen": "2/2",
+          "capsula_origen_id": "CAP-U6-L3-S1-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Si y es inversamente proporcional a x y cuando x = 4, y = 20, halle la constante a y exprese y en términos de x.",
+          "respuesta_o_procedimiento_clave": "a = 4 × 20 = 80; fórmula y = 80/x.",
+          "justificacion": "Ejercicio 3.3 a), LE p. 136 / GD p. 169."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U6-L3-001",
+            "enunciado": "Si y es inversamente proporcional a x y cuando x = 4, y = 20, halle la constante a y exprese y en términos de x.",
+            "respuesta": "a = 4 × 20 = 80; fórmula y = 80/x.",
+            "justificacion": "Ejercicio 3.3 a), LE p. 136 / GD p. 169.",
+            "nivel": "aplicacion",
+            "sesion": "2/2"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U6-L4",
+      "unidad": 6,
+      "parcial": "IV Parcial",
+      "parcial_num": 4,
+      "leccion": 4,
+      "bloque_curricular": "Bloque 1: Números y Operaciones",
+      "titulo": "Aplicación de la proporcionalidad",
+      "horas_clase": 3,
+      "paginas_libro": "137-139",
+      "paginas_guia": "170-172",
+      "resumen_jornalizacion": "Resolución de problemas cotidianos aplicando proporcionalidad directa (y = ax) e inversa (y = a/x).",
+      "resumen_planificacion": "Aplica el método de tres pasos a problemas reales de movimiento, pesos, recetas, trabajo y caudal.",
+      "eje_transversal_dcnb": "Resolución de problemas comunitarios y economía cotidiana.",
+      "estandares": [
+        "Identifican y aplican relaciones de proporcionalidad directa e inversa y sus constantes en situaciones cotidianas."
+      ],
+      "expectativas_logro": [
+        "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 1: Números y Operaciones",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Aplicación de la proporcionalidad directa",
+            "Sección 2: Aplicación de la proporcionalidad inversa"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U6-L4-S1-01",
+            "sesion": "1/3",
+            "tema": "Pasos para aplicar proporcionalidad",
+            "pagina_le": "137-139",
+            "pagina_gd": "150",
+            "texto_literal": "1) Definir las variables x y y; 2) Encontrar la constante de proporcionalidad a (y/x si es directa, xy si es inversa); 3) Sustituir en y = ax o y = a/x."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U6-L4-S1-01",
+            "titulo": "Pasos para aplicar proporcionalidad",
+            "texto": "1) Definir las variables x y y; 2) Encontrar la constante de proporcionalidad a (y/x si es directa, xy si es inversa); 3) Sustituir en y = ax o y = a/x.",
+            "pagina": "137-139"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/3",
+          "seccion": "Sección 1: Aplicación de la proporcionalidad directa",
+          "paginas": "LE 137 / GD 170",
+          "paginas_libro": "137",
+          "paginas_guia": "170",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Identifican y aplican relaciones de proporcionalidad directa e inversa y sus constantes en situaciones cotidianas.",
+          "expectativa_logro": "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres.",
+          "indicador_logro_literal": "Resuelva problemas de movimiento utilizando la proporcionalidad directa y = ax.",
+          "objetivo_operativo_clase": "Aplicar los tres pasos de la proporcionalidad directa (definir x y y, hallar a, usar y = ax) en problemas de desplazamiento con números positivos y negativos (Ejemplo 4.1 y Ejercicio 4.1).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Aplicar",
+            "contenido": "la proporcionalidad directa y = ax a desplazamientos",
+            "condicion": "siguiendo los 3 pasos metodológicos (Ejemplo 4.1)",
+            "finalidad_criterio": "resolviendo el Ejercicio 4.1 con valores positivos y negativos"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 4.1 (persona a 80 m/min → a=80, y=80x; después de 4 min: 320 m al Este; 3 min antes: 240 m al Oeste).",
+            "desarrollo_20_min": "Resuelven Ejercicio 4.1 hallando a = 8/2 = 4, y = 4x y evaluando para x negativo (y = -80).",
+            "cierre_10_min": "Verifican la conexión con números positivos y negativos de Unidad 1."
+          },
+          "plan_pizarra": {
+            "tema": "Aplicación de proporcionalidad directa (Parte 1)",
+            "esquema": [
+              "1. Definir x, y | 2. Hallar a = y/x | 3. Sustituir en y = ax.",
+              "Ejemplo 4.1: y = 80x → 320 m Este / 240 m Oeste."
+            ],
+            "tarea": "Repasar los 3 pasos de resolución con proporcionalidad directa."
+          },
+          "adaptacion_rural": "Representar el punto O en el aula y caminar pasos al Este (+) y Oeste (-) para visualizar la fórmula.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L4-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 4.1 (LE p. 137 / GD p. 170)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Aplicación de y = ax con signos",
+              "texto_docente_plan": "Verifican el cálculo de la constante a = 4, la fórmula y = 4x y el valor y = -80 en el Ejercicio 4.1.",
+              "consigna_literal_alumno": "Resuelva el Ejercicio 4.1 encontrando la constante a, la fórmula y = ax y el valor solicitado.",
+              "clave_solucion": "a) a = 8/2 = 4, y = 4x | b) y = -80.",
+              "producto_evidencia": "Ejercicio 4.1 resuelto paso a paso.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Obtiene a = 4 y y = 4x (0.5%).",
+                "Evalúa correctamente y = -80 (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/3",
+          "seccion": "Sección 1: Aplicación de la proporcionalidad directa",
+          "paginas": "LE 138 / GD 171",
+          "paginas_libro": "138",
+          "paginas_guia": "171",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Identifican y aplican relaciones de proporcionalidad directa e inversa y sus constantes en situaciones cotidianas.",
+          "expectativa_logro": "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres.",
+          "indicador_logro_literal": "Resuelva problemas de resortes, distancias y recetas aplicando proporcionalidad directa.",
+          "objetivo_operativo_clase": "Resolver problemas cotidianos de pesos, resortes, recorridos y recetas usando proporcionalidad directa y regla de tres (Ejemplos 4.2 y 4.3; Ejercicios 4.2 y 4.3).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas cotidianos de proporcionalidad directa",
+            "condicion": "mediante y = ax y proporciones (Ejemplos 4.2 y 4.3)",
+            "finalidad_criterio": "completando los Ejercicios 4.2 y 4.3 con unidades"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 4.2 (resorte: a = 1/7, extensión 5 cm) y resuelven Ejercicio 4.2 (28 g).",
+            "desarrollo_15_min": "Trabajan Ejemplo 4.3 (distancia 400 km) comparando el método de y = ax con la proporción.",
+            "cierre_15_min": "Resuelven Ejercicio 4.3 (a) 15 días, b) 4 libras de carne para 16 personas)."
+          },
+          "plan_pizarra": {
+            "tema": "Aplicación de proporcionalidad directa (Parte 2)",
+            "esquema": [
+              "Ejemplo 4.2: a = 1/7 → 5 cm | Ej. 4.2: 28 g.",
+              "Ej. 4.3: a) 15 días | b) 4 libras de carne."
+            ],
+            "tarea": "Ajustar una receta familiar para el doble o triple de personas."
+          },
+          "adaptacion_rural": "Adaptar recetas de comida hondureña (baleadas, sopa, arroz) proporcionalmente al número de invitados.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L4-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 4.2 y 4.3 (LE p. 138 / GD p. 171)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Problemas de pesos, tiempo y recetas (directa)",
+              "texto_docente_plan": "Verifican el planteamiento y las respuestas con unidad en los Ejercicios 4.2 y 4.3.",
+              "consigna_literal_alumno": "Ej. 4.2: Calcule el peso en gramos. Ej. 4.3: a) Calcule los días necesarios; b) Calcule cuántas libras de carne se necesitan para 16 personas.",
+              "clave_solucion": "Ej. 4.2: 28 g | Ej. 4.3: a) 15 días, b) 4 libras.",
+              "producto_evidencia": "Ejercicios 4.2 y 4.3 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Resuelve correctamente Ej. 4.2 (28 g) (0.5%).",
+                "Resuelve correctamente Ej. 4.3 (15 días y 4 libras) (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/3",
+          "seccion": "Sección 2: Aplicación de la proporcionalidad inversa",
+          "paginas": "LE 139 / GD 172",
+          "paginas_libro": "139",
+          "paginas_guia": "172",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Identifican y aplican relaciones de proporcionalidad directa e inversa y sus constantes en situaciones cotidianas.",
+          "expectativa_logro": "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres.",
+          "indicador_logro_literal": "Si 3 hombres necesitan 24 días para hacer un trabajo, ¿cuántos días emplearán 18 hombres?",
+          "objetivo_operativo_clase": "Resolver problemas de la vida cotidiana aplicando la proporcionalidad inversa y = a/x (Ejemplo 4.4 y Ejercicio 4.4), distinguiéndolos de los problemas de proporcionalidad directa.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas de trabajo, caudal y velocidad con proporcionalidad inversa",
+            "condicion": "hallando a = xy y sustituyendo en y = a/x (Ejemplo 4.4)",
+            "finalidad_criterio": "resolviendo los dos problemas del Ejercicio 4.4"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 4.4 (distancia fija a = 300 km → y = 300/x; a 60 km/h tarda 5 horas; en 6 horas viajó a 50 km/h).",
+            "desarrollo_20_min": "Resuelven Ejercicio 4.4: a) 3 hombres en 24 días → a = 72 → 18 hombres tardan 4 días; b) cisterna 15 min × 4 L/min = 60 L → 10 minutos.",
+            "cierre_10_min": "Contrastan cómo reconocer si un problema es directo o inverso antes de operar."
+          },
+          "plan_pizarra": {
+            "tema": "Aplicación de proporcionalidad inversa",
+            "esquema": [
+              "1. Hallar a = xy | 2. Escribir y = a/x | 3. Sustituir y responder.",
+              "Ejemplo 4.4: y = 300/x → 5 h y 50 km/h."
+            ],
+            "tarea": "Inventar un problema de trabajo comunitario inversamente proporcional."
+          },
+          "adaptacion_rural": "Analizar cuántos días toma limpiar el patio o pintar un aula según el número de estudiantes voluntarios.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L4-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 4.4 (LE p. 139 / GD p. 172)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Problemas aplicados de proporcionalidad inversa",
+              "texto_docente_plan": "Comprueban que identifiquen la relación inversa, hallen a = xy y respondan con unidad en el Ejercicio 4.4.",
+              "consigna_literal_alumno": "a) Si 3 hombres necesitan 24 días para un trabajo, ¿cuántos días emplearán 18 hombres? b) Una cisterna tarda 15 min llenándose a 4 L/min; ¿cuánto tardará a 6 L/min?",
+              "clave_solucion": "a) a = 72 → y = 72/18 = 4 días | b) a = 60 → y = 60/6 = 10 minutos.",
+              "producto_evidencia": "Ejercicio 4.4 resuelto paso a paso.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Identifica la constante a = 72 y resuelve 4 días (1.0%).",
+                "Identifica la constante a = 60 y resuelve 10 minutos (1.0%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U6-L4-001",
+          "leccion_origen": 4,
+          "sesion_origen": "3/3",
+          "capsula_origen_id": "CAP-U6-L4-S1-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Si 3 hombres necesitan 24 días para hacer un trabajo, ¿cuántos días emplearán 18 hombres al mismo ritmo?",
+          "respuesta_o_procedimiento_clave": "Proporcionalidad inversa: a = 3×24 = 72 → y = 72/18 = 4 días.",
+          "justificacion": "Ejercicio 4.4 a), LE p. 139 / GD p. 172."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U6-L4-001",
+            "enunciado": "Si 3 hombres necesitan 24 días para hacer un trabajo, ¿cuántos días emplearán 18 hombres al mismo ritmo?",
+            "respuesta": "Proporcionalidad inversa: a = 3×24 = 72 → y = 72/18 = 4 días.",
+            "justificacion": "Ejercicio 4.4 a), LE p. 139 / GD p. 172.",
+            "nivel": "aplicacion",
+            "sesion": "3/3"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U6-L5",
+      "unidad": 6,
+      "parcial": "IV Parcial",
+      "parcial_num": 4,
+      "leccion": 5,
+      "bloque_curricular": "Bloque 1: Números y Operaciones",
+      "titulo": "Porcentaje",
+      "horas_clase": 6,
+      "paginas_libro": "140-146",
+      "paginas_guia": "173-179",
+      "resumen_jornalizacion": "Concepto de porcentaje, conversiones, cálculo del tanto por ciento, porcentaje de una cantidad respecto a otra y cálculo del total.",
+      "resumen_planificacion": "Cubre en 6 sesiones los tres casos fundamentales de porcentaje con aplicaciones financieras y escolares.",
+      "eje_transversal_dcnb": "Educación financiera, ahorro y consumo responsable.",
+      "estandares": [
+        "Resuelven problemas cotidianos que involucran el cálculo de porcentajes (tanto por ciento, porcentaje respecto a otro y cálculo del total)."
+      ],
+      "expectativas_logro": [
+        "Desarrollan el concepto de razón entre dos números.",
+        "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 1: Números y Operaciones",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Porcentaje o tanto por ciento",
+            "Sección 2: Cálculo del tanto por ciento de un número",
+            "Sección 3: Porcentaje de una cantidad respecto de otra",
+            "Sección 4: Cálculo del total dando un número y su porcentaje"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U6-L5-S1-01",
+            "sesion": "1/6",
+            "tema": "Los tres casos de porcentaje",
+            "pagina_le": "140-146",
+            "pagina_gd": "151",
+            "texto_literal": "1) Tanto por ciento de N: N × (p/100). 2) Porcentaje de una parte respecto al total: (Parte/Total) × 100%. 3) Total dado una parte y su %: Total = (Parte × 100) / p."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U6-L5-S1-01",
+            "titulo": "Los tres casos de porcentaje",
+            "texto": "1) Tanto por ciento de N: N × (p/100). 2) Porcentaje de una parte respecto al total: (Parte/Total) × 100%. 3) Total dado una parte y su %: Total = (Parte × 100) / p.",
+            "pagina": "140-146"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/6",
+          "seccion": "Sección 1: Porcentaje o tanto por ciento",
+          "paginas": "LE 140-141 / GD 173-174",
+          "paginas_libro": "140-141",
+          "paginas_guia": "173-174",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Resuelven problemas cotidianos que involucran el cálculo de porcentajes (tanto por ciento, porcentaje respecto a otro y cálculo del total).",
+          "expectativa_logro": "Desarrollan el concepto de razón entre dos números.",
+          "indicador_logro_literal": "Exprese fracciones y decimales como porcentajes y viceversa.",
+          "objetivo_operativo_clase": "Definir el concepto de porcentaje o tanto por ciento (razón respecto a 100) y convertir entre fracciones, decimales y porcentajes (Ejemplos 5.1 y 5.2; Ejercicios 5.1 y 5.2).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Convertir",
+            "contenido": "fracciones y decimales a porcentajes y viceversa",
+            "condicion": "a partir de la razón por cada 100 (Ejemplos 5.1 y 5.2)",
+            "finalidad_criterio": "resolviendo los Ejercicios 5.1 y 5.2 con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 5.1 (25 hojas de 100 = 25%) para definir porcentaje como razón cuyo consecuente es 100.",
+            "desarrollo_15_min": "Analizan Ejemplo 5.2 convirtiendo fracciones y decimales a porcentajes (×100%).",
+            "cierre_15_min": "Resuelven Ejercicios 5.1 y 5.2 verificando equivalencias clave (1/2=50%, 1/4=25%, 1/5=20%)."
+          },
+          "plan_pizarra": {
+            "tema": "Porcentaje o tanto por ciento",
+            "esquema": [
+              "p% = p/100 (p de cada 100).",
+              "Fracción/decimal → %: multiplicar por 100 | % → decimal: dividir entre 100."
+            ],
+            "tarea": "Buscar 3 ejemplos de porcentajes en etiquetas, recibos o noticias."
+          },
+          "adaptacion_rural": "Relacionar porcentajes con el 15% de ISV, descuentos en tiendas o calificaciones sobre 100%.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L5-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 5.1 y 5.2 (LE p. 141 / GD p. 174)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Conversión entre fracción, decimal y porcentaje",
+              "texto_docente_plan": "Verifican las conversiones exactas en los Ejercicios 5.1 y 5.2.",
+              "consigna_literal_alumno": "Convierta las fracciones y decimales del Ejercicio 5.1 a porcentaje y los porcentajes del Ejercicio 5.2 a fracción/decimal.",
+              "clave_solucion": "Conversiones exactas multiplicando o dividiendo por 100 según GD p. 174.",
+              "producto_evidencia": "Ejercicios 5.1 y 5.2 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Convierte fracciones/decimales a % (0.5%).",
+                "Convierte % a fracción simplificada/decimal (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/6",
+          "seccion": "Sección 2: Cálculo del tanto por ciento de un número",
+          "paginas": "LE 142 / GD 175",
+          "paginas_libro": "142",
+          "paginas_guia": "175",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Resuelven problemas cotidianos que involucran el cálculo de porcentajes (tanto por ciento, porcentaje respecto a otro y cálculo del total).",
+          "expectativa_logro": "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres.",
+          "indicador_logro_literal": "Calcule el tanto por ciento de un número planteando una proporción x : total = p : 100.",
+          "objetivo_operativo_clase": "Calcular el tanto por ciento de una cantidad utilizando proporciones (Ejemplo 5.3 y Ejercicio 5.3), aplicando la propiedad fundamental ad = bc.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "el tanto por ciento de una cantidad mediante proporciones",
+            "condicion": "planteando x : total = p : 100 (Ejemplo 5.3)",
+            "finalidad_criterio": "resolviendo los tres problemas del Ejercicio 5.3"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 5.3 (12 lempiras) planteando la proporción correspondiente y despejando x.",
+            "desarrollo_20_min": "Resuelven Ejercicio 5.3: a) 60% de 55 kg (33 kg), b) 60% de L.2400 (L.1440), c) 25% de 120 páginas (30 páginas).",
+            "cierre_10_min": "Socializan resultados y verifican unidades en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Tanto por ciento de un número (con proporción)",
+            "esquema": [
+              "x : Total = Porcentaje : 100",
+              "Ej. 5.3 a) x : 55 = 60 : 100 → x = 33 kg."
+            ],
+            "tarea": "Calcular el 15% de L.200 y el 25% de L.800."
+          },
+          "adaptacion_rural": "Aplicar al cálculo de fondos recaudados en actividades escolares (como venta de comida del Ej. 5.3 b).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L5-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 5.3 (LE p. 142 / GD p. 175)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Tanto por ciento mediante proporciones",
+              "texto_docente_plan": "Verifican el planteamiento de la proporción y resultados con unidad en el Ejercicio 5.3.",
+              "consigna_literal_alumno": "Resuelva: a) 60% de 55 kg; b) 60% de L.2400 recaudados en venta de comida; c) 25% de un libro de 120 páginas.",
+              "clave_solucion": "a) 33 kg | b) 1440 lempiras | c) 30 páginas.",
+              "producto_evidencia": "Los 3 problemas del Ejercicio 5.3 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Plantea las 3 proporciones correctamente (0.5%).",
+                "Obtiene 33 kg, 1440 lempiras y 30 páginas (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/6",
+          "seccion": "Sección 2: Cálculo del tanto por ciento de un número",
+          "paginas": "LE 143 / GD 176",
+          "paginas_libro": "143",
+          "paginas_guia": "176",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Resuelven problemas cotidianos que involucran el cálculo de porcentajes (tanto por ciento, porcentaje respecto a otro y cálculo del total).",
+          "expectativa_logro": "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres.",
+          "indicador_logro_literal": "Calcule en forma directa: a) 25% de 60   b) 50% de 120   c) 0.1% de 100",
+          "objetivo_operativo_clase": "Calcular de forma directa el tanto por ciento de un número mediante la fórmula Cantidad × (p/100) (Ejemplo 5.4 y Ejercicio 5.4), incluyendo porcentajes decimales menores a 1%.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "porcentajes en forma directa",
+            "condicion": "multiplicando la cantidad por p/100 (Ejemplo 5.4)",
+            "finalidad_criterio": "resolviendo los 4 incisos del Ejercicio 5.4 con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Deducen la fórmula directa a partir del Ejemplo 5.3 y trabajan Ejemplo 5.4 (a) 5, b) 0.5% de 20 = 0.1).",
+            "desarrollo_20_min": "Resuelven Ejercicio 5.4 (25% de 60, 50% de 120, 0.1% de 100, 0.2% de 50).",
+            "cierre_10_min": "Verifican los cálculos con porcentajes decimales y resuelven ejercicios adicionales (GD p. 176)."
+          },
+          "plan_pizarra": {
+            "tema": "Cálculo directo del tanto por ciento",
+            "esquema": [
+              "p% de N = N × (p/100)",
+              "Ejemplo 5.4 b): 0.5% de 20 = 20 × (0.5/100) = 0.1"
+            ],
+            "tarea": "Ejercicios adicionales GD p. 176: 16, 90, 0.2, 0.2."
+          },
+          "adaptacion_rural": "Mostrar atajos mentales útiles en el comercio (50% = mitad, 25% = cuarta parte, 10% = dividir entre 10).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L5-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 5.4 (LE p. 143 / GD p. 176)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Cálculo directo de porcentajes enteros y decimales",
+              "texto_docente_plan": "Comprueban el uso de la fórmula directa y el manejo de decimales en el Ejercicio 5.4.",
+              "consigna_literal_alumno": "Calcule directamente: a) 25% de 60, b) 50% de 120, c) 0.1% de 100, d) 0.2% de 50.",
+              "clave_solucion": "a) 15 | b) 60 | c) 0.1 | d) 0.1.",
+              "producto_evidencia": "Ejercicio 5.4 resuelto.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica fórmula directa correctamente (1.0%).",
+                "Obtiene los 4 resultados exactos incluyendo decimales (1.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "4/6",
+          "seccion": "Sección 3: Porcentaje de una cantidad respecto de otra",
+          "paginas": "LE 144 / GD 177",
+          "paginas_libro": "144",
+          "paginas_guia": "177",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Resuelven problemas cotidianos que involucran el cálculo de porcentajes (tanto por ciento, porcentaje respecto a otro y cálculo del total).",
+          "expectativa_logro": "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres.",
+          "indicador_logro_literal": "Calcule: a) ¿8 es qué porcentaje de 16?   b) ¿Qué porcentaje es 12 de 12?   c) ¿Qué porcentaje representa 2 de 5?",
+          "objetivo_operativo_clase": "Calcular el porcentaje que representa una cantidad respecto a un total utilizando (Parte/Total) × 100% (Ejemplo 5.5 y Ejercicio 5.5).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "el porcentaje que representa una cantidad respecto de otra",
+            "condicion": "aplicando (Parte ÷ Total) × 100% (Ejemplo 5.5)",
+            "finalidad_criterio": "resolviendo el Ejercicio 5.5 con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 5.5 (25%) comparando la parte respecto al total.",
+            "desarrollo_20_min": "Resuelven Ejercicio 5.5 (a) 8 de 16 = 50%, b) 12 de 12 = 100%, c) 2 de 5 = 40%).",
+            "cierre_10_min": "Resuelven ejercicios adicionales de GD p. 177 (3 de 4 = 75%, 25 de 125 = 20%, 1 de 8 = 12.5%)."
+          },
+          "plan_pizarra": {
+            "tema": "Porcentaje de una cantidad respecto a otra",
+            "esquema": [
+              "Porcentaje = (Parte / Total) × 100%",
+              "8 de 16 → (8/16)×100% = 50% | 12 de 12 → 100%."
+            ],
+            "tarea": "Calcular qué porcentaje de estudiantes asistió hoy a clase."
+          },
+          "adaptacion_rural": "Calcular el porcentaje de asistencia real del curso hoy (asistentes ÷ matriculados × 100%).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L5-S4-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 5.5 (LE p. 144 / GD p. 177)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Porcentaje de una cantidad respecto a otra",
+              "texto_docente_plan": "Verifican la división Parte/Total y multiplicación por 100% en el Ejercicio 5.5.",
+              "consigna_literal_alumno": "a) ¿8 es qué porcentaje de 16? b) ¿Qué porcentaje es 12 de 12? c) ¿Qué porcentaje representa 2 de 5?",
+              "clave_solucion": "a) 50% | b) 100% | c) 40%.",
+              "producto_evidencia": "Ejercicio 5.5 resuelto.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Identifica correctamente parte y total (0.5%).",
+                "Obtiene 50%, 100% y 40% (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "5/6",
+          "seccion": "Sección 3: Porcentaje de una cantidad respecto de otra",
+          "paginas": "LE 145 / GD 178",
+          "paginas_libro": "145",
+          "paginas_guia": "178",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Resuelven problemas cotidianos que involucran el cálculo de porcentajes (tanto por ciento, porcentaje respecto a otro y cálculo del total).",
+          "expectativa_logro": "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres.",
+          "indicador_logro_literal": "De 40 estudiantes de la sección B, 22 son varones. ¿Qué porcentaje son niñas?",
+          "objetivo_operativo_clase": "Resolver problemas de porcentaje complementario (hallando primero la parte restante) y de porcentajes mayores al 100% (Ejemplos 5.6 y 5.7; Ejercicios 5.6 y 5.7).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas de porcentaje complementario y cálculo inverso",
+            "condicion": "determinando primero la parte buscada (Ejemplos 5.6 y 5.7)",
+            "finalidad_criterio": "completando los Ejercicios 5.6 y 5.7"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 5.6 (de 10 respuestas, 3 incorrectas → 7 correctas → 7/10 = 70%) y resuelven Ejercicio 5.6 (45%, 20%, 10%).",
+            "desarrollo_15_min": "Trabajan Ejemplo 5.7 (cálculo del total o número dado un porcentaje, incluso >100%).",
+            "cierre_15_min": "Resuelven Ejercicio 5.7 (a) 4, b) 6, c) 15) y verifican en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Porcentaje complementario y cálculo del total",
+            "esquema": [
+              "Paso 1: restar para hallar la parte buscada (10 - 3 = 7).",
+              "Paso 2: (7/10) × 100% = 70%."
+            ],
+            "tarea": "Verificar los incisos de Ejercicios 5.6 y 5.7 (LE p. 145)."
+          },
+          "adaptacion_rural": "Aplicar a frutas maduras/verdes, preguntas correctas/incorrectas en pruebas o avance de pintura en muros.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L5-S5-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 5.6 y 5.7 (LE p. 145 / GD p. 178)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Porcentaje complementario y base desconocida",
+              "texto_docente_plan": "Verifican la resolución de los problemas del Ejercicio 5.6 y cálculos del Ejercicio 5.7.",
+              "consigna_literal_alumno": "Ej. 5.6: a) % de niñas si 22 de 40 son varones; b) % sin pintar si van 24 de 30 m; c) % de frutas verdes si 72 de 80 están maduras. Ej. 5.7: a) 200% es 8, b) 150% es 9, c) 120% es 18.",
+              "clave_solucion": "Ej. 5.6: a) 45%, b) 20%, c) 10% | Ej. 5.7: a) 4, b) 6, c) 15.",
+              "producto_evidencia": "Ejercicios 5.6 y 5.7 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Calcula los 3 porcentajes complementarios en Ej. 5.6 (0.5%).",
+                "Obtiene 4, 6 y 15 en Ej. 5.7 (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "6/6",
+          "seccion": "Sección 4: Cálculo del total dando un número y su porcentaje",
+          "paginas": "LE 146 / GD 179",
+          "paginas_libro": "146",
+          "paginas_guia": "179",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 1: Números y Operaciones",
+          "estandar_nacional": "Resuelven problemas cotidianos que involucran el cálculo de porcentajes (tanto por ciento, porcentaje respecto a otro y cálculo del total).",
+          "expectativa_logro": "Resuelven problemas que involucran proporcionalidad aplicando la regla de tres.",
+          "indicador_logro_literal": "Un señor ahorra 200 lempiras que representan el 10% de su salario semanal. ¿Cuál es su salario semanal?",
+          "objetivo_operativo_clase": "Calcular el total (100%) a partir de una parte conocida y su porcentaje (Ejemplo 5.8 y Ejercicio 5.8), cerrando la Unidad 6 con evaluación actitudinal y práctica creativa.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "el total (100%) dado una parte y su porcentaje",
+            "condicion": "planteando Parte : x = p : 100 (Ejemplo 5.8)",
+            "finalidad_criterio": "resolviendo los tres problemas del Ejercicio 5.8"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 5.8 (50 estudiantes) planteando la proporción para hallar el 100%.",
+            "desarrollo_15_min": "Resuelven Ejercicio 5.8: a) ahorro L.200 = 10% → L.2000; b) 10 semillas = 2% → 500 semillas; c) 80% recaudado → L.2400.",
+            "cierre_15_min": "Sintetizan los 3 casos de porcentaje y realizan el cierre actitudinal y creativo de Unidad 6."
+          },
+          "plan_pizarra": {
+            "tema": "Cálculo del total dado un porcentaje",
+            "esquema": [
+              "Parte : Total = Porcentaje : 100  ⇒  Total = (Parte × 100) / Porcentaje.",
+              "Ej. 5.8 a): (200 × 100) / 10 = 2000 lempiras."
+            ],
+            "tarea": "Ejercicios de la Unidad 6 (LE pp. 147-148 / GD pp. 180-181)."
+          },
+          "adaptacion_rural": "Contextualizar con ahorro semanal, germinación de semillas de café y presupuestos escolares.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U6-L5-S6-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 5.8 (LE p. 146 / GD p. 179)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Cálculo del total (100%) en problemas reales",
+              "texto_docente_plan": "Comprueban el planteamiento y resolución de los tres problemas del Ejercicio 5.8.",
+              "consigna_literal_alumno": "a) Ahorro de L.200 es el 10% del salario, halle el salario. b) 10 semillas son el 2%, halle total sembrado. c) Calcule total recaudado si el 80% es pintura.",
+              "clave_solucion": "a) 2000 lempiras | b) 500 semillas | c) 2400 lempiras.",
+              "producto_evidencia": "Ejercicio 5.8 resuelto paso a paso.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Plantea correctamente la proporción para el 100% (1.0%).",
+                "Obtiene L.2000, 500 semillas y L.2400 (1.0%)."
+              ]
+            },
+            {
+              "id": "M7-U6-L5-S6-ACT",
+              "momento": "Sumativa",
+              "seccion_libro": "Cierre Unidad 6 (LE pp. 120-148 / GD pp. 154-181)",
+              "rubro_iii_ciclo": "Actitudes y Valores",
+              "valor": 2.5,
+              "nombre_corto": "Rigor, honestidad numérica y responsabilidad (U6)",
+              "texto_docente_plan": "Evalúan el orden, constancia y colaboración durante el estudio de razones, proporcionalidad y porcentajes.",
+              "consigna_literal_alumno": "Presente su cuaderno de Unidad 6 completo y ordenado.",
+              "clave_solucion": "Evaluación actitudinal continua de Unidad 6 (2.5%).",
+              "producto_evidencia": "Cuaderno completo de Unidad 6.",
+              "instrumento": "Lista de cotejo actitudinal",
+              "criterios_calificacion": [
+                "Presenta tareas completas y puntuales (1.25%).",
+                "Participa y respeta a sus compañeros (1.25%)."
+              ]
+            },
+            {
+              "id": "M7-U6-L5-S6-EXP",
+              "momento": "Sumativa",
+              "seccion_libro": "Guía visual de porcentajes y proporcionalidad (U6)",
+              "rubro_iii_ciclo": "Expresiones Artísticas, Humanísticas y Deportivas",
+              "valor": 2.5,
+              "nombre_corto": "Infografía de descuentos y proporcionalidad (U6)",
+              "texto_docente_plan": "Diseñan una infografía ilustrada aplicando razones, proporcionalidad y los 3 casos de porcentaje a una tienda o presupuesto comunitario.",
+              "consigna_literal_alumno": "Elabore una infografía creativa con 3 ejemplos reales de descuentos, proporciones o recetas resueltos correctamente.",
+              "clave_solucion": "Infografía con cálculos verificados y diseño visual limpio (2.5%).",
+              "producto_evidencia": "Infografía / cartel ilustrado.",
+              "instrumento": "Rúbrica creativa y matemática",
+              "criterios_calificacion": [
+                "Aplica correctamente los cálculos de Unidad 6 (1.25%).",
+                "Presentación visual clara y creativa (1.25%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U6-L5-001",
+          "leccion_origen": 5,
+          "sesion_origen": "3/6",
+          "capsula_origen_id": "CAP-U6-L5-S1-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "Calcule: a) 25% de 60   b) ¿Qué porcentaje representa 2 de 5?",
+          "respuesta_o_procedimiento_clave": "a) 60 × 0.25 = 15   b) (2/5) × 100% = 40%.",
+          "justificacion": "Ejercicios 5.4 a) y 5.5 c), LE pp. 143-144."
+        },
+        {
+          "id": "ITEM-M7-U6-L5-002",
+          "leccion_origen": 5,
+          "sesion_origen": "6/6",
+          "capsula_origen_id": "CAP-U6-L5-S1-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Un señor ahorra 200 lempiras que representan el 10% de su salario semanal. ¿Cuál es su salario semanal?",
+          "respuesta_o_procedimiento_clave": "Total = (200 × 100) / 10 = 2000 lempiras.",
+          "justificacion": "Ejercicio 5.8 a), LE p. 146 / GD p. 179."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U6-L5-001",
+            "enunciado": "Calcule: a) 25% de 60   b) ¿Qué porcentaje representa 2 de 5?",
+            "respuesta": "a) 60 × 0.25 = 15   b) (2/5) × 100% = 40%.",
+            "justificacion": "Ejercicios 5.4 a) y 5.5 c), LE pp. 143-144.",
+            "nivel": "aplicacion",
+            "sesion": "3/6"
+          },
+          {
+            "id": "ITEM-M7-U6-L5-002",
+            "enunciado": "Un señor ahorra 200 lempiras que representan el 10% de su salario semanal. ¿Cuál es su salario semanal?",
+            "respuesta": "Total = (200 × 100) / 10 = 2000 lempiras.",
+            "justificacion": "Ejercicio 5.8 a), LE p. 146 / GD p. 179.",
+            "nivel": "aplicacion",
+            "sesion": "6/6"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U7-L1",
+      "unidad": 7,
+      "parcial": "IV Parcial",
+      "parcial_num": 4,
+      "leccion": 1,
+      "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+      "titulo": "Gráficas de faja",
+      "horas_clase": 4,
+      "paginas_libro": "150-153",
+      "paginas_guia": "188-191",
+      "resumen_jornalizacion": "Lectura, cálculo de porcentajes en tablas, construcción con regla y comparación de gráficas de faja.",
+      "resumen_planificacion": "Desarrolla en 4 sesiones la representación porcentual horizontal de datos del entorno.",
+      "eje_transversal_dcnb": "Interpretación crítica de información estadística.",
+      "estandares": [
+        "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno."
+      ],
+      "expectativas_logro": [
+        "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Gráficas de faja",
+            "Sección 2: Construcción de gráfica de faja con porcentaje"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno",
+        "Regla",
+        "Transportador",
+        "Compás",
+        "Lápices de colores"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U7-L1-S1-01",
+            "sesion": "1/4",
+            "tema": "Gráfica de faja y orden de categorías",
+            "pagina_le": "150-152",
+            "pagina_gd": "185-186",
+            "texto_literal": "Para expresar la razón de cada parte de los datos al total se utilizan gráficas de faja y circulares. Los porcentajes se ordenan de mayor a menor y la categoría 'Otros' se coloca siempre al final."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U7-L1-S1-01",
+            "titulo": "Gráfica de faja y orden de categorías",
+            "texto": "Para expresar la razón de cada parte de los datos al total se utilizan gráficas de faja y circulares. Los porcentajes se ordenan de mayor a menor y la categoría 'Otros' se coloca siempre al final.",
+            "pagina": "150-152"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/4",
+          "seccion": "Sección 1: Gráficas de faja",
+          "paginas": "LE 150 / GD 188",
+          "paginas_libro": "150",
+          "paginas_guia": "188",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "estandar_nacional": "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno.",
+          "expectativa_logro": "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material.",
+          "indicador_logro_literal": "Extraiga los porcentajes y cantidades representados en una gráfica de faja (Ejercicio 1.1).",
+          "objetivo_operativo_clase": "Introducir las gráficas de faja y extraer información estadística de ellas identificando la razón de cada categoría respecto al 100% (Ejemplo 1.1 y Ejercicio 1.1).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Interpretar",
+            "contenido": "información estadística en gráficas de faja",
+            "condicion": "leyendo la escala de 0% a 100% (Ejemplo 1.1)",
+            "finalidad_criterio": "extrayendo porcentajes y cantidades en el Ejercicio 1.1"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Transportador",
+            "Compás",
+            "Lápices de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Introducen la gráfica de faja como barra horizontal de 0% a 100% que muestra la proporción de cada categoría (Ejemplo 1.1).",
+            "desarrollo_15_min": "Identifican cómo leer el ancho de cada segmento restando extremos en la escala porcentual.",
+            "cierre_15_min": "Resuelven Ejercicio 1.1 (Medicina 35 personas, Informática 25 personas, Ingeniería 15 personas)."
+          },
+          "plan_pizarra": {
+            "tema": "Gráficas de faja",
+            "esquema": [
+              "Escala de 0% a 100%: muestra la razón de cada parte respecto al total.",
+              "Se ordenan de mayor a menor y 'Otros' va siempre al final."
+            ],
+            "tarea": "Observar y copiar una gráfica de faja o barras del periódico o libro."
+          },
+          "adaptacion_rural": "Dibujar una faja de 10 cm (1 cm = 10%) en el cuaderno cuadriculado para visualizar fácilmente los porcentajes.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U7-L1-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.1 (LE p. 150 / GD p. 188)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Lectura de gráficas de faja",
+              "texto_docente_plan": "Verifican la extracción exacta de porcentajes y frecuencias en el Ejercicio 1.1.",
+              "consigna_literal_alumno": "Lea la gráfica de faja del Ejercicio 1.1 y determine el número de personas por carrera.",
+              "clave_solucion": "Medicina: 35 personas | Informática: 25 personas | Ingeniería: 15 personas.",
+              "producto_evidencia": "Respuestas del Ejercicio 1.1 en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Lee correctamente los porcentajes en la escala (0.5%).",
+                "Determina 35, 25 y 15 personas (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/4",
+          "seccion": "Sección 2: Construcción de gráfica de faja con porcentaje",
+          "paginas": "LE 151 / GD 189",
+          "paginas_libro": "151",
+          "paginas_guia": "189",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "estandar_nacional": "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno.",
+          "expectativa_logro": "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material.",
+          "indicador_logro_literal": "Calcule el porcentaje de cada categoría en una tabla estadística y verifique que sume 100%.",
+          "objetivo_operativo_clase": "Calcular el porcentaje de cada categoría a partir de una tabla de frecuencias (Ejemplos 1.2 y 1.3) como paso previo a la construcción de gráficas de faja (Ejercicio 1.2).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "porcentajes de cada categoría en tablas estadísticas",
+            "condicion": "aplicando (Dato / Total) × 100% (Ejemplos 1.2 y 1.3)",
+            "finalidad_criterio": "completando la tabla del Ejercicio 1.2 sumando 100%"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Transportador",
+            "Compás",
+            "Lápices de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 1.2: en una sección de 50 estudiantes, 15 aprobaron matemática → (15/50)×100% = 30%.",
+            "desarrollo_15_min": "Analizan Ejemplo 1.3 calculando los porcentajes de todas las categorías de una tabla y ordenándolas de mayor a menor.",
+            "cierre_15_min": "Resuelven Ejercicio 1.2 y verifican que la suma total sea exactamente 100%."
+          },
+          "plan_pizarra": {
+            "tema": "Tabla de porcentajes para gráfica de faja",
+            "esquema": [
+              "Porcentaje = (Dato / Total) × 100%",
+              "Ejemplo 1.2: 15 de 50 = 30% | Verificar suma = 100%."
+            ],
+            "tarea": "Preparar regla y colores para construir la gráfica de faja."
+          },
+          "adaptacion_rural": "Realizar una encuesta rápida en el aula (color o deporte favorito) y calcular los porcentajes entre todos.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U7-L1-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.2 (LE p. 151 / GD p. 189)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Cálculo de porcentajes en tablas",
+              "texto_docente_plan": "Verifican que calculen cada porcentaje correctamente y comprueben la suma de 100% en el Ejercicio 1.2.",
+              "consigna_literal_alumno": "Complete la tabla de porcentajes del Ejercicio 1.2 a partir de los datos dados.",
+              "clave_solucion": "Porcentajes exactos calculados con (Dato/Total)×100% sumando 100% (GD p. 189).",
+              "producto_evidencia": "Tabla de porcentajes completada.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica (Dato/Total)×100% en cada fila (0.5%).",
+                "Verifica que el total sume 100% (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/4",
+          "seccion": "Sección 2: Construcción de gráfica de faja con porcentaje",
+          "paginas": "LE 152 / GD 190",
+          "paginas_libro": "152",
+          "paginas_guia": "190",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "estandar_nacional": "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno.",
+          "expectativa_logro": "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material.",
+          "indicador_logro_literal": "Construya una gráfica de faja con porcentajes ordenados de mayor a menor.",
+          "objetivo_operativo_clase": "Construir gráficas de faja con porcentajes utilizando regla y escala de 0% a 100% (Ejemplo 1.4 y Ejercicio 1.3), respetando el orden decreciente y dejando 'Otros' al final.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Construir",
+            "contenido": "gráficas de faja con regla y porcentajes",
+            "condicion": "ordenando categorías de mayor a menor y 'Otros' al final (Ejemplo 1.4)",
+            "finalidad_criterio": "resolviendo el Ejercicio 1.3 con precisión"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Transportador",
+            "Compás",
+            "Lápices de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_20_min": "Construyen paso a paso la gráfica de faja del Ejemplo 1.4 sobre la plantilla de 0% a 100% (20 min).",
+            "desarrollo_15_min": "Resuelven Ejercicio 1.3 representando los datos mediante una gráfica de faja limpia y rotulada.",
+            "cierre_10_min": "Revisan en parejas el orden de categorías, etiquetas y exactitud de las marcas."
+          },
+          "plan_pizarra": {
+            "tema": "Construcción de gráfica de faja",
+            "esquema": [
+              "1. Calcular % | 2. Ordenar mayor a menor ('Otros' al final) | 3. Marcar acumulados en 0-100% | 4. Rotular nombre y %."
+            ],
+            "tarea": "Colorear y rotular con claridad la gráfica del Ejercicio 1.3."
+          },
+          "adaptacion_rural": "Usar 10 cm de largo (1 mm = 1%) con la regla escolar para que cada porcentaje quede exacto sin calculadora.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U7-L1-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.3 (LE p. 152 / GD p. 190)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Construcción de gráfica de faja",
+              "texto_docente_plan": "Verifican la escala, orden decreciente, ubicación de 'Otros' y rotulación en el Ejercicio 1.3.",
+              "consigna_literal_alumno": "Represente los datos del Ejercicio 1.3 mediante una gráfica de faja con porcentajes.",
+              "clave_solucion": "Gráfica de faja de 0% a 100% con categorías ordenadas de mayor a menor y porcentajes exactos.",
+              "producto_evidencia": "Gráfica de faja trazada en cuaderno.",
+              "instrumento": "Lista de cotejo",
+              "criterios_calificacion": [
+                "Ordena categorías correctamente y deja 'Otros' al final (0.5%).",
+                "Traza anchos exactos y rotula porcentajes (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "4/4",
+          "seccion": "Sección 2: Construcción de gráfica de faja con porcentaje",
+          "paginas": "LE 153 / GD 191",
+          "paginas_libro": "153",
+          "paginas_guia": "191",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "estandar_nacional": "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno.",
+          "expectativa_logro": "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material.",
+          "indicador_logro_literal": "Compare dos gráficas de faja (Sección A y Sección B) y responda preguntas de análisis.",
+          "objetivo_operativo_clase": "Interpretar y comparar información estadística presentada en dos gráficas de faja paralelas (Ejemplo 1.5 y Ejercicio 1.4).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Comparar",
+            "contenido": "dos poblaciones mediante gráficas de faja",
+            "condicion": "contrastando porcentajes por categoría (Ejemplo 1.5)",
+            "finalidad_criterio": "respondiendo los 5 incisos del Ejercicio 1.4"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Transportador",
+            "Compás",
+            "Lápices de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 1.5 comparando transporte en Ciudad A y Ciudad B (taxi 27% vs 23%, carro particular 29% en B, menor autobuses 13% en A).",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.4 comparando preferencias de postres (helado, flan) entre Sección A y Sección B.",
+            "cierre_10_min": "Discuten por qué las gráficas de faja son ideales para comparar dos grupos de distinto tamaño."
+          },
+          "plan_pizarra": {
+            "tema": "Comparación de gráficas de faja",
+            "esquema": [
+              "Ejemplo 1.5: Ciudad A (taxi 27%, autobús 13%) vs Ciudad B (carro particular 29%).",
+              "Ej. 1.4: a) 40%, b) 30%, c) Sección B 15%, e) Sección B 10%."
+            ],
+            "tarea": "Resolución de preguntas adicionales de Ciudad A y B (GD p. 191)."
+          },
+          "adaptacion_rural": "Comparar preferencias de comidas o materias entre dos secciones del mismo centro educativo.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U7-L1-S4-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.4 (LE p. 153 / GD p. 191)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Análisis comparativo de gráficas de faja",
+              "texto_docente_plan": "Verifican las respuestas comparativas de los cinco incisos del Ejercicio 1.4.",
+              "consigna_literal_alumno": "Compare las gráficas de faja de Sección A y Sección B en el Ejercicio 1.4 (incisos a al e).",
+              "clave_solucion": "a) 40% | b) 30% | c) Sección B con 15% | d) Mayor preferencia identificada en Sección A | e) Sección B con 10%.",
+              "producto_evidencia": "Ejercicio 1.4 resuelto.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Lee correctamente los porcentajes de cada sección (1.0%).",
+                "Responde con exactitud los 5 incisos comparativos (1.0%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U7-L1-001",
+          "leccion_origen": 1,
+          "sesion_origen": "2/4",
+          "capsula_origen_id": "CAP-U7-L1-S1-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "En una sección de 50 estudiantes, 15 aprobaron matemática. ¿Qué porcentaje aprobó y qué regla de orden aplica al graficar la categoría 'Otros'?",
+          "respuesta_o_procedimiento_clave": "(15/50)×100% = 30%. La categoría 'Otros' se coloca siempre al final de la gráfica.",
+          "justificacion": "Ejemplo 1.2 y GD p. 186."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U7-L1-001",
+            "enunciado": "En una sección de 50 estudiantes, 15 aprobaron matemática. ¿Qué porcentaje aprobó y qué regla de orden aplica al graficar la categoría 'Otros'?",
+            "respuesta": "(15/50)×100% = 30%. La categoría 'Otros' se coloca siempre al final de la gráfica.",
+            "justificacion": "Ejemplo 1.2 y GD p. 186.",
+            "nivel": "aplicacion",
+            "sesion": "2/4"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "MAT-7-U7-L2",
+      "unidad": 7,
+      "parcial": "IV Parcial",
+      "parcial_num": 4,
+      "leccion": 2,
+      "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+      "titulo": "Gráficas circulares",
+      "horas_clase": 5,
+      "paginas_libro": "154-158",
+      "paginas_guia": "192-196",
+      "resumen_jornalizacion": "Lectura de gráficas circulares, relación porcentaje-ángulo central (1% = 3.6°), construcción con transportador y cálculo de frecuencias.",
+      "resumen_planificacion": "Integra geometría (transportador y 360°) con porcentajes para construir y analizar gráficas circulares reales.",
+      "eje_transversal_dcnb": "Veracidad y comunicación visual de datos de la comunidad.",
+      "estandares": [
+        "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno."
+      ],
+      "expectativas_logro": [
+        "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Gráficas circulares",
+            "Sección 2: Relación de porcentaje y ángulo central de gráficas circulares",
+            "Sección 3: Análisis de tabla conociendo el porcentaje"
+          ]
+        }
+      ],
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Cuaderno",
+        "Regla",
+        "Transportador",
+        "Compás",
+        "Lápices de colores"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U7-L2-S1-01",
+            "sesion": "1/5",
+            "tema": "Gráfica circular y ángulo central",
+            "pagina_le": "154-155",
+            "pagina_gd": "186",
+            "texto_literal": "En una gráfica circular, 360° corresponde al 100% y 3.6° corresponde al 1%. Para hallar el ángulo central de cada categoría se multiplica su porcentaje por 3.6° (o 360° × Dato / Total)."
+          },
+          {
+            "id": "CAP-U7-L2-S4-01",
+            "sesion": "4/5",
+            "tema": "Fórmula para hallar el dato desde el porcentaje",
+            "pagina_le": "157",
+            "pagina_gd": "186",
+            "texto_literal": "Para conocer el dato absoluto de una categoría conociendo el total y su porcentaje se usa: Dato = (Total × Porcentaje) / 100%."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U7-L2-S1-01",
+            "titulo": "Gráfica circular y ángulo central",
+            "texto": "En una gráfica circular, 360° corresponde al 100% y 3.6° corresponde al 1%. Para hallar el ángulo central de cada categoría se multiplica su porcentaje por 3.6° (o 360° × Dato / Total).",
+            "pagina": "154-155"
+          },
+          {
+            "id": "CAP-U7-L2-S4-01",
+            "titulo": "Fórmula para hallar el dato desde el porcentaje",
+            "texto": "Para conocer el dato absoluto de una categoría conociendo el total y su porcentaje se usa: Dato = (Total × Porcentaje) / 100%.",
+            "pagina": "157"
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/5",
+          "seccion": "Sección 1: Gráficas circulares",
+          "paginas": "LE 154 / GD 192",
+          "paginas_libro": "154",
+          "paginas_guia": "192",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "estandar_nacional": "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno.",
+          "expectativa_logro": "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material.",
+          "indicador_logro_literal": "Compare gráficas de faja y circulares y determine el porcentaje de cada sector (Ejercicio 2.1).",
+          "objetivo_operativo_clase": "Definir las gráficas circulares comparándolas con las gráficas de faja y leer porcentajes en la escala circular de 0% a 100% (Ejemplo 2.1 y Ejercicio 2.1).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Interpretar",
+            "contenido": "gráficas circulares comparándolas con gráficas de faja",
+            "condicion": "leyendo sectores en sentido horario desde 0% (Ejemplo 2.1)",
+            "finalidad_criterio": "resolviendo el Ejercicio 2.1"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Transportador",
+            "Compás",
+            "Lápices de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Comparan gráfica de faja vs gráfica circular de libros (Literatura, Ciencias Naturales, Sociales, Arte, Otros) en Ejemplo 2.1 (respuesta 20%).",
+            "desarrollo_15_min": "Definen gráfica circular y observan el sentido horario de lectura desde las 12 en punto (0%).",
+            "cierre_15_min": "Resuelven Ejercicio 2.1 leyendo los porcentajes de cada sector."
+          },
+          "plan_pizarra": {
+            "tema": "Gráficas circulares",
+            "esquema": [
+              "Gráfica circular: recurso estadístico que representa porcentajes y proporciones en un círculo (100%).",
+              "Ejemplo 2.1: 20%."
+            ],
+            "tarea": "Identificar 2 gráficas circulares en libros de Ciencias o Sociales."
+          },
+          "adaptacion_rural": "Comparar la gráfica circular con partir una tortilla o pastel en porciones proporcionales al 100%.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U7-L2-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.1 (LE p. 154 / GD p. 192)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Lectura de gráficas circulares",
+              "texto_docente_plan": "Verifican la lectura de sectores porcentuales en el Ejercicio 2.1.",
+              "consigna_literal_alumno": "Determine los porcentajes de cada categoría en la gráfica circular del Ejercicio 2.1.",
+              "clave_solucion": "Lectura exacta en sentido horario sumando 100% según GD p. 192.",
+              "producto_evidencia": "Ejercicio 2.1 resuelto.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Lee correctamente la escala circular 0-100% (0.5%).",
+                "Obtiene todos los porcentajes sumando 100% (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/5",
+          "seccion": "Sección 2: Relación de porcentaje y ángulo central de gráficas circulares",
+          "paginas": "LE 155 / GD 193",
+          "paginas_libro": "155",
+          "paginas_guia": "193",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "estandar_nacional": "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno.",
+          "expectativa_logro": "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material.",
+          "indicador_logro_literal": "Determine la medida del ángulo central correspondiente a un porcentaje multiplicando por 3.6°.",
+          "objetivo_operativo_clase": "Establecer la relación proporcional entre porcentaje y ángulo central (100% = 360°, 1% = 3.6°) y calcular ángulos centrales (Ejemplo 2.2).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "la medida del ángulo central a partir del porcentaje",
+            "condicion": "deduciendo 1% = 3.6° desde 360° = 100% (Ejemplo 2.2)",
+            "finalidad_criterio": "completando la tabla de porcentajes y grados"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Transportador",
+            "Compás",
+            "Lápices de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Establecen equivalencias clave en el círculo: 100% = 360°, 50% = 180°, 25% = 90°, 10% = 36°, 1% = 3.6°.",
+            "desarrollo_15_min": "Trabajan Ejemplo 2.2 multiplicando cada porcentaje por 3.6° para hallar el ángulo central.",
+            "cierre_15_min": "Completan la tabla adicional de GD p. 193 verificando que los grados sumen 360°."
+          },
+          "plan_pizarra": {
+            "tema": "Relación porcentaje y ángulo central",
+            "esquema": [
+              "360° = 100%  ⇒  1% = 3.6°",
+              "Ángulo central = Porcentaje × 3.6° (suma total = 360°)."
+            ],
+            "tarea": "Calcular los ángulos para 40%, 30%, 20% y 10% (144°, 108°, 72°, 36°)."
+          },
+          "adaptacion_rural": "Comprobar con el transportador de 180° que dos mitades forman 360° (100%) y un cuarto mide 90° (25%).",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U7-L2-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejemplo 2.2 y tabla (LE p. 155 / GD p. 193)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Conversión de porcentajes a ángulos centrales",
+              "texto_docente_plan": "Verifican el cálculo exacto de ángulos centrales multiplicando por 3.6° y sumando 360°.",
+              "consigna_literal_alumno": "Complete la tabla convirtiendo cada porcentaje a su ángulo central correspondiente en grados.",
+              "clave_solucion": "Ángulo = % × 3.6°; la suma de todos los ángulos centrales equivale exactamente a 360°.",
+              "producto_evidencia": "Tabla de porcentajes y grados en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Multiplica correctamente por 3.6° (0.5%).",
+                "Verifica suma total de 360° (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/5",
+          "seccion": "Sección 2: Relación de porcentaje y ángulo central de gráficas circulares",
+          "paginas": "LE 156 / GD 194",
+          "paginas_libro": "156",
+          "paginas_guia": "194",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "estandar_nacional": "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno.",
+          "expectativa_logro": "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material.",
+          "indicador_logro_literal": "Construya una gráfica circular usando compás y transportador (Ejercicios 2.2 y 2.3).",
+          "objetivo_operativo_clase": "Construir gráficas circulares calculando ángulos centrales por ambos métodos (% × 3.6° o 360° × Dato / Total) y trazando sectores con compás y transportador (Ejercicios 2.2 y 2.3).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Construir",
+            "contenido": "gráficas circulares con compás y transportador",
+            "condicion": "trazando cada ángulo central en sentido horario (Ejercicios 2.2 y 2.3)",
+            "finalidad_criterio": "rotulando categorías y porcentajes con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Transportador",
+            "Compás",
+            "Lápices de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Explican el método alternativo directo: Ángulo central = 360° × (Dato / Total).",
+            "desarrollo_15_min": "Resuelven Ejercicio 2.2 completando la tabla de grados y trazando el círculo con compás.",
+            "cierre_15_min": "Resuelven Ejercicio 2.3 midiendo cada sector con transportador en sentido horario y coloreando."
+          },
+          "plan_pizarra": {
+            "tema": "Construcción de gráficas circulares",
+            "esquema": [
+              "Ángulo = % × 3.6° = 360° × (Dato/Total).",
+              "Trazar radio vertical (12 h) y medir ángulos en sentido horario."
+            ],
+            "tarea": "Terminar rotulación y color de la gráfica del Ejercicio 2.3."
+          },
+          "adaptacion_rural": "Usar una moneda o tapa circular si algún estudiante olvidó el compás, marcando bien el centro para el transportador.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U7-L2-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.2 y 2.3 (LE p. 156 / GD p. 194)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Construcción de gráfica circular con transportador",
+              "texto_docente_plan": "Comprueban el cálculo de grados y el trazado exacto de los sectores en los Ejercicios 2.2 y 2.3.",
+              "consigna_literal_alumno": "Complete las tablas de ángulos y construya las gráficas circulares de los Ejercicios 2.2 y 2.3.",
+              "clave_solucion": "Sectores medidos con transportador sumando 360°, ordenados de mayor a menor y rotulados.",
+              "producto_evidencia": "Gráficas circulares trazadas y coloreadas.",
+              "instrumento": "Rúbrica geométrico-estadística",
+              "criterios_calificacion": [
+                "Calcula correctamente todos los ángulos centrales (1.0%).",
+                "Traza los sectores con transportador y rotula (1.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "4/5",
+          "seccion": "Sección 3: Análisis de tabla conociendo el porcentaje",
+          "paginas": "LE 157 / GD 195",
+          "paginas_libro": "157",
+          "paginas_guia": "195",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "estandar_nacional": "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno.",
+          "expectativa_logro": "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material.",
+          "indicador_logro_literal": "En una sección de 50 estudiantes, el 30% aprobó matemática; calcule la cantidad de estudiantes.",
+          "objetivo_operativo_clase": "Determinar la frecuencia absoluta (dato) de cada categoría conociendo el total y su porcentaje mediante Dato = Total × (Porcentaje / 100) (Ejemplo 2.3).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "la cantidad real de cada categoría desde su porcentaje",
+            "condicion": "aplicando Dato = Total × Porcentaje / 100 (Ejemplo 2.3)",
+            "finalidad_criterio": "reconstruyendo tablas completas de frecuencias"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Transportador",
+            "Compás",
+            "Lápices de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 2.3: 30% de 50 estudiantes = 50 × (30/100) = 15 estudiantes.",
+            "desarrollo_20_min": "Aplican la fórmula a todas las categorías de una gráfica circular para reconstruir la tabla de datos absolutos.",
+            "cierre_10_min": "Verifican que la suma de las frecuencias reconstruidas coincida con el total general."
+          },
+          "plan_pizarra": {
+            "tema": "Cálculo de datos desde porcentajes",
+            "esquema": [
+              "Dato = Total × (Porcentaje / 100)",
+              "Ejemplo 2.3: 50 × (30/100) = 15 estudiantes."
+            ],
+            "tarea": "Repasar la fórmula de Dato para resolver los Ejercicios 2.4 y 2.5."
+          },
+          "adaptacion_rural": "Calcular cuántos estudiantes de la sección representan distintos porcentajes de una gráfica escolar.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U7-L2-S4-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejemplo 2.3 y práctica guiada (LE p. 157 / GD p. 195)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.0,
+              "nombre_corto": "Reconstrucción de tabla desde porcentajes",
+              "texto_docente_plan": "Verifican la aplicación de Dato = Total × % / 100 y la suma exacta del total.",
+              "consigna_literal_alumno": "A partir de la gráfica circular y el total dado, calcule la cantidad exacta de cada categoría.",
+              "clave_solucion": "Ejemplo 2.3: 15 estudiantes; suma de categorías igual al total (GD p. 195).",
+              "producto_evidencia": "Tabla de frecuencias reconstruida.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica Dato = Total × % / 100 (0.5%).",
+                "Verifica que la suma coincida con el total (0.5%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "5/5",
+          "seccion": "Sección 3: Análisis de tabla conociendo el porcentaje",
+          "paginas": "LE 158 / GD 196",
+          "paginas_libro": "158",
+          "paginas_guia": "196",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 4: Estadística Descriptiva y Probabilidad Discreta",
+          "estandar_nacional": "Construyen, leen e interpretan gráficas de faja y gráficas circulares con información estadística de su entorno.",
+          "expectativa_logro": "Construyen gráficas de faja y circulares con información de acontecimientos sencillos de su entorno utilizando la computadora u otro tipo de material.",
+          "indicador_logro_literal": "Resuelva los Ejercicios 2.4 y 2.5 calculando datos a partir de gráficas circulares y presente su proyecto estadístico.",
+          "objetivo_operativo_clase": "Consolidar el análisis de gráficas circulares y de faja resolviendo los Ejercicios 2.4 y 2.5, y presentar un proyecto estadístico ilustrado del IV Parcial.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Analizar",
+            "contenido": "gráficas circulares calculando frecuencias y conclusiones",
+            "condicion": "resolviendo los Ejercicios 2.4 y 2.5 (LE p. 158)",
+            "finalidad_criterio": "elaborando un afiche estadístico real de cierre del IV Parcial"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Regla",
+            "Transportador",
+            "Compás",
+            "Lápices de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Resuelven Ejercicio 2.4 calculando cada dato a partir del porcentaje y el total.",
+            "desarrollo_15_min": "Resuelven Ejercicio 2.5 interpretando la tabla y respondiendo preguntas estadísticas.",
+            "cierre_15_min": "Presentan su proyecto de cierre (gráfica de faja + gráfica circular de encuesta escolar) y evaluación actitudinal de Unidad 7."
+          },
+          "plan_pizarra": {
+            "tema": "Análisis integral y cierre de Estadística",
+            "esquema": [
+              "Porcentaje → Dato: Total × %/100 | Porcentaje → Grados: % × 3.6°."
+            ],
+            "tarea": "Ejercicios de la Unidad 7 (LE pp. 159-160 / GD pp. 197-198: red vial 25%, 15%, 216°; departamentos de Honduras)."
+          },
+          "adaptacion_rural": "Encuestar a los compañeros de 7.° sobre deporte, comida o medio de transporte y graficarlo en cartulina.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U7-L2-S5-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.4 y 2.5 (LE p. 158 / GD p. 196)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Análisis de tablas conociendo el porcentaje",
+              "texto_docente_plan": "Comprueban la resolución completa de los Ejercicios 2.4 y 2.5.",
+              "consigna_literal_alumno": "Calcule las cantidades absolutas y responda las preguntas de análisis de los Ejercicios 2.4 y 2.5.",
+              "clave_solucion": "Frecuencias calculadas exactamente con Dato = Total × % / 100 según GD p. 196.",
+              "producto_evidencia": "Ejercicios 2.4 y 2.5 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Calcula todas las frecuencias sin error (1.0%).",
+                "Redacta conclusiones estadísticas coherentes (1.0%)."
+              ]
+            },
+            {
+              "id": "M7-U7-L2-S5-ACT",
+              "momento": "Sumativa",
+              "seccion_libro": "Cierre Unidad 7 (LE pp. 150-160 / GD pp. 188-198)",
+              "rubro_iii_ciclo": "Actitudes y Valores",
+              "valor": 2.5,
+              "nombre_corto": "Veracidad estadística, orden y cierre anual (U7)",
+              "texto_docente_plan": "Evalúan la responsabilidad, veracidad en manejo de datos y orden del cuaderno en la Unidad 7.",
+              "consigna_literal_alumno": "Presente su cuaderno de Unidad 7 completo y ordenado.",
+              "clave_solucion": "Evaluación actitudinal continua de Unidad 7 (2.5%).",
+              "producto_evidencia": "Cuaderno completo de Unidad 7.",
+              "instrumento": "Lista de cotejo actitudinal",
+              "criterios_calificacion": [
+                "Maneja datos con rigor y honestidad (1.25%).",
+                "Cumple puntualmente con sus trabajos (1.25%)."
+              ]
+            },
+            {
+              "id": "M7-U7-L2-S5-EXP",
+              "momento": "Sumativa",
+              "seccion_libro": "Afiche estadístico Unidad 7 (LE pp. 150-158)",
+              "rubro_iii_ciclo": "Expresiones Artísticas, Humanísticas y Deportivas",
+              "valor": 2.5,
+              "nombre_corto": "Afiche de encuesta escolar (faja y circular)",
+              "texto_docente_plan": "Elaboran y exponen un afiche ilustrado con encuesta real del aula representada en gráfica de faja y gráfica circular.",
+              "consigna_literal_alumno": "Realice una encuesta a su curso y presente los resultados en una gráfica de faja y una gráfica circular coloreadas y rotuladas.",
+              "clave_solucion": "Afiche con tabla, porcentajes sumando 100%, ángulos sumando 360° y ambas gráficas (2.5%).",
+              "producto_evidencia": "Afiche estadístico ilustrado.",
+              "instrumento": "Rúbrica creativa y estadística",
+              "criterios_calificacion": [
+                "Tabla, porcentajes (100%) y ángulos (360°) exactos (1.25%).",
+                "Diseño creativo, limpio y bien expuesto (1.25%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U7-L2-001",
+          "leccion_origen": 2,
+          "sesion_origen": "2/5",
+          "capsula_origen_id": "CAP-U7-L2-S1-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Si una categoría representa el 60% de la red vial en una gráfica circular, ¿cuántos grados mide su ángulo central?",
+          "respuesta_o_procedimiento_clave": "60 × 3.6° = 216° (o 360° × 60/100 = 216°).",
+          "justificacion": "Ejercicios Unidad 7 #c, LE p. 159 / GD p. 197."
+        },
+        {
+          "id": "ITEM-M7-U7-L2-002",
+          "leccion_origen": 2,
+          "sesion_origen": "4/5",
+          "capsula_origen_id": "CAP-U7-L2-S4-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "De un total de 50 estudiantes, el 40% prefiere el color rojo y el 30% el azul. ¿Cuántos estudiantes eligieron cada color?",
+          "respuesta_o_procedimiento_clave": "Rojo: 50 × 40/100 = 20 estudiantes | Azul: 50 × 30/100 = 15 estudiantes.",
+          "justificacion": "GD p. 185."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U7-L2-001",
+            "enunciado": "Si una categoría representa el 60% de la red vial en una gráfica circular, ¿cuántos grados mide su ángulo central?",
+            "respuesta": "60 × 3.6° = 216° (o 360° × 60/100 = 216°).",
+            "justificacion": "Ejercicios Unidad 7 #c, LE p. 159 / GD p. 197.",
+            "nivel": "aplicacion",
+            "sesion": "2/5"
+          },
+          {
+            "id": "ITEM-M7-U7-L2-002",
+            "enunciado": "De un total de 50 estudiantes, el 40% prefiere el color rojo y el 30% el azul. ¿Cuántos estudiantes eligieron cada color?",
+            "respuesta": "Rojo: 50 × 40/100 = 20 estudiantes | Azul: 50 × 30/100 = 15 estudiantes.",
+            "justificacion": "GD p. 185.",
+            "nivel": "aplicacion",
+            "sesion": "4/5"
+          }
+        ]
+      }
     }
   ],
   "ejercicios_cierre_unidad": {
@@ -8090,6 +10736,155 @@
       "enunciado": "¿Cómo se define la distancia entre un punto exterior P y una recta m?",
       "respuesta_o_procedimiento_clave": "Es la longitud del segmento PO que une el punto P con la recta m formando un ángulo recto (PO ⊥ m).",
       "justificacion": "LE p. 114 / GD p. 142."
+    },
+    {
+      "id": "ITEM-M7-U6-L1-001",
+      "leccion_origen": 1,
+      "sesion_origen": "5/8",
+      "capsula_origen_id": "CAP-U6-L1-S4-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "Simplifique a su mínima expresión: a) 35 : 105   b) 1.1 : 3   c) 2/3 : 5/3",
+      "respuesta_o_procedimiento_clave": "a) 1 : 3   b) 11 : 30   c) 2 : 5.",
+      "justificacion": "Ejercicios 1.5–1.6, LE p. 125 / GD p. 159."
+    },
+    {
+      "id": "ITEM-M7-U6-L1-002",
+      "leccion_origen": 1,
+      "sesion_origen": "6/8",
+      "capsula_origen_id": "CAP-U6-L1-S6-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Encuentre x en la proporción: 12 : 16 = x : 4.",
+      "respuesta_o_procedimiento_clave": "16x = 12 × 4 = 48 → x = 3.",
+      "justificacion": "GD p. 160."
+    },
+    {
+      "id": "ITEM-M7-U6-L2-001",
+      "leccion_origen": 2,
+      "sesion_origen": "2/2",
+      "capsula_origen_id": "CAP-U6-L2-S1-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Si y es directamente proporcional a x y cuando x = 4 se tiene y = 32, encuentre la constante a y la fórmula.",
+      "respuesta_o_procedimiento_clave": "a = 32/4 = 8; fórmula y = 8x.",
+      "justificacion": "Ejercicio 2.3 a), LE p. 133 / GD p. 166."
+    },
+    {
+      "id": "ITEM-M7-U6-L3-001",
+      "leccion_origen": 3,
+      "sesion_origen": "2/2",
+      "capsula_origen_id": "CAP-U6-L3-S1-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Si y es inversamente proporcional a x y cuando x = 4, y = 20, halle la constante a y exprese y en términos de x.",
+      "respuesta_o_procedimiento_clave": "a = 4 × 20 = 80; fórmula y = 80/x.",
+      "justificacion": "Ejercicio 3.3 a), LE p. 136 / GD p. 169."
+    },
+    {
+      "id": "ITEM-M7-U6-L4-001",
+      "leccion_origen": 4,
+      "sesion_origen": "3/3",
+      "capsula_origen_id": "CAP-U6-L4-S1-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Si 3 hombres necesitan 24 días para hacer un trabajo, ¿cuántos días emplearán 18 hombres al mismo ritmo?",
+      "respuesta_o_procedimiento_clave": "Proporcionalidad inversa: a = 3×24 = 72 → y = 72/18 = 4 días.",
+      "justificacion": "Ejercicio 4.4 a), LE p. 139 / GD p. 172."
+    },
+    {
+      "id": "ITEM-M7-U6-L5-001",
+      "leccion_origen": 5,
+      "sesion_origen": "3/6",
+      "capsula_origen_id": "CAP-U6-L5-S1-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "Calcule: a) 25% de 60   b) ¿Qué porcentaje representa 2 de 5?",
+      "respuesta_o_procedimiento_clave": "a) 60 × 0.25 = 15   b) (2/5) × 100% = 40%.",
+      "justificacion": "Ejercicios 5.4 a) y 5.5 c), LE pp. 143-144."
+    },
+    {
+      "id": "ITEM-M7-U6-L5-002",
+      "leccion_origen": 5,
+      "sesion_origen": "6/6",
+      "capsula_origen_id": "CAP-U6-L5-S1-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Un señor ahorra 200 lempiras que representan el 10% de su salario semanal. ¿Cuál es su salario semanal?",
+      "respuesta_o_procedimiento_clave": "Total = (200 × 100) / 10 = 2000 lempiras.",
+      "justificacion": "Ejercicio 5.8 a), LE p. 146 / GD p. 179."
+    },
+    {
+      "id": "ITEM-M7-U7-L1-001",
+      "leccion_origen": 1,
+      "sesion_origen": "2/4",
+      "capsula_origen_id": "CAP-U7-L1-S1-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "En una sección de 50 estudiantes, 15 aprobaron matemática. ¿Qué porcentaje aprobó y qué regla de orden aplica al graficar la categoría 'Otros'?",
+      "respuesta_o_procedimiento_clave": "(15/50)×100% = 30%. La categoría 'Otros' se coloca siempre al final de la gráfica.",
+      "justificacion": "Ejemplo 1.2 y GD p. 186."
+    },
+    {
+      "id": "ITEM-M7-U7-L2-001",
+      "leccion_origen": 2,
+      "sesion_origen": "2/5",
+      "capsula_origen_id": "CAP-U7-L2-S1-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Si una categoría representa el 60% de la red vial en una gráfica circular, ¿cuántos grados mide su ángulo central?",
+      "respuesta_o_procedimiento_clave": "60 × 3.6° = 216° (o 360° × 60/100 = 216°).",
+      "justificacion": "Ejercicios Unidad 7 #c, LE p. 159 / GD p. 197."
+    },
+    {
+      "id": "ITEM-M7-U7-L2-002",
+      "leccion_origen": 2,
+      "sesion_origen": "4/5",
+      "capsula_origen_id": "CAP-U7-L2-S4-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "De un total de 50 estudiantes, el 40% prefiere el color rojo y el 30% el azul. ¿Cuántos estudiantes eligieron cada color?",
+      "respuesta_o_procedimiento_clave": "Rojo: 50 × 40/100 = 20 estudiantes | Azul: 50 × 30/100 = 15 estudiantes.",
+      "justificacion": "GD p. 185."
     }
   ],
   "ejercicios_cierre_unidades": {
@@ -8126,6 +10921,20 @@
       "paginas_libro": "116-117",
       "paginas_guia": "144-145",
       "objetivo": "Confirmar lo aprendido sobre ángulos, bisectriz, mediatriz y perpendicularidad."
+    },
+    "6": {
+      "titulo": "Ejercicios de la Unidad 6 (1/2 y 2/2)",
+      "horas": 2,
+      "paginas_libro": "147-148",
+      "paginas_guia": "180-181",
+      "objetivo": "Confirmar lo aprendido sobre razones, proporciones, proporcionalidad directa e inversa y porcentajes."
+    },
+    "7": {
+      "titulo": "Ejercicios de la Unidad 7 (1/1)",
+      "horas": 1,
+      "paginas_libro": "159-160",
+      "paginas_guia": "197-198",
+      "objetivo": "Confirmar lo aprendido sobre lectura, construcción y análisis de gráficas de faja y circulares."
     }
   }
 }
