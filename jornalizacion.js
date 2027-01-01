@@ -2495,10 +2495,9 @@
                 this.draft.lugarCentro = this._getCentroLugar(c.centroEducativo);
             }
             if (c.jornada) this.draft.jornada = c.jornada;
-            if (!this.draft.asignatura && c.asignatura) {
-                this.draft.asignatura = String(c.asignatura).trim();
+            if (this.draft.asignatura) {
+                await this._preloadCatalogFor(this.draft.asignatura, this.draft.grado);
             }
-            await this._preloadCatalogFor(this.draft.asignatura, this.draft.grado);
             this.draft.ponderacion = this._defaultPonderacion(this.draft.asignatura, this.draft.grado);
             this._syncScheduleFromCourse();
             if (this.draft.parcial) this._syncParcialDatesFromStore(true);
