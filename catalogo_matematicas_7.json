@@ -1,0 +1,3111 @@
+{
+  "asignatura": "Matemáticas",
+  "alias_asignatura": [
+    "Matemáticas",
+    "Matematicas",
+    "Matemática",
+    "Matematica"
+  ],
+  "grado": "7º",
+  "ciclo": "III Ciclo de Educación Básica",
+  "libro": "Libro del Estudiante y Guía del Docente Matemáticas 7.° grado (SEDUC / PROMETAM Fase III, 2018)",
+  "version_esquema": "5.1-JerarquiaCurricularCompleta-U1",
+  "meta_catalogo": {
+    "sistema": "Aula 360 HN",
+    "asignatura": "Matemáticas",
+    "grado": "7º",
+    "ciclo": "III Ciclo de Educación Básica",
+    "version_esquema": "5.1-JerarquiaCurricularCompleta",
+    "archivo_sugerido": "catalogo_matematicas_7_unidad1_v5_1_objetivos.json",
+    "reglas_arquitectura": [
+      "Jerarquía real de Matemáticas respetando carga horaria variable (1/N a N/N) sin forzar 5 sesiones.",
+      "Cero mezcla de páginas de otras horas clase dentro de una sesión.",
+      "Redacción en tercera persona plural en 'texto_docente_plan' para planes y jornalizaciones, conservando 'consigna_literal_alumno' aparte.",
+      "Campo 'nombre_corto' limpio y específico para renderizar en matrices de cotejo y jornalización.",
+      "Cuadratura matemática exacta de III Ciclo: 20% Aula + 20% Extra-Aula + 5% Actitudes y Valores + 5% Expresiones Artísticas/Proyecto = 50% Acumulados + 50% Exámenes (2 exámenes de 20% cada uno y 10% de Proyecto en esquema de cierre de parcial/período = 100%).",
+      "Cápsulas y notas teóricas literales preservadas para teoría de cuestionarios y exámenes; sin inventar códigos DCNB ausentes en el extracto."
+    ],
+    "ponderacion_iii_ciclo": {
+      "actividades_aula": 20,
+      "actividades_extra_aula": 20,
+      "actitudes_valores": 5,
+      "expresiones_artisticas_humanisticas_deportivas": 5,
+      "examenes": 50,
+      "detalle_evaluacion_complementaria": {
+        "examen_1": 20,
+        "examen_2": 20,
+        "proyecto_evaluacion": 10
+      }
+    },
+    "jerarquia_pedagogica": {
+      "largo_plazo": "Estándares Educativos Nacionales (edición 2011, pp. 17–21, 26–29)",
+      "mediano_plazo": "Expectativas de Logro (unidad / lección)",
+      "corto_plazo": "Objetivos Operativos Diarios (1/N a N/N) estructurados con: Verbo observable en infinitivo + Contenido + Condición metodológica + Finalidad/Criterio."
+    },
+    "configuracion_temporal": {
+      "horas_semanales_plan": 5,
+      "horas_semanales_funcionales_ref": 4,
+      "tope_programacion_gd": 4,
+      "horas_totales_unidad": 29,
+      "colchon_complementarias_anual_gd": 10,
+      "programacion_anual_pagina_impresa": "VIII",
+      "programacion_anual_estado_celdas": "no_impresa_en_celdas_p_viii",
+      "parcial_origen_dato": "derivado_regla_app",
+      "codigo_dcnb": "no_especificado_en_fuente",
+      "nota_codigo_dcnb": "El extracto adjunto de dcnb_tercer_ciclo.pdf cubre hasta el Capítulo 10 (Comunicación); el Capítulo 13 (Matemáticas) aparece en el índice sin cuerpo completo."
+    },
+    "unidades_incluidas": [
+      1
+    ],
+    "estado_unidades": {
+      "1": "completa",
+      "2": "pendiente",
+      "3": "pendiente",
+      "4": "pendiente"
+    }
+  },
+  "unidad_info": {
+    "unidad": 1,
+    "bloque_catalogo": "Bloque 1: Números y Operaciones",
+    "parcial": "I Parcial",
+    "meses_referencia_calendario": "febrero (desde 2.ª semana), marzo y abril (corte P en 3.ª semana)",
+    "lecciones": 3,
+    "horas_totales": 29,
+    "paginas_libro": "1-38",
+    "paginas_guia": "1-46",
+    "titulo": "Números positivos y negativos",
+    "descripcion": "Introduce los números positivos y negativos a partir de cantidades con características opuestas, los conjuntos N, Z y Q, la representación en la recta numérica, relación de orden, valor absoluto, adición, sustracción, multiplicación, división, fracciones a decimales, recíproco, potencias, operaciones combinadas, propiedad distributiva y aplicaciones.",
+    "expectativas_logro": [
+      "Desarrollan concepto de número opuesto.",
+      "Distinguen entre números positivos y negativos.",
+      "Desarrollan el concepto de número entero.",
+      "Representan números enteros en la recta numérica.",
+      "Identifican el valor absoluto de un número entero.",
+      "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+      "Resuelven problemas de la vida real que implican números enteros.",
+      "Identifican números racionales en problemas de la vida real y usan las operaciones básicas para resolverlos.",
+      "Reconocen en situaciones de la vida real la conveniencia de los números decimales.",
+      "Utilizan números decimales en la solución de problemas de la vida real."
+    ],
+    "diagnostico_prometam_gd": {
+      "fuente": "GD-MAT7-2018.pdf, p. 3",
+      "resultados": [
+        "(-3) + (-2): Institutos 58%, CEB 38% (2017).",
+        "(+5) - (-7): Institutos 14%, CEB 10% (2017).",
+        "Iniciar con números de una cifra antes de pasar a fracciones o decimales."
+      ]
+    },
+    "bloque_curricular": "Bloque 1: Números y Operaciones",
+    "meses": "febrero (desde 2.ª semana), marzo y abril (corte P en 3.ª semana)"
+  },
+  "unidades": [
+    {
+      "unidad": 1,
+      "bloque_catalogo": "Bloque 1: Números y Operaciones",
+      "parcial": "I Parcial",
+      "meses_referencia_calendario": "febrero (desde 2.ª semana), marzo y abril (corte P en 3.ª semana)",
+      "lecciones": 3,
+      "horas_totales": 29,
+      "paginas_libro": "1-38",
+      "paginas_guia": "1-46",
+      "titulo": "Números positivos y negativos",
+      "descripcion": "Introduce los números positivos y negativos a partir de cantidades con características opuestas, los conjuntos N, Z y Q, la representación en la recta numérica, relación de orden, valor absoluto, adición, sustracción, multiplicación, división, fracciones a decimales, recíproco, potencias, operaciones combinadas, propiedad distributiva y aplicaciones.",
+      "expectativas_logro": [
+        "Desarrollan concepto de número opuesto.",
+        "Distinguen entre números positivos y negativos.",
+        "Desarrollan el concepto de número entero.",
+        "Representan números enteros en la recta numérica.",
+        "Identifican el valor absoluto de un número entero.",
+        "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+        "Resuelven problemas de la vida real que implican números enteros.",
+        "Identifican números racionales en problemas de la vida real y usan las operaciones básicas para resolverlos.",
+        "Reconocen en situaciones de la vida real la conveniencia de los números decimales.",
+        "Utilizan números decimales en la solución de problemas de la vida real."
+      ],
+      "diagnostico_prometam_gd": {
+        "fuente": "GD-MAT7-2018.pdf, p. 3",
+        "resultados": [
+          "(-3) + (-2): Institutos 58%, CEB 38% (2017).",
+          "(+5) - (-7): Institutos 14%, CEB 10% (2017).",
+          "Iniciar con números de una cifra antes de pasar a fracciones o decimales."
+        ]
+      },
+      "bloque_curricular": "Bloque 1: Números y Operaciones",
+      "meses": "febrero (desde 2.ª semana), marzo y abril (corte P en 3.ª semana)"
+    }
+  ],
+  "lecciones": [
+    {
+      "codigo_dcnb": "no_especificado_en_fuente",
+      "unidad": 1,
+      "leccion": 1,
+      "titulo": "Números positivos y negativos",
+      "horas_clase": 8,
+      "paginas_libro": "2-12",
+      "paginas_guia": "10-20",
+      "resumen_jornalizacion": "Uso de números positivos y negativos, conjuntos N, Z y Q, representación gráfica en la recta numérica, relación de orden y valor absoluto/números opuestos.",
+      "resumen_planificacion": "Parte de situaciones opuestas (temperatura, nivel del mar, carretera, tiempo, ganancias/pérdidas) hacia la clasificación numérica, ubicación en recta, comparación (<, >) y distancia al origen.",
+      "eje_transversal_dcnb": {
+        "eje": "Identidad, Democracia Participativa y Trabajo",
+        "aplicacion": "Interpretación de temperaturas regionales, geografía de Honduras (montaña de Celaque) y registro de ingresos/egresos con precisión."
+      },
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Marcadores azul y rojo",
+        "Regla",
+        "Tarjetas numéricas"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U1-L1-S1-01",
+            "pagina_libro": "3",
+            "pagina_guia": "11",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "Usando los números con el signo positivo o negativo se puede expresar la posición relativa con respecto al punto de referencia. Cuando se expresa un número negativo se debe escribir con el signo \"-\" (ejemplo) -3, -2.3, -3/5. Cuando se expresa un número positivo, se puede escribir sin el signo \"+\" (ejemplo) 5, 4.2, 3/7, +3, +0.8, +2/5."
+          },
+          {
+            "id": "CAP-U1-L1-S1-02",
+            "pagina_libro": "5",
+            "pagina_guia": "13",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "Usando los números con el signo positivo o negativo se pueden expresar las cantidades que tienen características contrarias."
+          },
+          {
+            "id": "CAP-U1-L1-S1-03",
+            "pagina_libro": "6",
+            "pagina_guia": "14",
+            "color_recuadro": "azul_celeste",
+            "tipo": "definicion",
+            "texto_literal": "Todos los números naturales son números enteros pero no todos los números enteros son números naturales. El conjunto de los números naturales está contenido en el conjunto de los números enteros."
+          },
+          {
+            "id": "CAP-U1-L1-S1-04",
+            "pagina_libro": "8",
+            "pagina_guia": "16",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "El conjunto de los números enteros está contenido en el conjunto de los números racionales."
+          },
+          {
+            "id": "CAP-U1-L1-S2-01",
+            "pagina_libro": "9",
+            "pagina_guia": "17",
+            "color_recuadro": "amarillo",
+            "tipo": "definicion",
+            "texto_literal": "El punto que corresponde a cero se llama origen y se representa con la letra O. La representación gráfica de un número en la recta numérica es un punto."
+          },
+          {
+            "id": "CAP-U1-L1-S3-01",
+            "pagina_libro": "10",
+            "pagina_guia": "18",
+            "color_recuadro": "azul_celeste",
+            "tipo": "regla",
+            "texto_literal": "En la recta numérica, el número que está ubicado más a la derecha es mayor."
+          },
+          {
+            "id": "CAP-U1-L1-S4-01",
+            "pagina_libro": "11-12",
+            "pagina_guia": "19-20",
+            "color_recuadro": "amarillo",
+            "tipo": "definicion",
+            "texto_literal": "La distancia entre un número y el 0 en la recta numérica se llama valor absoluto de este número. Los números que están a la misma distancia del cero se llaman números opuestos."
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U1-L1-S1-01",
+            "titulo": "Cápsula ",
+            "texto": "Usando los números con el signo positivo o negativo se puede expresar la posición relativa con respecto al punto de referencia. Cuando se expresa un número negativo se debe escribir con el signo \"-\" (ejemplo) -3, -2.3, -3/5. Cuando se expresa un número positivo, se puede escribir sin el signo \"+\" (ejemplo) 5, 4.2, 3/7, +3, +0.8, +2/5.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L1-S1-02",
+            "titulo": "Cápsula ",
+            "texto": "Usando los números con el signo positivo o negativo se pueden expresar las cantidades que tienen características contrarias.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L1-S1-03",
+            "titulo": "Cápsula ",
+            "texto": "Todos los números naturales son números enteros pero no todos los números enteros son números naturales. El conjunto de los números naturales está contenido en el conjunto de los números enteros.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L1-S1-04",
+            "titulo": "Cápsula ",
+            "texto": "El conjunto de los números enteros está contenido en el conjunto de los números racionales.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L1-S2-01",
+            "titulo": "Cápsula ",
+            "texto": "El punto que corresponde a cero se llama origen y se representa con la letra O. La representación gráfica de un número en la recta numérica es un punto.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L1-S3-01",
+            "titulo": "Cápsula ",
+            "texto": "En la recta numérica, el número que está ubicado más a la derecha es mayor.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L1-S4-01",
+            "titulo": "Cápsula ",
+            "texto": "La distancia entre un número y el 0 en la recta numérica se llama valor absoluto de este número. Los números que están a la misma distancia del cero se llaman números opuestos.",
+            "pagina": ""
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/8",
+          "seccion": "Sección 1: Uso de los números positivos y negativos",
+          "paginas": "LE 2-3 / GD 10-11",
+          "paginas_libro": "2-3",
+          "paginas_guia": "10-11",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Utilizan números enteros (positivos y negativos) para describir situaciones de la vida cotidiana (ganancias, pérdidas, ingresos, egresos, etc.).",
+          "expectativa_logro": "Distinguen entre números positivos y negativos tomando un punto de referencia.",
+          "indicador_logro_literal": "¿Cómo se expresa 15 °C más bajo qué 0 °C?",
+          "nota_fuente_errata": "Objetivo impreso en GD p. 10: 'Expresar la temperatura y con números positivos y negativos.' / Indicador: 'qué 0 °C'.",
+          "materiales": [
+            "Libro del Estudiante",
+            "Pizarra",
+            "Marcadores azul y rojo",
+            "Mapa de temperaturas"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Comentan lo observado en el mapa de temperaturas de Norte y Centro América, identifican números desconocidos con signo '-' y fijan 0 °C como punto de referencia.",
+            "desarrollo_27_min": "Analizan los Ejemplos 1.1, 1.2 y 1.3 para distinguir temperaturas bajo y sobre 0 °C, completan enunciados y concluyen que '-' siempre se escribe y '+' puede omitirse.",
+            "cierre_8_min": "Comprueban el Ejercicio 1.1, verifican el indicador de logro y asignan los ejercicios adicionales."
+          },
+          "plan_pizarra": {
+            "tema": "Uso de los números positivos y negativos",
+            "esquema": [
+              "Punto de referencia: 0 °C | Menor que 0 °C: '-' | Mayor que 0 °C: '+' o sin signo.",
+              "Ejemplos 1.1–1.3: Ottawa (-8 °C), Denver (-5 °C), Tegucigalpa (30 °C)."
+            ],
+            "tarea": "Resolver ejercicios adicionales de temperaturas con signo."
+          },
+          "adaptacion_rural": "Construir una escala térmica en cartulina o pizarra comparando temperaturas locales y de zonas altas.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L1-S1-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 1.1 (Pág. 3 LE / Pág. 11 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Temperaturas con signo positivo o negativo.",
+              "texto_docente_plan": "Verifican que expresen con signo positivo o negativo las cuatro temperaturas propuestas en el Ejercicio 1.1.",
+              "consigna_literal_alumno": "Exprese las siguientes temperaturas con el signo positivo o el signo negativo. a) 5 °C más alta que 0 °C b) 15 °C más baja que 0 °C c) 8 °C más baja que 0 °C d) 28 °C más alta que 0 °C",
+              "producto_evidencia": "Ejercicio 1.1 resuelto en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Asigna signo correcto y unidad °C en los 4 incisos (2.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Expresar temperaturas mayores y menores que 0 °C mediante números positivos y negativos analizando el mapa climático y los Ejemplos 1.1–1.3, con precisión en el uso de los signos.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Expresar",
+            "contenido": "temperaturas mayores y menores que 0 °C mediante números positivos y negativos",
+            "condicion": "analizando el mapa climático y los Ejemplos 1.1–1.3",
+            "finalidad_criterio": "con precisión en el uso de los signos"
+          }
+        },
+        {
+          "sesion": "2/8",
+          "seccion": "Sección 1: Uso de los números positivos y negativos",
+          "paginas": "LE 4 / GD 12",
+          "paginas_libro": "4",
+          "paginas_guia": "12",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Utilizan números enteros (positivos y negativos) para describir situaciones de la vida cotidiana.",
+          "expectativa_logro": "Distinguen entre números positivos y negativos en altura, profundidad y direcciones.",
+          "indicador_logro_literal": "Si decimos que B está a -8 Km. ¿En qué dirección está ubicado B respecto de O?, ¿a qué distancia?",
+          "materiales": [
+            "Libro del Estudiante",
+            "Pizarra",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Observan el esquema de la montaña de Celaque y el nivel del mar (Ejemplo 1.4) para identificar referencia y signos.",
+            "desarrollo_25_min": "Resuelven el Ejercicio 1.2, analizan el Ejemplo 1.5 (carretera Este-Oeste) y verifican el Ejercicio 1.3.",
+            "cierre_10_min": "Comprueban el Ejercicio 1.4 (Norte-Sur) y validan dirección y distancia."
+          },
+          "plan_pizarra": {
+            "tema": "Altura, profundidad y direcciones cardinales",
+            "esquema": [
+              "Nivel del mar = 0 m | Sobre: + | Bajo: -.",
+              "Punto O = referencia | Este/Norte: + | Oeste/Sur: -."
+            ],
+            "tarea": "Completar diagramas de referencia espacial en el cuaderno."
+          },
+          "adaptacion_rural": "Ubicar cerros, ríos o caminos de la comunidad respecto a la escuela como punto O.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L1-S2-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 1.2, 1.3 y 1.4 (Pág. 4 LE / Pág. 12 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Referencias espaciales con signo.",
+              "texto_docente_plan": "Revisan la escritura de alturas, profundidades y posiciones cardinales con signo y unidad.",
+              "consigna_literal_alumno": "Resuelva los Ejercicios 1.2, 1.3 y 1.4 tomando como referencia el nivel del mar y el punto O.",
+              "producto_evidencia": "Ejercicios 1.2, 1.3 y 1.4 resueltos en el cuaderno.",
+              "instrumento": "Escala estimativa",
+              "criterios_calificacion": [
+                "Identifica referencia, signo y distancia en los tres ejercicios (2.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Representar alturas, profundidades y posiciones cardinales con números positivos y negativos mediante esquemas del nivel del mar y rectas direccionales, justificando el punto de referencia.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Representar",
+            "contenido": "alturas, profundidades y posiciones cardinales con números positivos y negativos",
+            "condicion": "mediante esquemas del nivel del mar y rectas direccionales",
+            "finalidad_criterio": "justificando el punto de referencia"
+          }
+        },
+        {
+          "sesion": "3/8",
+          "seccion": "Sección 1: Uso de los números positivos y negativos",
+          "paginas": "LE 5 / GD 13",
+          "paginas_libro": "5",
+          "paginas_guia": "13",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Utilizan números enteros (positivos y negativos) para describir situaciones de la vida cotidiana (ganancias, pérdidas, ingresos, egresos, etc.).",
+          "expectativa_logro": "Distinguen cantidades con características contrarias.",
+          "indicador_logro_literal": "¿Cómo se expresa 30 minutos antes de ahora?",
+          "materiales": [
+            "Libro del Estudiante",
+            "Pizarra",
+            "Esquema de relojes"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan el desplazamiento del Ejemplo 1.6 en carretera Este-Oeste.",
+            "desarrollo_27_min": "Resuelven el Ejercicio 1.5, interpretan relojes de tiempo antes/después (Ejemplo 1.7) y verifican el Ejercicio 1.6.",
+            "cierre_8_min": "Desarrollan el Ejemplo 1.8 (ganancia/pérdida) y fijan la regla de cantidades contrarias."
+          },
+          "plan_pizarra": {
+            "tema": "Cantidades contrarias: movimiento, tiempo y dinero",
+            "esquema": [
+              "Este/Después/Ganancia: + | Oeste/Antes/Pérdida: -."
+            ],
+            "tarea": "Registrar 3 ejemplos propios de cantidades contrarias."
+          },
+          "adaptacion_rural": "Usar registros de ventas escolares o cosecha para contrastar ingresos y egresos.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L1-S3-EXT",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 1.5 y 1.6 (Pág. 5 LE / Pág. 13 GD)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2,
+              "nombre_corto": "Movimiento y tiempo con signo.",
+              "texto_docente_plan": "Comprueban la asignación de signo y dirección en los Ejercicios 1.5 y 1.6.",
+              "consigna_literal_alumno": "Resuelva los Ejercicios 1.5 y 1.6 expresando dirección o cambio del momento en el tiempo.",
+              "producto_evidencia": "Ejercicios 1.5 y 1.6 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Exactitud en signo y unidad en los 6 incisos (2.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Traducir situaciones de movimiento, tiempo y ganancias/pérdidas a cantidades con signo mediante ejemplos gráficos y cotidianos, manteniendo coherencia entre signo y sentido opuesto.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Traducir",
+            "contenido": "situaciones de movimiento, tiempo y ganancias/pérdidas a cantidades con signo",
+            "condicion": "mediante ejemplos gráficos y cotidianos",
+            "finalidad_criterio": "manteniendo coherencia entre signo y sentido opuesto"
+          }
+        },
+        {
+          "sesion": "4/8",
+          "seccion": "Sección 1: Uso de los números positivos y negativos",
+          "paginas": "LE 6-7 / GD 14-15",
+          "paginas_libro": "6-7",
+          "paginas_guia": "14-15",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Utilizan números enteros (positivos y negativos) para describir situaciones de la vida cotidiana.",
+          "expectativa_logro": "Desarrollan el concepto de número entero.",
+          "indicador_logro_literal": "Diga cuáles de los siguientes números son enteros +1.3, 0.4, -7, -9, -0.8, 4, 2/4, 0, -3/5",
+          "materiales": [
+            "Libro del Estudiante",
+            "Pizarra",
+            "Tarjetas numéricas"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Retoman el cero como referencia (Ejemplo 1.9) y verifican el Ejercicio 1.7.",
+            "desarrollo_23_min": "Definen N y Z, desarrollan los Ejemplos 1.10 y 1.11 y contrastan enteros con decimales y fracciones.",
+            "cierre_7_min": "Verifican el Ejercicio 1.8 y concluyen la inclusión N ⊂ Z."
+          },
+          "plan_pizarra": {
+            "tema": "Números naturales (N) y números enteros (Z)",
+            "esquema": [
+              "N = {+1, +2, +3, ...} | Z = {..., -3, -2, -1, 0, +1, +2, +3, ...} | N ⊂ Z."
+            ],
+            "tarea": "Clasificar 6 números dados en N o Z."
+          },
+          "adaptacion_rural": "Clasificar tarjetas numéricas en dos grupos físicos dentro del aula.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L1-S4-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 1.8 (Pág. 7 LE / Pág. 15 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Identificación de números enteros.",
+              "texto_docente_plan": "Verifican que seleccionen -7, -9, 4 y 0 como enteros y descarten fracciones/decimales no enteros.",
+              "consigna_literal_alumno": "Diga ¿cuáles de los siguientes números son enteros? +1.3, 0.4, -7, -9, -0.8, 4, 2/4, 0, -3/5",
+              "producto_evidencia": "Listado de enteros en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Selecciona los 4 enteros sin incluir decimales o fracciones no enteras (2.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Clasificar números en naturales (N) y enteros (Z) mediante listas numéricas y los Ejemplos 1.10–1.11, con rigor en la inclusión N ⊂ Z.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Clasificar",
+            "contenido": "números en naturales (N) y enteros (Z)",
+            "condicion": "mediante listas numéricas y los Ejemplos 1.10–1.11",
+            "finalidad_criterio": "con rigor en la inclusión N ⊂ Z"
+          }
+        },
+        {
+          "sesion": "5/8",
+          "seccion": "Sección 1: Uso de los números positivos y negativos",
+          "paginas": "LE 7-8 / GD 15-16",
+          "paginas_libro": "7-8",
+          "paginas_guia": "15-16",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Convierten números decimales en fracciones y viceversa (refuerzo) e identifican números racionales.",
+          "expectativa_logro": "Identifican números racionales y reconocen decimales finitos/periódicos.",
+          "indicador_logro_literal": "Ubique los siguientes números en el conjunto al cual pertenecen: 0.2, -8, -1.4, 0, -5, 9, 13, 1/2, -2/5, -7, 10, 5.",
+          "materiales": [
+            "Libro del Estudiante",
+            "Pizarra",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_5_min": "Definen el conjunto de los números racionales (Q).",
+            "desarrollo_30_min": "Analizan Ejemplos 1.12–1.13, resuelven Ejercicios 1.9–1.10 y clasifican decimales finitos, periódicos y no periódicos.",
+            "cierre_10_min": "Ubican números en el diagrama (Ejemplo 1.14 y Ejercicio 1.11) y concluyen que Z ⊂ Q."
+          },
+          "plan_pizarra": {
+            "tema": "Conjunto de números racionales (Q)",
+            "esquema": [
+              "Q = {a/b | a, b ∈ Z, b ≠ 0} | N ⊂ Z ⊂ Q.",
+              "Conversiones: -0.8 = -4/5 | 0.75 = 3/4."
+            ],
+            "tarea": "Completar el diagrama de inclusión en el cuaderno."
+          },
+          "adaptacion_rural": "Dibujar el diagrama de conjuntos en pliego reciclado o pizarra para ubicar fichas.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L1-S5-EXT",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 1.11 (Pág. 8 LE / Pág. 16 GD)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2,
+              "nombre_corto": "Diagrama de N, Z y Q.",
+              "texto_docente_plan": "Comprueban la ubicación de los 12 números en el diagrama de conjuntos.",
+              "consigna_literal_alumno": "Ubique los siguientes números en el conjunto al cual pertenecen: 0.2, -8, -1.4, 0, -5, 9, 13, 1/2, -2/5, -7, 10, 5",
+              "producto_evidencia": "Diagrama de inclusión resuelto en el cuaderno.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Clasifica los 12 números y respeta la relación N ⊂ Z ⊂ Q (2.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Definir el conjunto de los números racionales (Q) y convertir decimales a fracción mediante diagramas de inclusión y los Ejemplos 1.12–1.14, ubicando correctamente N, Z y Q.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Definir",
+            "contenido": "el conjunto de los números racionales (Q) y convertir decimales a fracción",
+            "condicion": "mediante diagramas de inclusión y los Ejemplos 1.12–1.14",
+            "finalidad_criterio": "ubicando correctamente N, Z y Q"
+          }
+        },
+        {
+          "sesion": "6/8",
+          "seccion": "Sección 2: Representación gráfica",
+          "paginas": "LE 9 / GD 17",
+          "paginas_libro": "9",
+          "paginas_guia": "17",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Álgebra (Posición)",
+          "estandar_nacional": "Representan números racionales (enteros, fracciones y decimales) en la recta numérica.",
+          "expectativa_logro": "Representan números enteros en la recta numérica.",
+          "indicador_logro_literal": "Represente en la recta numérica: -2, +3, +3.5, -3/2",
+          "materiales": [
+            "Libro del Estudiante",
+            "Pizarra",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Trazan la recta numérica con origen O (Ejemplo 1.15).",
+            "desarrollo_30_min": "Leen puntos (Ejemplo 1.16, Ejercicio 1.12) y ubican enteros, decimales y fracciones impropias (Ejemplo 1.17).",
+            "cierre_5_min": "Verifican el Ejercicio 1.13."
+          },
+          "plan_pizarra": {
+            "tema": "Representación gráfica en la recta numérica",
+            "esquema": [
+              "← Negativos (-) | O (0) | Positivos (+) → (divisiones iguales)."
+            ],
+            "tarea": "Resolver ejercicios adicionales de recta numérica."
+          },
+          "adaptacion_rural": "Marcar una recta numérica en el piso con tiza o cinta para desplazarse a izquierda y derecha.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L1-S6-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 1.13 (Pág. 9 LE / Pág. 17 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Ubicación de racionales en la recta numérica.",
+              "texto_docente_plan": "Revisan escala uniforme, origen O y ubicación exacta de A, B, C y D.",
+              "consigna_literal_alumno": "Represente en la recta numérica: A: -2, B: +3, C: +3.5, D: -3/2",
+              "producto_evidencia": "Recta numérica trazada en el cuaderno.",
+              "instrumento": "Escala estimativa",
+              "criterios_calificacion": [
+                "Escala uniforme y posición exacta de los 4 puntos (2.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Ubicar y leer números enteros, decimales y fraccionarios en la recta numérica trazando divisiones de igual longitud desde el origen O, con exactitud en cada punto.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Ubicar",
+            "contenido": "y leer números enteros, decimales y fraccionarios en la recta numérica",
+            "condicion": "trazando divisiones de igual longitud desde el origen O",
+            "finalidad_criterio": "con exactitud en cada punto"
+          }
+        },
+        {
+          "sesion": "7/8",
+          "seccion": "Sección 3: Relación de orden",
+          "paginas": "LE 10 / GD 18",
+          "paginas_libro": "10",
+          "paginas_guia": "18",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Álgebra (Comparación y orden)",
+          "estandar_nacional": "Comparan y ordenan números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Comparan dos números y establecen su relación de orden.",
+          "indicador_logro_literal": "Escriba la relación de orden de +5 ___ -6",
+          "materiales": [
+            "Libro del Estudiante",
+            "Pizarra",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Comparan +3 y +5 en la recta numérica (Ejemplo 1.18).",
+            "desarrollo_15_min": "Comparan -4 con +3 y -2 con -6 (Ejemplo 1.19) enfatizando la posición a la derecha.",
+            "cierre_15_min": "Verifican el Ejercicio 1.14 y los ejercicios adicionales."
+          },
+          "plan_pizarra": {
+            "tema": "Relación de orden (< y >)",
+            "esquema": [
+              "Más a la derecha = mayor | -4 < +3 | -2 > -6."
+            ],
+            "tarea": "Confirmar comparaciones con recta numérica."
+          },
+          "adaptacion_rural": "Comparar temperaturas o saldos sobre una tira numérica en papel.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L1-S7-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 1.14 (Pág. 10 LE / Pág. 18 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Relación de orden con < y >.",
+              "texto_docente_plan": "Comprueban los 9 signos de desigualdad usando la recta numérica.",
+              "consigna_literal_alumno": "Exprese la relación de orden de los números (escribir signo < ó >) de cada una de las siguientes parejas: a) +3 _ +8 b) +5 _ -6 c) -4 _ +2 d) -8 _ -10 e) 0 _ -2 f) +3 _ 0 g) +11 _ +9 h) -5 _ +2 i) +10 _ -8",
+              "producto_evidencia": "Ejercicio 1.14 resuelto en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Coloca correctamente los 9 signos de desigualdad (2.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Comparar parejas de números positivos y negativos utilizando la posición en la recta numérica y los signos < o >, evitando confundir magnitud con signo.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Comparar",
+            "contenido": "parejas de números positivos y negativos",
+            "condicion": "utilizando la posición en la recta numérica y los signos < o >",
+            "finalidad_criterio": "evitando confundir magnitud con signo"
+          }
+        },
+        {
+          "sesion": "8/8",
+          "seccion": "Sección 4: Valor absoluto",
+          "paginas": "LE 11-12 / GD 19-20",
+          "paginas_libro": "11-12",
+          "paginas_guia": "19-20",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Encuentran el valor absoluto de un número racional (cardinales, enteros, fracciones y decimales).",
+          "expectativa_logro": "Identifican el valor absoluto de un número entero y el concepto de número opuesto.",
+          "indicador_logro_literal": "Determinar el orden de la siguiente pareja de números y compare sus valores absolutos -15, -8",
+          "materiales": [
+            "Libro del Estudiante",
+            "Pizarra",
+            "Cinta o tiza"
+          ],
+          "secuencia_didactica": {
+            "inicio_5_min": "Comparan la distancia de +3 y -3 al cero (Ejemplo 1.20).",
+            "desarrollo_30_min": "Definen valor absoluto y opuesto, resuelven Ejercicio 1.15 y completan Ejemplo 1.21.",
+            "cierre_10_min": "Concluyen las 5 reglas de orden y verifican el Ejercicio 1.16."
+          },
+          "plan_pizarra": {
+            "tema": "Valor absoluto y números opuestos",
+            "esquema": [
+              "|+3| = |-3| = 3 | |0| = 0 | Distancia siempre no negativa."
+            ],
+            "tarea": "Resolver ejercicios adicionales de valor absoluto."
+          },
+          "adaptacion_rural": "Contar pasos desde una marca central (0) hacia ambos lados para vivenciar distancia.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L1-S8-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 1.15 y 1.16 (Págs. 11-12 LE / Págs. 19-20 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Valor absoluto y orden asociado.",
+              "texto_docente_plan": "Verifican valores absolutos no negativos y comparaciones de orden.",
+              "consigna_literal_alumno": "Encuentre los valores absolutos (1.15) y exprese la relación de orden con < ó > (1.16).",
+              "producto_evidencia": "Ejercicios 1.15 y 1.16 resueltos en el cuaderno.",
+              "instrumento": "Prueba práctica corta",
+              "criterios_calificacion": [
+                "Calcula distancias no negativas y aplica la regla de orden (2.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Determinar el valor absoluto y el opuesto de números enteros asociándolos a la relación de orden en la recta numérica, sin asignar valores negativos a la distancia.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Determinar",
+            "contenido": "el valor absoluto y el opuesto de números enteros",
+            "condicion": "asociándolos a la relación de orden en la recta numérica",
+            "finalidad_criterio": "sin asignar valores negativos a la distancia"
+          }
+        }
+      ],
+      "bloque_curricular": "Números y Operaciones",
+      "estandares": [
+        "Utilizan números enteros (positivos y negativos) para describir situaciones de la vida cotidiana (ganancias, pérdidas, ingresos, egresos, etc.).",
+        "Utilizan números enteros (positivos y negativos) para describir situaciones de la vida cotidiana.",
+        "Convierten números decimales en fracciones y viceversa (refuerzo) e identifican números racionales.",
+        "Representan números racionales (enteros, fracciones y decimales) en la recta numérica.",
+        "Comparan y ordenan números racionales (enteros, fracciones y decimales).",
+        "Encuentran el valor absoluto de un número racional (cardinales, enteros, fracciones y decimales)."
+      ],
+      "expectativas_logro": [
+        "Distinguen entre números positivos y negativos tomando un punto de referencia.",
+        "Distinguen entre números positivos y negativos en altura, profundidad y direcciones.",
+        "Distinguen cantidades con características contrarias.",
+        "Desarrollan el concepto de número entero.",
+        "Identifican números racionales y reconocen decimales finitos/periódicos.",
+        "Representan números enteros en la recta numérica.",
+        "Comparan dos números y establecen su relación de orden.",
+        "Identifican el valor absoluto de un número entero y el concepto de número opuesto."
+      ],
+      "contenidos": [
+        {
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Uso de los números positivos y negativos",
+            "Sección 2: Representación gráfica",
+            "Sección 3: Relación de orden",
+            "Sección 4: Valor absoluto"
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U1-001",
+          "leccion_origen": 1,
+          "sesion_origen": "1/8",
+          "capsula_origen_id": "CAP-U1-L1-S1-01",
+          "tipo": "teorico_seleccion",
+          "nivel_cognitivo": "conocimiento",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Cuando se expresa un número negativo con respecto a un punto de referencia, ¿qué regla aplica sobre su signo?",
+          "respuesta_o_procedimiento_clave": "Debe escribirse siempre con el signo '-'; en cambio, el signo '+' de un número positivo puede omitirse.",
+          "justificacion": "Cápsula literal de LE p. 3 / GD p. 11."
+        },
+        {
+          "id": "ITEM-M7-U1-002",
+          "leccion_origen": 1,
+          "sesion_origen": "4/8",
+          "capsula_origen_id": "CAP-U1-L1-S1-03",
+          "tipo": "teorico_vf",
+          "nivel_cognitivo": "comprension",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "Verdadero o Falso: Todos los números enteros son números naturales.",
+          "respuesta_o_procedimiento_clave": "Falso.",
+          "justificacion": "N ⊂ Z, pero no todos los enteros son naturales (LE p. 6 / GD p. 14)."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [
+          {
+            "id": "ITEM-M7-U1-001",
+            "enunciado": "Cuando se expresa un número negativo con respecto a un punto de referencia, ¿qué regla aplica sobre su signo?",
+            "respuesta": "Debe escribirse siempre con el signo '-'; en cambio, el signo '+' de un número positivo puede omitirse.",
+            "justificacion": "Cápsula literal de LE p. 3 / GD p. 11.",
+            "nivel": "conocimiento",
+            "sesion": "1/8"
+          },
+          {
+            "id": "ITEM-M7-U1-002",
+            "enunciado": "Verdadero o Falso: Todos los números enteros son números naturales.",
+            "respuesta": "Falso.",
+            "justificacion": "N ⊂ Z, pero no todos los enteros son naturales (LE p. 6 / GD p. 14).",
+            "nivel": "comprension",
+            "sesion": "4/8"
+          }
+        ],
+        "aplicacion_practica": []
+      }
+    },
+    {
+      "codigo_dcnb": "no_especificado_en_fuente",
+      "unidad": 1,
+      "leccion": 2,
+      "titulo": "Adición y sustracción de números positivos y negativos",
+      "horas_clase": 7,
+      "paginas_libro": "13-22",
+      "paginas_guia": "21-30",
+      "resumen_jornalizacion": "Adición con igual y diferente signo, propiedades conmutativa y asociativa de la adición, sustracción como suma del opuesto, planteamiento solo con adición y adición y sustracción combinadas.",
+      "resumen_planificacion": "Se introduce la adición mediante el desplazamiento de flechas azules (positivo/Este) y rojas (negativo/Oeste) en la recta numérica, formalizando luego las reglas de los signos, las propiedades conmutativa y asociativa, la sustracción como operación inversa de la adición (a - b = a + (-b)), la conversión de PO mixtos a solo adición (identificando términos) y la supresión de paréntesis.",
+      "eje_transversal_dcnb": {
+        "eje": "Trabajo y Precisión Analítica",
+        "aplicacion": "Control de desplazamientos, saldos y variaciones numéricas mediante representaciones gráficas y verificación rigurosa de signos, especialmente en la sustracción de números negativos."
+      },
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Marcadores o lápices de colores azul (positivo) y rojo (negativo)",
+        "Regla",
+        "Cuaderno"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U1-L2-S1-01",
+            "pagina_libro": "14",
+            "pagina_guia": "22",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "Para sumar dos números que tienen el mismo signo se coloca el signo que es común a los dos números acompañado por la suma de sus valores absolutos.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L2-S2-01",
+            "pagina_libro": "16",
+            "pagina_guia": "24",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "Cuando se suman dos números que tienen diferente signo, el signo de la respuesta es igual a la flecha más larga. (*Flecha más larga significa que tiene mayor valor absoluto) La longitud de la flecha de la respuesta es la diferencia que hay entre la longitud de la flecha larga y la longitud de la flecha corta.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L2-S3-01",
+            "pagina_libro": "17",
+            "pagina_guia": "25",
+            "color_recuadro": "amarillo",
+            "tipo": "propiedad",
+            "texto_literal": "Propiedad conmutativa: □ + △ = △ + □. Propiedad asociativa: (□ + ○) + △ = □ + (○ + △).",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L2-S4-01",
+            "pagina_libro": "19",
+            "pagina_guia": "27",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "Para restar un número (positivo o negativo) de otro se suma el número opuesto.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L2-S5-01",
+            "pagina_libro": "20",
+            "pagina_guia": "28",
+            "color_recuadro": "amarillo",
+            "tipo": "definicion",
+            "texto_literal": "Se llama término a cada número de un PO que está representado sólo con adición.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L2-S5-02",
+            "pagina_libro": "21",
+            "pagina_guia": "29",
+            "color_recuadro": "azul_celeste",
+            "tipo": "procedimiento",
+            "texto_literal": "Después de convertir un PO con adición y sustracción en un PO solo con adición, se suman los términos positivos y los términos negativos separadamente.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L2-S6-01",
+            "pagina_libro": "21",
+            "pagina_guia": "29",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "Para eliminar paréntesis en adición y sustracción combinadas. Si el paréntesis viene precedido del signo \"+\", se suprime dejando los sumandos del interior con sus signos. Si el paréntesis viene precedido del signo \"-\", al suprimirlo se transforman los signos de los sumandos del interior, cada uno se cambia por el opuesto.",
+            "origen_dato": "fuente_literal"
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U1-L2-S1-01",
+            "titulo": "Cápsula ",
+            "texto": "Para sumar dos números que tienen el mismo signo se coloca el signo que es común a los dos números acompañado por la suma de sus valores absolutos.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L2-S2-01",
+            "titulo": "Cápsula ",
+            "texto": "Cuando se suman dos números que tienen diferente signo, el signo de la respuesta es igual a la flecha más larga. (*Flecha más larga significa que tiene mayor valor absoluto) La longitud de la flecha de la respuesta es la diferencia que hay entre la longitud de la flecha larga y la longitud de la flecha corta.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L2-S3-01",
+            "titulo": "Cápsula ",
+            "texto": "Propiedad conmutativa: □ + △ = △ + □. Propiedad asociativa: (□ + ○) + △ = □ + (○ + △).",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L2-S4-01",
+            "titulo": "Cápsula ",
+            "texto": "Para restar un número (positivo o negativo) de otro se suma el número opuesto.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L2-S5-01",
+            "titulo": "Cápsula ",
+            "texto": "Se llama término a cada número de un PO que está representado sólo con adición.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L2-S5-02",
+            "titulo": "Cápsula ",
+            "texto": "Después de convertir un PO con adición y sustracción en un PO solo con adición, se suman los términos positivos y los términos negativos separadamente.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L2-S6-01",
+            "titulo": "Cápsula ",
+            "texto": "Para eliminar paréntesis en adición y sustracción combinadas. Si el paréntesis viene precedido del signo \"+\", se suprime dejando los sumandos del interior con sus signos. Si el paréntesis viene precedido del signo \"-\", al suprimirlo se transforman los signos de los sumandos del interior, cada uno se cambia por el opuesto.",
+            "pagina": ""
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/7",
+          "seccion": "Sección 1: Adición de números con igual signo",
+          "paginas": "LE 13-14 / GD 21-22",
+          "paginas_libro": "13-14",
+          "paginas_guia": "21-22",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan adiciones con números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Calcule (-4) + (-1)",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores azul y rojo",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_5_min": "Presentan la situación de un automóvil cuyos movimientos sobre la carretera Oeste-Este se ilustran con flechas en la recta numérica (paso 1 GD), identificando el punto O como origen.",
+            "desarrollo_31_min": "Interpretan gráficamente la suma de dos positivos (Ejemplo 2.1, 5 min) y de dos negativos (Ejemplo 2.2, 5 min) usando flechas azules y rojas; expresan ambos casos como PO (Ejemplo 2.3, 5 min); calculan (+1)+(+3) en gráfica (Ejemplo 2.4, 4 min) y resuelven Ejercicio 2.1 (4 min); calculan (-3)+(-1) en gráfica (Ejemplo 2.5, 4 min) y resuelven Ejercicio 2.2 (4 min).",
+            "cierre_9_min": "Concluyen la regla formal de adición de igual signo, modelan el Ejemplo 2.6 (5 min) recordando los colores azul y rojo, y comprueban el Ejercicio 2.3 (4 min)."
+          },
+          "plan_pizarra": {
+            "tema": "Adición de números con igual signo",
+            "esquema": [
+              "Flecha azul (+): Este/derecha | Flecha roja (-): Oeste/izquierda | PO: (1.er movimiento) + (2.do movimiento) = (posición final).",
+              "Ej. 2.1: (+3) + (+2) = +5 | Ej. 2.2: (-3) + (-2) = -5.",
+              "Regla: mismo signo → se conserva el signo común y se suman los valores absolutos. Ej. 2.6: (+5)+(+4)=+(5+4)=+9; (-2)+(-6)=-(2+6)=-8."
+            ],
+            "tarea": "Repasar el trazado de flechas en la recta numérica para sumas de igual signo."
+          },
+          "adaptacion_rural": "Representar los desplazamientos al Este y al Oeste caminando sobre una recta numérica trazada en el piso o patio escolar con cinta o tiza.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L2-S1-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 2.1, 2.2 y 2.3 (Pág. 14 LE / Pág. 22 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Adición de igual signo (gráfica y regla).",
+              "texto_docente_plan": "Verifican que resuelvan gráficamente los Ejercicios 2.1 y 2.2 y apliquen la regla de signos en los cuatro incisos del Ejercicio 2.3.",
+              "consigna_literal_alumno": "Ejercicio 2.1 Calcule (+3)+(+2) usando la gráfica. Ejercicio 2.2 Calcule (-2)+(-3) usando la gráfica. Ejercicio 2.3 Calcule. a) (+6)+(+2) b) (+3)+(+4) c) (-4)+(-1) d) (-2)+(-5)",
+              "clave_solucion": "2.1: +5 | 2.2: -5 | 2.3: a) +8, b) +7, c) -5, d) -7",
+              "producto_evidencia": "Gráficas de flechas y cálculos resueltos en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Traza correctamente las flechas consecutivas en la recta numérica en 2.1 y 2.2 (1.0%).",
+                "Aplica la regla de igual signo y obtiene los 4 resultados exactos en 2.3 (1.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Sumar dos números positivos o dos números negativos mediante el desplazamiento de flechas en la recta numérica y la regla de valores absolutos, determinando con exactitud el signo común y el resultado.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Sumar",
+            "contenido": "dos números positivos o dos números negativos",
+            "condicion": "mediante el desplazamiento de flechas en la recta numérica y la regla de valores absolutos",
+            "finalidad_criterio": "determinando con exactitud el signo común y el resultado"
+          }
+        },
+        {
+          "sesion": "2/7",
+          "seccion": "Sección 2: Adición de números con diferente signo",
+          "paginas": "LE 15-16 / GD 23-24",
+          "paginas_libro": "15-16",
+          "paginas_guia": "23-24",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan adiciones con números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Calcule: (-3) + (+7)",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores azul y rojo",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_7_min": "Encuentran la posición final tras dos movimientos en sentidos opuestos: primero 3 km al Oeste y luego 5 km al Este (Ejemplo 2.7, 7 min).",
+            "desarrollo_31_min": "Analizan el caso inverso (+3)+(-5) en la gráfica (Ejemplo 2.8, 7 min); resuelven Ejercicio 2.4 con gráfica (7 min); analizan la cancelación de flechas relacionando 'flecha más larga' con mayor valor absoluto (paso 4, 10 min); resuelven el Ejemplo 2.9 agrupando el signo del mayor valor absoluto y la diferencia (7 min).",
+            "cierre_7_min": "Resuelven y verifican el Ejercicio 2.5 (7 min) y socializan el signo resultante."
+          },
+          "plan_pizarra": {
+            "tema": "Adición de números con diferente signo",
+            "esquema": [
+              "Ej. 2.7: (-3) + (+5) = +2 | Ej. 2.8: (+3) + (-5) = -2.",
+              "Regla: Signo del número con mayor valor absoluto | Se restan los valores absolutos (mayor - menor).",
+              "Ej. 2.9: a) (-2)+(+6)=+(6-2)=+4 | b) (-5)+(+3)=-(5-3)=-2."
+            ],
+            "tarea": "Resolver los ejercicios adicionales de GD p. 24: a) (-2)+(+4) b) (+7)+(-4) c) (-5)+(+9) d) (-8)+(+3) e) (+6)+(-7) f) (+5)+(-9)."
+          },
+          "adaptacion_rural": "Utilizar tiras de papel o palillos de dos colores (azul/rojo) para emparejar y cancelar unidades opuestas en el pupitre.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L2-S2-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 2.4 y 2.5 (Págs. 15-16 LE / Págs. 23-24 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Adición de diferente signo (gráfica y regla).",
+              "texto_docente_plan": "Comprueban la ubicación del punto final en las gráficas del Ejercicio 2.4 y la aplicación correcta del signo del mayor valor absoluto en el Ejercicio 2.5.",
+              "consigna_literal_alumno": "Ejercicio 2.4 Calcule usando la gráfica. a) (-2)+(+6) b) (+2)+(-6). Ejercicio 2.5 Calcule. a) (-3)+(+7) b) (+2)+(-3) c) (-6)+(+4) d) (-4)+(+6) e) (+3)+(-7) f) (-10)+(+3)",
+              "clave_solucion": "2.4: a) +4, b) -4 | 2.5: a) +4, b) -1, c) -2, d) +2, e) -4, f) -7",
+              "producto_evidencia": "Ejercicios 2.4 y 2.5 resueltos en el cuaderno.",
+              "instrumento": "Escala estimativa",
+              "criterios_calificacion": [
+                "Grafica correctamente ambos desplazamientos en 2.4 (0.8%).",
+                "Asigna el signo del mayor valor absoluto y calcula la diferencia en 2.5 (1.2%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Sumar dos números enteros con diferente signo utilizando la cancelación de flechas en la recta numérica y la comparación de valores absolutos, asignando con precisión el signo del sumando de mayor valor absoluto.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Sumar",
+            "contenido": "dos números enteros con diferente signo",
+            "condicion": "utilizando la cancelación de flechas en la recta numérica y la comparación de valores absolutos",
+            "finalidad_criterio": "asignando con precisión el signo del sumando de mayor valor absoluto"
+          }
+        },
+        {
+          "sesion": "3/7",
+          "seccion": "Sección 3: Propiedad conmutativa y asociativa de la adición",
+          "paginas": "LE 17 / GD 25",
+          "paginas_libro": "17",
+          "paginas_guia": "25",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Álgebra (Propiedades)",
+          "estandar_nacional": "Aplican la propiedad conmutativa, asociativa, distributiva y de elemento neutro en la adición y multiplicación de números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros aplicando propiedades.",
+          "indicador_logro_literal": "Calcule lo siguiente empleando la propiedad conmutativa y asociativa. (+3) + (-8) + (+2) + (-1)",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores azul y rojo"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Comparan los resultados de (-4)+(+7) y (+7)+(-4) (Ejemplo 2.10, 10 min) para recordar e identificar la propiedad conmutativa.",
+            "desarrollo_26_min": "Comparan [(-3)+(-2)]+(+7) y (-3)+[(-2)+(+7)] operando primero corchetes (Ejemplo 2.11, 10 min); confirman la validez de ambas propiedades con números positivos y negativos (paso 3, 6 min); modelan el Ejemplo 2.12 agrupando positivos y negativos separadamente (10 min).",
+            "cierre_9_min": "Verifican el Ejercicio 2.6 (9 min) y confirman la conveniencia de agrupar por igual signo."
+          },
+          "plan_pizarra": {
+            "tema": "Propiedad conmutativa y asociativa de la adición",
+            "esquema": [
+              "Conmutativa: □ + △ = △ + □ | (-4)+(+7) = (+7)+(-4) = +3.",
+              "Asociativa: (□ + ○) + △ = □ + (○ + △).",
+              "Ej. 2.12: (-4)+(+7)+(+5)+(-3) = [(+7)+(+5)] + [(-4)+(-3)] = (+12)+(-7) = +5."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 25: a) (-7)+(+4)+(-3)+(+8) b) (-3)+(-6)+(+4)+(+2) c) (+2)+(-4)+(-8)+(+5) d) (-9)+(+5)+(-8)+(+6)."
+          },
+          "adaptacion_rural": "Usar fichas numeradas con signos en equipos para reordenar físicamente los sumandos positivos a un lado y negativos al otro.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L2-S3-EXT",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 2.6 (Pág. 17 LE / Pág. 25 GD)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2,
+              "nombre_corto": "Propiedades conmutativa y asociativa en suma.",
+              "texto_docente_plan": "Revisan que asocien primero los números positivos y luego los negativos antes de obtener el resultado final en los cuatro incisos del Ejercicio 2.6.",
+              "consigna_literal_alumno": "Ejercicio 2.6 Calcule lo siguiente empleando las propiedades conmutativa y asociativa a) (-2)+(+5)+(+7)+(-6) b) (+3)+(-8)+(+2)+(-1) c) (-3)+(+6)+(-2)+(+8) d) (-5)+(+7)+(+3)+(-6)",
+              "clave_solucion": "a) +4, b) -4, c) +9, d) -1",
+              "producto_evidencia": "Procedimiento de agrupación y resultado en el cuaderno.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Reordena y agrupa sumandos de igual signo aplicando conmutatividad y asociatividad (1.0%).",
+                "Obtiene los 4 resultados finales exactos (1.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Sumar tres o más números positivos y negativos aplicando las propiedades conmutativa y asociativa mediante la agrupación de sumandos de igual signo, simplificando el cálculo con exactitud.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Sumar",
+            "contenido": "tres o más números positivos y negativos",
+            "condicion": "aplicando las propiedades conmutativa y asociativa mediante la agrupación de sumandos de igual signo",
+            "finalidad_criterio": "simplificando el cálculo con exactitud"
+          }
+        },
+        {
+          "sesion": "4/7",
+          "seccion": "Sección 4: Sustracción",
+          "paginas": "LE 18-19 / GD 26-27",
+          "paginas_libro": "18-19",
+          "paginas_guia": "26-27",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan sustracciones con números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Convierta la sustracción (+7)-(+4) en una adición.",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores azul y rojo",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Comentan la situación del Ejemplo 2.13 (10 min): se avanza ciertos km al Este, luego 4 km al Este y se llega a +7 km.",
+            "desarrollo_28_min": "Expresan el movimiento como adición □+(+4)=+7 y como sustracción (+7)-(+4)=□ (paso 2, 10 min); comparan la gráfica de (+7)-(+4)=+3 con (+7)+(-4)=+3 (paso 3, 10 min) para concluir que se convierte en suma del opuesto; convierten y calculan el Ejemplo 2.14 (paso 4, 8 min).",
+            "cierre_7_min": "Resuelven y verifican el Ejercicio 2.7 (7 min) hasta completar la Clase 4."
+          },
+          "plan_pizarra": {
+            "tema": "Sustracción de números positivos y negativos (Parte 1)",
+            "esquema": [
+              "□ + (+4) = +7 equivale a (+7) - (+4) = □.",
+              "Comparación: (+7) - (+4) = +3 | (+7) + (-4) = +3 → Resta pasa a Suma del opuesto.",
+              "Ej. 2.14: a) (+6)-(+2)=(+6)+(-2)=+4 | b) (+3)-(+5)=(+3)+(-5)=-2."
+            ],
+            "tarea": "Practicar la conversión de restas a sumas del opuesto en el cuaderno."
+          },
+          "adaptacion_rural": "Comparar en la pizarra o en una cuerda dos recorridos equivalentes para visualizar por qué restar un positivo equivale a retroceder.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L2-S4-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 2.7 (Pág. 19 LE / Pág. 27 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Conversión de sustracción a adición.",
+              "texto_docente_plan": "Verifican que conviertan cada sustracción del Ejercicio 2.7 en adición del opuesto antes de calcular el resultado.",
+              "consigna_literal_alumno": "Ejercicio 2.7 Convierta las siguientes sustracciones en adiciones y calcule. a) (+5)-(+2) b) (+2)-(+7) c) (+7)-(+3) d) (+3)-(+8)",
+              "clave_solucion": "a) +3, b) -5, c) +4, d) -5",
+              "producto_evidencia": "Ejercicios convertidos a adición y calculados en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Convierte correctamente la resta en suma del opuesto en los 4 incisos (1.0%).",
+                "Calcula el resultado exacto con su signo en los 4 incisos (1.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Restar dos números positivos convirtiendo la sustracción en una adición del número opuesto mediante comparación de gráficas en la recta numérica, determinando el signo y valor exactos.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Restar",
+            "contenido": "dos números positivos convirtiendo la sustracción en una adición del número opuesto",
+            "condicion": "mediante comparación de gráficas en la recta numérica",
+            "finalidad_criterio": "determinando el signo y valor exactos"
+          }
+        },
+        {
+          "sesion": "5/7",
+          "seccion": "Sección 4: Sustracción",
+          "paginas": "LE 19-20 / GD 27-28",
+          "paginas_libro": "19-20",
+          "paginas_guia": "27-28",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan sustracciones con números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Convierta la siguiente sustracción en adición y calcule (+4) - (-7).",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores azul y rojo"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Modelan el Ejemplo 2.15 (10 min): (+2)-(-3) y (-4)-(-2), enfatizando qué signo cambia y que el primer número permanece igual.",
+            "desarrollo_25_min": "Resuelven el Ejercicio 2.8 (10 min) para afianzar la regla de restar negativos; desarrollan el Ejemplo 2.16 (15 min) con sustracciones que involucran el cero: 0-(+3), 0-(-3), (+3)-0 y (-3)-0.",
+            "cierre_10_min": "Comprueban el Ejercicio 2.9 (10 min) y refuerzan que el cero no tiene signo."
+          },
+          "plan_pizarra": {
+            "tema": "Sustracción de números negativos y con el cero (Parte 2)",
+            "esquema": [
+              "Regla: Para restar un número se suma el opuesto → a - b = a + (-b).",
+              "Ej. 2.15: a) (+2)-(-3)=(+2)+(+3)=+5 | b) (-4)-(-2)=(-4)+(+2)=-2.",
+              "Ej. 2.16: 0-(+3)=-3 | 0-(-3)=+3 | (+3)-0=+3 | (-3)-0=-3."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 27: a) (+4)-(-2) b) (+3)-(-6) c) (+7)-(-3) d) (+2)-(-6) e) (-8)-(+3) f) (-1)-(+5)."
+          },
+          "adaptacion_rural": "Elaborar tarjetas de doble cara (número y su opuesto) para practicar físicamente el cambio de signo al pasar de resta a suma.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L2-S5-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 2.8 y 2.9 (Págs. 19-20 LE / Págs. 27-28 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Sustracción de negativos y con cero.",
+              "texto_docente_plan": "Verifican paso a paso la conversión al opuesto en los 8 incisos de 2.8 y la propiedad del cero en los 6 incisos de 2.9.",
+              "consigna_literal_alumno": "Ejercicio 2.8 Convierta las siguientes sustracciones en adiciones y calcule (a–h). Ejercicio 2.9 Calcule (a–f con 0).",
+              "clave_solucion": "2.8: a) +9, b) +11, c) +7, d) +9, e) -9, f) +4, g) -10, h) +3 | 2.9: a) +6, b) -8, c) -4, d) -7, e) +5, f) +10",
+              "producto_evidencia": "Ejercicios 2.8 y 2.9 resueltos en el cuaderno.",
+              "instrumento": "Prueba práctica corta",
+              "criterios_calificacion": [
+                "Aplica correctamente el opuesto del sustraendo en 2.8 (1.2%).",
+                "Resuelve sin error las sustracciones con el cero en 2.9 (0.8%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Calcular sustracciones con números negativos y con el cero convirtiéndolas en adiciones del número opuesto mediante los Ejemplos 2.15–2.16, verificando correctamente el signo del resultado.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "sustracciones con números negativos y con el cero",
+            "condicion": "convirtiéndolas en adiciones del número opuesto mediante los Ejemplos 2.15–2.16",
+            "finalidad_criterio": "verificando correctamente el signo del resultado"
+          }
+        },
+        {
+          "sesion": "6/7",
+          "seccion": "Sección 5: Planteamiento sólo con adición",
+          "paginas": "LE 20-21 / GD 28-29",
+          "paginas_libro": "20-21",
+          "paginas_guia": "28-29",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan adiciones y sustracciones con números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Convierta a un PO solo con adición y calcule (-2) + (+7) - (-5)",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores azul y rojo"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan cuántas sustracciones hay en (+3)-(+5)+(-8)-(-9) y las convierten a un PO solo con adición (Ejemplo 2.17, 10 min).",
+            "desarrollo_25_min": "Definen término en un PO solo con adición (5 min); resuelven el Ejercicio 2.10 identificando los términos de cada PO (10 min); modelan el Ejemplo 2.18 sumando positivos y negativos separadamente con propiedades conmutativa y asociativa (10 min).",
+            "cierre_10_min": "Resuelven y revisan en pizarra el Ejercicio 2.11 (10 min)."
+          },
+          "plan_pizarra": {
+            "tema": "Planteamiento sólo con adición y términos",
+            "esquema": [
+              "Ej. 2.17: (+3)-(+5)+(-8)-(-9) = (+3)+(-5)+(-8)+(+9) | Términos: +3, -5, -8, +9.",
+              "Ej. 2.18: [(+3)+(+9)] + [(-5)+(-8)] = (+12)+(-13) = -1."
+            ],
+            "tarea": "Revisar la identificación de signos en cada término."
+          },
+          "adaptacion_rural": "Subrayar con color azul los términos positivos y con rojo (o encierro en círculo) los términos negativos si no hay marcadores de colores.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L2-S6-EXT",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 2.10 y 2.11 (Pág. 21 LE / Pág. 29 GD)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2,
+              "nombre_corto": "PO solo con adición y suma de términos.",
+              "texto_docente_plan": "Comprueban la identificación exacta de los términos en el Ejercicio 2.10 y la suma separada de positivos y negativos en el Ejercicio 2.11.",
+              "consigna_literal_alumno": "Ejercicio 2.10 Convierta en adición y escriba los términos de los siguientes PO (a–d). Ejercicio 2.11 Convierta a un PO solo con adición y calcule (a–d).",
+              "clave_solucion": "2.10: a) -2, +7, +5 | b) -5, +1, -2 | c) -6, +4, -5, +3 | d) +7, +8, -4, -3 | 2.11: a) +10, b) -6, c) -6, d) +14",
+              "producto_evidencia": "Ejercicios 2.10 y 2.11 resueltos en el cuaderno.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Convierte a PO solo con adición e identifica todos los términos con su signo (1.0%).",
+                "Agrupa y calcula correctamente los 4 incisos de 2.11 (1.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Convertir un PO con adiciones y sustracciones en un PO solo con adición e identificar sus términos mediante las propiedades conmutativa y asociativa, calculando correctamente el total.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Convertir",
+            "contenido": "un PO con adiciones y sustracciones en un PO solo con adición e identificar sus términos",
+            "condicion": "mediante las propiedades conmutativa y asociativa",
+            "finalidad_criterio": "calculando correctamente el total"
+          }
+        },
+        {
+          "sesion": "7/7",
+          "seccion": "Sección 6: Adición y sustracción combinadas",
+          "paginas": "LE 21-22 / GD 29-30",
+          "paginas_libro": "21-22",
+          "paginas_guia": "29-30",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan adiciones y sustracciones con números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Calcule -3 - 4",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores azul y rojo"
+          ],
+          "secuencia_didactica": {
+            "inicio_5_min": "Introducen la eliminación de paréntesis en un PO solo con adición (paso 1 GD, 5 min), aclarando que no se eliminan paréntesis en multiplicación ni división.",
+            "desarrollo_28_min": "Resuelven Ejemplo 2.19 (10 min) enfatizando omitir '+' al inicio si el primer término es positivo; resuelven Ejercicio 2.12 (7 min); modelan Ejemplo 2.20 (-5+2, 6 min) y verifican Ejercicio 2.13 (6 min).",
+            "cierre_12_min": "Modelan Ejemplo 2.21 (-2-6, 5 min) y comprueban el Ejercicio 2.14 (6 min) junto con el indicador de logro."
+          },
+          "plan_pizarra": {
+            "tema": "Adición y sustracción combinadas (sin paréntesis)",
+            "esquema": [
+              "Precedido de '+': se suprime igual | Precedido de '-': cambia al opuesto.",
+              "Ej. 2.19: a) (+3)+(+5)=3+5=8 | b) (+3)-(+5)=3-5=-2 | c) (+5)+(+3)+(-2)=5+3-2=6.",
+              "Ej. 2.20: -5+2 = (-5)+(+2) = -3 | Ej. 2.21: -2-6 = (-2)+(-6) = -8."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 30: a) -3+4 b) -2+5 c) -7+2 d) -9+3 e) -8+4 f) -9+5 g) -6-2 h) -5-4 i) -7-5 j) -9-6."
+          },
+          "adaptacion_rural": "Construir una guía impresa o en pizarra de práctica rápida diferenciada por nivel para consolidar cálculo mental sin paréntesis.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L2-S7-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 2.12, 2.13 y 2.14 (Pág. 22 LE / Pág. 30 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Adición y sustracción combinadas sin paréntesis.",
+              "texto_docente_plan": "Comprueban la eliminación correcta de paréntesis en el Ejercicio 2.12 y la interpretación como suma de enteros en los Ejercicios 2.13 y 2.14.",
+              "consigna_literal_alumno": "Ejercicio 2.12 Calcule (a–f). Ejercicio 2.13 Calcule (a–d). Ejercicio 2.14 Calcule (a–d).",
+              "clave_solucion": "2.12: a) +10, b) +5, c) -4, d) +2, e) +10, f) -6 | 2.13: a) -3, b) +3, c) -4, d) +6 | 2.14: a) -7, b) -9, c) -8, d) -10",
+              "producto_evidencia": "Ejercicios 2.12, 2.13 y 2.14 resueltos en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Suprime correctamente los paréntesis en 2.12 (0.8%).",
+                "Calcula con exactitud los 8 incisos sin paréntesis en 2.13 y 2.14 (1.2%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Eliminar paréntesis en operaciones combinadas de adición y sustracción aplicando las reglas de supresión de signos, calculando con exactitud el resultado final.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Eliminar",
+            "contenido": "paréntesis en operaciones combinadas de adición y sustracción",
+            "condicion": "aplicando las reglas de supresión de signos",
+            "finalidad_criterio": "calculando con exactitud el resultado final"
+          }
+        }
+      ],
+      "bloque_curricular": "Números y Operaciones",
+      "estandares": [
+        "Realizan adiciones con números racionales (enteros, fracciones y decimales).",
+        "Aplican la propiedad conmutativa, asociativa, distributiva y de elemento neutro en la adición y multiplicación de números racionales (enteros, fracciones y decimales).",
+        "Realizan sustracciones con números racionales (enteros, fracciones y decimales).",
+        "Realizan adiciones y sustracciones con números racionales (enteros, fracciones y decimales)."
+      ],
+      "expectativas_logro": [
+        "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+        "Dominan las operaciones básicas con números enteros aplicando propiedades."
+      ],
+      "contenidos": [
+        {
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Adición de números con igual signo",
+            "Sección 2: Adición de números con diferente signo",
+            "Sección 3: Propiedad conmutativa y asociativa de la adición",
+            "Sección 4: Sustracción",
+            "Sección 5: Planteamiento sólo con adición",
+            "Sección 6: Adición y sustracción combinadas"
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U1-L2-001",
+          "leccion_origen": 2,
+          "sesion_origen": "1/7",
+          "capsula_origen_id": "CAP-U1-L2-S1-01",
+          "tipo": "teorico_seleccion",
+          "nivel_cognitivo": "conocimiento",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Para sumar dos números que tienen el mismo signo, ¿qué procedimiento se aplica?",
+          "respuesta_o_procedimiento_clave": "Se coloca el signo común a los dos números acompañado por la suma de sus valores absolutos.",
+          "justificacion": "Regla literal en LE p. 14 / GD p. 22."
+        },
+        {
+          "id": "ITEM-M7-U1-L2-002",
+          "leccion_origen": 2,
+          "sesion_origen": "2/7",
+          "capsula_origen_id": "CAP-U1-L2-S2-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "Calcule: (-5) + (+3)",
+          "respuesta_o_procedimiento_clave": "-(5 - 3) = -2",
+          "justificacion": "Signos diferentes: se conserva el signo del mayor valor absoluto (|-5| > |+3|) y se restan sus valores absolutos (LE p. 16 / GD p. 24)."
+        },
+        {
+          "id": "ITEM-M7-U1-L2-003",
+          "leccion_origen": 2,
+          "sesion_origen": "5/7",
+          "capsula_origen_id": "CAP-U1-L2-S4-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Convierta la sustracción en adición y calcule: (+4) - (-7)",
+          "respuesta_o_procedimiento_clave": "(+4) + (+7) = +11",
+          "justificacion": "Para restar un número se suma el número opuesto (LE p. 19 / GD p. 27)."
+        },
+        {
+          "id": "ITEM-M7-U1-L2-004",
+          "leccion_origen": 2,
+          "sesion_origen": "6/7",
+          "capsula_origen_id": "CAP-U1-L2-S5-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "analisis",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Convierta a un PO solo con adición, identifique sus términos y calcule: (+3) - (+5) + (-8) - (-9)",
+          "respuesta_o_procedimiento_clave": "(+3) + (-5) + (-8) + (+9); términos: +3, -5, -8, +9; [(+3)+(+9)] + [(-5)+(-8)] = (+12)+(-13) = -1.",
+          "justificacion": "Ejemplo 2.17 y 2.18 en LE pp. 20-21 / GD pp. 28-29."
+        },
+        {
+          "id": "ITEM-M7-U1-L2-005",
+          "leccion_origen": 2,
+          "sesion_origen": "7/7",
+          "capsula_origen_id": "CAP-U1-L2-S6-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Elimine paréntesis y calcule: (+3) + (+4) - (-3)",
+          "respuesta_o_procedimiento_clave": "3 + 4 + 3 = 10",
+          "justificacion": "Si el paréntesis viene precedido de '-', se cambia el signo interior por su opuesto (LE pp. 21-22 / GD pp. 29-30)."
+        },
+        {
+          "id": "ITEM-M7-U1-003",
+          "leccion_origen": 2,
+          "sesion_origen": "5/7",
+          "capsula_origen_id": "CAP-U1-L2-S4-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Convierta la sustracción en adición y calcule: (+4) - (-7)",
+          "respuesta_o_procedimiento_clave": "(+4) + (+7) = +11",
+          "justificacion": "Regla de sustracción: sumar el número opuesto (GD p. 27 / LE p. 19)."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [
+          {
+            "id": "ITEM-M7-U1-L2-001",
+            "enunciado": "Para sumar dos números que tienen el mismo signo, ¿qué procedimiento se aplica?",
+            "respuesta": "Se coloca el signo común a los dos números acompañado por la suma de sus valores absolutos.",
+            "justificacion": "Regla literal en LE p. 14 / GD p. 22.",
+            "nivel": "conocimiento",
+            "sesion": "1/7"
+          }
+        ],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U1-L2-002",
+            "enunciado": "Calcule: (-5) + (+3)",
+            "respuesta": "-(5 - 3) = -2",
+            "justificacion": "Signos diferentes: se conserva el signo del mayor valor absoluto (|-5| > |+3|) y se restan sus valores absolutos (LE p. 16 / GD p. 24).",
+            "nivel": "aplicacion",
+            "sesion": "2/7"
+          },
+          {
+            "id": "ITEM-M7-U1-L2-003",
+            "enunciado": "Convierta la sustracción en adición y calcule: (+4) - (-7)",
+            "respuesta": "(+4) + (+7) = +11",
+            "justificacion": "Para restar un número se suma el número opuesto (LE p. 19 / GD p. 27).",
+            "nivel": "aplicacion",
+            "sesion": "5/7"
+          },
+          {
+            "id": "ITEM-M7-U1-L2-004",
+            "enunciado": "Convierta a un PO solo con adición, identifique sus términos y calcule: (+3) - (+5) + (-8) - (-9)",
+            "respuesta": "(+3) + (-5) + (-8) + (+9); términos: +3, -5, -8, +9; [(+3)+(+9)] + [(-5)+(-8)] = (+12)+(-13) = -1.",
+            "justificacion": "Ejemplo 2.17 y 2.18 en LE pp. 20-21 / GD pp. 28-29.",
+            "nivel": "analisis",
+            "sesion": "6/7"
+          },
+          {
+            "id": "ITEM-M7-U1-L2-005",
+            "enunciado": "Elimine paréntesis y calcule: (+3) + (+4) - (-3)",
+            "respuesta": "3 + 4 + 3 = 10",
+            "justificacion": "Si el paréntesis viene precedido de '-', se cambia el signo interior por su opuesto (LE pp. 21-22 / GD pp. 29-30).",
+            "nivel": "aplicacion",
+            "sesion": "7/7"
+          },
+          {
+            "id": "ITEM-M7-U1-003",
+            "enunciado": "Convierta la sustracción en adición y calcule: (+4) - (-7)",
+            "respuesta": "(+4) + (+7) = +11",
+            "justificacion": "Regla de sustracción: sumar el número opuesto (GD p. 27 / LE p. 19).",
+            "nivel": "aplicacion",
+            "sesion": "5/7"
+          }
+        ]
+      }
+    },
+    {
+      "codigo_dcnb": "no_especificado_en_fuente",
+      "unidad": 1,
+      "leccion": 3,
+      "titulo": "Multiplicación y división de números positivos y negativos",
+      "horas_clase": 12,
+      "paginas_libro": "24-35",
+      "paginas_guia": "32-43",
+      "resumen_jornalizacion": "Parte 1: Interpretación del sentido de la multiplicación mediante velocidad, tiempo y posición; leyes de los signos para la multiplicación; multiplicación por +1, -1 y 0; propiedades conmutativa y asociativa de la multiplicación; y división de números positivos y negativos (expresión como fracción e imposibilidad de dividir entre cero).",
+      "resumen_planificacion": "Se introduce la multiplicación con situaciones de movimiento sobre la recta numérica (María y José caminando a 50 m/min hacia el Este u Oeste, antes o después), formalizando las reglas de los signos y valores absolutos, la multiplicación por +1, -1 y 0, las propiedades conmutativa y asociativa, y la división como operación inversa de la multiplicación, dejando expresados los cocientes no exactos en forma de fracción impropia. Se consolida el trabajo con números racionales convirtiendo fracciones a decimales (exactos e inexactos periódicos) y omitiendo el signo '+' en positivos; se introduce el recíproco para facilitar divisiones, las potencias con paréntesis para bases negativas y fracciones, la jerarquía de las operaciones combinadas, la propiedad distributiva aplicada también a decimales y la resolución de problemas cotidianos (elevador, promedios y tanque de agua) tomando un punto de referencia.",
+      "eje_transversal_dcnb": {
+        "eje": "Trabajo y Razonamiento Científico",
+        "aplicacion": "Interpretación de desplazamientos, velocidades y tiempos con signos, y aplicación rigurosa de leyes de los signos y propiedades multiplicativas para simplificar cálculos."
+      },
+      "materiales_consolidados": [
+        "Libro del Estudiante",
+        "Guía del Docente",
+        "Pizarra",
+        "Marcadores de colores",
+        "Regla",
+        "Cuaderno",
+        "Láminas ilustrativas de movimiento (opcional)",
+        "Calculadora (opcional para verificar conversiones decimales)"
+      ],
+      "capsulas_teoricas": {
+        "reglas_y_definiciones": [
+          {
+            "id": "CAP-U1-L3-S1-01",
+            "pagina_libro": "23",
+            "pagina_guia": "31",
+            "color_recuadro": "azul_celeste",
+            "tipo": "regla",
+            "texto_literal": "Caminar a 50 metros por minuto hacia el Oeste se interpreta como \"caminar a -50 metros por minuto\" y se expresa la posición de 5 minutos después con la multiplicación (-50) × (+5) = -250. -250 significa 250 metros al Oeste del punto O.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S1-02",
+            "pagina_libro": "24",
+            "pagina_guia": "32",
+            "color_recuadro": "azul_celeste",
+            "tipo": "regla",
+            "texto_literal": "5 minutos antes se interpreta como -5 y se expresa la posición de esos 5 minutos con la multiplicación: (+50) × (-5) = -250. Se expresa la posición con la multiplicación (-50) × (-5) = +250.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S1-03",
+            "pagina_libro": "25",
+            "pagina_guia": "33",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "Multiplicación de dos números positivos y/o negativos. Según el signo: Si los dos números tienen el mismo signo, el producto lleva el signo positivo. Si los dos números tienen diferente signo, el producto lleva el signo negativo. Según el valor absoluto: El valor absoluto es el producto de los valores absolutos de los dos números.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S1-04",
+            "pagina_libro": "26",
+            "pagina_guia": "34",
+            "color_recuadro": "amarillo",
+            "tipo": "propiedad",
+            "texto_literal": "El producto de un número positivo o negativo por +1 es el mismo número. El producto de un número positivo o negativo por -1 es su número opuesto. Un número positivo o negativo multiplicado por cero es igual a cero.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S2-01",
+            "pagina_libro": "27",
+            "pagina_guia": "35",
+            "color_recuadro": "amarillo",
+            "tipo": "propiedad",
+            "texto_literal": "Propiedad conmutativa de la multiplicación: □ × △ = △ × □. Propiedad asociativa de la multiplicación: (□ × ○) × △ = □ × (○ × △).",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S3-01",
+            "pagina_libro": "28",
+            "pagina_guia": "36",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "División de dos números positivos y/o negativos. Según el signo: Si el signo de los dos números es el mismo, el signo del cociente es positivo (+). Si el signo de los dos números es diferente, el signo del cociente es negativo (-). Según el valor absoluto: El valor absoluto es el cociente de la división de los valores absolutos de los dos números. Si △ representa un número diferente de 0, 0 ÷ △ = 0 porque 0 × △ = 0. La división entre cero no está definida.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S3-02",
+            "pagina_libro": "29",
+            "pagina_guia": "37",
+            "color_recuadro": "azul_celeste",
+            "tipo": "regla",
+            "texto_literal": "En la división de números enteros donde el cociente no es un número entero, se puede expresar el cociente de dos números como una fracción. Generalmente el signo del numerador o denominador se coloca antes de la fracción.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S4-01",
+            "pagina_libro": "30",
+            "pagina_guia": "38",
+            "color_recuadro": "azul_celeste",
+            "tipo": "regla",
+            "texto_literal": "A partir de ahora se omite el signo + de los números positivos. Cuando la división de los números no es exacta, se expresará como una fracción. Ejemplo 7 ÷ 3 = 7/3.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S4-02",
+            "pagina_libro": "30",
+            "pagina_guia": "38",
+            "color_recuadro": "azul_celeste",
+            "tipo": "definicion",
+            "texto_literal": "Es un número decimal exacto porque el residuo es cero. Es un número decimal inexacto porque su residuo no es cero. Al número o números que se repiten, se les llama período.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S5-01",
+            "pagina_libro": "31",
+            "pagina_guia": "39",
+            "color_recuadro": "amarillo",
+            "tipo": "definicion",
+            "texto_literal": "Un número es recíproco de otro número cuando al multiplicarse ambos números el producto es 1.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S6-01",
+            "pagina_libro": "32",
+            "pagina_guia": "40",
+            "color_recuadro": "amarillo",
+            "tipo": "definicion",
+            "texto_literal": "El producto de multiplicar un número por sí mismo 2 ó más veces se representa de la siguiente manera: 4 × 4 = 4², 4 × 4 × 4 = 4³. Los números 4² ó 4³ están expresados como potencia.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S6-02",
+            "pagina_libro": "32",
+            "pagina_guia": "40",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "Un número negativo elevado a otro número debe encerrarse en un paréntesis. Una fracción positiva o negativa elevada a un número debe encerrarse en un paréntesis. Ejemplo: (1/2)² = (1/2) × (1/2) = 1/4 (con paréntesis), 1²/2 = (1 × 1)/2 = 1/2 (sin paréntesis).",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S7-01",
+            "pagina_libro": "33",
+            "pagina_guia": "41",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "Si en el PO aparecen multiplicaciones y divisiones, se cambia todo a multiplicación.",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S7-02",
+            "pagina_libro": "33",
+            "pagina_guia": "41",
+            "color_recuadro": "amarillo",
+            "tipo": "regla",
+            "texto_literal": "Si en un PO aparecen multiplicaciones, divisiones, adiciones, sustracciones y signos de agrupación, el orden de las operaciones es el siguiente: 1 Calcular lo que está dentro de signos de agrupación. 2 Las multiplicaciones y divisiones (de izquierda a derecha). 3 Por último, las adiciones y sustracciones (de izquierda a derecha).",
+            "origen_dato": "fuente_literal"
+          },
+          {
+            "id": "CAP-U1-L3-S8-01",
+            "pagina_libro": "34",
+            "pagina_guia": "42",
+            "color_recuadro": "amarillo",
+            "tipo": "propiedad",
+            "texto_literal": "La propiedad distributiva es válida con números positivos y negativos. (□ + ○) × △ = □ × △ + ○ × △. ○ × (□ + △) = ○ × □ + ○ × △.",
+            "origen_dato": "fuente_literal"
+          }
+        ],
+        "aprendo": [
+          {
+            "id": "CAP-U1-L3-S1-01",
+            "titulo": "Cápsula ",
+            "texto": "Caminar a 50 metros por minuto hacia el Oeste se interpreta como \"caminar a -50 metros por minuto\" y se expresa la posición de 5 minutos después con la multiplicación (-50) × (+5) = -250. -250 significa 250 metros al Oeste del punto O.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S1-02",
+            "titulo": "Cápsula ",
+            "texto": "5 minutos antes se interpreta como -5 y se expresa la posición de esos 5 minutos con la multiplicación: (+50) × (-5) = -250. Se expresa la posición con la multiplicación (-50) × (-5) = +250.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S1-03",
+            "titulo": "Cápsula ",
+            "texto": "Multiplicación de dos números positivos y/o negativos. Según el signo: Si los dos números tienen el mismo signo, el producto lleva el signo positivo. Si los dos números tienen diferente signo, el producto lleva el signo negativo. Según el valor absoluto: El valor absoluto es el producto de los valores absolutos de los dos números.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S1-04",
+            "titulo": "Cápsula ",
+            "texto": "El producto de un número positivo o negativo por +1 es el mismo número. El producto de un número positivo o negativo por -1 es su número opuesto. Un número positivo o negativo multiplicado por cero es igual a cero.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S2-01",
+            "titulo": "Cápsula ",
+            "texto": "Propiedad conmutativa de la multiplicación: □ × △ = △ × □. Propiedad asociativa de la multiplicación: (□ × ○) × △ = □ × (○ × △).",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S3-01",
+            "titulo": "Cápsula ",
+            "texto": "División de dos números positivos y/o negativos. Según el signo: Si el signo de los dos números es el mismo, el signo del cociente es positivo (+). Si el signo de los dos números es diferente, el signo del cociente es negativo (-). Según el valor absoluto: El valor absoluto es el cociente de la división de los valores absolutos de los dos números. Si △ representa un número diferente de 0, 0 ÷ △ = 0 porque 0 × △ = 0. La división entre cero no está definida.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S3-02",
+            "titulo": "Cápsula ",
+            "texto": "En la división de números enteros donde el cociente no es un número entero, se puede expresar el cociente de dos números como una fracción. Generalmente el signo del numerador o denominador se coloca antes de la fracción.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S4-01",
+            "titulo": "Cápsula ",
+            "texto": "A partir de ahora se omite el signo + de los números positivos. Cuando la división de los números no es exacta, se expresará como una fracción. Ejemplo 7 ÷ 3 = 7/3.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S4-02",
+            "titulo": "Cápsula ",
+            "texto": "Es un número decimal exacto porque el residuo es cero. Es un número decimal inexacto porque su residuo no es cero. Al número o números que se repiten, se les llama período.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S5-01",
+            "titulo": "Cápsula ",
+            "texto": "Un número es recíproco de otro número cuando al multiplicarse ambos números el producto es 1.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S6-01",
+            "titulo": "Cápsula ",
+            "texto": "El producto de multiplicar un número por sí mismo 2 ó más veces se representa de la siguiente manera: 4 × 4 = 4², 4 × 4 × 4 = 4³. Los números 4² ó 4³ están expresados como potencia.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S6-02",
+            "titulo": "Cápsula ",
+            "texto": "Un número negativo elevado a otro número debe encerrarse en un paréntesis. Una fracción positiva o negativa elevada a un número debe encerrarse en un paréntesis. Ejemplo: (1/2)² = (1/2) × (1/2) = 1/4 (con paréntesis), 1²/2 = (1 × 1)/2 = 1/2 (sin paréntesis).",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S7-01",
+            "titulo": "Cápsula ",
+            "texto": "Si en el PO aparecen multiplicaciones y divisiones, se cambia todo a multiplicación.",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S7-02",
+            "titulo": "Cápsula ",
+            "texto": "Si en un PO aparecen multiplicaciones, divisiones, adiciones, sustracciones y signos de agrupación, el orden de las operaciones es el siguiente: 1 Calcular lo que está dentro de signos de agrupación. 2 Las multiplicaciones y divisiones (de izquierda a derecha). 3 Por último, las adiciones y sustracciones (de izquierda a derecha).",
+            "pagina": ""
+          },
+          {
+            "id": "CAP-U1-L3-S8-01",
+            "titulo": "Cápsula ",
+            "texto": "La propiedad distributiva es válida con números positivos y negativos. (□ + ○) × △ = □ × △ + ○ × △. ○ × (□ + △) = ○ × □ + ○ × △.",
+            "pagina": ""
+          }
+        ]
+      },
+      "sesiones": [
+        {
+          "sesion": "1/12",
+          "seccion": "Sección 1: Multiplicación",
+          "paginas": "LE 23-24 / GD 31-32",
+          "paginas_libro": "23-24",
+          "paginas_guia": "31-32",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan multiplicaciones con números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+          "indicador_logro_literal": "José camina 50 metros por minuto hacia el Oeste y ahora está en el punto O. ¿Dónde estará después de 5 minutos? Expresa la posición con la multiplicación.",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores de colores",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan la situación del Ejemplo 3.1 (15 min): María camina a 50 m/min hacia el Este desde el punto O; identifican velocidad (+50), tiempo (+5) y posición final (+250 m), concluyendo que (velocidad) × (tiempo) = (posición final) y PO: (+50) × (+5) = +250.",
+            "desarrollo_15_min": "Analizan el Ejemplo 3.2 (15 min): José camina a 50 m/min hacia el Oeste (-50) desde el punto O; interpretan su posición después de 5 minutos (+5) mediante el PO: (-50) × (+5) = -250 (250 metros al Oeste).",
+            "cierre_15_min": "Analizan el Ejemplo 3.3 (15 min): María camina a 50 m/min hacia el Este (+50) y ahora está en O; determinan dónde estaba 5 minutos antes (-5) mediante el PO: (+50) × (-5) = -250 (250 metros al Oeste)."
+          },
+          "plan_pizarra": {
+            "tema": "Multiplicación de números positivos y negativos",
+            "esquema": [
+              "Fórmula introductoria: (velocidad) × (tiempo) = (posición final).",
+              "Ej. 3.1 (María, Este, después): (+50) × (+5) = +250 → 250 m al Este de O.",
+              "Ej. 3.2 (José, Oeste, después): (-50) × (+5) = -250 → 250 m al Oeste de O.",
+              "Ej. 3.3 (María, Este, antes): (+50) × (-5) = -250 → 250 m al Oeste de O."
+            ],
+            "tarea": "Revisar en el cuaderno los esquemas de movimiento y signos de velocidad y tiempo."
+          },
+          "adaptacion_rural": "Dramatizar los desplazamientos de María y José en el patio o pasillo del aula marcando el punto O, el Este (+) y el Oeste (-) con pasos uniformes.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S1-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejemplos 3.1, 3.2 y 3.3 (Págs. 23-24 LE / Págs. 31-32 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1,
+              "nombre_corto": "Planteamiento de multiplicación por posición y tiempo.",
+              "texto_docente_plan": "Verifican que interpreten correctamente la velocidad, el tiempo (antes/después) y expresen el PO de multiplicación con su signo.",
+              "consigna_literal_alumno": "José camina 50 metros por minuto hacia el Oeste y ahora está en el punto O. ¿Dónde estará después de 5 minutos? Expresa la posición con la multiplicación.",
+              "clave_solucion": "Velocidad: -50 m/min | Tiempo: +5 min | PO: (-50) × (+5) = -250 | Respuesta: 250 metros al Oeste del punto O.",
+              "producto_evidencia": "Diagrama y PO de multiplicación en el cuaderno.",
+              "instrumento": "Lista de cotejo",
+              "criterios_calificacion": [
+                "Asigna signos correctos a velocidad y tiempo (0.5%).",
+                "Escribe el PO y la respuesta con unidad y dirección (0.5%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Interpretar el sentido de la multiplicación de dos números en términos de velocidad, tiempo y posición mediante esquemas de desplazamiento en la recta numérica, expresando el PO con los signos correctos.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Interpretar",
+            "contenido": "el sentido de la multiplicación de dos números en términos de velocidad, tiempo y posición",
+            "condicion": "mediante esquemas de desplazamiento en la recta numérica",
+            "finalidad_criterio": "expresando el PO con los signos correctos"
+          }
+        },
+        {
+          "sesion": "2/12",
+          "seccion": "Sección 1: Multiplicación",
+          "paginas": "LE 24-25 / GD 32-33",
+          "paginas_libro": "24-25",
+          "paginas_guia": "32-33",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan multiplicaciones con números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Calcule (-5) × (-3) y (-5) × (+3)",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores azul y rojo"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Interpretan la multiplicación de dos números negativos con el Ejemplo 3.4 (10 min): José camina hacia el Oeste (-50) y ahora está en O; 5 minutos antes (-5) estuvo a +250 m (al Este), PO: (-50) × (-5) = +250.",
+            "desarrollo_21_min": "Comparan en la pizarra los 4 PO de los Ejemplos 3.1 a 3.4 (7 min) para deducir la regla de los signos y del valor absoluto; modelan Ejemplo 3.5 (igual signo, 4 min) y resuelven Ejercicio 3.1 (10 min).",
+            "cierre_14_min": "Modelan Ejemplo 3.6 (diferente signo, 4 min) y resuelven y verifican Ejercicio 3.2 (10 min)."
+          },
+          "plan_pizarra": {
+            "tema": "Multiplicación de dos números positivos y/o negativos",
+            "esquema": [
+              "1) (+50)×(+5)=+250 | 2) (-50)×(+5)=-250 | 3) (+50)×(-5)=-250 | 4) (-50)×(-5)=+250.",
+              "Regla: (+)×(+)=(+), (-)×(-)=(+) | (+)×(-)=(-), (-)×(+)=(-).",
+              "Ej. 3.5: (+2)×(+3)=+6; (-2)×(-3)=+6 | Ej. 3.6: (+2)×(-3)=-6; (-2)×(+3)=-6."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 33: a) (-2)×(-7) b) (+4)×(+5) c) (-6)×(+3) d) (+9)×(-3) e) (+10)×(-5) f) (-9)×(-4) g) (-8)×(+5) h) (-8)×(+7)."
+          },
+          "adaptacion_rural": "Elaborar una tabla de signos en cartulina reciclada visible en el aula para apoyar el repaso de las tablas de multiplicar con signo.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S2-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 3.1 y 3.2 (Pág. 25 LE / Pág. 33 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Multiplicación según leyes de los signos.",
+              "texto_docente_plan": "Comprueban la aplicación correcta de las leyes de los signos y las tablas de multiplicar en los 16 incisos de los Ejercicios 3.1 y 3.2.",
+              "consigna_literal_alumno": "Ejercicio 3.1 Calcule (a–h, igual signo). Ejercicio 3.2 Calcule (a–h, diferente signo).",
+              "clave_solucion": "3.1: a) +8, b) +15, c) +12, d) +12, e) +10, f) +18, g) +21, h) +32 | 3.2: a) -8, b) -15, c) -12, d) -8, e) -10, f) -18, g) -21, h) -32",
+              "producto_evidencia": "Ejercicios 3.1 y 3.2 resueltos en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica signo positivo a productos de igual signo en 3.1 (1.0%).",
+                "Aplica signo negativo a productos de diferente signo en 3.2 (1.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Multiplicar dos números positivos o negativos aplicando las leyes de los signos y el producto de sus valores absolutos, obteniendo resultados exactos en ambos casos.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Multiplicar",
+            "contenido": "dos números positivos o negativos",
+            "condicion": "aplicando las leyes de los signos y el producto de sus valores absolutos",
+            "finalidad_criterio": "obteniendo resultados exactos en ambos casos"
+          }
+        },
+        {
+          "sesion": "3/12",
+          "seccion": "Sección 1: Multiplicación",
+          "paginas": "LE 26 / GD 34",
+          "paginas_libro": "26",
+          "paginas_guia": "34",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan multiplicaciones con números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Calcule (-1) × (+7)",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Comparan los productos con +1 y -1 (Ejemplo 3.7, 15 min), concluyendo que multiplicar por +1 deja igual el número y multiplicar por -1 obtiene su opuesto.",
+            "desarrollo_25_min": "Resuelven Ejercicio 3.3 (10 min); analizan la multiplicación por 0 retomando la posición de José en 0 minutos (Ejemplo 3.8, 15 min) para concluir que todo número multiplicado por 0 es 0.",
+            "cierre_5_min": "Resuelven y verifican Ejercicio 3.4 (5 min) y refuerzan las tres reglas."
+          },
+          "plan_pizarra": {
+            "tema": "Multiplicación por +1, -1 y 0",
+            "esquema": [
+              "□ × (+1) = □ | (+1) × □ = □ (mismo número).",
+              "□ × (-1) = -□ | (-1) × □ = -□ (número opuesto).",
+              "□ × 0 = 0 | 0 × □ = 0."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 34: a) (+10)×(+1) b) (-12)×0 c) (+11)×(-1) d) (-4)×0 e) 0×(+15) f) (+1)×(-10) g) (-8)×0 h) (-13)×(-1)."
+          },
+          "adaptacion_rural": "Realizar una ronda rápida oral con tarjetas (+1, -1, 0) para que cada estudiante anticipe el signo o resultado sin operar por escrito.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S3-EXT",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 3.3 y 3.4 (Pág. 26 LE / Pág. 34 GD)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Productos por +1, -1 y 0.",
+              "texto_docente_plan": "Comprueban la aplicación inmediata de las propiedades de identidad, opuesto y absorción por cero en los 16 incisos.",
+              "consigna_literal_alumno": "Ejercicio 3.3 Calcule (a–h con +1 y -1). Ejercicio 3.4 Calcule (a–h con 0).",
+              "clave_solucion": "3.3: a) +2, b) -7, c) -5, d) +8, e) -5, f) +9, g) +4, h) -6 | 3.4: a)–h) 0",
+              "producto_evidencia": "Ejercicios 3.3 y 3.4 resueltos en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica correctamente identidad (+1) y opuesto (-1) en 3.3 (1.0%).",
+                "Identifica producto igual a cero en todos los incisos de 3.4 (0.5%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Calcular productos de números positivos y negativos por +1, -1 y 0 aplicando las reglas de identidad, opuesto y cero, obteniendo resultados exactos con agilidad.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "productos de números positivos y negativos por +1, -1 y 0",
+            "condicion": "aplicando las reglas de identidad, opuesto y cero",
+            "finalidad_criterio": "obteniendo resultados exactos con agilidad"
+          }
+        },
+        {
+          "sesion": "4/12",
+          "seccion": "Sección 2: Propiedad conmutativa y asociativa de la multiplicación",
+          "paginas": "LE 27 / GD 35",
+          "paginas_libro": "27",
+          "paginas_guia": "35",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Álgebra (Propiedades)",
+          "estandar_nacional": "Aplican la propiedad conmutativa, asociativa, distributiva y de elemento neutro en la adición y multiplicación de números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros aplicando propiedades.",
+          "indicador_logro_literal": "Aplica la propiedad asociativa (-2) × (-5) × (+4)",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Comparan (+3)×(-4) y (-4)×(+3) (Ejemplo 3.9, 10 min) para verificar que el orden de los factores no altera el producto.",
+            "desarrollo_25_min": "Comparan [(+3)×(-4)]×(-2) y (+3)×[(-4)×(-2)] (Ejemplo 3.10, 15 min) para validar la propiedad asociativa; modelan el Ejemplo 3.11 asociando (-5)×(+2)=-10 para facilitar el cálculo mental (10 min).",
+            "cierre_10_min": "Resuelven y verifican Ejercicio 3.5 (10 min) concluyendo cómo elegir la agrupación más conveniente."
+          },
+          "plan_pizarra": {
+            "tema": "Propiedad conmutativa y asociativa de la multiplicación",
+            "esquema": [
+              "Conmutativa: □ × △ = △ × □ | (+3)×(-4) = (-4)×(+3) = -12.",
+              "Asociativa: (□ × ○) × △ = □ × (○ × △).",
+              "Ej. 3.11: (-5)×(+3)×(+2) = [(-5)×(+2)]×(+3) = (-10)×(+3) = -30."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 35: a) (-3)×(-4)×(+3) b) (-7)×(+1)×(-2) c) (+5)×(+4)×(-3) d) (-8)×(-1)×(-4)."
+          },
+          "adaptacion_rural": "Usar parejas de tarjetas de factores para buscar agrupaciones que formen +10 o -10 antes de multiplicar el tercer factor.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S4-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 3.5 (Pág. 27 LE / Pág. 35 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Propiedades conmutativa y asociativa en producto.",
+              "texto_docente_plan": "Revisan que asocien factores convenientes (como 2 y 5) antes de multiplicar el tercer número en los cuatro incisos.",
+              "consigna_literal_alumno": "Ejercicio 3.5 Encuentre los siguientes productos. a) (-2)×(-5)×(+4) b) (+3)×(-4)×(+2) c) (+5)×(+3)×(-6) d) (-5)×(+4)×(-3)",
+              "clave_solucion": "a) +40, b) -24, c) -90, d) +60",
+              "producto_evidencia": "Procedimiento de agrupación y resultados en el cuaderno.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Aplica correctamente las propiedades conmutativa y asociativa (1.0%).",
+                "Calcula con exactitud signo y producto final en los 4 incisos (1.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Multiplicar tres números enteros en el orden más conveniente aplicando las propiedades conmutativa y asociativa, simplificando el cálculo con exactitud en el signo.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Multiplicar",
+            "contenido": "tres números enteros en el orden más conveniente",
+            "condicion": "aplicando las propiedades conmutativa y asociativa",
+            "finalidad_criterio": "simplificando el cálculo con exactitud en el signo"
+          }
+        },
+        {
+          "sesion": "5/12",
+          "seccion": "Sección 3: División",
+          "paginas": "LE 28 / GD 36",
+          "paginas_libro": "28",
+          "paginas_guia": "36",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan divisiones de números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Convierta (-4) × (+3) = -12",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Encuentran el número faltante en la casilla de los cuatro casos del Ejemplo 3.12 (15 min) relacionándolo con el concepto de división.",
+            "desarrollo_15_min": "Expresan cada multiplicación como un PO de división (paso 2, 15 min) retomando el conocimiento de 3.° y 4.° grado.",
+            "cierre_15_min": "Analizan los signos del cociente (paso 3, 15 min) para deducir la regla de la división (igual que en multiplicación) y establecer que 0 ÷ △ = 0 (△ ≠ 0) y que la división entre cero no está definida."
+          },
+          "plan_pizarra": {
+            "tema": "División de números positivos y negativos",
+            "esquema": [
+              "(+4)×(+3)=+12 → (+12)÷(+3)=+4 | (-4)×(+3)=-12 → (-12)÷(+3)=-4.",
+              "(-4)×(-3)=+12 → (+12)÷(-3)=-4 | (+4)×(-3)=-12 → (-12)÷(-3)=+4.",
+              "Signos iguales: (+) | Signos distintos: (-) | División entre 0 no definida."
+            ],
+            "tarea": "Escribir 4 multiplicaciones y transformarlas en su PO de división equivalente."
+          },
+          "adaptacion_rural": "Usar tiras comparativas en pizarra mostrando lado a lado la regla de signos de multiplicación y división para evitar confusiones.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S5-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejemplo 3.12 y transformación PO (Pág. 28 LE / Pág. 36 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1,
+              "nombre_corto": "Conversión de multiplicación a división.",
+              "texto_docente_plan": "Verifican que expresen correctamente cada multiplicación como división equivalente y justifiquen la regla de signos.",
+              "consigna_literal_alumno": "Encuentre el número que va en la casilla en el Ejemplo 3.12 y convierta (-4) × (+3) = -12 en división.",
+              "clave_solucion": "a) +4, b) -4, c) -4, d) +4 | (-12) ÷ (+3) = -4 (o (-12) ÷ (-4) = +3).",
+              "producto_evidencia": "Tabla de conversiones de PO y regla de signos en el cuaderno.",
+              "instrumento": "Escala estimativa",
+              "criterios_calificacion": [
+                "Determina correctamente los 4 valores del Ejemplo 3.12 (0.5%).",
+                "Escribe correctamente la división equivalente y la regla de signos (0.5%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Escribir un PO de multiplicación como un PO de división equivalente aplicando la relación inversa entre ambas operaciones, deduciendo la regla de los signos del cociente.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Escribir",
+            "contenido": "un PO de multiplicación como un PO de división equivalente",
+            "condicion": "aplicando la relación inversa entre ambas operaciones",
+            "finalidad_criterio": "deduciendo la regla de los signos del cociente"
+          }
+        },
+        {
+          "sesion": "6/12",
+          "seccion": "Sección 3: División",
+          "paginas": "LE 29 / GD 37",
+          "paginas_libro": "29",
+          "paginas_guia": "37",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan divisiones de números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros y racionales para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Resuelve (-18) ÷ (-6) y (-15) ÷ (+3)",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores"
+          ],
+          "secuencia_didactica": {
+            "inicio_8_min": "Dividen dos números con igual signo en el Ejemplo 3.13 (8 min) y confirman (+)÷(+)=(+) y (-)÷(-)=(+).",
+            "desarrollo_24_min": "Resuelven Ejercicio 3.6 (8 min); dividen dos números con diferente signo en Ejemplo 3.14 (8 min) y resuelven Ejercicio 3.7 (8 min).",
+            "cierre_13_min": "Desarrollan Ejemplo 3.15 (13 min) expresando un cociente inexacto como fracción impropia negativa y colocando el signo antes de la fracción."
+          },
+          "plan_pizarra": {
+            "tema": "División según el signo y cocientes como fracción",
+            "esquema": [
+              "Ej. 3.13: (+18)÷(+3)=+6; (-18)÷(-3)=+6 | Ej. 3.14: (+18)÷(-3)=-6; (-18)÷(+3)=-6.",
+              "Ej. 3.15: (-5)÷(+3) = -5/3 | (-5)/3 = 5/(-3) = -5/3 (fracción impropia)."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 37: a) (+18)÷(-9) b) (+28)÷(+7) c) (-36)÷(-4) d) (-55)÷(-5)."
+          },
+          "adaptacion_rural": "Reforzar la ubicación del signo negativo frente a la línea de fracción con ejemplos de reparto en partes iguales.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S6-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 3.6 y 3.7 (Pág. 29 LE / Pág. 37 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "División de enteros según el signo.",
+              "texto_docente_plan": "Verifican la exactitud del signo y cociente en los 8 incisos de los Ejercicios 3.6 y 3.7.",
+              "consigna_literal_alumno": "Ejercicio 3.6 Calcule (a–d, igual signo). Ejercicio 3.7 Calcule (a–d, diferente signo).",
+              "clave_solucion": "3.6: a) +5, b) +5, c) +3, d) +3 | 3.7: a) -5, b) -5, c) -3, d) -3",
+              "producto_evidencia": "Ejercicios 3.6 y 3.7 resueltos en el cuaderno.",
+              "instrumento": "Prueba práctica corta",
+              "criterios_calificacion": [
+                "Calcula cocientes positivos en 3.6 (1.0%).",
+                "Calcula cocientes negativos en 3.7 (1.0%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Dividir dos números enteros según su signo y expresar cocientes inexactos como fracciones impropias aplicando la regla de signos de la división, ubicando correctamente el signo negativo antes de la fracción.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Dividir",
+            "contenido": "dos números enteros según su signo y expresar cocientes inexactos como fracciones impropias",
+            "condicion": "aplicando la regla de signos de la división",
+            "finalidad_criterio": "ubicando correctamente el signo negativo antes de la fracción"
+          }
+        },
+        {
+          "sesion": "7/12",
+          "seccion": "Sección 4: Conversión de fracciones a decimales",
+          "paginas": "LE 30 / GD 38",
+          "paginas_libro": "30",
+          "paginas_guia": "38",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan divisiones de números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Reconocen en situaciones de la vida real la conveniencia de los números decimales.",
+          "indicador_logro_literal": "Convierta a su equivalente decimal 3/5",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores",
+            "Calculadora (para verificación opcional)"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Comunican que a partir de esta clase se omite el signo '+' de los números positivos y expresan el cociente inexacto (-2) ÷ 3 en forma de fracción -2/3 (Ejemplo 3.16, 10 min).",
+            "desarrollo_20_min": "Calculan el equivalente decimal de 2/5 (exacto: 0.4), -3/8 (exacto: -0.375) y 2/3 (periódico: 0.666...) mediante división larga (Ejemplo 3.17, 20 min), distinguiendo residuo cero vs. residuo no cero y definiendo período.",
+            "cierre_15_min": "Resuelven y verifican el Ejercicio 3.8 (15 min) identificando decimales exactos y periódicos; opcionalmente verifican con calculadora."
+          },
+          "plan_pizarra": {
+            "tema": "Conversión de fracciones a decimales",
+            "esquema": [
+              "Nota: +5 = 5 (se omite el signo + en positivos).",
+              "Ej. 3.16: (-2) ÷ 3 = -2/3.",
+              "Ej. 3.17: a) 2/5 = 0.4 (exacto) | b) -3/8 = -0.375 (exacto) | c) 2/3 = 0.666... (inexacto periódico)."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 38: a) 1/5 b) -5/6 c) -1/8 d) 20/9."
+          },
+          "adaptacion_rural": "Realizar las divisiones largas en la pizarra paso a paso añadiendo ceros al dividendo para no depender de calculadoras en el aula.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S7-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 3.8 (Pág. 30 LE / Pág. 38 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.5,
+              "nombre_corto": "Conversión de fracciones a decimales.",
+              "texto_docente_plan": "Verifican el procedimiento de división larga, la ubicación del signo negativo y la identificación del período en los cuatro incisos del Ejercicio 3.8.",
+              "consigna_literal_alumno": "Ejercicio 3.8 Convierta a su equivalente decimal. Si no es exacta, entonces hasta encontrar el período. a) -1/2 b) 3/5 c) -1/3 d) 4/33",
+              "clave_solucion": "a) -0.5, b) 0.6, c) -0.333..., d) 0.12121212...",
+              "producto_evidencia": "Divisiones largas y equivalentes decimales en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Convierte correctamente las fracciones exactas a y b (0.7%).",
+                "Identifica correctamente el signo y el período en las fracciones c y d (0.8%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Convertir fracciones positivas y negativas a su equivalente decimal mediante la división larga del numerador entre el denominador, distinguiendo decimales exactos e inexactos periódicos.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Convertir",
+            "contenido": "fracciones positivas y negativas a su equivalente decimal",
+            "condicion": "mediante la división larga del numerador entre el denominador",
+            "finalidad_criterio": "distinguiendo decimales exactos e inexactos periódicos"
+          }
+        },
+        {
+          "sesion": "8/12",
+          "seccion": "Sección 5: Recíproco",
+          "paginas": "LE 31 / GD 39",
+          "paginas_libro": "31",
+          "paginas_guia": "39",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Realizan multiplicaciones y divisiones con números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Identifican números racionales y usan las operaciones básicas para resolverlos.",
+          "indicador_logro_literal": "Encuentre el recíproco de 3/10",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Observan los productos de (2/3)×(3/2) y (1/4)×4 en el Ejemplo 3.18 (10 min), identificando que ambos dan igual a 1.",
+            "desarrollo_20_min": "Definen y confirman el concepto de recíproco o inverso multiplicativo (paso 2, 10 min); encuentran el recíproco de 2/5, 1/3, 8 y -3/4 (Ejemplo 3.19, 10 min), poniendo atención en que el signo se conserva para que el producto sea +1.",
+            "cierre_15_min": "Resuelven y comprueban el Ejercicio 3.9 (15 min) verificando cada respuesta mediante multiplicación."
+          },
+          "plan_pizarra": {
+            "tema": "Recíproco o inverso multiplicativo",
+            "esquema": [
+              "Definición: a y b son recíprocos si a × b = 1.",
+              "Ej. 3.18: (2/3) × (3/2) = 1 | (1/4) × 4 = 1.",
+              "Ej. 3.19: a) 2/5 → 5/2 | b) 1/3 → 3 | c) 8 → 1/8 | d) -3/4 → -4/3 (se conserva el signo)."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 39: a) 1/5 b) 1/6 c) -4/7 d) 1/8 e) 2/5 f) -1/3."
+          },
+          "adaptacion_rural": "Elaborar parejas de tarjetas (fracción y su recíproco) en papel reciclado para jugar memoria en equipos verificando que su producto sea 1.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S8-EXT",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 3.9 (Pág. 31 LE / Pág. 39 GD)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Cálculo del recíproco de fracciones y enteros.",
+              "texto_docente_plan": "Comprueban que determinen el recíproco conservando el signo en los seis incisos del Ejercicio 3.9.",
+              "consigna_literal_alumno": "Ejercicio 3.9 Encuentre el recíproco de los siguientes números. a) 3/10 b) 1/9 c) 7 d) -4/3 e) -1/4 f) -6",
+              "clave_solucion": "a) 10/3, b) 9, c) 1/7, d) -3/4, e) -4, f) -1/6",
+              "producto_evidencia": "Ejercicio 3.9 resuelto y comprobado en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Invierte correctamente numerador y denominador en los 6 incisos (0.8%).",
+                "Conserva correctamente el signo negativo en d, e y f (0.7%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Encontrar el recíproco de fracciones y números enteros positivos y negativos verificando que el producto de ambos sea 1, conservando correctamente el signo del número.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Encontrar",
+            "contenido": "el recíproco de fracciones y números enteros positivos y negativos",
+            "condicion": "verificando que el producto de ambos sea 1",
+            "finalidad_criterio": "conservando correctamente el signo del número"
+          }
+        },
+        {
+          "sesion": "9/12",
+          "seccion": "Sección 6: Potencias",
+          "paginas": "LE 32 / GD 40",
+          "paginas_libro": "32",
+          "paginas_guia": "40",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Aplican leyes de los exponentes para simplificar expresiones con exponentes y bases enteras.",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros y racionales para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Calcule (-8)²",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores",
+            "Regla"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan el área del cuadrado (4×4 = 4²) y el volumen del cubo (4×4×4 = 4³) en el Ejemplo 3.20 (10 min) para introducir la notación de potencia.",
+            "desarrollo_25_min": "Resuelven Ejercicio 3.10 escribiendo productos en forma de potencia (15 min); calculan (-3)², -3² y (-2)³ en el Ejemplo 3.21 (10 min) explicando por qué (-3)² ≠ -3² y la necesidad de paréntesis en bases negativas y fracciones.",
+            "cierre_10_min": "Resuelven y verifican Ejercicio 3.11 (10 min) reforzando la diferencia de signos con y sin paréntesis."
+          },
+          "plan_pizarra": {
+            "tema": "Potencias con exponente 2 y 3",
+            "esquema": [
+              "Ej. 3.20: Área = 4 × 4 = 4² | Volumen = 4 × 4 × 4 = 4³.",
+              "Ej. 3.21: (-3)² = (-3)×(-3) = 9 | -3² = -(3×3) = -9 | (-2)³ = (-2)×(-2)×(-2) = -8.",
+              "Nota: Bases negativas y fracciones se encierran en paréntesis."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 40: a) (-5)² b) -4² c) 4³ d) (-4)³ e) 6² f) (-6)³ g) 7² h) 7³."
+          },
+          "adaptacion_rural": "Dibujar un cuadrado de 4×4 unidades y un cubo en la pizarra o con cuadriculados de cuaderno para concretar visualmente el cuadrado y el cubo.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S9-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 3.10 y 3.11 (Pág. 32 LE / Pág. 40 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Notación y cálculo de potencias de 2 y 3.",
+              "texto_docente_plan": "Verifican la escritura como potencia en 3.10 y la diferenciación de signo entre (-8)² y -8² y entre 5³ y (-5)³ en 3.11.",
+              "consigna_literal_alumno": "Ejercicio 3.10 Escriba en forma de potencia. a) 7×7 b) 2×2×2 c) 5×5×5. Ejercicio 3.11 Calcule las siguientes potencias. a) (-8)² b) -8² c) 5³ d) (-5)³",
+              "clave_solucion": "3.10: a) 7², b) 2³, c) 5³ | 3.11: a) 64, b) -64, c) 125, d) -125",
+              "producto_evidencia": "Ejercicios 3.10 y 3.11 resueltos en el cuaderno.",
+              "instrumento": "Prueba práctica corta",
+              "criterios_calificacion": [
+                "Expresa correctamente los productos en forma de potencia en 3.10 (0.6%).",
+                "Distingue correctamente el signo según el uso de paréntesis en 3.11 (1.4%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Calcular potencias de exponente 2 y 3 con bases positivas, negativas y fraccionarias aplicando la definición de potencia y las reglas de uso de paréntesis, diferenciando con exactitud (-a)² de -a².",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "potencias de exponente 2 y 3 con bases positivas, negativas y fraccionarias",
+            "condicion": "aplicando la definición de potencia y las reglas de uso de paréntesis",
+            "finalidad_criterio": "diferenciando con exactitud (-a)² de -a²"
+          }
+        },
+        {
+          "sesion": "10/12",
+          "seccion": "Sección 7: Operaciones combinadas",
+          "paginas": "LE 33 / GD 41",
+          "paginas_libro": "33",
+          "paginas_guia": "41",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Calculan operaciones combinadas con números racionales positivos y negativos, siguiendo la jerarquía de las operaciones y utilizando los signos de agrupación.",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros y racionales para resolver problemas de la vida real.",
+          "indicador_logro_literal": "Calcule (-3) ÷ (-2/5) × 4",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Convierten PO con multiplicaciones y divisiones a PO solo con multiplicación usando el recíproco (Ejemplo 3.22, 15 min): 5÷(-2/3)×8 y (-12)×(-6)÷(4/3).",
+            "desarrollo_20_min": "Resuelven Ejercicio 3.12 (10 min); analizan y aplican la jerarquía de las operaciones (1. signos de agrupación, 2. multiplicaciones y divisiones de izquierda a derecha, 3. adiciones y sustracciones de izquierda a derecha) en el Ejemplo 3.23 (10 min).",
+            "cierre_10_min": "Resuelven y comprueban en pizarra el Ejercicio 3.13 (10 min)."
+          },
+          "plan_pizarra": {
+            "tema": "Operaciones combinadas y jerarquía",
+            "esquema": [
+              "Ej. 3.22: 5÷(-2/3)×8 = 5×(-3/2)×8 = -60 | (-12)×(-6)÷(4/3) = (-12)×(-6)×(3/4) = 54.",
+              "Jerarquía: 1) Paréntesis/corchetes → 2) × y ÷ (izq. a der.) → 3) + y - (izq. a der.).",
+              "Ej. 3.23: 4×3 - (8+6)÷2 = 4×3 - 14÷2 = 12 - 7 = 5."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 41: a) (6+2×3)÷2 b) 3×(10-2)-2+4×2."
+          },
+          "adaptacion_rural": "Elaborar un afiche en papel reciclado con los 3 pasos numerados de la jerarquía de operaciones para mantener visible en la pared del aula.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S10-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicios 3.12 y 3.13 (Pág. 33 LE / Pág. 41 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Operaciones combinadas con jerarquía.",
+              "texto_docente_plan": "Verifican la conversión a multiplicación por el recíproco en 3.12 y el orden estricto de operaciones en los tres incisos de 3.13.",
+              "consigna_literal_alumno": "Ejercicio 3.12 Calcule convirtiendo a un PO solo con multiplicación. a) (-3)÷(-2/5)×4 b) 6×(-10)÷(2/3). Ejercicio 3.13 Calcule. a) (12÷3)×4-2×6 b) 15÷(5-2)+4×3 c) [60÷(-12)]+5×3-16÷2",
+              "clave_solucion": "3.12: a) 30, b) -90 | 3.13: a) 4, b) 17, c) 2",
+              "producto_evidencia": "Ejercicios 3.12 y 3.13 desarrollados paso a paso en el cuaderno.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Convierte correctamente divisiones a multiplicaciones usando recíprocos en 3.12 (0.8%).",
+                "Aplica la jerarquía de operaciones paso a paso y obtiene resultados exactos en 3.13 (1.2%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Calcular operaciones combinadas de adición, sustracción, multiplicación y división siguiendo la jerarquía de las operaciones y convirtiendo divisiones en multiplicaciones por el recíproco, obteniendo resultados exactos.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "operaciones combinadas de adición, sustracción, multiplicación y división",
+            "condicion": "siguiendo la jerarquía de las operaciones y convirtiendo divisiones en multiplicaciones por el recíproco",
+            "finalidad_criterio": "obteniendo resultados exactos"
+          }
+        },
+        {
+          "sesion": "11/12",
+          "seccion": "Sección 8: Propiedad distributiva",
+          "paginas": "LE 34 / GD 42",
+          "paginas_libro": "34",
+          "paginas_guia": "42",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Álgebra (Propiedades)",
+          "estandar_nacional": "Aplican la propiedad conmutativa, asociativa, distributiva y de elemento neutro en la adición y multiplicación de números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Dominan las operaciones básicas con números enteros y decimales aplicando la propiedad distributiva.",
+          "indicador_logro_literal": "Calcule 5 × 2 + 5 × 3",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Comparan los resultados de 4×(-5+3) con 4×(-5)+4×3 y (-7+4)×(-2) con (-7)×(-2)+4×(-2) (Ejemplo 3.24, 15 min), concluyendo que la propiedad distributiva es válida con números positivos y negativos.",
+            "desarrollo_15_min": "Modelan el Ejemplo 3.25 (15 min): 1.4×5 + 1.6×5 = (1.4+1.6)×5 = 3×5 = 15, destacando que facilita cálculos con números decimales.",
+            "cierre_15_min": "Resuelven y comprueban el Ejercicio 3.14 (15 min) contrastando el ahorro de pasos frente al cálculo directo."
+          },
+          "plan_pizarra": {
+            "tema": "Propiedad distributiva",
+            "esquema": [
+              "(□ + ○) × △ = □ × △ + ○ × △ | ○ × (□ + △) = ○ × □ + ○ × △.",
+              "Ej. 3.24: 4×(-5+3) = -8 = 4×(-5)+4×3 | (-7+4)×(-2) = 6 = (-7)×(-2)+4×(-2).",
+              "Ej. 3.25: 1.4×5 + 1.6×5 = (1.4+1.6)×5 = 3×5 = 15."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 42: a) 6×3+6×4 b) 9×5-9×3 c) 1.3×4+1.2×4 d) 2.7×7+0.3×7."
+          },
+          "adaptacion_rural": "Usar precios de artículos cotidianos (ej. 1.5 L + 2.5 L o compras de 5 útiles) para mostrar cómo agrupar el factor común facilita el cálculo mental.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S11-EXT",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 3.14 (Pág. 34 LE / Pág. 42 GD)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 1.5,
+              "nombre_corto": "Aplicación de propiedad distributiva.",
+              "texto_docente_plan": "Comprueban que agrupen el factor común aplicando la propiedad distributiva antes de multiplicar en los cuatro incisos.",
+              "consigna_literal_alumno": "Ejercicio 3.14 Calcule aplicando la propiedad distributiva. a) 5×2+5×3 b) 8×4-3×4 c) 1.8×10+1.2×10 d) 2.5×6+0.5×6",
+              "clave_solucion": "a) 25, b) 20, c) 30, d) 18",
+              "producto_evidencia": "Ejercicios factorizados y calculados en el cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Identifica y agrupa correctamente el factor común en los 4 incisos (0.8%).",
+                "Obtiene los 4 resultados finales exactos (0.7%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Aplicar la propiedad distributiva en expresiones con números enteros y decimales agrupando el factor común, simplificando los cálculos con exactitud.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Aplicar",
+            "contenido": "la propiedad distributiva en expresiones con números enteros y decimales",
+            "condicion": "agrupando el factor común",
+            "finalidad_criterio": "simplificando los cálculos con exactitud"
+          }
+        },
+        {
+          "sesion": "12/12",
+          "seccion": "Sección 9: Aplicación de los números positivos y negativos",
+          "paginas": "LE 35 / GD 43",
+          "paginas_libro": "35",
+          "paginas_guia": "43",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Números y Operaciones",
+          "estandar_nacional": "Resuelven problemas de la vida cotidiana que requieran la adición, sustracción, multiplicación y división de números racionales (enteros, fracciones y decimales).",
+          "expectativa_logro": "Resuelven problemas de la vida real que implican números enteros y racionales.",
+          "indicador_logro_literal": "En una caja donde se colocan manzanas se toman 150 g como el peso medio de ellas. Si se tienen los siguientes pesos 146 g, 153 g, 157 g, 148 g, 144 g, 155 g ¿se podrán colocar en la caja 6 manzanas?",
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Marcadores"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan el Ejemplo 3.26 (15 min): capacidad de un elevador usando 70 kg como punto de referencia para expresar excesos (+) y faltantes (-) y concluir que suma -3 kg indica que sí pueden entrar las 8 personas.",
+            "desarrollo_15_min": "Resuelven el Ejercicio 3.15 (15 min) tomando 70% como punto de referencia para las cuatro calificaciones (64%, 80%, 70%, 66%) y determinar si el alumno aprobó.",
+            "cierre_15_min": "Desarrollan el Ejemplo 3.27 (15 min): tanque con 600 l que recibe 15 l/min y gasta 40 l/min durante 20 min, presentando las dos estrategias de solución (entradas menos salidas vs. pérdida neta de -25 l/min)."
+          },
+          "plan_pizarra": {
+            "tema": "Aplicación de los números positivos y negativos",
+            "esquema": [
+              "Ej. 3.26 (Ref. 70 kg): 8+(-5)+(-3)+(-12)+0+2+(-6)+13 = -3 kg → Sí pueden entrar.",
+              "Ej. 3.15 (Ref. 70%): -6+10+0-4 = 0 → Sí aprobó.",
+              "Ej. 3.27: 600 + (15×20) - (40×20) = 100 l | Otra forma: 600 + (-25×20) = 100 l."
+            ],
+            "tarea": "Resolver el problema del indicador de logro con 150 g de peso medio y preparar repaso para los Ejercicios de la unidad."
+          },
+          "adaptacion_rural": "Plantear problemas de control de peso de sacos de café/maíz, nivel de una pila de agua comunitaria o promedio de notas escolares usando una cantidad de referencia.",
+          "evaluacion_sesion": [
+            {
+              "id": "M7-U1-L3-S12-FORM",
+              "momento": "Formativa",
+              "seccion_libro": "Ejercicio 3.15 y problema de manzanas (Pág. 35 LE / Pág. 43 GD)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 2,
+              "nombre_corto": "Problemas aplicados con punto de referencia.",
+              "texto_docente_plan": "Verifican que establezcan el punto de referencia, escriban el PO con números positivos y negativos y redacten la respuesta con conclusión clara.",
+              "consigna_literal_alumno": "Ejercicio 3.15 Para que un alumno apruebe la asignatura necesita un promedio mínimo de 70%. Un alumno obtuvo las cuatro calificaciones siguientes: 64%, 80%, 70% y 66%. ¿Aprobó la asignatura?",
+              "clave_solucion": "Ref. 70%: -6%, +10%, 0%, -4%. PO: -6 + 10 + 0 - 4 = 0. Respuesta: Sí aprobó (exactamente 70%).",
+              "producto_evidencia": "PO y respuesta justificada en el cuaderno.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Expresa correctamente las diferencias respecto al punto de referencia (0.8%).",
+                "Plantea y resuelve el PO y redacta la conclusión correcta (1.2%)."
+              ]
+            }
+          ],
+          "objetivo_operativo_clase": "Resolver problemas de la vida real utilizando números positivos y negativos respecto a un punto de referencia, evaluando por separado el planteamiento operacional (PO) y la respuesta con sus unidades.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas de la vida real utilizando números positivos y negativos respecto a un punto de referencia",
+            "condicion": "evaluando por separado el planteamiento operacional (PO) y la respuesta",
+            "finalidad_criterio": "con sus unidades y conclusión coherente"
+          }
+        }
+      ],
+      "bloque_curricular": "Números y Operaciones",
+      "estandares": [
+        "Realizan multiplicaciones con números racionales (enteros, fracciones y decimales).",
+        "Aplican la propiedad conmutativa, asociativa, distributiva y de elemento neutro en la adición y multiplicación de números racionales (enteros, fracciones y decimales).",
+        "Realizan divisiones de números racionales (enteros, fracciones y decimales).",
+        "Realizan multiplicaciones y divisiones con números racionales (enteros, fracciones y decimales).",
+        "Aplican leyes de los exponentes para simplificar expresiones con exponentes y bases enteras.",
+        "Calculan operaciones combinadas con números racionales positivos y negativos, siguiendo la jerarquía de las operaciones y utilizando los signos de agrupación.",
+        "Resuelven problemas de la vida cotidiana que requieran la adición, sustracción, multiplicación y división de números racionales (enteros, fracciones y decimales)."
+      ],
+      "expectativas_logro": [
+        "Dominan las operaciones básicas con números enteros para resolver problemas de la vida real.",
+        "Dominan las operaciones básicas con números enteros aplicando propiedades.",
+        "Dominan las operaciones básicas con números enteros y racionales para resolver problemas de la vida real.",
+        "Reconocen en situaciones de la vida real la conveniencia de los números decimales.",
+        "Identifican números racionales y usan las operaciones básicas para resolverlos.",
+        "Dominan las operaciones básicas con números enteros y decimales aplicando la propiedad distributiva.",
+        "Resuelven problemas de la vida real que implican números enteros y racionales."
+      ],
+      "contenidos": [
+        {
+          "tipo": "Conceptuales y Procedimentales",
+          "items": [
+            "Sección 1: Multiplicación",
+            "Sección 2: Propiedad conmutativa y asociativa de la multiplicación",
+            "Sección 3: División",
+            "Sección 4: Conversión de fracciones a decimales",
+            "Sección 5: Recíproco",
+            "Sección 6: Potencias",
+            "Sección 7: Operaciones combinadas",
+            "Sección 8: Propiedad distributiva",
+            "Sección 9: Aplicación de los números positivos y negativos"
+          ]
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "ITEM-M7-U1-L3-001",
+          "leccion_origen": 3,
+          "sesion_origen": "2/12",
+          "capsula_origen_id": "CAP-U1-L3-S1-03",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Calcule: a) (-5) × (-3)   b) (-5) × (+3)",
+          "respuesta_o_procedimiento_clave": "a) +(5 × 3) = +15   b) -(5 × 3) = -15",
+          "justificacion": "Igual signo da producto positivo; diferente signo da producto negativo (LE p. 25 / GD p. 33)."
+        },
+        {
+          "id": "ITEM-M7-U1-L3-002",
+          "leccion_origen": 3,
+          "sesion_origen": "3/12",
+          "capsula_origen_id": "CAP-U1-L3-S1-04",
+          "tipo": "teorico_vf",
+          "nivel_cognitivo": "comprension",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "Verdadero o Falso: Al multiplicar cualquier número positivo o negativo por -1 se obtiene su número opuesto.",
+          "respuesta_o_procedimiento_clave": "Verdadero.",
+          "justificacion": "Propiedad literal en LE p. 26 / GD p. 34: □ × (-1) = -□."
+        },
+        {
+          "id": "ITEM-M7-U1-L3-003",
+          "leccion_origen": 3,
+          "sesion_origen": "4/12",
+          "capsula_origen_id": "CAP-U1-L3-S2-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Aplique las propiedades conmutativa y asociativa para calcular de la forma más conveniente: (-5) × (+3) × (+2)",
+          "respuesta_o_procedimiento_clave": "[(-5) × (+2)] × (+3) = (-10) × (+3) = -30",
+          "justificacion": "Agrupar factores que den -10 facilita el cálculo (LE p. 27 / GD p. 35)."
+        },
+        {
+          "id": "ITEM-M7-U1-L3-004",
+          "leccion_origen": 3,
+          "sesion_origen": "5/12",
+          "capsula_origen_id": "CAP-U1-L3-S3-01",
+          "tipo": "teorico_concepto",
+          "nivel_cognitivo": "conocimiento",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "¿Cuál es el resultado de 0 ÷ a cuando a ≠ 0, y qué ocurre si se intenta dividir entre cero?",
+          "respuesta_o_procedimiento_clave": "0 ÷ a = 0 porque 0 × a = 0; la división entre cero no está definida.",
+          "justificacion": "Regla literal de LE p. 28 / GD p. 36."
+        },
+        {
+          "id": "ITEM-M7-U1-L3-005",
+          "leccion_origen": 3,
+          "sesion_origen": "6/12",
+          "capsula_origen_id": "CAP-U1-L3-S3-02",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Exprese el cociente inexacto (-5) ÷ (+3) como una fracción impropia con el signo correctamente ubicado.",
+          "respuesta_o_procedimiento_clave": "-5/3",
+          "justificacion": "Generalmente el signo del numerador o denominador se coloca antes de la fracción (LE p. 29 / GD p. 37)."
+        },
+        {
+          "id": "ITEM-M7-U1-L3-006",
+          "leccion_origen": 3,
+          "sesion_origen": "7/12",
+          "capsula_origen_id": "CAP-U1-L3-S4-02",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Convierta las siguientes fracciones a su equivalente decimal e indique si son exactas o periódicas: a) -3/8   b) 2/3",
+          "respuesta_o_procedimiento_clave": "a) -0.375 (exacto)   b) 0.666... (inexacto periódico, período 6).",
+          "justificacion": "En -3/8 el residuo es cero; en 2/3 el residuo se repite formando período (LE p. 30 / GD p. 38)."
+        },
+        {
+          "id": "ITEM-M7-U1-L3-007",
+          "leccion_origen": 3,
+          "sesion_origen": "8/12",
+          "capsula_origen_id": "CAP-U1-L3-S5-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "conocimiento",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Encuentre el recíproco de: a) -3/4   b) 8",
+          "respuesta_o_procedimiento_clave": "a) -4/3   b) 1/8",
+          "justificacion": "Un número es recíproco de otro cuando su producto es 1: (-3/4)×(-4/3)=1 y 8×(1/8)=1 (LE p. 31 / GD p. 39)."
+        },
+        {
+          "id": "ITEM-M7-U1-L3-008",
+          "leccion_origen": 3,
+          "sesion_origen": "9/12",
+          "capsula_origen_id": "CAP-U1-L3-S6-02",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "analisis",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "Calcule y explique la diferencia entre (-3)² y -3².",
+          "respuesta_o_procedimiento_clave": "(-3)² = (-3)×(-3) = 9; -3² = -(3×3) = -9.",
+          "justificacion": "El paréntesis indica que el signo negativo forma parte de la base (LE p. 32 / GD p. 40)."
+        },
+        {
+          "id": "ITEM-M7-U1-L3-009",
+          "leccion_origen": 3,
+          "sesion_origen": "10/12",
+          "capsula_origen_id": "CAP-U1-L3-S7-02",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "Calcule aplicando la jerarquía de las operaciones: 4 × 3 - (8 + 6) ÷ 2",
+          "respuesta_o_procedimiento_clave": "4 × 3 - 14 ÷ 2 = 12 - 7 = 5",
+          "justificacion": "Primero paréntesis, luego multiplicación y división, por último sustracción (LE p. 33 / GD p. 41)."
+        },
+        {
+          "id": "ITEM-M7-U1-L3-010",
+          "leccion_origen": 3,
+          "sesion_origen": "11/12",
+          "capsula_origen_id": "CAP-U1-L3-S8-01",
+          "tipo": "procedimental",
+          "nivel_cognitivo": "aplicacion",
+          "apto_para": [
+            "prueba_corta",
+            "examen_parcial"
+          ],
+          "enunciado": "Calcule aplicando la propiedad distributiva: 1.4 × 5 + 1.6 × 5",
+          "respuesta_o_procedimiento_clave": "(1.4 + 1.6) × 5 = 3 × 5 = 15",
+          "justificacion": "Propiedad distributiva válida con números positivos, negativos y decimales (LE p. 34 / GD p. 42)."
+        },
+        {
+          "id": "ITEM-M7-U1-L3-011",
+          "leccion_origen": 3,
+          "sesion_origen": "12/12",
+          "capsula_origen_id": null,
+          "tipo": "problema_aplicacion",
+          "nivel_cognitivo": "evaluacion",
+          "apto_para": [
+            "examen_parcial"
+          ],
+          "enunciado": "A un tanque que tiene 600 l de agua le agregan 15 l por minuto, pero al mismo tiempo gastan 40 l por minuto para el regadío de la finca. ¿Cuántos litros de agua habrá al pasar 20 minutos?",
+          "respuesta_o_procedimiento_clave": "PO: 600 + (15 - 40) × 20 = 600 + (-25 × 20) = 600 - 500 = 100. Respuesta: 100 l.",
+          "justificacion": "Ejemplo 3.27 resuelto mediante balance neto por minuto (LE p. 35 / GD p. 43)."
+        },
+        {
+          "id": "ITEM-M7-U1-004",
+          "leccion_origen": 3,
+          "sesion_origen": "5/12",
+          "capsula_origen_id": "CAP-U1-L3-S3-01",
+          "tipo": "teorico_concepto",
+          "nivel_cognitivo": "comprension",
+          "apto_para": [
+            "examen_parcial",
+            "recuperacion"
+          ],
+          "enunciado": "¿Qué ocurre al dividir un número entre cero?",
+          "respuesta_o_procedimiento_clave": "La división entre cero no está definida.",
+          "justificacion": "Regla literal en LE p. 28 / GD p. 36."
+        }
+      ],
+      "banco_itemes_pro": {
+        "respuesta_breve": [
+          {
+            "id": "ITEM-M7-U1-L3-002",
+            "enunciado": "Verdadero o Falso: Al multiplicar cualquier número positivo o negativo por -1 se obtiene su número opuesto.",
+            "respuesta": "Verdadero.",
+            "justificacion": "Propiedad literal en LE p. 26 / GD p. 34: □ × (-1) = -□.",
+            "nivel": "comprension",
+            "sesion": "3/12"
+          },
+          {
+            "id": "ITEM-M7-U1-L3-004",
+            "enunciado": "¿Cuál es el resultado de 0 ÷ a cuando a ≠ 0, y qué ocurre si se intenta dividir entre cero?",
+            "respuesta": "0 ÷ a = 0 porque 0 × a = 0; la división entre cero no está definida.",
+            "justificacion": "Regla literal de LE p. 28 / GD p. 36.",
+            "nivel": "conocimiento",
+            "sesion": "5/12"
+          },
+          {
+            "id": "ITEM-M7-U1-004",
+            "enunciado": "¿Qué ocurre al dividir un número entre cero?",
+            "respuesta": "La división entre cero no está definida.",
+            "justificacion": "Regla literal en LE p. 28 / GD p. 36.",
+            "nivel": "comprension",
+            "sesion": "5/12"
+          }
+        ],
+        "aplicacion_practica": [
+          {
+            "id": "ITEM-M7-U1-L3-001",
+            "enunciado": "Calcule: a) (-5) × (-3)   b) (-5) × (+3)",
+            "respuesta": "a) +(5 × 3) = +15   b) -(5 × 3) = -15",
+            "justificacion": "Igual signo da producto positivo; diferente signo da producto negativo (LE p. 25 / GD p. 33).",
+            "nivel": "aplicacion",
+            "sesion": "2/12"
+          },
+          {
+            "id": "ITEM-M7-U1-L3-003",
+            "enunciado": "Aplique las propiedades conmutativa y asociativa para calcular de la forma más conveniente: (-5) × (+3) × (+2)",
+            "respuesta": "[(-5) × (+2)] × (+3) = (-10) × (+3) = -30",
+            "justificacion": "Agrupar factores que den -10 facilita el cálculo (LE p. 27 / GD p. 35).",
+            "nivel": "aplicacion",
+            "sesion": "4/12"
+          },
+          {
+            "id": "ITEM-M7-U1-L3-005",
+            "enunciado": "Exprese el cociente inexacto (-5) ÷ (+3) como una fracción impropia con el signo correctamente ubicado.",
+            "respuesta": "-5/3",
+            "justificacion": "Generalmente el signo del numerador o denominador se coloca antes de la fracción (LE p. 29 / GD p. 37).",
+            "nivel": "aplicacion",
+            "sesion": "6/12"
+          },
+          {
+            "id": "ITEM-M7-U1-L3-006",
+            "enunciado": "Convierta las siguientes fracciones a su equivalente decimal e indique si son exactas o periódicas: a) -3/8   b) 2/3",
+            "respuesta": "a) -0.375 (exacto)   b) 0.666... (inexacto periódico, período 6).",
+            "justificacion": "En -3/8 el residuo es cero; en 2/3 el residuo se repite formando período (LE p. 30 / GD p. 38).",
+            "nivel": "aplicacion",
+            "sesion": "7/12"
+          },
+          {
+            "id": "ITEM-M7-U1-L3-007",
+            "enunciado": "Encuentre el recíproco de: a) -3/4   b) 8",
+            "respuesta": "a) -4/3   b) 1/8",
+            "justificacion": "Un número es recíproco de otro cuando su producto es 1: (-3/4)×(-4/3)=1 y 8×(1/8)=1 (LE p. 31 / GD p. 39).",
+            "nivel": "conocimiento",
+            "sesion": "8/12"
+          },
+          {
+            "id": "ITEM-M7-U1-L3-008",
+            "enunciado": "Calcule y explique la diferencia entre (-3)² y -3².",
+            "respuesta": "(-3)² = (-3)×(-3) = 9; -3² = -(3×3) = -9.",
+            "justificacion": "El paréntesis indica que el signo negativo forma parte de la base (LE p. 32 / GD p. 40).",
+            "nivel": "analisis",
+            "sesion": "9/12"
+          },
+          {
+            "id": "ITEM-M7-U1-L3-009",
+            "enunciado": "Calcule aplicando la jerarquía de las operaciones: 4 × 3 - (8 + 6) ÷ 2",
+            "respuesta": "4 × 3 - 14 ÷ 2 = 12 - 7 = 5",
+            "justificacion": "Primero paréntesis, luego multiplicación y división, por último sustracción (LE p. 33 / GD p. 41).",
+            "nivel": "aplicacion",
+            "sesion": "10/12"
+          },
+          {
+            "id": "ITEM-M7-U1-L3-010",
+            "enunciado": "Calcule aplicando la propiedad distributiva: 1.4 × 5 + 1.6 × 5",
+            "respuesta": "(1.4 + 1.6) × 5 = 3 × 5 = 15",
+            "justificacion": "Propiedad distributiva válida con números positivos, negativos y decimales (LE p. 34 / GD p. 42).",
+            "nivel": "aplicacion",
+            "sesion": "11/12"
+          },
+          {
+            "id": "ITEM-M7-U1-L3-011",
+            "enunciado": "A un tanque que tiene 600 l de agua le agregan 15 l por minuto, pero al mismo tiempo gastan 40 l por minuto para el regadío de la finca. ¿Cuántos litros de agua habrá al pasar 20 minutos?",
+            "respuesta": "PO: 600 + (15 - 40) × 20 = 600 + (-25 × 20) = 600 - 500 = 100. Respuesta: 100 l.",
+            "justificacion": "Ejemplo 3.27 resuelto mediante balance neto por minuto (LE p. 35 / GD p. 43).",
+            "nivel": "evaluacion",
+            "sesion": "12/12"
+          }
+        ]
+      }
+    }
+  ],
+  "ejercicios_cierre_unidad": {
+    "horas_clase": 2,
+    "sesiones": "1/2-2/2",
+    "paginas": "LE 36-38 / GD 44-46",
+    "bloques_ejercicios": "1 al 16"
+  },
+  "banco_items": [
+    {
+      "id": "ITEM-M7-U1-001",
+      "leccion_origen": 1,
+      "sesion_origen": "1/8",
+      "capsula_origen_id": "CAP-U1-L1-S1-01",
+      "tipo": "teorico_seleccion",
+      "nivel_cognitivo": "conocimiento",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Cuando se expresa un número negativo con respecto a un punto de referencia, ¿qué regla aplica sobre su signo?",
+      "respuesta_o_procedimiento_clave": "Debe escribirse siempre con el signo '-'; en cambio, el signo '+' de un número positivo puede omitirse.",
+      "justificacion": "Cápsula literal de LE p. 3 / GD p. 11."
+    },
+    {
+      "id": "ITEM-M7-U1-002",
+      "leccion_origen": 1,
+      "sesion_origen": "4/8",
+      "capsula_origen_id": "CAP-U1-L1-S1-03",
+      "tipo": "teorico_vf",
+      "nivel_cognitivo": "comprension",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "Verdadero o Falso: Todos los números enteros son números naturales.",
+      "respuesta_o_procedimiento_clave": "Falso.",
+      "justificacion": "N ⊂ Z, pero no todos los enteros son naturales (LE p. 6 / GD p. 14)."
+    },
+    {
+      "id": "ITEM-M7-U1-L2-001",
+      "leccion_origen": 2,
+      "sesion_origen": "1/7",
+      "capsula_origen_id": "CAP-U1-L2-S1-01",
+      "tipo": "teorico_seleccion",
+      "nivel_cognitivo": "conocimiento",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Para sumar dos números que tienen el mismo signo, ¿qué procedimiento se aplica?",
+      "respuesta_o_procedimiento_clave": "Se coloca el signo común a los dos números acompañado por la suma de sus valores absolutos.",
+      "justificacion": "Regla literal en LE p. 14 / GD p. 22."
+    },
+    {
+      "id": "ITEM-M7-U1-L2-002",
+      "leccion_origen": 2,
+      "sesion_origen": "2/7",
+      "capsula_origen_id": "CAP-U1-L2-S2-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "Calcule: (-5) + (+3)",
+      "respuesta_o_procedimiento_clave": "-(5 - 3) = -2",
+      "justificacion": "Signos diferentes: se conserva el signo del mayor valor absoluto (|-5| > |+3|) y se restan sus valores absolutos (LE p. 16 / GD p. 24)."
+    },
+    {
+      "id": "ITEM-M7-U1-L2-003",
+      "leccion_origen": 2,
+      "sesion_origen": "5/7",
+      "capsula_origen_id": "CAP-U1-L2-S4-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Convierta la sustracción en adición y calcule: (+4) - (-7)",
+      "respuesta_o_procedimiento_clave": "(+4) + (+7) = +11",
+      "justificacion": "Para restar un número se suma el número opuesto (LE p. 19 / GD p. 27)."
+    },
+    {
+      "id": "ITEM-M7-U1-L2-004",
+      "leccion_origen": 2,
+      "sesion_origen": "6/7",
+      "capsula_origen_id": "CAP-U1-L2-S5-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "analisis",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Convierta a un PO solo con adición, identifique sus términos y calcule: (+3) - (+5) + (-8) - (-9)",
+      "respuesta_o_procedimiento_clave": "(+3) + (-5) + (-8) + (+9); términos: +3, -5, -8, +9; [(+3)+(+9)] + [(-5)+(-8)] = (+12)+(-13) = -1.",
+      "justificacion": "Ejemplo 2.17 y 2.18 en LE pp. 20-21 / GD pp. 28-29."
+    },
+    {
+      "id": "ITEM-M7-U1-L2-005",
+      "leccion_origen": 2,
+      "sesion_origen": "7/7",
+      "capsula_origen_id": "CAP-U1-L2-S6-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Elimine paréntesis y calcule: (+3) + (+4) - (-3)",
+      "respuesta_o_procedimiento_clave": "3 + 4 + 3 = 10",
+      "justificacion": "Si el paréntesis viene precedido de '-', se cambia el signo interior por su opuesto (LE pp. 21-22 / GD pp. 29-30)."
+    },
+    {
+      "id": "ITEM-M7-U1-003",
+      "leccion_origen": 2,
+      "sesion_origen": "5/7",
+      "capsula_origen_id": "CAP-U1-L2-S4-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Convierta la sustracción en adición y calcule: (+4) - (-7)",
+      "respuesta_o_procedimiento_clave": "(+4) + (+7) = +11",
+      "justificacion": "Regla de sustracción: sumar el número opuesto (GD p. 27 / LE p. 19)."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-001",
+      "leccion_origen": 3,
+      "sesion_origen": "2/12",
+      "capsula_origen_id": "CAP-U1-L3-S1-03",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Calcule: a) (-5) × (-3)   b) (-5) × (+3)",
+      "respuesta_o_procedimiento_clave": "a) +(5 × 3) = +15   b) -(5 × 3) = -15",
+      "justificacion": "Igual signo da producto positivo; diferente signo da producto negativo (LE p. 25 / GD p. 33)."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-002",
+      "leccion_origen": 3,
+      "sesion_origen": "3/12",
+      "capsula_origen_id": "CAP-U1-L3-S1-04",
+      "tipo": "teorico_vf",
+      "nivel_cognitivo": "comprension",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "Verdadero o Falso: Al multiplicar cualquier número positivo o negativo por -1 se obtiene su número opuesto.",
+      "respuesta_o_procedimiento_clave": "Verdadero.",
+      "justificacion": "Propiedad literal en LE p. 26 / GD p. 34: □ × (-1) = -□."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-003",
+      "leccion_origen": 3,
+      "sesion_origen": "4/12",
+      "capsula_origen_id": "CAP-U1-L3-S2-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Aplique las propiedades conmutativa y asociativa para calcular de la forma más conveniente: (-5) × (+3) × (+2)",
+      "respuesta_o_procedimiento_clave": "[(-5) × (+2)] × (+3) = (-10) × (+3) = -30",
+      "justificacion": "Agrupar factores que den -10 facilita el cálculo (LE p. 27 / GD p. 35)."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-004",
+      "leccion_origen": 3,
+      "sesion_origen": "5/12",
+      "capsula_origen_id": "CAP-U1-L3-S3-01",
+      "tipo": "teorico_concepto",
+      "nivel_cognitivo": "conocimiento",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "¿Cuál es el resultado de 0 ÷ a cuando a ≠ 0, y qué ocurre si se intenta dividir entre cero?",
+      "respuesta_o_procedimiento_clave": "0 ÷ a = 0 porque 0 × a = 0; la división entre cero no está definida.",
+      "justificacion": "Regla literal de LE p. 28 / GD p. 36."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-005",
+      "leccion_origen": 3,
+      "sesion_origen": "6/12",
+      "capsula_origen_id": "CAP-U1-L3-S3-02",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Exprese el cociente inexacto (-5) ÷ (+3) como una fracción impropia con el signo correctamente ubicado.",
+      "respuesta_o_procedimiento_clave": "-5/3",
+      "justificacion": "Generalmente el signo del numerador o denominador se coloca antes de la fracción (LE p. 29 / GD p. 37)."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-006",
+      "leccion_origen": 3,
+      "sesion_origen": "7/12",
+      "capsula_origen_id": "CAP-U1-L3-S4-02",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Convierta las siguientes fracciones a su equivalente decimal e indique si son exactas o periódicas: a) -3/8   b) 2/3",
+      "respuesta_o_procedimiento_clave": "a) -0.375 (exacto)   b) 0.666... (inexacto periódico, período 6).",
+      "justificacion": "En -3/8 el residuo es cero; en 2/3 el residuo se repite formando período (LE p. 30 / GD p. 38)."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-007",
+      "leccion_origen": 3,
+      "sesion_origen": "8/12",
+      "capsula_origen_id": "CAP-U1-L3-S5-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "conocimiento",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Encuentre el recíproco de: a) -3/4   b) 8",
+      "respuesta_o_procedimiento_clave": "a) -4/3   b) 1/8",
+      "justificacion": "Un número es recíproco de otro cuando su producto es 1: (-3/4)×(-4/3)=1 y 8×(1/8)=1 (LE p. 31 / GD p. 39)."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-008",
+      "leccion_origen": 3,
+      "sesion_origen": "9/12",
+      "capsula_origen_id": "CAP-U1-L3-S6-02",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "analisis",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "Calcule y explique la diferencia entre (-3)² y -3².",
+      "respuesta_o_procedimiento_clave": "(-3)² = (-3)×(-3) = 9; -3² = -(3×3) = -9.",
+      "justificacion": "El paréntesis indica que el signo negativo forma parte de la base (LE p. 32 / GD p. 40)."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-009",
+      "leccion_origen": 3,
+      "sesion_origen": "10/12",
+      "capsula_origen_id": "CAP-U1-L3-S7-02",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "Calcule aplicando la jerarquía de las operaciones: 4 × 3 - (8 + 6) ÷ 2",
+      "respuesta_o_procedimiento_clave": "4 × 3 - 14 ÷ 2 = 12 - 7 = 5",
+      "justificacion": "Primero paréntesis, luego multiplicación y división, por último sustracción (LE p. 33 / GD p. 41)."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-010",
+      "leccion_origen": 3,
+      "sesion_origen": "11/12",
+      "capsula_origen_id": "CAP-U1-L3-S8-01",
+      "tipo": "procedimental",
+      "nivel_cognitivo": "aplicacion",
+      "apto_para": [
+        "prueba_corta",
+        "examen_parcial"
+      ],
+      "enunciado": "Calcule aplicando la propiedad distributiva: 1.4 × 5 + 1.6 × 5",
+      "respuesta_o_procedimiento_clave": "(1.4 + 1.6) × 5 = 3 × 5 = 15",
+      "justificacion": "Propiedad distributiva válida con números positivos, negativos y decimales (LE p. 34 / GD p. 42)."
+    },
+    {
+      "id": "ITEM-M7-U1-L3-011",
+      "leccion_origen": 3,
+      "sesion_origen": "12/12",
+      "capsula_origen_id": null,
+      "tipo": "problema_aplicacion",
+      "nivel_cognitivo": "evaluacion",
+      "apto_para": [
+        "examen_parcial"
+      ],
+      "enunciado": "A un tanque que tiene 600 l de agua le agregan 15 l por minuto, pero al mismo tiempo gastan 40 l por minuto para el regadío de la finca. ¿Cuántos litros de agua habrá al pasar 20 minutos?",
+      "respuesta_o_procedimiento_clave": "PO: 600 + (15 - 40) × 20 = 600 + (-25 × 20) = 600 - 500 = 100. Respuesta: 100 l.",
+      "justificacion": "Ejemplo 3.27 resuelto mediante balance neto por minuto (LE p. 35 / GD p. 43)."
+    },
+    {
+      "id": "ITEM-M7-U1-004",
+      "leccion_origen": 3,
+      "sesion_origen": "5/12",
+      "capsula_origen_id": "CAP-U1-L3-S3-01",
+      "tipo": "teorico_concepto",
+      "nivel_cognitivo": "comprension",
+      "apto_para": [
+        "examen_parcial",
+        "recuperacion"
+      ],
+      "enunciado": "¿Qué ocurre al dividir un número entre cero?",
+      "respuesta_o_procedimiento_clave": "La división entre cero no está definida.",
+      "justificacion": "Regla literal en LE p. 28 / GD p. 36."
+    }
+  ]
+}

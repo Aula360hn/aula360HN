@@ -91,6 +91,7 @@
         _catIng7: null,
         _catIng8: null,
         _catSoc9: null,
+        _catMat7: null,
         _openPanels: { dias: false, examenes: false, eventos: false },
 
         toggleConfigPanel: function (key) {
@@ -180,6 +181,13 @@
                 .catch(() => null);
         },
 
+        _preloadCatalogMat7: function () {
+            if (this._catMat7) return Promise.resolve(this._catMat7);
+            return this._loadLocalCatalogJson('catalogo_matematicas_7.json', '?v=20270101004000')
+                .then(json => { if (json && Array.isArray(json.lecciones)) this._catMat7 = json; return this._catMat7; })
+                .catch(() => null);
+        },
+
         _getCatalogGradeNum: function (gradoRaw) {
             const clean = String(gradoRaw || '').toLowerCase();
             if (/\b9\s*[°º]?\b|9no|noven/.test(clean)) return '9';
@@ -191,6 +199,9 @@
         _getCatalogFor: function (asignatura, grado) {
             const asig = String(asignatura || '').toLowerCase();
             const g = this._getCatalogGradeNum(grado);
+            if (/matem[aá]tic|math/.test(asig)) {
+                return (!g || g === '7') ? this._catMat7 : null;
+            }
             if (/social|ccss|eess/.test(asig)) {
                 return (!g || g === '9') ? this._catSoc9 : null;
             }
@@ -209,6 +220,9 @@
         _preloadCatalogFor: function (asignatura, grado) {
             const asig = String(asignatura || '').toLowerCase();
             const g = this._getCatalogGradeNum(grado);
+            if (/matem[aá]tic|math/.test(asig)) {
+                return (!g || g === '7') ? this._preloadCatalogMat7() : Promise.resolve(null);
+            }
             if (/social|ccss|eess/.test(asig)) {
                 return (!g || g === '9') ? this._preloadCatalogSoc9() : Promise.resolve(null);
             }
@@ -717,6 +731,7 @@
             this._preloadCatalogIng7();
             this._preloadCatalogIng8();
             this._preloadCatalogSoc9();
+            this._preloadCatalogMat7();
             const c = container || document.getElementById('content') || document.getElementById('main-view');
             if (!c) return;
             const d = this._ensureDraft();

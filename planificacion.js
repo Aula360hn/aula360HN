@@ -569,6 +569,7 @@
             this._preloadCatalogIng7();
             this._preloadCatalogIng8();
             this._preloadCatalogSoc9();
+            this._preloadCatalogMat7();
             const c = container || document.getElementById('content');
             if (!c) return;
             const hist = this._loadHistory();
@@ -879,6 +880,35 @@
             return this._catSoc9Promise;
         },
 
+        _getCatalogMat7: function () {
+            if (this._catMat7 && Array.isArray(this._catMat7.lecciones)) return this._catMat7;
+            try {
+                const jCat = window.Views && Views.Jornalizacion && Views.Jornalizacion._catMat7;
+                if (jCat && Array.isArray(jCat.lecciones)) {
+                    this._catMat7 = jCat;
+                    return this._catMat7;
+                }
+            } catch (_) {}
+            return null;
+        },
+
+        _preloadCatalogMat7: function () {
+            const ready = this._getCatalogMat7();
+            if (ready) return Promise.resolve(ready);
+            if (this._catMat7Promise) return this._catMat7Promise;
+            this._catMat7Promise = this._loadLocalCatalogJson('catalogo_matematicas_7.json', '?v=20270101004000')
+                .then(json => {
+                    this._catMat7Promise = null;
+                    if (json && Array.isArray(json.lecciones)) {
+                        this._catMat7 = json;
+                        if (this.viewMode === 'wizard' && (this.step === 2 || this.step === 3)) this.render();
+                    }
+                    return this._catMat7;
+                })
+                .catch(() => { this._catMat7Promise = null; return null; });
+            return this._catMat7Promise;
+        },
+
         _getCatalogEsp9: function () {
             if (this._catEsp9 && Array.isArray(this._catEsp9.lecciones)) return this._catEsp9;
             try {
@@ -894,6 +924,9 @@
         _getCatalogFor: function (asignaturaRaw, gradoRaw) {
             const asig = this._normText(asignaturaRaw);
             const gNorm = this._normalizeGradoNum(gradoRaw);
+            if (asig.includes('matem') || asig.includes('math')) {
+                return (!gNorm || gNorm === '7') ? this._getCatalogMat7() : null;
+            }
             if (asig.includes('social') || asig.includes('ccss') || asig.includes('eess')) {
                 return (!gNorm || gNorm === '9') ? this._getCatalogSoc9() : null;
             }
@@ -915,7 +948,9 @@
             const asig = this._normText(asignaturaRaw);
             const gNorm = this._normalizeGradoNum(gradoRaw);
             try {
-                if (asig.includes('social') || asig.includes('ccss') || asig.includes('eess')) {
+                if (asig.includes('matem') || asig.includes('math')) {
+                    if (!gNorm || gNorm === '7') return await this._preloadCatalogMat7();
+                } else if (asig.includes('social') || asig.includes('ccss') || asig.includes('eess')) {
                     if (!gNorm || gNorm === '9') return await this._preloadCatalogSoc9();
                 } else if (asig.includes('ingl') || asig.includes('english')) {
                     if (gNorm === '8') return await this._preloadCatalogIng8();
@@ -4350,6 +4385,11 @@
             }
             if (typeof this._preloadCatalogSoc9 === 'function' && !this._getCatalogSoc9()) {
                 this._preloadCatalogSoc9().then(() => {
+                    if (window.Router && Router.current === 'evaluacion-hn') this.activeEvalDoc = null;
+                });
+            }
+            if (typeof this._preloadCatalogMat7 === 'function' && !this._getCatalogMat7()) {
+                this._preloadCatalogMat7().then(() => {
                     if (window.Router && Router.current === 'evaluacion-hn') this.activeEvalDoc = null;
                 });
             }
