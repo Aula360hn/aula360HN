@@ -1,0 +1,2343 @@
+{
+  "asignatura": "Matemáticas",
+  "alias_asignatura": [
+    "Matemáticas",
+    "Matematicas",
+    "Matemática",
+    "Matematica"
+  ],
+  "grado": "8º",
+  "ciclo": "III Ciclo de Educación Básica",
+  "libro": "Libro del Estudiante y Guía del Docente Matemáticas 8.° grado (SEDUC / PROMETAM Fase III, 2018)",
+  "version_esquema": "5.2-JerarquiaCurricularCompleta-IParcial",
+  "meta_catalogo": {
+    "sistema": "Aula 360 HN",
+    "asignatura": "Matemáticas",
+    "grado": "8º",
+    "ciclo": "III Ciclo de Educación Básica",
+    "version_esquema": "5.2-JerarquiaCurricularCompleta",
+    "reglas_arquitectura": [
+      "Jerarquía real de Matemáticas respetando carga horaria variable (1/N a N/N) sin forzar 5 sesiones.",
+      "Cero mezcla de páginas de otras horas clase dentro de una sesión.",
+      "Redacción en tercera persona plural en 'texto_docente_plan' para planes y jornalizaciones, conservando 'consigna_literal_alumno' aparte.",
+      "Cuadratura matemática exacta de III Ciclo por parcial: 20% Aula + 20% Extra-Aula + 5% Actitudes y Valores + 5% Expresiones Artísticas/Proyecto = 50% Acumulados + 50% Exámenes/Proyecto = 100%.",
+      "Cápsulas y notas teóricas literales preservadas para teoría de cuestionarios y exámenes."
+    ],
+    "ponderacion_iii_ciclo": {
+      "actividades_aula": 20,
+      "actividades_extra_aula": 20,
+      "actitudes_valores": 5,
+      "expresiones_artisticas_humanisticas_deportivas": 5,
+      "examenes": 50,
+      "detalle_evaluacion_complementaria": {
+        "examen_1": 20,
+        "examen_2": 20,
+        "proyecto_evaluacion": 10
+      }
+    },
+    "unidades_incluidas": [
+      1,
+      2
+    ],
+    "estado_unidades": {
+      "1": "completa",
+      "2": "completa"
+    },
+    "parciales_incluidos": [
+      "I Parcial"
+    ],
+    "horas_anuales_oficiales": 118,
+    "horas_integradas": 30
+  },
+  "unidad_info": {
+    "unidad": 1,
+    "parcial": "I Parcial",
+    "parcial_num": 1,
+    "meses": "febrero y marzo",
+    "titulo": "Polinomios",
+    "bloque_curricular": "Bloque 2: Álgebra",
+    "bloque_catalogo": "Bloque 2: Álgebra",
+    "horas_totales": 10,
+    "paginas_libro": "1-10",
+    "paginas_guia": "1-14",
+    "lecciones": 1,
+    "descripcion": "Desarrolla el concepto de monomio y polinomio, grado de monomios y polinomios, reducción de términos semejantes, adición y sustracción de polinomios, multiplicación y división de un polinomio por un número (incluyendo expresiones fraccionarias con distinto denominador) y multiplicación y división de monomios.",
+    "expectativas_logro": [
+      "Desarrollan el concepto de polinomios.",
+      "Clasifican y efectúan operaciones básicas con polinomios."
+    ],
+    "diagnostico_prometam_gd": {
+      "fuente": "Guía_del_Docente_8vo_2018.pdf, p. 3",
+      "resultados": [
+        "Desarrolle y simplifique 5(2a + 3b): Institutos 32% -> 62%, CEB 3% -> 23% (2016-2017).",
+        "Desarrolle y simplifique (7x + 5y) - 2(3x - 2y): Institutos 6% -> 26%, CEB 0% -> 1% (2016-2017).",
+        "Se requiere afianzar la ley de signos de Números Positivos y Negativos de 7.° grado y trabajar inicialmente con números sencillos."
+      ]
+    }
+  },
+  "unidades": [
+    {
+      "unidad": 1,
+      "parcial": "I Parcial",
+      "parcial_num": 1,
+      "meses": "febrero y marzo",
+      "titulo": "Polinomios",
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "bloque_catalogo": "Bloque 2: Álgebra",
+      "horas_totales": 10,
+      "paginas_libro": "1-10",
+      "paginas_guia": "1-14",
+      "lecciones": 1,
+      "descripcion": "Desarrolla el concepto de monomio y polinomio, grado de monomios y polinomios, reducción de términos semejantes, adición y sustracción de polinomios, multiplicación y división de un polinomio por un número (incluyendo expresiones fraccionarias con distinto denominador) y multiplicación y división de monomios.",
+      "expectativas_logro": [
+        "Desarrollan el concepto de polinomios.",
+        "Clasifican y efectúan operaciones básicas con polinomios."
+      ],
+      "diagnostico_prometam_gd": {
+        "fuente": "Guía_del_Docente_8vo_2018.pdf, p. 3",
+        "resultados": [
+          "Desarrolle y simplifique 5(2a + 3b): Institutos 32% -> 62%, CEB 3% -> 23% (2016-2017).",
+          "Desarrolle y simplifique (7x + 5y) - 2(3x - 2y): Institutos 6% -> 26%, CEB 0% -> 1% (2016-2017).",
+          "Se requiere afianzar la ley de signos de Números Positivos y Negativos de 7.° grado y trabajar inicialmente con números sencillos."
+        ]
+      }
+    },
+    {
+      "unidad": 2,
+      "parcial": "I Parcial",
+      "parcial_num": 1,
+      "meses": "marzo y abril",
+      "titulo": "Sistema de dos ecuaciones de primer grado en dos variables",
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "bloque_catalogo": "Bloque 2: Álgebra",
+      "horas_totales": 20,
+      "paginas_libro": "11-38",
+      "paginas_guia": "15-48",
+      "lecciones": 3,
+      "descripcion": "Cubre el despeje de una variable, ecuaciones de primer grado en dos variables, sistemas de dos ecuaciones lineales en dos variables resueltos por tablas, método de eliminación (reducción), método de sustitución, sistemas con paréntesis, coeficientes fraccionarios y decimales, y aplicaciones a dinero, distancia y tiempo.",
+      "expectativas_logro": [
+        "Reconocen situaciones que se pueden expresar con un sistema de dos ecuaciones lineales en dos variables.",
+        "Resuelven sistemas de dos ecuaciones lineales en dos variables."
+      ],
+      "diagnostico_prometam_gd": {
+        "fuente": "Guía_del_Docente_8vo_2018.pdf, p. 17",
+        "resultados": [
+          "Resolver {x + y = 8, x - y = 2}: Institutos 13%, CEB 10% (2017).",
+          "Resolver {2x + y = 4, y = 4x - 10}: Institutos 13%, CEB 7% (2017).",
+          "Enseñar primero con coeficientes y soluciones enteras sencillas antes de introducir fracciones y decimales."
+        ]
+      }
+    }
+  ],
+  "lecciones": [
+    {
+      "numero": 1,
+      "unidad": 1,
+      "parcial": "I Parcial",
+      "parcial_num": 1,
+      "codigo_dcnb": "MAT8-U1-L1",
+      "titulo": "U1 · Lección 1: Clasificación y operaciones básicas con polinomios",
+      "titulo_leccion": "Clasificación y operaciones básicas con polinomios",
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "horas_clase": 8,
+      "paginas": "LE 2-9 / GD 6-13",
+      "paginas_libro": "2-9",
+      "paginas_guia": "6-13",
+      "estandares": [
+        "Identifican, clasifican, ordenan y completan polinomios.",
+        "Suman y restan polinomios.",
+        "Multiplican polinomios con coeficientes enteros (monomio × monomio y número × polinomio).",
+        "Dividen polinomios con coeficientes enteros (polinomio ÷ número y monomio ÷ monomio)."
+      ],
+      "estandares_nacionales": [
+        "Identifican, clasifican, ordenan y completan polinomios.",
+        "Suman y restan polinomios.",
+        "Multiplican polinomios con coeficientes enteros (monomio × monomio y número × polinomio).",
+        "Dividen polinomios con coeficientes enteros (polinomio ÷ número y monomio ÷ monomio)."
+      ],
+      "expectativas_logro": [
+        "Desarrollan el concepto de polinomios.",
+        "Clasifican y efectúan operaciones básicas con polinomios."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Monomios y polinomios"
+        },
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Grado de monomios y polinomios"
+        },
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Adición y sustracción de polinomios"
+        },
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Multiplicación y división de un polinomio por un número"
+        },
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Multiplicación y división de monomios"
+        }
+      ],
+      "sesiones": [
+        {
+          "sesion": "1/8",
+          "seccion": "Sección 1: Monomios y polinomios",
+          "paginas": "LE 2 / GD 6",
+          "paginas_libro": "2",
+          "paginas_guia": "6",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Identifican, clasifican, ordenan y completan polinomios.",
+          "expectativa_logro": "Desarrollan el concepto de polinomios.",
+          "indicador_logro_literal": "Encuentre los términos de los siguientes polinomios: a) 5a - 2b + 1  b) 8x² - 2x  c) 3xy + (1/2)y - 6  d) 2a - 3b - c  e) 3",
+          "objetivo_operativo_clase": "Definir monomio, polinomio, binomio y trinomio, identificando con exactitud los términos de un polinomio al expresarlo como suma de monomios (Ejemplo 1.1 y Ejercicio 1.1).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Definir",
+            "contenido": "monomios, polinomios y sus términos",
+            "condicion": "expresando cada polinomio como adición de monomios (Ejemplo 1.1)",
+            "finalidad_criterio": "identificando cada término con su signo en el Ejercicio 1.1"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Marcadores de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Recuerdan de 7.° grado los conceptos de término y expresión algebraica; definen monomio (3a, 6y, 5p², 50 constante) y polinomio (monomio o suma de dos o más monomios, binomio y trinomio).",
+            "desarrollo_20_min": "Analizan el Ejemplo 1.1 encontrando los términos de 2a² - 4a - 1 al escribirlo como adición 2a² + (-4a) + (-1) → términos: 2a², -4a y -1.",
+            "cierre_15_min": "Resuelven en cuaderno el Ejercicio 1.1 (incisos a–f) y verifican en pizarra los términos con su signo correspondiente."
+          },
+          "plan_pizarra": {
+            "tema": "Monomios y polinomios",
+            "esquema": [
+              "Monomio: 3a, 6y, 5p², 50 (constante).",
+              "Polinomio: monomio o suma de dos o más monomios (binomio: 2 términos; trinomio: 3 términos).",
+              "Ejemplo 1.1: 2a² - 4a - 1 = 2a² + (-4a) + (-1) → términos: 2a², -4a y -1."
+            ],
+            "tarea": "Repasar términos de polinomios en LE p. 2."
+          },
+          "adaptacion_rural": "Clasificar ejemplos cotidianos de cuentas (1 artículo = monomio; 2 artículos = binomio; 3 artículos = trinomio) antes de formalizar.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U1-L1-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 1.1 (LE p. 2 / GD p. 6)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Identificación de términos de polinomios",
+              "texto_docente_plan": "Verifican que identifiquen todos los términos con su signo en los 6 incisos del Ejercicio 1.1.",
+              "consigna_literal_alumno": "Encuentre los términos de los siguientes polinomios: a) 8x² - 3x - 2  b) 5a + 4b² - 3c  c) m  d) 5ab - 2  e) x - 2y + 8  f) x/4 - 3y.",
+              "clave_solucion": "a) 8x², -3x y -2 | b) 5a, 4b² y -3c | c) m | d) 5ab y -2 | e) x, -2y y 8 | f) x/4 y -3y.",
+              "producto_evidencia": "Los 6 incisos del Ejercicio 1.1 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Separa los términos conservando el signo negativo (0.75%).",
+                "Resuelve correctamente los 6 incisos (0.50%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/8",
+          "seccion": "Sección 1: Monomios y polinomios",
+          "paginas": "LE 3 / GD 7",
+          "paginas_libro": "3",
+          "paginas_guia": "7",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Identifican, clasifican, ordenan y completan polinomios.",
+          "expectativa_logro": "Clasifican y efectúan operaciones básicas con polinomios.",
+          "indicador_logro_literal": "Determine el grado de: a) 10m²  b) 3a + 4a²",
+          "objetivo_operativo_clase": "Determinar el grado de un monomio contando las variables que se multiplican y el grado de un polinomio identificando el mayor grado entre sus términos (Ejemplos 1.2 y 1.3).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Determinar",
+            "contenido": "el grado de monomios y polinomios",
+            "condicion": "contando factores literales en cada término (Ejemplos 1.2 y 1.3)",
+            "finalidad_criterio": "clasificando polinomios de primer y segundo grado en Ejercicios 1.2 y 1.3"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan el Ejemplo 1.2 descomponiendo monomios en productos de variables (3x² = 3×x×x → grado 2; 5x²y = 5×x×x×y → grado 3; constante → grado 0).",
+            "desarrollo_20_min": "Resuelven el Ejercicio 1.2 (10 min), luego analizan el Ejemplo 1.3 identificando el grado de cada término para hallar el grado del polinomio (el mayor grado de sus términos).",
+            "cierre_15_min": "Definen polinomio de primer grado (grado 1) y segundo grado (grado 2) y resuelven el Ejercicio 1.3 verificando en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Grado de monomios y polinomios",
+            "esquema": [
+              "Grado de monomio = cantidad de variables que se multiplican (constante = grado 0).",
+              "Grado de polinomio = mayor grado entre sus términos.",
+              "Grado 1 → primer grado | Grado 2 → segundo grado."
+            ],
+            "tarea": "Verificar grados en LE p. 3."
+          },
+          "adaptacion_rural": "Escribir los exponentes como multiplicaciones repetidas (x² = x·x) para que cuenten visualmente las variables.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U1-L1-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.2 y 1.3 (LE p. 3 / GD p. 7)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Grado de monomios y polinomios",
+              "texto_docente_plan": "Verifican el cálculo correcto del grado en los 4 monomios del Ejercicio 1.2 y los 4 polinomios del Ejercicio 1.3.",
+              "consigna_literal_alumno": "Ejercicio 1.2: Determine el grado de cada monomio (a–d). Ejercicio 1.3: Determine el grado de cada polinomio (a–d).",
+              "clave_solucion": "Ej. 1.2: a) 2, b) 0, c) 2, d) 3 | Ej. 1.3: a) 2, b) 2, c) 2, d) 1.",
+              "producto_evidencia": "Ejercicios 1.2 y 1.3 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Determina el grado de monomios incluyendo constantes de grado 0 (0.60%).",
+                "Determina el grado de polinomios seleccionando el mayor término (0.65%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/8",
+          "seccion": "Sección 2: Adición y sustracción de polinomios",
+          "paginas": "LE 4 / GD 8",
+          "paginas_libro": "4",
+          "paginas_guia": "8",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Suman y restan polinomios.",
+          "expectativa_logro": "Clasifican y efectúan operaciones básicas con polinomios.",
+          "indicador_logro_literal": "Calcule: a) (3a + 2b) + (4a - 7b)  b) (4x - 3y) + (2x - 6y)  c) (3xy + 5) + (4xy - 8)",
+          "objetivo_operativo_clase": "Reducir términos semejantes y calcular la adición de dos polinomios en forma horizontal y vertical (Ejemplos 1.4, 1.5 y 1.6).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "la reducción de términos semejantes y la adición de polinomios",
+            "condicion": "agrupando términos con igual parte literal y grado (Ejemplos 1.4–1.6)",
+            "finalidad_criterio": "resolviendo los Ejercicios 1.4 y 1.5 con precisión en los signos"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno",
+            "Marcadores de colores"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Recuerdan términos semejantes (Ejemplo 1.4) y reducen términos semejantes en el Ejemplo 1.5: 6a + 2b + 3b - 4a = (6-4)a + (2+3)b = 2a + 5b.",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.4 (10 min); luego trabajan el Ejemplo 1.6 sumando dos polinomios (forma horizontal eliminando paréntesis y forma vertical alineando términos semejantes).",
+            "cierre_15_min": "Resuelven el Ejercicio 1.5 y verifican las cuatro sumas en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Términos semejantes y adición de polinomios",
+            "esquema": [
+              "Términos semejantes: misma variable con mismo exponente.",
+              "Ejemplo 1.5: 6a + 2b + 3b - 4a = 2a + 5b",
+              "Adición: se quitan paréntesis y se reducen términos semejantes."
+            ],
+            "tarea": "Resolver ejercicios adicionales de GD p. 8: a) 7a-5b, b) 6x-9y, c) 7xy-3."
+          },
+          "adaptacion_rural": "Subrayar con un color los términos en 'a' (o 'x') y con otro color los términos en 'b' (o 'y') para evitar mezclar variables distintas.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U1-L1-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.4 y 1.5 (LE p. 4 / GD p. 8)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Reducción de términos semejantes y suma de polinomios",
+              "texto_docente_plan": "Verifican la reducción de términos semejantes en el Ejercicio 1.4 y la adición de polinomios en el Ejercicio 1.5.",
+              "consigna_literal_alumno": "Ej. 1.4: Reduzca términos semejantes a) 3a - 6b + 8a + 3b  b) 3x - 7y - x + 2y. Ej. 1.5: Sume los polinomios (a–d).",
+              "clave_solucion": "Ej. 1.4: a) 11a - 3b, b) 2x - 5y | Ej. 1.5: a) 5x + 12y, b) 4a - 5b, c) 4a - 6b, d) 6a + 5b.",
+              "producto_evidencia": "Ejercicios 1.4 y 1.5 con agrupación paso a paso.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Agrupa correctamente términos semejantes en Ej. 1.4 (1.0%).",
+                "Calcula exactamente las 4 sumas de polinomios en Ej. 1.5 (1.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "4/8",
+          "seccion": "Sección 2: Adición y sustracción de polinomios",
+          "paginas": "LE 5 / GD 9",
+          "paginas_libro": "5",
+          "paginas_guia": "9",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Suman y restan polinomios.",
+          "expectativa_logro": "Clasifican y efectúan operaciones básicas con polinomios.",
+          "indicador_logro_literal": "Calcule: a) (-3a+5b)+(10a-14b) b) (3x-5y)+(4x+2y) c) (3a+4b)-(5a+2b) d) (a+4b)-(5a-3b) e) (5x-3y)-(4x+2y) f) (-a+b)-(a-b)",
+          "objetivo_operativo_clase": "Calcular la sustracción de dos polinomios en forma horizontal y vertical cambiando el signo a todos los términos del sustraendo (Ejemplo 1.7 y Ejercicios 1.6 y 1.7).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "la sustracción de polinomios",
+            "condicion": "cambiando el signo a cada término del polinomio sustraendo (Ejemplo 1.7)",
+            "finalidad_criterio": "obteniendo respuestas exactas en los Ejercicios 1.6 y 1.7"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan el Ejemplo 1.7: (3a + 4b) - (5a - 2b) = 3a + 4b - 5a + 2b = -2a + 6b, enfatizando que el signo '-' delante del paréntesis cambia todos los signos interiores.",
+            "desarrollo_20_min": "Resuelven el Ejercicio 1.6 (sustracción horizontal) y comparan con la forma vertical.",
+            "cierre_15_min": "Resuelven los 6 incisos del Ejercicio 1.7 (adiciones y sustracciones verticales) y verifican en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Sustracción de polinomios",
+            "esquema": [
+              "Regla: todo signo (-) delante de un paréntesis cambia de signo a todo lo que está adentro.",
+              "Ejemplo 1.7: (3a + 4b) - (5a - 2b) = 3a + 4b - 5a + 2b = -2a + 6b"
+            ],
+            "tarea": "Practicar sustracciones adicionales de GD p. 9 (a–f)."
+          },
+          "adaptacion_rural": "Encerrar en un círculo el signo menos delante del segundo paréntesis y dibujar flechas hacia cada término interno antes de operar.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U1-L1-S4-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.6 y 1.7 (LE p. 5 / GD p. 9)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Sustracción de polinomios horizontal y vertical",
+              "texto_docente_plan": "Verifican el cambio correcto de signos del sustraendo en el Ejercicio 1.6 y las operaciones verticales del Ejercicio 1.7.",
+              "consigna_literal_alumno": "Ej. 1.6: Calcule la sustracción de polinomios (a–b). Ej. 1.7: Calcule en forma vertical (a–f).",
+              "clave_solucion": "Ej. 1.6: a) 2x + 3y, b) a - 10b | Ej. 1.7: a) 4a + 9, b) -3x + 3, c) 5m + 2n, d) 5x + 2y, e) 6x + 2y, f) 4x + y.",
+              "producto_evidencia": "Ejercicios 1.6 y 1.7 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Cambia correctamente todos los signos del sustraendo en Ej. 1.6 (0.60%).",
+                "Resuelve correctamente los 6 incisos de Ej. 1.7 (0.65%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "5/8",
+          "seccion": "Sección 3: Multiplicación y división de un polinomio por un número",
+          "paginas": "LE 6 / GD 10",
+          "paginas_libro": "6",
+          "paginas_guia": "10",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Multiplican polinomios con coeficientes enteros (monomio × monomio y número × polinomio).",
+          "expectativa_logro": "Clasifican y efectúan operaciones básicas con polinomios.",
+          "indicador_logro_literal": "Calcule: a) 5(2a+3b)  b) (2a-3b)×(-3)  c) (20a-12b)×(-1/4)  d) (12x-9y)÷(3/2)",
+          "objetivo_operativo_clase": "Multiplicar un polinomio por un número aplicando la propiedad distributiva y dividir un polinomio entre un número multiplicando por su recíproco (Ejemplos 1.8 y 1.9).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Aplicar",
+            "contenido": "la propiedad distributiva y el recíproco en polinomios por un número",
+            "condicion": "siguiendo los Ejemplos 1.8 y 1.9",
+            "finalidad_criterio": "resolviendo con exactitud los Ejercicios 1.8 y 1.9"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Trabajan Ejemplo 1.8: 5(2a+3b), (2a-3b)×(-3) y (20a-12b)×(-1/4), destacando la propiedad distributiva y la ley de los signos.",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.8 (10 min); luego analizan Ejemplo 1.9 convirtiendo la división entre un número o fracción en multiplicación por su recíproco: (4m-6n+2)÷(2/3) = (4m-6n+2)×(3/2).",
+            "cierre_15_min": "Resuelven el Ejercicio 1.9 y revisan signos y simplificaciones en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Multiplicación y división de un polinomio por un número",
+            "esquema": [
+              "Propiedad distributiva: a(b + c) = ab + ac.",
+              "División entre un número: se multiplica por el recíproco.",
+              "Ejemplo 1.9: (4m - 6n + 2) ÷ (2/3) = (4m - 6n + 2) × (3/2) = 6m - 9n + 3."
+            ],
+            "tarea": "Repasar recíprocos y ley de signos en LE p. 6."
+          },
+          "adaptacion_rural": "Reforzar el cálculo con enteros sencillos antes de pasar a factores fraccionarios (recomendación diagnóstica GD p. 3).",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U1-L1-S5-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.8 y 1.9 (LE p. 6 / GD p. 10)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Polinomio multiplicado y dividido por un número",
+              "texto_docente_plan": "Verifican la propiedad distributiva en el Ejercicio 1.8 y el uso del recíproco en el Ejercicio 1.9.",
+              "consigna_literal_alumno": "Ej. 1.8: Multiplique los polinomios por el número indicado (a–d). Ej. 1.9: Divida los polinomios entre el número indicado (a–c).",
+              "clave_solucion": "Ej. 1.8: a) 35x + 28y, b) -8a + 12b, c) -3x + 4y, d) -2a + b | Ej. 1.9: a) -4x + 3y, b) -a + 3b, c) 8x - 6y.",
+              "producto_evidencia": "Ejercicios 1.8 y 1.9 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Aplica propiedad distributiva y signos en Ej. 1.8 (0.65%).",
+                "Multiplica por el recíproco y simplifica en Ej. 1.9 (0.60%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "6/8",
+          "seccion": "Sección 3: Multiplicación y división de un polinomio por un número",
+          "paginas": "LE 7 / GD 11",
+          "paginas_libro": "7",
+          "paginas_guia": "11",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Suman y restan polinomios.",
+          "expectativa_logro": "Clasifican y efectúan operaciones básicas con polinomios.",
+          "indicador_logro_literal": "Calcule y simplifique: a) 2(a+b) + 3(3a+3b)  b) (3x+2y)/2 - (2x-y)/3",
+          "objetivo_operativo_clase": "Calcular operaciones combinadas de multiplicación de números por polinomios y adición/sustracción de polinomios fraccionarios usando el m.c.m. de los denominadores (Ejemplos 1.10 y 1.11).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "operaciones combinadas con polinomios enteros y fraccionarios",
+            "condicion": "aplicando propiedad distributiva y m.c.m. de denominadores (Ejemplos 1.10 y 1.11)",
+            "finalidad_criterio": "simplificando correctamente los Ejercicios 1.10 y 1.11"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 1.10: 2(-8a+b) - 3(2a-4b) = -16a+2b-6a+12b = -22a+14b, vigilando el signo negativo del segundo factor.",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.10 (10 min); luego trabajan Ejemplo 1.11: (3x+2y)/2 - (2x-y)/3 = [3(3x+2y) - 2(2x-y)]/6 = (5x+8y)/6 usando m.c.m.(2,3)=6.",
+            "cierre_15_min": "Resuelven Ejercicio 1.11 (a y b) y verifican la reducción de numeradores en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Operaciones combinadas y polinomios fraccionarios",
+            "esquema": [
+              "Ejemplo 1.10: 2(-8a+b) - 3(2a-4b) = -22a + 14b",
+              "Ejemplo 1.11: m.c.m.(2,3)=6 → [3(3x+2y) - 2(2x-y)]/6 = (5x+8y)/6",
+              "Nota: usar paréntesis al unir numeradores con resta."
+            ],
+            "tarea": "Resolver ejercicios adicionales GD p. 11: a) 11a+11b, b) -a-5b."
+          },
+          "adaptacion_rural": "Anotar el paso intermedio con paréntesis sobre el denominador común antes de distribuir el signo menos.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U1-L1-S6-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.10 y 1.11 (LE p. 7 / GD p. 11)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Operaciones combinadas y fracciones polinómicas",
+              "texto_docente_plan": "Verifican la simplificación de operaciones combinadas en el Ejercicio 1.10 y con distinto denominador en el Ejercicio 1.11.",
+              "consigna_literal_alumno": "Ej. 1.10: Calcule y simplifique (a–d). Ej. 1.11: Exprese con denominador común y simplifique (a–b).",
+              "clave_solucion": "Ej. 1.10: a) 8a + 6b, b) 9x + 4y, c) 17x + 20y, d) 11a + b | Ej. 1.11: a) (13x + 19y)/10, b) (-4x + 7y)/6.",
+              "producto_evidencia": "Ejercicios 1.10 y 1.11 con desarrollo completo.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Simplifica correctamente los 4 incisos de Ej. 1.10 (1.0%).",
+                "Usa m.c.m. y signos correctos en Ej. 1.11 (1.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "7/8",
+          "seccion": "Sección 4: Multiplicación y división de monomios",
+          "paginas": "LE 8 / GD 12",
+          "paginas_libro": "8",
+          "paginas_guia": "12",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Multiplican polinomios con coeficientes enteros (monomio × monomio y número × polinomio).",
+          "expectativa_logro": "Clasifican y efectúan operaciones básicas con polinomios.",
+          "indicador_logro_literal": "Calcule: a) 6ab × 2a  b) 10xy × 2y  c) 3x × 2xy  d) -5x² × 2y  e) (3/2)a × (-6b)",
+          "objetivo_operativo_clase": "Multiplicar monomios aplicando la multiplicación de coeficientes y la multiplicación de variables (Ejemplos 1.12 y 1.13, Ejercicios 1.12 y 1.13).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Multiplicar",
+            "contenido": "dos o más monomios",
+            "condicion": "multiplicando coeficientes entre sí y variables entre sí (Ejemplos 1.12 y 1.13)",
+            "finalidad_criterio": "obteniendo productos exactos en los Ejercicios 1.12 y 1.13"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Introducen la multiplicación de monomios mediante el área de rectángulos (Ejemplo 1.12: 2a × 3b = 6ab) y enuncian la regla general.",
+            "desarrollo_20_min": "Resuelven Ejercicio 1.12 (8 min); luego analizan Ejemplo 1.13 con signos negativos y variables repetidas (potencias) y resuelven Ejercicio 1.13 (12 min).",
+            "cierre_15_min": "Socializan resultados en pizarra y resuelven 2 incisos adicionales de GD p. 12."
+          },
+          "plan_pizarra": {
+            "tema": "Multiplicación de monomios",
+            "esquema": [
+              "Regla: multiplicar coeficientes y multiplicar variables.",
+              "Ejemplo 1.12: 2a × 3b = (2×3)(a×b) = 6ab",
+              "Ejemplo 1.13: y × (-3y) = -3y²"
+            ],
+            "tarea": "Resolver adicionales GD p. 12: 12a²b, 20xy², 6x²y, -10x²y, -9ab."
+          },
+          "adaptacion_rural": "Representar 2a × 3b dibujando una cuadrícula de 2×3 rectángulos unitarios de área ab en la pizarra.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U1-L1-S7-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.12 y 1.13 (LE p. 8 / GD p. 12)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Multiplicación de monomios",
+              "texto_docente_plan": "Verifican el producto de coeficientes, signos y exponentes en los Ejercicios 1.12 y 1.13.",
+              "consigna_literal_alumno": "Ej. 1.12: a) 4x×2y, b) 8a×5b, c) 5m×n. Ej. 1.13: a) 7y×(-3y), b) (-x)×8x, c) (5/3)a×(-6a), d) (-3x)×2x, e) 4ab×(-2b).",
+              "clave_solucion": "Ej. 1.12: a) 8xy, b) 40ab, c) 5mn | Ej. 1.13: a) -21y², b) -8x², c) -10a², d) -6x², e) -8ab².",
+              "producto_evidencia": "Ejercicios 1.12 y 1.13 resueltos en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Multiplica correctamente coeficientes y variables en Ej. 1.12 (0.50%).",
+                "Aplica signos y potencias correctamente en Ej. 1.13 (0.75%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "8/8",
+          "seccion": "Sección 4: Multiplicación y división de monomios",
+          "paginas": "LE 9 / GD 13",
+          "paginas_libro": "9",
+          "paginas_guia": "13",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Dividen polinomios con coeficientes enteros (polinomio ÷ número y monomio ÷ monomio).",
+          "expectativa_logro": "Clasifican y efectúan operaciones básicas con polinomios.",
+          "indicador_logro_literal": "Calcule: a) 10xy² ÷ 5xy  b) -20x⁴ ÷ 5x²  c) 21pqr ÷ 7pr  d) 25ab² ÷ 5ab²  e) 32m³n² ÷ 8m²n²",
+          "objetivo_operativo_clase": "Calcular potencias de monomios y división de monomios simplificando coeficientes y variables en forma de fracción (Ejemplos 1.14 y 1.15, Ejercicios 1.14 y 1.15).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Calcular",
+            "contenido": "potencias y divisiones de monomios",
+            "condicion": "expresando el cociente como fracción y cancelando factores comunes (Ejemplos 1.14 y 1.15)",
+            "finalidad_criterio": "resolviendo los Ejercicios 1.14 y 1.15 con precisión"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Trabajan Ejemplo 1.14 (potencias y producto de monomios con exponentes) y resuelven Ejercicio 1.14.",
+            "desarrollo_20_min": "Analizan Ejemplo 1.15: dividir monomios escribiendo el cociente como fracción, dividiendo coeficientes y cancelando variables iguales.",
+            "cierre_15_min": "Resuelven Ejercicio 1.15, verifican en pizarra y cierran la evaluación formativa/actitudinal de la Unidad 1."
+          },
+          "plan_pizarra": {
+            "tema": "Potencias y división de monomios",
+            "esquema": [
+              "División de monomios: se dividen los coeficientes y se dividen las variables.",
+              "Forma fraccionaria: cancelar factores literales iguales en numerador y denominador."
+            ],
+            "tarea": "Preparar los Ejercicios de la Unidad 1 (LE p. 10 / GD p. 14)."
+          },
+          "adaptacion_rural": "Expandir las potencias en el numerador y denominador (ej. x⁴/x² = x·x·x·x / x·x) para que tachen factores comunes visualmente.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U1-L1-S8-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.14 y 1.15 (LE p. 9 / GD p. 13)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Potencias y división de monomios",
+              "texto_docente_plan": "Verifican el cálculo de potencias de monomios (Ej. 1.14) y la división de monomios (Ej. 1.15).",
+              "consigna_literal_alumno": "Ej. 1.14: Calcule los productos y potencias de monomios (a–c). Ej. 1.15: Calcule las divisiones de monomios (a–d).",
+              "clave_solucion": "Ej. 1.14: a) 24a³, b) 49a², c) -6a⁴ | Ej. 1.15: a) -3b, b) 8x, c) 3x², d) 3x.",
+              "producto_evidencia": "Ejercicios 1.14 y 1.15 resueltos con simplificación.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Calcula potencias y productos en Ej. 1.14 (1.0%).",
+                "Divide y simplifica correctamente en Ej. 1.15 (1.0%)."
+              ]
+            },
+            {
+              "id": "M8-U1-L1-S8-ACT",
+              "momento": "Sumativa",
+              "seccion_libro": "Cierre actitudinal Unidad 1 (LE pp. 2-10)",
+              "rubro_iii_ciclo": "Actitudes y Valores",
+              "valor": 2.5,
+              "nombre_corto": "Actitudes y valores en Unidad 1: Polinomios",
+              "texto_docente_plan": "Evalúan responsabilidad, orden en procedimientos algebraicos, puntualidad en entregas y respeto en la participación durante la Unidad 1.",
+              "consigna_literal_alumno": "Mantener el cuaderno ordenado con desarrollos completos, asistir puntualmente y participar con respeto en la resolución en pizarra.",
+              "clave_solucion": "Cumplimiento verificado en lista de cotejo actitudinal (2.5%).",
+              "producto_evidencia": "Registro de observación y cuaderno revisado.",
+              "instrumento": "Lista de cotejo",
+              "criterios_calificacion": [
+                "Orden y limpieza en desarrollos algebraicos (1.25%).",
+                "Responsabilidad, puntualidad y respeto en aula (1.25%)."
+              ]
+            },
+            {
+              "id": "M8-U1-L1-S8-EXP",
+              "momento": "Sumativa",
+              "seccion_libro": "Cierre expresivo Unidad 1: Ficha creativa de polinomios",
+              "rubro_iii_ciclo": "Expresiones Artísticas, Humanísticas y Deportivas",
+              "valor": 2.5,
+              "nombre_corto": "Mapa visual de reglas de polinomios",
+              "texto_docente_plan": "Evalúan la elaboración creativa y ordenada de un mapa visual o acordeón de reglas de clasificación, suma, resta, multiplicación y división de polinomios.",
+              "consigna_literal_alumno": "Diseñar en hoja blanca o cartulina reciclada una ficha visual ilustrada con las reglas y ejemplos resueltos de polinomios.",
+              "clave_solucion": "Producto completo con las 4 secciones de la Unidad 1 ilustradas con claridad (2.5%).",
+              "producto_evidencia": "Ficha visual o acordeón creativo de polinomios.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Claridad visual, creatividad y presentación (1.25%).",
+                "Exactitud matemática en ejemplos de las 4 secciones (1.25%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "capsulas_teoricas": [
+        {
+          "tipo": "Definición",
+          "pagina": "LE p. 2 / GD pp. 4, 6",
+          "texto": "Un polinomio es un monomio o una suma de dos o más monomios. Un polinomio con dos términos también se llama binomio y si tiene tres términos se llama trinomio."
+        },
+        {
+          "tipo": "Definición",
+          "pagina": "LE p. 3 / GD pp. 4, 7",
+          "texto": "El grado de un monomio lo determina la cantidad de variables que se multiplican en el monomio. El grado de un polinomio es el mayor grado de sus términos. Al polinomio de grado 1 se le llama polinomio de primer grado y al de grado 2, de segundo grado."
+        },
+        {
+          "tipo": "Regla",
+          "pagina": "LE pp. 4-5 / GD pp. 4, 8-9",
+          "texto": "Para sumar o restar polinomios se reducen los términos semejantes sumando o restando los coeficientes y copiando la misma parte literal. En la sustracción, todo signo (-) delante de un paréntesis cambia de signo todo lo que está dentro del paréntesis."
+        },
+        {
+          "tipo": "Regla",
+          "pagina": "LE pp. 6-7 / GD pp. 4, 10-11",
+          "texto": "Para multiplicar un polinomio por un número se usa la propiedad distributiva. Para dividir un polinomio entre un número se multiplica por su recíproco. Para sumar o restar polinomios fraccionarios con distinto denominador se usa el m.c.m. de los denominadores."
+        },
+        {
+          "tipo": "Regla",
+          "pagina": "LE pp. 8-9 / GD pp. 4, 12-13",
+          "texto": "Para multiplicar dos o más monomios se multiplican los coeficientes y se multiplican las variables. Para dividir monomios se dividen los coeficientes y se dividen las variables."
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "M8-U1-I1",
+          "tipo": "Selección única",
+          "estandar": "Identifican, clasifican, ordenan y completan polinomios.",
+          "enunciado": "¿Cuáles son los términos del polinomio 8x² - 3x - 2?",
+          "opciones": [
+            "8x², 3x y 2",
+            "8x², -3x y -2",
+            "8x², -3x y 2",
+            "8x, -3x y -2"
+          ],
+          "respuesta_correcta": "8x², -3x y -2",
+          "pagina": "LE p. 2 / GD p. 6"
+        },
+        {
+          "id": "M8-U1-I2",
+          "tipo": "Respuesta breve",
+          "estandar": "Identifican, clasifican, ordenan y completan polinomios.",
+          "enunciado": "Determine el grado del monomio 5x²y y del polinomio 3a + 4a².",
+          "respuesta_correcta": "Grado de 5x²y: 3 | Grado de 3a + 4a²: 2.",
+          "pagina": "LE p. 3 / GD pp. 4, 7"
+        },
+        {
+          "id": "M8-U1-I3",
+          "tipo": "Práctico",
+          "estandar": "Suman y restan polinomios.",
+          "enunciado": "Calcule: (3a + 4b) - (5a - 2b)",
+          "respuesta_correcta": "-2a + 6b",
+          "pagina": "LE p. 5 / GD p. 4"
+        },
+        {
+          "id": "M8-U1-I4",
+          "tipo": "Práctico",
+          "estandar": "Multiplican polinomios con coeficientes enteros (monomio × monomio y número × polinomio).",
+          "enunciado": "Desarrolle y simplifique: 2(-8a + b) - 3(2a - 4b)",
+          "respuesta_correcta": "-22a + 14b",
+          "pagina": "LE p. 7 / GD p. 4"
+        },
+        {
+          "id": "M8-U1-I5",
+          "tipo": "Práctico",
+          "estandar": "Suman y restan polinomios.",
+          "enunciado": "Calcule y simplifique: (3x + 2y)/2 - (2x - y)/3",
+          "respuesta_correcta": "(5x + 8y)/6",
+          "pagina": "LE p. 7 / GD p. 4"
+        },
+        {
+          "id": "M8-U1-I6",
+          "tipo": "Práctico",
+          "estandar": "Dividen polinomios con coeficientes enteros (polinomio ÷ número y monomio ÷ monomio).",
+          "enunciado": "Calcule: a) 6ab × 2a  b) 32m³n² ÷ 8m²n²",
+          "respuesta_correcta": "a) 12a²b | b) 4m",
+          "pagina": "LE pp. 8-9 / GD pp. 12-13"
+        }
+      ],
+      "banco_itemes_pro": [
+        {
+          "id": "M8-U1-I1",
+          "tipo": "Selección única",
+          "estandar": "Identifican, clasifican, ordenan y completan polinomios.",
+          "enunciado": "¿Cuáles son los términos del polinomio 8x² - 3x - 2?",
+          "opciones": [
+            "8x², 3x y 2",
+            "8x², -3x y -2",
+            "8x², -3x y 2",
+            "8x, -3x y -2"
+          ],
+          "respuesta_correcta": "8x², -3x y -2",
+          "pagina": "LE p. 2 / GD p. 6"
+        },
+        {
+          "id": "M8-U1-I2",
+          "tipo": "Respuesta breve",
+          "estandar": "Identifican, clasifican, ordenan y completan polinomios.",
+          "enunciado": "Determine el grado del monomio 5x²y y del polinomio 3a + 4a².",
+          "respuesta_correcta": "Grado de 5x²y: 3 | Grado de 3a + 4a²: 2.",
+          "pagina": "LE p. 3 / GD pp. 4, 7"
+        },
+        {
+          "id": "M8-U1-I3",
+          "tipo": "Práctico",
+          "estandar": "Suman y restan polinomios.",
+          "enunciado": "Calcule: (3a + 4b) - (5a - 2b)",
+          "respuesta_correcta": "-2a + 6b",
+          "pagina": "LE p. 5 / GD p. 4"
+        },
+        {
+          "id": "M8-U1-I4",
+          "tipo": "Práctico",
+          "estandar": "Multiplican polinomios con coeficientes enteros (monomio × monomio y número × polinomio).",
+          "enunciado": "Desarrolle y simplifique: 2(-8a + b) - 3(2a - 4b)",
+          "respuesta_correcta": "-22a + 14b",
+          "pagina": "LE p. 7 / GD p. 4"
+        },
+        {
+          "id": "M8-U1-I5",
+          "tipo": "Práctico",
+          "estandar": "Suman y restan polinomios.",
+          "enunciado": "Calcule y simplifique: (3x + 2y)/2 - (2x - y)/3",
+          "respuesta_correcta": "(5x + 8y)/6",
+          "pagina": "LE p. 7 / GD p. 4"
+        },
+        {
+          "id": "M8-U1-I6",
+          "tipo": "Práctico",
+          "estandar": "Dividen polinomios con coeficientes enteros (polinomio ÷ número y monomio ÷ monomio).",
+          "enunciado": "Calcule: a) 6ab × 2a  b) 32m³n² ÷ 8m²n²",
+          "respuesta_correcta": "a) 12a²b | b) 4m",
+          "pagina": "LE pp. 8-9 / GD pp. 12-13"
+        }
+      ],
+      "ejercicios_unidad_cierre": {
+        "horas": 2,
+        "titulo": "Ejercicios de la Unidad 1 (1~2/2)",
+        "paginas": "LE 10 / GD 14",
+        "objetivo": "Confirmar lo aprendido sobre clasificación, grado y operaciones básicas con polinomios."
+      }
+    },
+    {
+      "numero": 1,
+      "unidad": 2,
+      "parcial": "I Parcial",
+      "parcial_num": 1,
+      "codigo_dcnb": "MAT8-U2-L1",
+      "titulo": "U2 · Lección 1: Despeje de una variable",
+      "titulo_leccion": "Despeje de una variable",
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "horas_clase": 1,
+      "paginas": "LE 12-13 / GD 22-23",
+      "paginas_libro": "12-13",
+      "paginas_guia": "22-23",
+      "estandares": [
+        "Despejan una variable en una fórmula o ecuación de primer grado en dos o más variables."
+      ],
+      "estandares_nacionales": [
+        "Despejan una variable en una fórmula o ecuación de primer grado en dos o más variables."
+      ],
+      "expectativas_logro": [
+        "Reconocen situaciones que se pueden expresar con un sistema de dos ecuaciones lineales en dos variables."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Despeje de una variable"
+        }
+      ],
+      "sesiones": [
+        {
+          "sesion": "1/1",
+          "seccion": "Sección 1: Despeje de una variable",
+          "paginas": "LE 12-13 / GD 22-23",
+          "paginas_libro": "12-13",
+          "paginas_guia": "22-23",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Despejan una variable en una fórmula o ecuación de primer grado en dos o más variables.",
+          "expectativa_logro": "Reconocen situaciones que se pueden expresar con un sistema de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Despeje para la variable indicada entre corchetes: a) 9 = 5x + 3y [x]  b) ℓ = 2 + 7r [r]",
+          "objetivo_operativo_clase": "Aplicar las propiedades de la igualdad para despejar una variable en términos de otra a partir de situaciones cotidianas y ecuaciones literales (Ejemplos 1.1, 1.2 y 1.3).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Despejar",
+            "contenido": "una variable en términos de otra",
+            "condicion": "aplicando las propiedades de la igualdad (Ejemplos 1.1–1.3)",
+            "finalidad_criterio": "aislando exactamente la variable indicada en los Ejercicios 1.1 y 1.2"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan el Ejemplo 1.1 (tanque de 58 galones que consume 5 gal/h: a = 58 - 5h) y despejan h = (58 - a)/5 aplicando propiedades de la igualdad.",
+            "desarrollo_20_min": "Estudian Ejemplo 1.2 y resuelven Ejercicio 1.1 (10 min); luego trabajan Ejemplo 1.3 (variable en el lado derecho) y definen despeje de una variable.",
+            "cierre_15_min": "Resuelven Ejercicio 1.2 y verifican paso a paso la transposición y división por el coeficiente en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Despeje de una variable",
+            "esquema": [
+              "Ejemplo 1.1: a = 58 - 5h → 5h = 58 - a → h = (58 - a)/5",
+              "Despejar una variable = aislarla en un miembro usando propiedades de la igualdad."
+            ],
+            "tarea": "Repasar despejes en LE pp. 12-13."
+          },
+          "adaptacion_rural": "Relacionar el tanque de agua con el consumo real de una pila o reservorio comunitario para interpretar las variables a y h.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L1-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 1.1 y 1.2 (LE p. 13 / GD p. 23)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Despeje de una variable",
+              "texto_docente_plan": "Verifican que apliquen correctamente las propiedades de la igualdad para aislar la variable indicada en los Ejercicios 1.1 y 1.2.",
+              "consigna_literal_alumno": "Ej. 1.1: Despeje la variable indicada (a–b). Ej. 1.2: Despeje a) 9 = 5x + 3y [x]  b) ℓ = 2 + 7r [r].",
+              "clave_solucion": "Ej. 1.1: a) x = (13 - y)/2, b) y = (9 - 5x)/3 | Ej. 1.2: a) x = (9 - 3y)/5, b) r = (-2 + ℓ)/7.",
+              "producto_evidencia": "Ejercicios 1.1 y 1.2 con despeje paso a paso.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Transpone términos con signo correcto (0.60%).",
+                "Divide correctamente entre el coeficiente en los 4 incisos (0.65%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "capsulas_teoricas": [
+        {
+          "tipo": "Definición",
+          "pagina": "LE pp. 12-13 / GD pp. 18, 22-23",
+          "texto": "Despejar una variable consiste en aplicar las propiedades de la igualdad para aislar esa variable en un miembro de la ecuación en términos de las demás variables."
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "M8-U2-I1",
+          "tipo": "Práctico",
+          "estandar": "Despejan una variable en una fórmula o ecuación de primer grado en dos o más variables.",
+          "enunciado": "Despeje la variable indicada entre corchetes: a) 9 = 5x + 3y [x]  b) ℓ = 2 + 7r [r]",
+          "respuesta_correcta": "a) x = (9 - 3y)/5 | b) r = (ℓ - 2)/7",
+          "pagina": "LE p. 13 / GD p. 23"
+        }
+      ],
+      "banco_itemes_pro": [
+        {
+          "id": "M8-U2-I1",
+          "tipo": "Práctico",
+          "estandar": "Despejan una variable en una fórmula o ecuación de primer grado en dos o más variables.",
+          "enunciado": "Despeje la variable indicada entre corchetes: a) 9 = 5x + 3y [x]  b) ℓ = 2 + 7r [r]",
+          "respuesta_correcta": "a) x = (9 - 3y)/5 | b) r = (ℓ - 2)/7",
+          "pagina": "LE p. 13 / GD p. 23"
+        }
+      ]
+    },
+    {
+      "numero": 2,
+      "unidad": 2,
+      "parcial": "I Parcial",
+      "parcial_num": 1,
+      "codigo_dcnb": "MAT8-U2-L2",
+      "titulo": "U2 · Lección 2: Sistema de dos ecuaciones de primer grado en dos variables",
+      "titulo_leccion": "Sistema de dos ecuaciones de primer grado en dos variables",
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "horas_clase": 14,
+      "paginas": "LE 14-32 / GD 24-42",
+      "paginas_libro": "14-32",
+      "paginas_guia": "24-42",
+      "estandares": [
+        "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución."
+      ],
+      "estandares_nacionales": [
+        "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución."
+      ],
+      "expectativas_logro": [
+        "Reconocen situaciones que se pueden expresar con un sistema de dos ecuaciones lineales en dos variables.",
+        "Resuelven sistemas de dos ecuaciones lineales en dos variables."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Ecuaciones de primer grado en dos variables"
+        },
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Resolución de sistemas mediante tablas"
+        },
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Método de eliminación"
+        },
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Método de sustitución"
+        },
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Tipos de sistemas (paréntesis, coeficientes fraccionarios y decimales)"
+        }
+      ],
+      "sesiones": [
+        {
+          "sesion": "1/14",
+          "seccion": "Sección 1: Sistema de dos ecuaciones de primer grado en dos variables",
+          "paginas": "LE 14-15 / GD 24-25",
+          "paginas_libro": "14-15",
+          "paginas_guia": "24-25",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Reconocen situaciones que se pueden expresar con un sistema de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Compruebe si se cumple la igualdad 3x + 2y = 17 cuando: a) x = 1, y = 7  b) x = 3, y = 4",
+          "objetivo_operativo_clase": "Introducir la ecuación de primer grado en dos variables a partir de la situación de las cajas de jabones (Ejemplos 2.1 y 2.2), comprobando pares de valores que la satisfacen.",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Definir",
+            "contenido": "la ecuación de primer grado en dos variables y sus soluciones",
+            "condicion": "mediante la situación de cajas de jabones 3x + 2y = 17 (Ejemplos 2.1 y 2.2)",
+            "finalidad_criterio": "comprobando pares ordenados en el Ejercicio 2.1"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Plantean Ejemplo 2.1 (Pedro necesita 17 jabones en cajas azules de 3 y rojas de 2) y descubren combinaciones posibles: 1 azul y 7 rojas; 3 azules y 4 rojas; 5 azules y 1 roja.",
+            "desarrollo_20_min": "Expresan el problema como 3x + 2y = 17 (Ejemplo 2.2), sustituyen pares de valores para comprobar la igualdad y resuelven el Ejercicio 2.1.",
+            "cierre_15_min": "Definen formalmente ecuación de primer grado en dos variables (ax + by = c) y aclaran que una sola ecuación posee múltiples soluciones."
+          },
+          "plan_pizarra": {
+            "tema": "Ecuación de primer grado en dos variables",
+            "esquema": [
+              "3x + 2y = 17 (x: cajas azules de 3; y: cajas rojas de 2).",
+              "Soluciones enteras positivas: (1,7), (3,4), (5,1).",
+              "Definición: ecuación de primer grado en dos variables."
+            ],
+            "tarea": "Comprobar en casa si x = 5, y = 1 satisface 3x + 2y = 17."
+          },
+          "adaptacion_rural": "Usar paquetes de 3 y 2 unidades (frijoles, lápices o tapones) para hallar físicamente las combinaciones que suman 17.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.1 (LE pp. 14-15 / GD pp. 24-25)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Comprobación de soluciones en dos variables",
+              "texto_docente_plan": "Verifican las combinaciones y comprobaciones por sustitución en el Ejercicio 2.1.",
+              "consigna_literal_alumno": "Encuentre y compruebe pares de valores (x, y) que satisfacen la ecuación 3x + 2y = 17.",
+              "clave_solucion": "a) x = 1, y = 7 (3(1)+2(7)=17) | b) x = 3, y = 4 (3(3)+2(4)=17) | c) x = 5, y = 1 (3(5)+2(1)=17).",
+              "producto_evidencia": "Tabla y sustituciones del Ejercicio 2.1.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Identifica las combinaciones válidas (0.60%).",
+                "Comprueba la igualdad sustituyendo ambos valores (0.65%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/14",
+          "seccion": "Sección 1: Sistema de dos ecuaciones de primer grado en dos variables",
+          "paginas": "LE 16-18 / GD 26-28",
+          "paginas_libro": "16-18",
+          "paginas_guia": "26-28",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Empleando tablas de valores, encuentre la solución del sistema del Ejercicio 2.3.",
+          "objetivo_operativo_clase": "Identificar ecuaciones de primer grado en dos variables y encontrar la solución común de un sistema de dos ecuaciones mediante tablas de valores (Ejemplos 2.3, 2.4 y 2.5).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Determinar",
+            "contenido": "la solución de un sistema de dos ecuaciones lineales",
+            "condicion": "empleando tablas de valores comunes (Ejemplos 2.3–2.5)",
+            "finalidad_criterio": "resolviendo los Ejercicios 2.2 y 2.3 con exactitud"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Identifican ecuaciones lineales en dos variables (Ejercicio 2.2: a y c sí; b no porque -7xy tiene grado 2).",
+            "desarrollo_20_min": "Trabajan Ejemplos 2.3 y 2.4 (condición adicional x + y = 7 junto con 3x + 2y = 17 → solución común x = 3, y = 4) y definen sistema de dos ecuaciones y su solución.",
+            "cierre_15_min": "Analizan Ejemplo 2.5 (x = 1, y = 2) y resuelven Ejercicio 2.3 mediante tablas de valores."
+          },
+          "plan_pizarra": {
+            "tema": "Sistema de dos ecuaciones y solución por tablas",
+            "esquema": [
+              "Sistema: conjunto de dos ecuaciones con las mismas dos variables.",
+              "Solución: par (x, y) que satisface simultáneamente ambas ecuaciones.",
+              "Ejemplo 2.4: {3x+2y=17, x+y=7} → x = 3, y = 4."
+            ],
+            "tarea": "Verificar las tablas de valores de LE pp. 16-18."
+          },
+          "adaptacion_rural": "Destacar con un círculo en ambas tablas el único par ordenado (x, y) que coincide en las dos columnas.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicios 2.2 y 2.3 (LE pp. 16-18 / GD pp. 26-28)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Identificación de ecuaciones y solución por tablas",
+              "texto_docente_plan": "Verifican la identificación de ecuaciones lineales (Ej. 2.2) y la solución del sistema mediante tablas (Ej. 2.3).",
+              "consigna_literal_alumno": "Ej. 2.2: Indique cuáles son ecuaciones de primer grado en dos variables: a) 6x+y=19, b) 10x-7xy=2, c) 5x-y+3=0. Ej. 2.3: Encuentre la solución del sistema empleando tablas.",
+              "clave_solucion": "Ej. 2.2: a) y c) | Ej. 2.3: x = 2, y = -1.",
+              "producto_evidencia": "Ejercicios 2.2 y 2.3 con tablas completas.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Justifica correctamente a) y c) en Ej. 2.2 (0.50%).",
+                "Halla x = 2, y = -1 mediante tablas en Ej. 2.3 (0.75%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/14",
+          "seccion": "Sección 2: Método de eliminación para resolver sistemas de dos ecuaciones",
+          "paginas": "LE 19-20 / GD 29-30",
+          "paginas_libro": "19-20",
+          "paginas_guia": "29-30",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Encuentre el precio de cada limón y cada toronja y traduzca cada ecuación al lenguaje algebraico (Ejercicio 2.4).",
+          "objetivo_operativo_clase": "Introducir intuitivamente el método de eliminación comparando compras de frutas (Ejemplos 2.6 y 2.7) y traduciéndolas a un sistema algebraico (Ejercicio 2.4).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Aplicar",
+            "contenido": "la idea del método de eliminación",
+            "condicion": "comparando y restando ecuaciones equivalentes (Ejemplos 2.6 y 2.7)",
+            "finalidad_criterio": "hallando el precio unitario y el sistema en el Ejercicio 2.4"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.6 con dibujos de frutas (manzanas y peras) deduciendo que al restar la diferencia desaparece una fruta y cada manzana cuesta L.10.",
+            "desarrollo_20_min": "Traducen el Ejemplo 2.6 a lenguaje algebraico (Ejemplo 2.7 → x = 10, y = 4) y definen formalmente el método de eliminación.",
+            "cierre_15_min": "Resuelven el Ejercicio 2.4 (toronjas y limones) encontrando precios y planteando la ecuación algebraica."
+          },
+          "plan_pizarra": {
+            "tema": "Introducción al método de eliminación",
+            "esquema": [
+              "Método de eliminación: restar o sumar ecuaciones para eliminar una variable.",
+              "Ejemplo 2.7: solución x = 10, y = 4.",
+              "Ejercicio 2.4: 1 toronja = L.5, 1 limón = L.2."
+            ],
+            "tarea": "Repasar pasos del método de eliminación en LE pp. 19-20."
+          },
+          "adaptacion_rural": "Dibujar las frutas en la pizarra y tachar las que coinciden en ambas compras para que comprendan la eliminación visualmente.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.4 (LE p. 20 / GD p. 30)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Introducción al método de eliminación",
+              "texto_docente_plan": "Verifican la solución intuitiva y su traducción algebraica en el Ejercicio 2.4.",
+              "consigna_literal_alumno": "Ej. 2.4: a) Encuentre el precio de cada limón y cada toronja usando la pista 1. b) Traduzca a lenguaje algebraico cada ecuación.",
+              "clave_solucion": "a) Una toronja vale 5 lempiras y un limón 2 lempiras | b) x + 3y = 17 (con su ecuación pareja).",
+              "producto_evidencia": "Ejercicio 2.4 resuelto en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Encuentra ambos precios correctos (0.65%).",
+                "Traduce correctamente al lenguaje algebraico (0.60%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "4/14",
+          "seccion": "Sección 2: Método de eliminación para resolver sistemas de dos ecuaciones",
+          "paginas": "LE 21 / GD 31",
+          "paginas_libro": "21",
+          "paginas_guia": "31",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva por método de eliminación (restando ecuaciones con igual coeficiente) los 4 sistemas del Ejercicio 2.5.",
+          "objetivo_operativo_clase": "Resolver sistemas de dos ecuaciones por el método de eliminación restando ecuaciones cuando una variable tiene igual coeficiente y mismo signo (Ejemplo 2.8 y Ejercicio 2.5).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "sistemas por eliminación restando ecuaciones",
+            "condicion": "cuando una variable tiene coeficientes iguales (Ejemplo 2.8)",
+            "finalidad_criterio": "obteniendo las 4 soluciones exactas del Ejercicio 2.5"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Trabajan Ejemplo 2.8 en pizarra restando las ecuaciones para eliminar la variable de coeficiente igual y sustituyendo para hallar la otra (x = 2, y = 3).",
+            "desarrollo_25_min": "Resuelven en cuaderno los incisos a, b, c y d del Ejercicio 2.5 con acompañamiento docente.",
+            "cierre_10_min": "Verifican las 4 soluciones en pizarra insistiendo en el cambio de signo al restar la segunda ecuación."
+          },
+          "plan_pizarra": {
+            "tema": "Eliminación: coeficientes iguales (resta)",
+            "esquema": [
+              "1. Identificar variable con igual coeficiente y mismo signo.",
+              "2. Restar las ecuaciones verticalmente.",
+              "3. Hallar la primera variable y sustituir en (1) o (2)."
+            ],
+            "tarea": "Comprobar cada solución sustituyendo en ambas ecuaciones."
+          },
+          "adaptacion_rural": "Escribir un signo (-) grande a la izquierda de la llave y cambiar en otro color los signos de la segunda fila al restar.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S4-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.5 (LE p. 21 / GD p. 31)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Eliminación por resta de ecuaciones",
+              "texto_docente_plan": "Verifican la resta vertical, el despeje y la sustitución en los 4 sistemas del Ejercicio 2.5.",
+              "consigna_literal_alumno": "Resuelva los siguientes sistemas utilizando el método de eliminación (Ejercicio 2.5, incisos a–d).",
+              "clave_solucion": "a) x = 6, y = 2 | b) x = 3, y = 1 | c) x = 2, y = 4 | d) x = 2, y = 4.",
+              "producto_evidencia": "Los 4 sistemas del Ejercicio 2.5 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Elimina correctamente la variable de igual coeficiente (0.60%).",
+                "Obtiene ambas incógnitas exactas en los 4 incisos (0.65%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "5/14",
+          "seccion": "Sección 2: Método de eliminación para resolver sistemas de dos ecuaciones",
+          "paginas": "LE 22 / GD 32",
+          "paginas_libro": "22",
+          "paginas_guia": "32",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva por método de eliminación (sumando ecuaciones con coeficientes opuestos) los 4 sistemas del Ejercicio 2.6.",
+          "objetivo_operativo_clase": "Resolver sistemas de dos ecuaciones por el método de eliminación sumando ecuaciones cuando una variable posee coeficientes de igual valor absoluto y signos contrarios (Ejemplo 2.9 y Ejercicio 2.6).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "sistemas por eliminación sumando ecuaciones",
+            "condicion": "cuando una variable tiene coeficientes opuestos (Ejemplo 2.9)",
+            "finalidad_criterio": "hallando las 4 soluciones del Ejercicio 2.6"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.9 sumando directamente las dos ecuaciones para cancelar la variable con coeficientes opuestos (x = -4, y = 2).",
+            "desarrollo_25_min": "Resuelven los incisos a, b, c y d del Ejercicio 2.6 (25 min) cuidando signos negativos en las soluciones.",
+            "cierre_10_min": "Socializan resultados y comparan cuándo conviene sumar (signos opuestos) y cuándo restar (mismo signo)."
+          },
+          "plan_pizarra": {
+            "tema": "Eliminación: coeficientes opuestos (suma)",
+            "esquema": [
+              "Coeficientes opuestos (+a y -a) → SUMAR ecuaciones.",
+              "Ejemplo 2.9: x = -4, y = 2."
+            ],
+            "tarea": "Terminar y comprobar los 4 sistemas del Ejercicio 2.6 (LE p. 22)."
+          },
+          "adaptacion_rural": "Colocar una tabla pequeña en pizarra: 'Signos iguales → RESTAR | Signos distintos → SUMAR'.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S5-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.6 (LE p. 22 / GD p. 32)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Eliminación por suma de ecuaciones",
+              "texto_docente_plan": "Verifican la suma vertical y el manejo de soluciones negativas en los 4 sistemas del Ejercicio 2.6.",
+              "consigna_literal_alumno": "Resuelva los siguientes sistemas utilizando el método de eliminación (Ejercicio 2.6, incisos a–d).",
+              "clave_solucion": "a) x = 2, y = 1 | b) x = 2, y = -7 | c) x = 1, y = -2 | d) x = -2, y = -12.",
+              "producto_evidencia": "Los 4 sistemas del Ejercicio 2.6 con comprobación.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Suma correctamente eliminando la variable opuesta (1.0%).",
+                "Obtiene las 4 soluciones exactas con signos correctos (1.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "6/14",
+          "seccion": "Sección 2: Método de eliminación para resolver sistemas de dos ecuaciones",
+          "paginas": "LE 23 / GD 33",
+          "paginas_libro": "23",
+          "paginas_guia": "33",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva por método de eliminación multiplicando una ecuación los 4 sistemas del Ejercicio 2.7.",
+          "objetivo_operativo_clase": "Resolver sistemas por el método de eliminación multiplicando una de las ecuaciones por un número adecuado para igualar coeficientes (Ejemplo 2.10 y Ejercicio 2.7).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "sistemas por eliminación multiplicando una ecuación",
+            "condicion": "para igualar el valor absoluto de un coeficiente (Ejemplo 2.10)",
+            "finalidad_criterio": "obteniendo las 4 soluciones del Ejercicio 2.7"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Estudian Ejemplo 2.10 multiplicando una ecuación completa (ambos miembros) por el factor conveniente para igualar coeficientes (solución x = -1, y = 2).",
+            "desarrollo_25_min": "Resuelven los incisos a, b, c y d del Ejercicio 2.7 asegurando multiplicar el término independiente también.",
+            "cierre_10_min": "Revisan en pizarra los errores frecuentes (olvidar multiplicar el lado derecho de la ecuación)."
+          },
+          "plan_pizarra": {
+            "tema": "Eliminación multiplicando una ecuación",
+            "esquema": [
+              "Multiplicar TODA la ecuación (izquierda y derecha) por un factor k.",
+              "Ejemplo 2.10: x = -1, y = 2."
+            ],
+            "tarea": "Repasar multiplicación de ecuaciones en LE p. 23."
+          },
+          "adaptacion_rural": "Dibujar flechas desde el número multiplicador hacia los tres términos de la ecuación (ax, by y c) para no olvidar el término independiente.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S6-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.7 (LE p. 23 / GD p. 33)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Eliminación multiplicando una ecuación",
+              "texto_docente_plan": "Verifican la elección del factor y la resolución de los 4 sistemas del Ejercicio 2.7.",
+              "consigna_literal_alumno": "Resuelva los siguientes sistemas utilizando el método de eliminación (Ejercicio 2.7, incisos a–d).",
+              "clave_solucion": "a) x = 2, y = -1 | b) x = -1, y = 4 | c) x = 5, y = 3 | d) x = 2, y = -2.",
+              "producto_evidencia": "Los 4 sistemas del Ejercicio 2.7 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Multiplica los tres términos de la ecuación elegida (0.60%).",
+                "Resuelve exactamente los 4 sistemas (0.65%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "7/14",
+          "seccion": "Sección 2: Método de eliminación para resolver sistemas de dos ecuaciones",
+          "paginas": "LE 24 / GD 34",
+          "paginas_libro": "24",
+          "paginas_guia": "34",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva por método de eliminación multiplicando ambas ecuaciones los 4 sistemas del Ejercicio 2.8.",
+          "objetivo_operativo_clase": "Resolver sistemas por eliminación multiplicando ambas ecuaciones por números adecuados mediante el m.c.m. de los coeficientes (Ejemplo 2.11 y Ejercicio 2.8).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "sistemas multiplicando ambas ecuaciones",
+            "condicion": "usando el m.c.m. de los coeficientes de una variable (Ejemplo 2.11)",
+            "finalidad_criterio": "hallando las 4 soluciones del Ejercicio 2.8"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.11 cuando ningún coeficiente es múltiplo del otro, multiplicando ambas ecuaciones para llegar al m.c.m. (solución x = 3, y = -2).",
+            "desarrollo_25_min": "Resuelven los incisos a, b, c y d del Ejercicio 2.8 eligiendo la variable con coeficientes más pequeños.",
+            "cierre_10_min": "Socializan las 4 soluciones en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Eliminación multiplicando ambas ecuaciones",
+            "esquema": [
+              "Cuando un coeficiente no es múltiplo del otro, usar el m.c.m. para igualarlos.",
+              "Ejemplo 2.11: x = 3, y = -2."
+            ],
+            "tarea": "Verificar soluciones del Ejercicio 2.8 en LE p. 24."
+          },
+          "adaptacion_rural": "Recomendar elegir siempre la variable cuyos coeficientes sean más pequeños para simplificar las multiplicaciones.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S7-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.8 (LE p. 24 / GD p. 34)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Eliminación multiplicando ambas ecuaciones",
+              "texto_docente_plan": "Verifican la igualación de coeficientes en ambas ecuaciones en los 4 incisos del Ejercicio 2.8.",
+              "consigna_literal_alumno": "Resuelva los siguientes sistemas utilizando el método de eliminación (Ejercicio 2.8, incisos a–d).",
+              "clave_solucion": "a) x = -2, y = 1 | b) x = 2, y = -1 | c) x = 2, y = -1 | d) x = 1, y = 2.",
+              "producto_evidencia": "Los 4 sistemas del Ejercicio 2.8 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Iguala correctamente los coeficientes de ambas ecuaciones (0.60%).",
+                "Obtiene las 4 soluciones exactas (0.65%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "8/14",
+          "seccion": "Sección 2: Método de eliminación para resolver sistemas de dos ecuaciones",
+          "paginas": "LE 25 / GD 35",
+          "paginas_libro": "25",
+          "paginas_guia": "35",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva los sistemas del Ejercicio 2.9 aplicando el método de eliminación.",
+          "objetivo_operativo_clase": "Consolidar el método de eliminación eligiendo estratégicamente la variable a eliminar y los factores multiplicadores con signos opuestos (Ejemplo 2.12 y Ejercicio 2.9).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Consolidar",
+            "contenido": "el método de eliminación en sistemas generales",
+            "condicion": "eligiendo factores con signos convenientes (Ejemplo 2.12)",
+            "finalidad_criterio": "resolviendo y comprobando el Ejercicio 2.9"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Resuelven Ejemplo 2.12 comparando la eliminación de x versus y (solución x = 1, y = -1).",
+            "desarrollo_20_min": "Resuelven los dos sistemas del Ejercicio 2.9 con comprobación completa en ambas ecuaciones originales.",
+            "cierre_10_min": "Sintetizan en pizarra los 4 pasos generales del método de eliminación."
+          },
+          "plan_pizarra": {
+            "tema": "Consolidación del método de eliminación",
+            "esquema": [
+              "Ejemplo 2.12: x = 1, y = -1.",
+              "Comprobación: sustituir (x, y) en ecuación (1) y ecuación (2)."
+            ],
+            "tarea": "Completar comprobación del Ejercicio 2.9 (LE p. 25)."
+          },
+          "adaptacion_rural": "Formar parejas para que un estudiante elimine x y el otro elimine y en el mismo sistema, comprobando que llegan al mismo resultado.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S8-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.9 (LE p. 25 / GD p. 35)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Práctica consolidada de eliminación",
+              "texto_docente_plan": "Verifican la resolución completa y comprobación de los sistemas del Ejercicio 2.9.",
+              "consigna_literal_alumno": "Resuelva por método de eliminación los sistemas del Ejercicio 2.9 (incisos a y b) y compruebe sus respuestas.",
+              "clave_solucion": "a) x = 4, y = -9 | b) x = 3, y = 1.",
+              "producto_evidencia": "Sistemas del Ejercicio 2.9 resueltos y comprobados.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Resuelve correctamente ambos sistemas (1.25%).",
+                "Presenta la comprobación en las dos ecuaciones originales (0.75%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "9/14",
+          "seccion": "Sección 3: Método de sustitución para resolver sistemas de dos ecuaciones",
+          "paginas": "LE 26-27 / GD 36-37",
+          "paginas_libro": "26-27",
+          "paginas_guia": "36-37",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva por método de sustitución: a) {x + y = -8, y = 3x}  b) {x + y = 7, y = 3x - 5} (Ejercicio 2.10).",
+          "objetivo_operativo_clase": "Introducir y aplicar el método de sustitución reemplazando una variable despejada en la otra ecuación (Ejemplos 2.13 y 2.14, Ejercicio 2.10).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Aplicar",
+            "contenido": "el método de sustitución",
+            "condicion": "reemplazando una variable despejada en la segunda ecuación (Ejemplos 2.13 y 2.14)",
+            "finalidad_criterio": "resolviendo correctamente el Ejercicio 2.10"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.13 (problema de manzanas, L.9) y su traducción algebraica en Ejemplo 2.14 (solución x = 5, y = 9).",
+            "desarrollo_20_min": "Definen formalmente el método de sustitución y destacan el uso obligatorio de paréntesis al sustituir.",
+            "cierre_15_min": "Resuelven Ejercicio 2.10 (incisos a y b) y verifican en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Método de sustitución",
+            "esquema": [
+              "Definición: despejar una variable en una ecuación y sustituirla en la otra.",
+              "Ejemplo 2.14: x = 5, y = 9.",
+              "Clave: usar paréntesis al sustituir expresiones de dos términos."
+            ],
+            "tarea": "Repasar pasos del método de sustitución en LE pp. 26-27."
+          },
+          "adaptacion_rural": "Encerrar la expresión despejada en una caja de color y moverla literalmente con una flecha al lugar de la variable en la otra ecuación.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S9-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.10 (LE p. 27 / GD p. 37)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Introducción al método de sustitución",
+              "texto_docente_plan": "Verifican la sustitución con paréntesis y la resolución en el Ejercicio 2.10.",
+              "consigna_literal_alumno": "Resuelva usando el método de sustitución los sistemas del Ejercicio 2.10 (incisos a y b).",
+              "clave_solucion": "a) x = -2, y = -6 | b) x = 3, y = 4.",
+              "producto_evidencia": "Ejercicio 2.10 resuelto en cuaderno.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Sustituye correctamente la expresión despejada (0.60%).",
+                "Encuentra ambos valores exactos en a) y b) (0.65%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "10/14",
+          "seccion": "Sección 3: Método de sustitución para resolver sistemas de dos ecuaciones",
+          "paginas": "LE 28 / GD 38",
+          "paginas_libro": "28",
+          "paginas_guia": "38",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva por método de sustitución los 4 sistemas del Ejercicio 2.11.",
+          "objetivo_operativo_clase": "Resolver sistemas de dos ecuaciones despejando primero la variable con coeficiente 1 o -1 y aplicando el método de sustitución (Ejemplo 2.15 y Ejercicio 2.11).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "sistemas despejando primero una variable para sustituir",
+            "condicion": "eligiendo la variable de coeficiente 1 (Ejemplo 2.15)",
+            "finalidad_criterio": "obteniendo las 4 soluciones del Ejercicio 2.11"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Estudian Ejemplo 2.15 (ninguna variable viene despejada: despejan la de coeficiente 1 y sustituyen → x = 1, y = -2).",
+            "desarrollo_25_min": "Resuelven los incisos a, b, c y d del Ejercicio 2.11 aplicando despeje + sustitución.",
+            "cierre_10_min": "Comparan cuándo resulta más rápido usar sustitución frente a eliminación."
+          },
+          "plan_pizarra": {
+            "tema": "Método de sustitución (despeje previo)",
+            "esquema": [
+              "1. Despejar la variable con coeficiente 1 o -1.",
+              "2. Sustituir en la OTRA ecuación (nunca en la misma).",
+              "Ejemplo 2.15: x = 1, y = -2."
+            ],
+            "tarea": "Comprobar los 4 sistemas del Ejercicio 2.11 (LE p. 28)."
+          },
+          "adaptacion_rural": "Recalcar la regla de oro: 'Si despejo en la ecuación (1), sustituyo siempre en la ecuación (2)'.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S10-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.11 (LE p. 28 / GD p. 38)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Método de sustitución con despeje previo",
+              "texto_docente_plan": "Verifican el despeje correcto de una variable y la sustitución en los 4 sistemas del Ejercicio 2.11.",
+              "consigna_literal_alumno": "Resuelva usando el método de sustitución los sistemas del Ejercicio 2.11 (incisos a–d).",
+              "clave_solucion": "a) x = 2, y = 1 | b) x = 2, y = -3 | c) x = -2, y = -7 | d) x = 4, y = 2.",
+              "producto_evidencia": "Los 4 sistemas del Ejercicio 2.11 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Despeja correctamente y sustituye en la otra ecuación (1.0%).",
+                "Obtiene las 4 soluciones exactas (1.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "11/14",
+          "seccion": "Sección 4: Tipos de sistemas de ecuaciones de primer grado en dos variables",
+          "paginas": "LE 29 / GD 39",
+          "paginas_libro": "29",
+          "paginas_guia": "39",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva eliminando paréntesis los 4 sistemas del Ejercicio 2.12.",
+          "objetivo_operativo_clase": "Resolver sistemas donde una ecuación contiene paréntesis aplicando propiedad distributiva, reduciendo a la forma ax + by = c y resolviendo por eliminación o sustitución (Ejemplo 2.16 y Ejercicio 2.12).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "sistemas con paréntesis en una ecuación",
+            "condicion": "eliminando paréntesis y ordenando a la forma estándar (Ejemplo 2.16)",
+            "finalidad_criterio": "hallando las 4 soluciones del Ejercicio 2.12"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.16 aplicando los 3 pasos: 1) eliminar paréntesis con propiedad distributiva, 2) ordenar a la forma ax + by = c, 3) resolver el sistema (x = 15, y = -3).",
+            "desarrollo_25_min": "Resuelven los incisos a, b, c y d del Ejercicio 2.12.",
+            "cierre_10_min": "Verifican las 4 soluciones en pizarra revisando signos al transponer términos."
+          },
+          "plan_pizarra": {
+            "tema": "Sistemas con paréntesis en una ecuación",
+            "esquema": [
+              "1. Eliminar paréntesis (propiedad distributiva).",
+              "2. Transponer y reducir a ax + by = c.",
+              "3. Resolver por eliminación o sustitución. Ejemplo 2.16: x = 15, y = -3."
+            ],
+            "tarea": "Repasar pasos en LE p. 29."
+          },
+          "adaptacion_rural": "Conectar explícitamente la eliminación de paréntesis con lo aprendido en la Unidad 1 (Polinomios).",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S11-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.12 (LE p. 29 / GD p. 39)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Sistemas con paréntesis en una ecuación",
+              "texto_docente_plan": "Verifican la eliminación de paréntesis, ordenamiento y resolución en el Ejercicio 2.12.",
+              "consigna_literal_alumno": "Resuelva los sistemas eliminando paréntesis (Ejercicio 2.12, incisos a–d).",
+              "clave_solucion": "a) x = 5, y = -2 | b) x = 3, y = -2 | c) x = 1, y = -2 | d) x = -7, y = 2.",
+              "producto_evidencia": "Los 4 sistemas del Ejercicio 2.12 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Elimina paréntesis y reduce a forma estándar (0.60%).",
+                "Resuelve exactamente los 4 sistemas (0.65%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "12/14",
+          "seccion": "Sección 4: Tipos de sistemas de ecuaciones de primer grado en dos variables",
+          "paginas": "LE 30 / GD 40",
+          "paginas_libro": "30",
+          "paginas_guia": "40",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva eliminando paréntesis en ambas ecuaciones los 4 sistemas del Ejercicio 2.13.",
+          "objetivo_operativo_clase": "Resolver sistemas con paréntesis en ambas ecuaciones simplificándolas a la forma estándar ax + by = c antes de aplicar eliminación o sustitución (Ejemplo 2.17 y Ejercicio 2.13).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "sistemas con paréntesis en ambas ecuaciones",
+            "condicion": "simplificando ambas ecuaciones a forma estándar (Ejemplo 2.17)",
+            "finalidad_criterio": "obteniendo las 4 soluciones del Ejercicio 2.13"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Trabajan Ejemplo 2.17 eliminando paréntesis en la ecuación (1) y en la ecuación (2) para reescribir el sistema equivalente (solución x = 2, y = -1).",
+            "desarrollo_25_min": "Resuelven los incisos a, b, c y d del Ejercicio 2.13.",
+            "cierre_10_min": "Socializan resultados en pizarra corrigiendo errores de signos en propiedad distributiva."
+          },
+          "plan_pizarra": {
+            "tema": "Sistemas con paréntesis en ambas ecuaciones",
+            "esquema": [
+              "Simplificar (1) → (1') y (2) → (2') en forma ax + by = c.",
+              "Ejemplo 2.17: x = 2, y = -1."
+            ],
+            "tarea": "Terminar y verificar el Ejercicio 2.13 (LE p. 30)."
+          },
+          "adaptacion_rural": "Numerar claramente las ecuaciones simplificadas como (1') y (2') para mantener el orden en el cuaderno.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S12-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.13 (LE p. 30 / GD p. 40)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Sistemas con paréntesis en ambas ecuaciones",
+              "texto_docente_plan": "Verifican la simplificación de ambas ecuaciones y la resolución de los 4 sistemas del Ejercicio 2.13.",
+              "consigna_literal_alumno": "Resuelva los sistemas con paréntesis en ambas ecuaciones (Ejercicio 2.13, incisos a–d).",
+              "clave_solucion": "a) x = 5, y = 1 | b) x = 4, y = 3 | c) x = 2, y = 3 | d) x = -1, y = -1.",
+              "producto_evidencia": "Los 4 sistemas del Ejercicio 2.13 con desarrollo completo.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Simplifica ambas ecuaciones sin errores de signo (1.0%).",
+                "Obtiene las 4 soluciones exactas (1.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "13/14",
+          "seccion": "Sección 4: Tipos de sistemas de ecuaciones de primer grado en dos variables",
+          "paginas": "LE 31 / GD 41",
+          "paginas_libro": "31",
+          "paginas_guia": "41",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva convirtiendo coeficientes fraccionarios a enteros los 4 sistemas del Ejercicio 2.14.",
+          "objetivo_operativo_clase": "Resolver sistemas con coeficientes fraccionarios multiplicando cada ecuación por el m.c.m. de sus denominadores para obtener coeficientes enteros (Ejemplo 2.18 y Ejercicio 2.14).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "sistemas con coeficientes fraccionarios",
+            "condicion": "multiplicando cada ecuación por el m.c.m. de sus denominadores (Ejemplo 2.18)",
+            "finalidad_criterio": "hallando las 4 soluciones del Ejercicio 2.14"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Estudian Ejemplo 2.18: multiplicar cada ecuación con fracciones por el m.c.m. de sus denominadores para convertirla en enteros (solución x = 5, y = 20).",
+            "desarrollo_25_min": "Resuelven los incisos a, b, c y d del Ejercicio 2.14 recordando multiplicar también los términos enteros por el m.c.m.",
+            "cierre_10_min": "Verifican las 4 soluciones en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Sistemas con coeficientes fraccionarios",
+            "esquema": [
+              "Regla: multiplicar TODOS los términos de la ecuación fraccionaria por el m.c.m. de sus denominadores.",
+              "Ejemplo 2.18: x = 5, y = 20."
+            ],
+            "tarea": "Repasar eliminación de denominadores en LE p. 31."
+          },
+          "adaptacion_rural": "Recordar que si un término no tiene denominador (entero), también se multiplica por el m.c.m.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S13-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.14 (LE p. 31 / GD p. 41)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Sistemas con coeficientes fraccionarios",
+              "texto_docente_plan": "Verifican la conversión a coeficientes enteros mediante m.c.m. en los 4 sistemas del Ejercicio 2.14.",
+              "consigna_literal_alumno": "Resuelva los sistemas convirtiendo coeficientes fraccionarios a enteros (Ejercicio 2.14, incisos a–d).",
+              "clave_solucion": "a) x = 3, y = 2 | b) x = 4, y = -1 | c) x = -1, y = 4 | d) x = -8, y = 2.",
+              "producto_evidencia": "Los 4 sistemas del Ejercicio 2.14 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Multiplica todos los términos por el m.c.m. (0.60%).",
+                "Resuelve exactamente los 4 sistemas (0.65%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "14/14",
+          "seccion": "Sección 4: Tipos de sistemas de ecuaciones de primer grado en dos variables",
+          "paginas": "LE 32 / GD 42",
+          "paginas_libro": "32",
+          "paginas_guia": "42",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Resuelva convirtiendo coeficientes decimales a enteros los 4 sistemas del Ejercicio 2.15.",
+          "objetivo_operativo_clase": "Resolver sistemas con coeficientes decimales multiplicando cada ecuación por 10, 100 o la potencia de 10 adecuada para convertirlos a enteros (Ejemplo 2.19 y Ejercicio 2.15).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "sistemas con coeficientes decimales",
+            "condicion": "multiplicando cada ecuación por potencias de 10 (Ejemplo 2.19)",
+            "finalidad_criterio": "obteniendo las 4 soluciones del Ejercicio 2.15"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 2.19 multiplicando por 10 o 100 según la mayor cantidad de cifras decimales en la ecuación (solución x = 6, y = 2).",
+            "desarrollo_25_min": "Resuelven los incisos a, b, c y d del Ejercicio 2.15 convirtiendo decimales a enteros y resolviendo el sistema.",
+            "cierre_10_min": "Revisan las 4 soluciones en pizarra y cierran la Lección 2."
+          },
+          "plan_pizarra": {
+            "tema": "Sistemas con coeficientes decimales",
+            "esquema": [
+              "1 decimal → multiplicar por 10 | 2 decimales → multiplicar por 100.",
+              "Ejemplo 2.19: x = 6, y = 2."
+            ],
+            "tarea": "Comprobar los 4 sistemas del Ejercicio 2.15 (LE p. 32)."
+          },
+          "adaptacion_rural": "Asociar multiplicar por 10 o 100 con convertir lempiras con centavos a centavos enteros para operar sin punto decimal.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L2-S14-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 2.15 (LE p. 32 / GD p. 42)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Sistemas con coeficientes decimales",
+              "texto_docente_plan": "Verifican la conversión de coeficientes decimales a enteros y la resolución de los 4 sistemas del Ejercicio 2.15.",
+              "consigna_literal_alumno": "Resuelva los sistemas convirtiendo coeficientes decimales a enteros (Ejercicio 2.15, incisos a–d).",
+              "clave_solucion": "a) x = -1, y = 2 | b) x = 10, y = -2 | c) x = 5, y = -4 | d) x = 1, y = -9.",
+              "producto_evidencia": "Los 4 sistemas del Ejercicio 2.15 resueltos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Convierte todos los términos decimales a enteros sin omitir enteros (1.0%).",
+                "Obtiene las 4 soluciones exactas (1.0%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "capsulas_teoricas": [
+        {
+          "tipo": "Definición",
+          "pagina": "LE pp. 14-17 / GD pp. 18, 25-27",
+          "texto": "Una ecuación de primer grado en dos variables x y y es una igualdad de la forma ax + by + c = 0 (a ≠ 0, b ≠ 0). La solución de un sistema de dos ecuaciones de primer grado en dos variables es el par de valores (x, y) que satisface simultáneamente ambas ecuaciones."
+        },
+        {
+          "tipo": "Procedimiento",
+          "pagina": "LE pp. 20-25 / GD pp. 18, 30-35",
+          "texto": "Método de eliminación (reducción): se igualan los coeficientes de una variable multiplicando una o ambas ecuaciones por números adecuados y se suman o restan las ecuaciones para eliminar esa variable."
+        },
+        {
+          "tipo": "Procedimiento",
+          "pagina": "LE pp. 26-28 / GD pp. 36-38",
+          "texto": "Método de sustitución: se despeja una variable en una de las ecuaciones y se sustituye la expresión obtenida en la otra ecuación para hallar el valor de la primera incógnita."
+        },
+        {
+          "tipo": "Regla",
+          "pagina": "LE pp. 29-32 / GD pp. 39-42",
+          "texto": "Para sistemas especiales: si hay paréntesis se aplica propiedad distributiva; si hay fracciones se multiplica por el m.c.m. de los denominadores; si hay decimales se multiplica por 10 o 100 para obtener coeficientes enteros."
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "M8-U2-I2",
+          "tipo": "Selección única",
+          "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "enunciado": "¿Cuál de las siguientes NO es una ecuación de primer grado en dos variables?",
+          "opciones": [
+            "6x + y = 19",
+            "10x - 7xy = 2",
+            "5x - y + 3 = 0",
+            "3x + 2y = 17"
+          ],
+          "respuesta_correcta": "10x - 7xy = 2 (el término -7xy es de grado 2)",
+          "pagina": "LE p. 16 / GD p. 26"
+        },
+        {
+          "id": "M8-U2-I3",
+          "tipo": "Práctico",
+          "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "enunciado": "Resuelva por método de eliminación: {x + y = 8, x - y = 2}",
+          "respuesta_correcta": "x = 5, y = 3",
+          "pagina": "GD p. 17"
+        },
+        {
+          "id": "M8-U2-I4",
+          "tipo": "Práctico",
+          "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "enunciado": "Resuelva por método de sustitución: {3x + y = 16, y = 5x}",
+          "respuesta_correcta": "x = 2, y = 10",
+          "pagina": "LE p. 36 / GD p. 46"
+        },
+        {
+          "id": "M8-U2-I5",
+          "tipo": "Práctico",
+          "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "enunciado": "Resuelva convirtiendo decimales a enteros: {0.3x + 0.4y = 0.5, x - 2y = -5}",
+          "respuesta_correcta": "x = -1, y = 2",
+          "pagina": "LE p. 37 / GD p. 47"
+        }
+      ],
+      "banco_itemes_pro": [
+        {
+          "id": "M8-U2-I2",
+          "tipo": "Selección única",
+          "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "enunciado": "¿Cuál de las siguientes NO es una ecuación de primer grado en dos variables?",
+          "opciones": [
+            "6x + y = 19",
+            "10x - 7xy = 2",
+            "5x - y + 3 = 0",
+            "3x + 2y = 17"
+          ],
+          "respuesta_correcta": "10x - 7xy = 2 (el término -7xy es de grado 2)",
+          "pagina": "LE p. 16 / GD p. 26"
+        },
+        {
+          "id": "M8-U2-I3",
+          "tipo": "Práctico",
+          "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "enunciado": "Resuelva por método de eliminación: {x + y = 8, x - y = 2}",
+          "respuesta_correcta": "x = 5, y = 3",
+          "pagina": "GD p. 17"
+        },
+        {
+          "id": "M8-U2-I4",
+          "tipo": "Práctico",
+          "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "enunciado": "Resuelva por método de sustitución: {3x + y = 16, y = 5x}",
+          "respuesta_correcta": "x = 2, y = 10",
+          "pagina": "LE p. 36 / GD p. 46"
+        },
+        {
+          "id": "M8-U2-I5",
+          "tipo": "Práctico",
+          "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+          "enunciado": "Resuelva convirtiendo decimales a enteros: {0.3x + 0.4y = 0.5, x - 2y = -5}",
+          "respuesta_correcta": "x = -1, y = 2",
+          "pagina": "LE p. 37 / GD p. 47"
+        }
+      ]
+    },
+    {
+      "numero": 3,
+      "unidad": 2,
+      "parcial": "I Parcial",
+      "parcial_num": 1,
+      "codigo_dcnb": "MAT8-U2-L3",
+      "titulo": "U2 · Lección 3: Aplicación de sistemas de dos ecuaciones de primer grado en dos variables",
+      "titulo_leccion": "Aplicación de sistemas de dos ecuaciones de primer grado en dos variables",
+      "bloque_curricular": "Bloque 2: Álgebra",
+      "horas_clase": 3,
+      "paginas": "LE 33-35 / GD 43-45",
+      "paginas_libro": "33-35",
+      "paginas_guia": "43-45",
+      "estandares": [
+        "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables."
+      ],
+      "estandares_nacionales": [
+        "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables."
+      ],
+      "expectativas_logro": [
+        "Reconocen situaciones que se pueden expresar con un sistema de dos ecuaciones lineales en dos variables.",
+        "Resuelven sistemas de dos ecuaciones lineales en dos variables."
+      ],
+      "contenidos": [
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Situaciones que involucran dinero"
+        },
+        {
+          "categoria": "Bloque 2: Álgebra",
+          "tema": "Situaciones que involucran distancia y tiempo"
+        }
+      ],
+      "sesiones": [
+        {
+          "sesion": "1/3",
+          "seccion": "Sección 1: Situaciones que involucran dinero",
+          "paginas": "LE 33 / GD 43",
+          "paginas_libro": "33",
+          "paginas_guia": "43",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables.",
+          "expectativa_logro": "Reconocen situaciones que se pueden expresar con un sistema de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Un grupo de amigos pagó 120 lempiras por 4 empanadas y 6 refrescos. El día anterior habían cancelado 150 lempiras por 4 empanadas y 9 refrescos. ¿Cuál es el precio de cada refresco?",
+          "objetivo_operativo_clase": "Plantear y resolver problemas cotidianos sobre compras y dinero mediante sistemas de dos ecuaciones lineales (Ejemplo 3.1 y Ejercicio 3.1).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Plantear",
+            "contenido": "y resolver sistemas de ecuaciones en problemas de dinero",
+            "condicion": "definiendo variables, formando el sistema y comprobando la respuesta (Ejemplo 3.1)",
+            "finalidad_criterio": "hallando el precio de cada refresco en el Ejercicio 3.1"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_10_min": "Analizan Ejemplo 3.1 (pantalones y camisas: 2x + 3y = 350 y 2x + 5y = 450 → x = 100, y = 50; precio de un pantalón = L.100).",
+            "desarrollo_25_min": "Resuelven Ejercicio 3.1 (4x + 6y = 120 y 4x + 9y = 150) siguiendo los 4 pasos: definir x y y, plantear sistema, resolver y redactar respuesta en lempiras.",
+            "cierre_10_min": "Comproban la solución x = 15, y = 10 en el enunciado del problema."
+          },
+          "plan_pizarra": {
+            "tema": "Aplicaciones: situaciones que involucran dinero",
+            "esquema": [
+              "1. Definir variables (x, y).",
+              "2. Plantear las dos ecuaciones.",
+              "3. Resolver el sistema.",
+              "4. Comprobar y responder con unidades (lempiras)."
+            ],
+            "tarea": "Repasar pasos de resolución de problemas en LE p. 33."
+          },
+          "adaptacion_rural": "Contextualizar con precios reales de la cafetería escolar (baleadas, empanadas y refrescos) para formular un problema adicional.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L3-S1-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 3.1 (LE p. 33 / GD p. 43)",
+              "rubro_iii_ciclo": "Actividades de Aula",
+              "valor": 1.25,
+              "nombre_corto": "Problema de compras: empanadas y refrescos",
+              "texto_docente_plan": "Verifican la definición de variables, el sistema planteado, la resolución y la respuesta redactada del Ejercicio 3.1.",
+              "consigna_literal_alumno": "Un grupo de amigos pagó 120 lempiras por 4 empanadas y 6 refrescos. El día anterior habían cancelado 150 lempiras por 4 empanadas y 9 refrescos. ¿Cuál es el precio de cada refresco?",
+              "clave_solucion": "x: empanada, y: refresco | {4x + 6y = 120, 4x + 9y = 150} → x = 15, y = 10. Respuesta: Cada refresco cuesta 10 lempiras.",
+              "producto_evidencia": "Problema del Ejercicio 3.1 resuelto con los 4 pasos.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Define variables y plantea el sistema correcto (0.60%).",
+                "Resuelve y redacta la respuesta en lempiras (0.65%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "2/3",
+          "seccion": "Sección 1: Situaciones que involucran dinero",
+          "paginas": "LE 34 / GD 44",
+          "paginas_libro": "34",
+          "paginas_guia": "44",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "En la tienda estudiantil, Marcos con 32 lempiras compró 4 lápices y 2 cuadernos y Fernando con 39 lempiras compró 3 lápices y 3 cuadernos. ¿Cuánto vale cada lápiz y cada cuaderno?",
+          "objetivo_operativo_clase": "Resolver problemas de compras con dos artículos cuyos coeficientes requieren multiplicar una o ambas ecuaciones (Ejemplo 3.2 y Ejercicio 3.2).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas de compras mediante sistemas generales",
+            "condicion": "aplicando eliminación o sustitución (Ejemplo 3.2)",
+            "finalidad_criterio": "determinando ambos precios unitarios en el Ejercicio 3.2"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Trabajan Ejemplo 3.2 (Josué: 3 CDs y 5 DVDs por L.105; Roxana: 2 CDs y 4 DVDs por L.80 → {3x+5y=105, 2x+4y=80} → CD = L.10, DVD = L.15).",
+            "desarrollo_20_min": "Resuelven Ejercicio 3.2 (Marcos y Fernando en la tienda estudiantil: {4x+2y=32, 3x+3y=39}).",
+            "cierre_10_min": "Verifican x = 3, y = 10 y redactan la respuesta completa en pizarra."
+          },
+          "plan_pizarra": {
+            "tema": "Aplicaciones: compras con dos incógnitas",
+            "esquema": [
+              "Ejemplo 3.2: {3x + 5y = 105, 2x + 4y = 80} → x = 10 (CD), y = 15 (DVD).",
+              "Ejercicio 3.2: {4x + 2y = 32, 3x + 3y = 39} → lápiz L.3, cuaderno L.10."
+            ],
+            "tarea": "Verificar comprobación del Ejercicio 3.2 en LE p. 34."
+          },
+          "adaptacion_rural": "Simular una compra en la tienda escolar anotando dos facturas distintas para hallar el precio oculto de dos útiles.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L3-S2-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 3.2 (LE p. 34 / GD p. 44)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Problema de la tienda estudiantil",
+              "texto_docente_plan": "Verifican el planteamiento, resolución y respuesta de los precios de lápiz y cuaderno en el Ejercicio 3.2.",
+              "consigna_literal_alumno": "En la tienda estudiantil, Marcos con 32 lempiras compró 4 lápices y 2 cuadernos y Fernando con 39 lempiras compró 3 lápices y 3 cuadernos. ¿Cuánto vale cada lápiz y cada cuaderno?",
+              "clave_solucion": "x: lápiz, y: cuaderno | {4x + 2y = 32, 3x + 3y = 39} → x = 3, y = 10. Respuesta: Un lápiz cuesta 3 lempiras y un cuaderno 10 lempiras.",
+              "producto_evidencia": "Problema del Ejercicio 3.2 resuelto paso a paso.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Plantea correctamente el sistema (1.0%).",
+                "Resuelve y redacta ambos precios con unidades (1.0%)."
+              ]
+            }
+          ]
+        },
+        {
+          "sesion": "3/3",
+          "seccion": "Sección 2: Situaciones que involucran distancia y tiempo",
+          "paginas": "LE 35 / GD 45",
+          "paginas_libro": "35",
+          "paginas_guia": "45",
+          "duracion_minutos": 45,
+          "bloque_curricular": "Bloque 2: Álgebra",
+          "estandar_nacional": "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables.",
+          "expectativa_logro": "Resuelven sistemas de dos ecuaciones lineales en dos variables.",
+          "indicador_logro_literal": "Un bote para ir del punto A al punto B que dista 110 km se tarda 4 horas. En agua tranquila viaja a 25 km/h y corriente abajo a 30 km/h. ¿Cuánto tiempo navega en agua tranquila y cuánto corriente abajo?",
+          "objetivo_operativo_clase": "Resolver problemas de distancia, velocidad y tiempo aplicando la fórmula d = v × t para formular y resolver sistemas de dos ecuaciones (Ejemplo 3.3 y Ejercicio 3.3).",
+          "objetivo_componentes_didacticos": {
+            "verbo_accion": "Resolver",
+            "contenido": "problemas de distancia, velocidad y tiempo",
+            "condicion": "aplicando distancia = velocidad × tiempo (Ejemplo 3.3)",
+            "finalidad_criterio": "determinando los tiempos de recorrido en el Ejercicio 3.3"
+          },
+          "materiales": [
+            "Libro del Estudiante",
+            "Guía del Docente",
+            "Pizarra",
+            "Cuaderno"
+          ],
+          "secuencia_didactica": {
+            "inicio_15_min": "Analizan Ejemplo 3.3 con diagrama de recorrido (750 km en 12 h; 80 km/h pavimentada y 50 km/h tierra → {x+y=12, 80x+50y=750} → 5 h pavimentada y 7 h tierra).",
+            "desarrollo_20_min": "Resuelven Ejercicio 3.3 (bote de A a B: 110 km en 4 h; 25 km/h agua tranquila y 30 km/h corriente abajo → {x+y=4, 25x+30y=110}).",
+            "cierre_10_min": "Verifican x = 2, y = 2 y cierran la evaluación actitudinal y expresiva del I Parcial."
+          },
+          "plan_pizarra": {
+            "tema": "Aplicaciones: distancia, velocidad y tiempo",
+            "esquema": [
+              "Fórmula: distancia = velocidad × tiempo.",
+              "Ejemplo 3.3: {x + y = 12, 80x + 50y = 750} → 5 h y 7 h.",
+              "Ejercicio 3.3: {x + y = 4, 25x + 30y = 110} → 2 h y 2 h."
+            ],
+            "tarea": "Preparar los Ejercicios de la Unidad 2 (LE pp. 36-37 / GD pp. 46-47)."
+          },
+          "adaptacion_rural": "Dibujar una línea del recorrido A → B dividida en dos tramos etiquetados con velocidad, tiempo (x, y) y distancia total.",
+          "evaluacion_sesion": [
+            {
+              "id": "M8-U2-L3-S3-SUM",
+              "momento": "Sumativa",
+              "seccion_libro": "Ejercicio 3.3 (LE p. 35 / GD p. 45)",
+              "rubro_iii_ciclo": "Actividades Extra-Aula",
+              "valor": 2.0,
+              "nombre_corto": "Problema de distancia y tiempo (bote)",
+              "texto_docente_plan": "Verifican el diagrama, el uso de d = v × t, el sistema y la respuesta del Ejercicio 3.3.",
+              "consigna_literal_alumno": "Un bote para ir del punto A al punto B que dista 110 km se tarda 4 horas. En agua tranquila viaja a 25 km/h y corriente abajo a 30 km/h. ¿Cuánto tiempo navega en agua tranquila y cuánto corriente abajo?",
+              "clave_solucion": "x: horas agua tranquila, y: horas corriente abajo | {x + y = 4, 25x + 30y = 110} → x = 2, y = 2. Respuesta: 2 horas en agua tranquila y 2 horas corriente abajo.",
+              "producto_evidencia": "Problema del Ejercicio 3.3 con diagrama y solución.",
+              "instrumento": "Clave de corrección",
+              "criterios_calificacion": [
+                "Formula correctamente ambas ecuaciones usando d = v × t (1.0%).",
+                "Resuelve y responde con unidades de tiempo (1.0%)."
+              ]
+            },
+            {
+              "id": "M8-U2-L3-S3-ACT",
+              "momento": "Sumativa",
+              "seccion_libro": "Cierre actitudinal Unidad 2 (LE pp. 12-37)",
+              "rubro_iii_ciclo": "Actitudes y Valores",
+              "valor": 2.5,
+              "nombre_corto": "Actitudes y valores en Unidad 2: Sistemas de ecuaciones",
+              "texto_docente_plan": "Evalúan perseverancia en la comprobación de sistemas, trabajo colaborativo, puntualidad y respeto durante la Unidad 2.",
+              "consigna_literal_alumno": "Demostrar constancia en la verificación de soluciones, orden en el cuaderno y colaboración respetuosa en el aula.",
+              "clave_solucion": "Cumplimiento verificado en lista de cotejo actitudinal (2.5%).",
+              "producto_evidencia": "Registro de observación y cuaderno revisado.",
+              "instrumento": "Lista de cotejo",
+              "criterios_calificacion": [
+                "Verificación sistemática y orden en procedimientos (1.25%).",
+                "Puntualidad, respeto y trabajo colaborativo (1.25%)."
+              ]
+            },
+            {
+              "id": "M8-U2-L3-S3-EXP",
+              "momento": "Sumativa",
+              "seccion_libro": "Cierre expresivo Unidad 2: Guía ilustrada de métodos",
+              "rubro_iii_ciclo": "Expresiones Artísticas, Humanísticas y Deportivas",
+              "valor": 2.5,
+              "nombre_corto": "Infografía comparativa de métodos de sistemas",
+              "texto_docente_plan": "Evalúan la creación de una infografía o trifolio comparando paso a paso el método de eliminación y el método de sustitución con un problema contextualizado de su comunidad.",
+              "consigna_literal_alumno": "Elaborar un trifolio o cartel creativo comparando Eliminación vs. Sustitución e ilustrando un problema real de compras o transporte.",
+              "clave_solucion": "Infografía completa con los dos métodos y un problema ilustrado y resuelto correctamente (2.5%).",
+              "producto_evidencia": "Trifolio o cartel comparativo ilustrado.",
+              "instrumento": "Rúbrica analítica",
+              "criterios_calificacion": [
+                "Diseño visual, claridad y originalidad (1.25%).",
+                "Precisión algebraica en ambos métodos y el problema (1.25%)."
+              ]
+            }
+          ]
+        }
+      ],
+      "capsulas_teoricas": [
+        {
+          "tipo": "Procedimiento",
+          "pagina": "LE pp. 33-35 / GD pp. 43-45",
+          "texto": "Para resolver problemas con sistemas de dos ecuaciones: 1) Identificar las dos cantidades desconocidas y asignar variables x y y; 2) Plantear dos ecuaciones con los datos; 3) Resolver por eliminación o sustitución; 4) Comprobar y redactar la respuesta con sus unidades."
+        },
+        {
+          "tipo": "Fórmula",
+          "pagina": "LE p. 35 / GD p. 45",
+          "texto": "distancia recorrida = velocidad × tiempo"
+        }
+      ],
+      "banco_items": [
+        {
+          "id": "M8-U2-I6",
+          "tipo": "Problema",
+          "estandar": "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables.",
+          "enunciado": "Al cine fueron 22 personas entre adultos y niños. La entrada costó L.40 para adultos y L.20 para niños. Si entre todos pagaron L.620, ¿cuántos adultos y cuántos niños entraron?",
+          "respuesta_correcta": "{x + y = 22, 40x + 20y = 620} → 9 adultos y 13 niños.",
+          "pagina": "LE p. 37 / GD p. 47"
+        },
+        {
+          "id": "M8-U2-I7",
+          "tipo": "Problema",
+          "estandar": "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables.",
+          "enunciado": "Un auto recorre 450 km en 10 horas: a 60 km/h en carretera pavimentada y a 30 km/h en carretera de tierra. ¿Cuánto tiempo recorre en cada tipo de carretera?",
+          "respuesta_correcta": "{x + y = 10, 60x + 30y = 450} → 5 horas en carretera pavimentada y 5 horas en carretera de tierra.",
+          "pagina": "LE p. 37 / GD p. 47"
+        }
+      ],
+      "banco_itemes_pro": [
+        {
+          "id": "M8-U2-I6",
+          "tipo": "Problema",
+          "estandar": "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables.",
+          "enunciado": "Al cine fueron 22 personas entre adultos y niños. La entrada costó L.40 para adultos y L.20 para niños. Si entre todos pagaron L.620, ¿cuántos adultos y cuántos niños entraron?",
+          "respuesta_correcta": "{x + y = 22, 40x + 20y = 620} → 9 adultos y 13 niños.",
+          "pagina": "LE p. 37 / GD p. 47"
+        },
+        {
+          "id": "M8-U2-I7",
+          "tipo": "Problema",
+          "estandar": "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables.",
+          "enunciado": "Un auto recorre 450 km en 10 horas: a 60 km/h en carretera pavimentada y a 30 km/h en carretera de tierra. ¿Cuánto tiempo recorre en cada tipo de carretera?",
+          "respuesta_correcta": "{x + y = 10, 60x + 30y = 450} → 5 horas en carretera pavimentada y 5 horas en carretera de tierra.",
+          "pagina": "LE p. 37 / GD p. 47"
+        }
+      ],
+      "ejercicios_unidad_cierre": {
+        "horas": 2,
+        "titulo": "Ejercicios de la Unidad 2 (1~2/2) y ¿Cuántos confites tienen?",
+        "paginas": "LE 36-38 / GD 46-48",
+        "objetivo": "Aplicar lo aprendido sobre despeje, resolución de sistemas por eliminación/sustitución, sistemas especiales y problemas de aplicación."
+      }
+    }
+  ],
+  "banco_items": [
+    {
+      "id": "M8-U1-I1",
+      "tipo": "Selección única",
+      "estandar": "Identifican, clasifican, ordenan y completan polinomios.",
+      "enunciado": "¿Cuáles son los términos del polinomio 8x² - 3x - 2?",
+      "opciones": [
+        "8x², 3x y 2",
+        "8x², -3x y -2",
+        "8x², -3x y 2",
+        "8x, -3x y -2"
+      ],
+      "respuesta_correcta": "8x², -3x y -2",
+      "pagina": "LE p. 2 / GD p. 6"
+    },
+    {
+      "id": "M8-U1-I2",
+      "tipo": "Respuesta breve",
+      "estandar": "Identifican, clasifican, ordenan y completan polinomios.",
+      "enunciado": "Determine el grado del monomio 5x²y y del polinomio 3a + 4a².",
+      "respuesta_correcta": "Grado de 5x²y: 3 | Grado de 3a + 4a²: 2.",
+      "pagina": "LE p. 3 / GD pp. 4, 7"
+    },
+    {
+      "id": "M8-U1-I3",
+      "tipo": "Práctico",
+      "estandar": "Suman y restan polinomios.",
+      "enunciado": "Calcule: (3a + 4b) - (5a - 2b)",
+      "respuesta_correcta": "-2a + 6b",
+      "pagina": "LE p. 5 / GD p. 4"
+    },
+    {
+      "id": "M8-U1-I4",
+      "tipo": "Práctico",
+      "estandar": "Multiplican polinomios con coeficientes enteros (monomio × monomio y número × polinomio).",
+      "enunciado": "Desarrolle y simplifique: 2(-8a + b) - 3(2a - 4b)",
+      "respuesta_correcta": "-22a + 14b",
+      "pagina": "LE p. 7 / GD p. 4"
+    },
+    {
+      "id": "M8-U1-I5",
+      "tipo": "Práctico",
+      "estandar": "Suman y restan polinomios.",
+      "enunciado": "Calcule y simplifique: (3x + 2y)/2 - (2x - y)/3",
+      "respuesta_correcta": "(5x + 8y)/6",
+      "pagina": "LE p. 7 / GD p. 4"
+    },
+    {
+      "id": "M8-U1-I6",
+      "tipo": "Práctico",
+      "estandar": "Dividen polinomios con coeficientes enteros (polinomio ÷ número y monomio ÷ monomio).",
+      "enunciado": "Calcule: a) 6ab × 2a  b) 32m³n² ÷ 8m²n²",
+      "respuesta_correcta": "a) 12a²b | b) 4m",
+      "pagina": "LE pp. 8-9 / GD pp. 12-13"
+    },
+    {
+      "id": "M8-U2-I1",
+      "tipo": "Práctico",
+      "estandar": "Despejan una variable en una fórmula o ecuación de primer grado en dos o más variables.",
+      "enunciado": "Despeje la variable indicada entre corchetes: a) 9 = 5x + 3y [x]  b) ℓ = 2 + 7r [r]",
+      "respuesta_correcta": "a) x = (9 - 3y)/5 | b) r = (ℓ - 2)/7",
+      "pagina": "LE p. 13 / GD p. 23"
+    },
+    {
+      "id": "M8-U2-I2",
+      "tipo": "Selección única",
+      "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+      "enunciado": "¿Cuál de las siguientes NO es una ecuación de primer grado en dos variables?",
+      "opciones": [
+        "6x + y = 19",
+        "10x - 7xy = 2",
+        "5x - y + 3 = 0",
+        "3x + 2y = 17"
+      ],
+      "respuesta_correcta": "10x - 7xy = 2 (el término -7xy es de grado 2)",
+      "pagina": "LE p. 16 / GD p. 26"
+    },
+    {
+      "id": "M8-U2-I3",
+      "tipo": "Práctico",
+      "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+      "enunciado": "Resuelva por método de eliminación: {x + y = 8, x - y = 2}",
+      "respuesta_correcta": "x = 5, y = 3",
+      "pagina": "GD p. 17"
+    },
+    {
+      "id": "M8-U2-I4",
+      "tipo": "Práctico",
+      "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+      "enunciado": "Resuelva por método de sustitución: {3x + y = 16, y = 5x}",
+      "respuesta_correcta": "x = 2, y = 10",
+      "pagina": "LE p. 36 / GD p. 46"
+    },
+    {
+      "id": "M8-U2-I5",
+      "tipo": "Práctico",
+      "estandar": "Resuelven sistemas de dos ecuaciones lineales en dos variables utilizando tablas, método de eliminación y método de sustitución.",
+      "enunciado": "Resuelva convirtiendo decimales a enteros: {0.3x + 0.4y = 0.5, x - 2y = -5}",
+      "respuesta_correcta": "x = -1, y = 2",
+      "pagina": "LE p. 37 / GD p. 47"
+    },
+    {
+      "id": "M8-U2-I6",
+      "tipo": "Problema",
+      "estandar": "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables.",
+      "enunciado": "Al cine fueron 22 personas entre adultos y niños. La entrada costó L.40 para adultos y L.20 para niños. Si entre todos pagaron L.620, ¿cuántos adultos y cuántos niños entraron?",
+      "respuesta_correcta": "{x + y = 22, 40x + 20y = 620} → 9 adultos y 13 niños.",
+      "pagina": "LE p. 37 / GD p. 47"
+    },
+    {
+      "id": "M8-U2-I7",
+      "tipo": "Problema",
+      "estandar": "Resuelven problemas de la vida cotidiana que impliquen sistemas de dos ecuaciones lineales en dos variables.",
+      "enunciado": "Un auto recorre 450 km en 10 horas: a 60 km/h en carretera pavimentada y a 30 km/h en carretera de tierra. ¿Cuánto tiempo recorre en cada tipo de carretera?",
+      "respuesta_correcta": "{x + y = 10, 60x + 30y = 450} → 5 horas en carretera pavimentada y 5 horas en carretera de tierra.",
+      "pagina": "LE p. 37 / GD p. 47"
+    }
+  ]
+}

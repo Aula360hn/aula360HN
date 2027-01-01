@@ -92,6 +92,7 @@
         _catIng8: null,
         _catSoc9: null,
         _catMat7: null,
+        _catMat8: null,
         _openPanels: { dias: false, examenes: false, eventos: false },
 
         toggleConfigPanel: function (key) {
@@ -188,6 +189,13 @@
                 .catch(() => null);
         },
 
+        _preloadCatalogMat8: function () {
+            if (this._catMat8) return Promise.resolve(this._catMat8);
+            return this._loadLocalCatalogJson('catalogo_matematicas_8.json', '?v=20270101153000')
+                .then(json => { if (json && Array.isArray(json.lecciones)) this._catMat8 = json; return this._catMat8; })
+                .catch(() => null);
+        },
+
         _getCatalogGradeNum: function (gradoRaw) {
             const clean = String(gradoRaw || '').toLowerCase();
             if (/\b9\s*[°º]?\b|9no|noven/.test(clean)) return '9';
@@ -200,6 +208,7 @@
             const asig = String(asignatura || '').toLowerCase();
             const g = this._getCatalogGradeNum(grado);
             if (/matem[aá]tic|math/.test(asig)) {
+                if (g === '8') return this._catMat8;
                 return (!g || g === '7') ? this._catMat7 : null;
             }
             if (/social|ccss|eess/.test(asig)) {
@@ -221,6 +230,7 @@
             const asig = String(asignatura || '').toLowerCase();
             const g = this._getCatalogGradeNum(grado);
             if (/matem[aá]tic|math/.test(asig)) {
+                if (g === '8') return this._preloadCatalogMat8();
                 return (!g || g === '7') ? this._preloadCatalogMat7() : Promise.resolve(null);
             }
             if (/social|ccss|eess/.test(asig)) {
@@ -732,6 +742,7 @@
             this._preloadCatalogIng8();
             this._preloadCatalogSoc9();
             this._preloadCatalogMat7();
+            this._preloadCatalogMat8();
             const c = container || document.getElementById('content') || document.getElementById('main-view');
             if (!c) return;
             const d = this._ensureDraft();
