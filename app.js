@@ -4059,7 +4059,11 @@ var Views = window.Views = Object.assign(window.Views || {}, {
             } else {
                 Store.setActiveCourse(newCourse.id);
                 UI.toast('Curso creado correctamente');
-                Router.navigate('estudiantes');
+                if ((Store.data.cursos || []).length === 1 && !localStorage.getItem('aula360_first_course_guided') && window.Views && Views.Onboarding && typeof Views.Onboarding.showFirstCourseActiveModal === 'function') {
+                    Views.Onboarding.showFirstCourseActiveModal(newCourse);
+                } else {
+                    Router.navigate('estudiantes');
+                }
             }
         },
         edit(id) { this.showModal(Store.get('cursos').find(c => c.id === id)); },
@@ -4563,6 +4567,16 @@ var Views = window.Views = Object.assign(window.Views || {}, {
         render() {
             const course = Store.getActiveCourse();
             const isGlobal = !course;
+            if (course && localStorage.getItem('aula360_pending_first_matricula_guide') && window.Views && Views.Onboarding && typeof Views.Onboarding.checkFirstMatriculaReadyModal === 'function') {
+                const matCount = (Store.data.matriculas || []).filter(m => String(m.cursoId) === String(course.id)).length;
+                if (matCount > 0 && !this._firstMatModalScheduled) {
+                    this._firstMatModalScheduled = true;
+                    setTimeout(() => {
+                        this._firstMatModalScheduled = false;
+                        Views.Onboarding.checkFirstMatriculaReadyModal(course.id);
+                    }, 320);
+                }
+            }
             const contextName = course ? `${course.asignatura} (${course.grado} ${course.seccion})` : 'Banco Global';
 
             return `
@@ -10387,10 +10401,124 @@ ${st.observaciones}`;
             }
 
             UI.closeModal();
-            UI.toast('¡Bienvenido(a) a Aula 360, Profe ' + Store.data.perfilDocente.nombre + '! Tu curso ' + asig + ' ha sido configurado con éxito.', 'success');
-            
             if (window.UI && UI.updateHeader) UI.updateHeader();
-            Router.navigate('estudiantes');
+            this.showFirstCourseActiveModal(nuevoCurso);
+        },
+
+        showFirstCourseActiveModal(curso) {
+            if (!curso) { Router.navigate('estudiantes'); return; }
+            try {
+                localStorage.setItem('aula360_first_course_guided', 'true');
+                localStorage.setItem('aula360_pending_first_matricula_guide', String(curso.id));
+            } catch (_) {}
+            const asig = (curso.asignatura || 'Asignatura').replace(/</g, '&lt;');
+            const grd = (curso.grado || '').replace(/</g, '&lt;');
+            const sec = curso.seccion ? ` "${String(curso.seccion).replace(/</g, '&lt;')}"` : '';
+            const cursoBadge = `${asig}${grd ? ' · ' + grd + sec : ''}`;
+
+            const bodyHtml = `
+                <div style="display:flex; flex-direction:column; gap:14px; font-family:inherit;">
+                    <div style="display:flex; align-items:center; gap:12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px 14px;">
+                        <div style="width:42px; height:42px; border-radius:11px; background:#0b4fa3; color:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i data-lucide="award" style="width:22px; height:22px;"></i>
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="font-size:11px; font-weight:800; color:#1d4ed8; text-transform:uppercase; letter-spacing:0.05em;">Curso Activo Global</div>
+                            <div style="font-size:14.5px; font-weight:900; color:#0f172a; line-height:1.25;">${cursoBadge}</div>
+                        </div>
+                    </div>
+
+                    <p style="margin:0; font-size:13.5px; color:#334155; line-height:1.55;">
+                        <strong>¡Felicidades! Has creado tu primer curso.</strong> En <strong>Aula 360 HN</strong>, un curso integra tu <strong>asignatura, grado, sección y matrícula</strong>. Antes de comenzar, ten presente cómo funciona el entorno de trabajo:
+                    </p>
+
+                    <div style="display:flex; flex-direction:column; gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px;">
+                        <div style="display:flex; align-items:flex-start; gap:10px;">
+                            <span style="width:22px; height:22px; border-radius:999px; background:#0b4fa3; color:#fff; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;">1</span>
+                            <div style="font-size:12.5px; color:#1e293b; line-height:1.45;">
+                                <strong>Este curso es ahora tu Curso Activo:</strong> quedó configurado automáticamente para gestionarse de forma global en todos los módulos del sistema.
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:flex-start; gap:10px;">
+                            <span style="width:22px; height:22px; border-radius:999px; background:#0b4fa3; color:#fff; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;">2</span>
+                            <div style="font-size:12.5px; color:#1e293b; line-height:1.45;">
+                                <strong>Toda gestión aplica únicamente al Curso Activo:</strong> los registros en <em>Asistencia, Conducta, Evaluación, Cuadro Controlador, Planificación y Reportes</em> se guardarán exclusivamente en el curso que tengas activo. Verifica siempre el selector superior antes de trabajar.
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:flex-start; gap:10px;">
+                            <span style="width:22px; height:22px; border-radius:999px; background:#0b4fa3; color:#fff; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;">3</span>
+                            <div style="font-size:12.5px; color:#1e293b; line-height:1.45;">
+                                <strong>Cómo cambiar de curso:</strong> cuando agregues más grados o asignaturas, podrás cambiar de Curso Activo en cualquier momento desde <strong>Mis Cursos</strong> o desde el selector de curso en la barra superior.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:11px 14px; font-size:12.5px; color:#166534; line-height:1.45;">
+                        <strong>Siguiente paso obligatorio:</strong> registra o importa la nómina de tus estudiantes en <strong>Control de Matrícula</strong> para habilitar la asistencia y todos los formatos del curso.
+                    </div>
+
+                    <button type="button" onclick="UI.closeModal(); Router.navigate('estudiantes');" style="width:100%; height:44px; border-radius:11px; border:none; background:#0b4fa3; color:#ffffff; font-size:13.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+                        <span>Ir a Control de Matrícula</span>
+                        <i data-lucide="arrow-right" style="width:16px; height:16px;"></i>
+                    </button>
+                </div>
+            `;
+            UI.showModal('¡Primer curso creado!', bodyHtml, null, { hideClose: true, maxWidth: '520px' });
+            if (window.lucide) lucide.createIcons();
+        },
+
+        checkFirstMatriculaReadyModal(courseId) {
+            const pendingId = localStorage.getItem('aula360_pending_first_matricula_guide');
+            if (!pendingId) return;
+            const cId = courseId || Store.data.activeCourseId;
+            const course = (Store.data.cursos || []).find(c => String(c.id) === String(cId));
+            if (!course) return;
+            const count = (Store.data.matriculas || []).filter(m => String(m.cursoId) === String(course.id)).length;
+            if (count <= 0) return;
+
+            try {
+                localStorage.removeItem('aula360_pending_first_matricula_guide');
+                localStorage.setItem('aula360_first_matricula_guided', 'true');
+            } catch (_) {}
+
+            const asig = (course.asignatura || 'Asignatura').replace(/</g, '&lt;');
+            const grd = (course.grado || '').replace(/</g, '&lt;');
+            const sec = course.seccion ? ` "${String(course.seccion).replace(/</g, '&lt;')}"` : '';
+            const cursoBadge = `${asig}${grd ? ' · ' + grd + sec : ''}`;
+
+            const bodyHtml = `
+                <div style="display:flex; flex-direction:column; gap:14px; font-family:inherit;">
+                    <div style="display:flex; align-items:center; gap:12px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:12px 14px;">
+                        <div style="width:42px; height:42px; border-radius:11px; background:#059669; color:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i data-lucide="check-circle-2" style="width:22px; height:22px;"></i>
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.05em;">Matrícula Lista · ${count} estudiante${count !== 1 ? 's' : ''}</div>
+                            <div style="font-size:14.5px; font-weight:900; color:#0f172a; line-height:1.25;">${cursoBadge}</div>
+                        </div>
+                    </div>
+
+                    <p style="margin:0; font-size:13.5px; color:#334155; line-height:1.55;">
+                        <strong>¡Todo está listo para comenzar tus clases!</strong> La matrícula que acabas de ingresar se ha sincronizado automáticamente y aparecerá disponible en <strong>Asistencia, Conducta, Cuadro Controlador, SART, Equipos, Reportes</strong> y todos los formatos de gestión de tu curso activo.
+                    </p>
+
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:11px 14px; font-size:12.5px; color:#475569; line-height:1.45;">
+                        <strong>Recordatorio importante:</strong> toda asistencia, nota o incidencia que registres se aplicará únicamente al <strong>Curso Activo</strong> que aparece en la parte superior.
+                    </div>
+
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" onclick="UI.closeModal(); Router.navigate('asistencia');" style="flex:1; min-width:170px; height:44px; border-radius:11px; border:none; background:#0b4fa3; color:#ffffff; font-size:13.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+                            <i data-lucide="clipboard-check" style="width:16px; height:16px;"></i>
+                            <span>Ir a pasar asistencia</span>
+                        </button>
+                        <button type="button" onclick="UI.closeModal();" style="height:44px; padding:0 16px; border-radius:11px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:13px; font-weight:700; cursor:pointer;">
+                            Seguir en Matrícula
+                        </button>
+                    </div>
+                </div>
+            `;
+            UI.showModal('¡Ya puedes pasar asistencia!', bodyHtml, null, { maxWidth: '500px' });
+            if (window.lucide) lucide.createIcons();
         },
 
         render() {
