@@ -36131,9 +36131,9 @@ Horario: {
                 .h-cell.empty { padding: 0 !important; text-align: center !important; vertical-align: middle !important; }
                 .h-cell.empty:hover { background: #f8fafc; }
                 .h-sq-box { position: relative; width: 100%; height: 68px; overflow: hidden; box-sizing: border-box; }
-                .h-sq-inner { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; overflow: hidden; }
-                .h-empty-slot { line-height: 1.1; }
-                .h-empty-plus { display: block; font-size: 9.5px; font-weight: 600; color: #94a3b8; line-height: 1.1; white-space: nowrap; text-align: center; transition: color 0.15s; }
+                .h-sq-inner { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; overflow: hidden; }
+                .h-empty-slot { line-height: 1.2; padding: 0 2px; overflow: visible; }
+                .h-empty-plus { display: flex; align-items: center; justify-content: center; width: 100%; font-size: 9.5px; font-weight: 600; color: #94a3b8; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap; text-align: center; transition: color 0.15s; }
                 .h-cell.empty:hover .h-empty-plus { color: #0b4fa3; }
                 .h-blocked-inner { gap: 3px; color: #cbd5e1; opacity: 0.85; }
                 
@@ -36363,8 +36363,8 @@ Horario: {
                     .h-cell { height: auto !important; max-height: none !important; padding: 0 !important; line-height: 1.1 !important; overflow: hidden !important; }
                     .h-cell.empty { height: auto !important; padding: 0 !important; }
                     .h-cell.recess { height: 24px !important; }
-                    .h-sq-box { width: 100% !important; height: 0 !important; padding-top: 100% !important; }
-                    .h-empty-plus { font-size: 7.5px !important; font-weight: 600 !important; line-height: 1.05 !important; }
+                    .h-sq-box { width: 100% !important; height: 0 !important; padding-top: 100% !important; box-sizing: content-box !important; }
+                    .h-empty-plus { font-size: 7.5px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: -0.02em !important; }
                     .h-block { padding: 4px 3px !important; border-radius: 0 !important; gap: 2px !important; line-height: 1.12 !important; text-align: center !important; }
                     .h-drag-handle { display: none !important; }
                     .h-b-title { display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; font-size: 8.5px !important; line-height: 1.12 !important; margin: 0 !important; color: #0f172a !important; white-space: normal !important; word-break: break-word !important; overflow: hidden !important; text-align: center !important; }
