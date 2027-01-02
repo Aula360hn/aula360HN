@@ -36059,7 +36059,7 @@ Horario: {
                                                     onclick="Views.Horario.openAssignmentModal('${d.id}', ${s.startM}, ${s.endM})" 
                                                     title="Clic para asignar clase">
                                                     <div class="h-sq-box">
-                                                        <div class="h-sq-inner h-empty-slot" aria-label="Asignar clase"><span class="h-empty-plus"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></div>
+                                                        <div class="h-sq-inner h-empty-slot" aria-label="Asignar clase"><span class="h-empty-plus">Agregar</span></div>
                                                     </div>
                                                 </td>`;
                                     }).join('')}
@@ -36132,10 +36132,9 @@ Horario: {
                 .h-cell.empty:hover { background: #f8fafc; }
                 .h-sq-box { position: relative; width: 100%; height: 68px; overflow: hidden; box-sizing: border-box; }
                 .h-sq-inner { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; overflow: hidden; }
-                .h-empty-slot { line-height: 0; }
-                .h-empty-plus { display: inline-flex; align-items: center; justify-content: center; color: #94a3b8; line-height: 0; transition: color 0.15s, transform 0.15s; }
-                .h-empty-plus svg { width: 15px; height: 15px; display: block; margin: 0; flex-shrink: 0; }
-                .h-cell.empty:hover .h-empty-plus { color: #0b4fa3; transform: scale(1.12); }
+                .h-empty-slot { line-height: 1.1; }
+                .h-empty-plus { display: block; font-size: 9.5px; font-weight: 600; color: #94a3b8; line-height: 1.1; white-space: nowrap; text-align: center; transition: color 0.15s; }
+                .h-cell.empty:hover .h-empty-plus { color: #0b4fa3; }
                 .h-blocked-inner { gap: 3px; color: #cbd5e1; opacity: 0.85; }
                 
                 .h-cell.today-col { background: #fafcff; }
@@ -36365,7 +36364,7 @@ Horario: {
                     .h-cell.empty { height: auto !important; padding: 0 !important; }
                     .h-cell.recess { height: 24px !important; }
                     .h-sq-box { width: 100% !important; height: 0 !important; padding-top: 100% !important; }
-                    .h-empty-plus svg { width: 15px !important; height: 15px !important; }
+                    .h-empty-plus { font-size: 7.5px !important; font-weight: 600 !important; line-height: 1.05 !important; }
                     .h-block { padding: 4px 3px !important; border-radius: 0 !important; gap: 2px !important; line-height: 1.12 !important; text-align: center !important; }
                     .h-drag-handle { display: none !important; }
                     .h-b-title { display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; font-size: 8.5px !important; line-height: 1.12 !important; margin: 0 !important; color: #0f172a !important; white-space: normal !important; word-break: break-word !important; overflow: hidden !important; text-align: center !important; }
