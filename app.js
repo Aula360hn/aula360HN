@@ -36118,16 +36118,16 @@ Horario: {
                 .h-day-name { font-size: 12.5px; font-weight: 700; color: #334155; letter-spacing: 0.02em; }
                 .h-header-cell.today .h-day-name { color: #0b4fa3; }
                 .h-day-date { font-size: 11px; font-weight: 500; color: #94a3b8; margin-top: 1px; }
-                .h-time-cell { background: #fafbfc; width: 66px; text-align: center; padding: 8px 4px; vertical-align: middle; }
+                .h-time-cell { background: #fafbfc; width: 66px; text-align: center; padding: 5px 4px; vertical-align: middle; }
                 .h-time-start { font-size: 12px; font-weight: 700; color: #334155; }
                 .h-time-end { font-size: 10.5px; font-weight: 500; color: #94a3b8; margin-top: 1px; }
                 
-                .h-cell { padding: 0; height: 50px; vertical-align: middle; background: #fff; position: relative; cursor: pointer; }
+                .h-cell { padding: 0; height: 42px; vertical-align: middle; background: #fff; position: relative; cursor: pointer; }
                 .h-cell.empty { padding: 0 !important; text-align: center !important; vertical-align: middle !important; }
                 .h-cell.empty:hover { background: #f8fafc; }
-                .h-empty-slot { position: static; width: 100%; height: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: visible; }
+                .h-empty-slot { position: static; width: 100%; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: visible; }
                 .h-empty-plus { display: inline-flex; align-items: center; justify-content: center; color: #94a3b8; line-height: 0; transition: color 0.15s, transform 0.15s; }
-                .h-empty-plus svg { width: 15px; height: 15px; display: block; margin: 0; flex-shrink: 0; }
+                .h-empty-plus svg { width: 14px; height: 14px; display: block; margin: 0; flex-shrink: 0; }
                 .h-cell.empty:hover .h-empty-plus { color: #0b4fa3; transform: scale(1.12); }
                 
                 .h-cell.today-col { background: #fafcff; }
@@ -36351,10 +36351,10 @@ Horario: {
                     .h-day-date { font-size: 8.5px !important; margin-top: 1px !important; }
                     .h-time-start { font-size: 9px !important; line-height: 1.1 !important; }
                     .h-time-end { font-size: 7.5px !important; line-height: 1.1 !important; }
-                    .h-cell { height: 46px !important; padding: 1.5px !important; }
+                    .h-cell { height: 36px !important; padding: 1.5px !important; }
                     .h-cell.empty { padding: 0 !important; }
-                    .h-empty-slot { min-height: 44px !important; }
-                    .h-empty-plus svg { width: 14px !important; height: 14px !important; }
+                    .h-empty-slot { min-height: 0 !important; }
+                    .h-empty-plus svg { width: 13px !important; height: 13px !important; }
                     .h-block { padding: 3px 2px !important; border-radius: 5px !important; justify-content: center !important; }
                     .h-drag-handle { display: none !important; }
                     .h-b-title { font-size: 8px !important; line-height: 1.08 !important; margin-bottom: 2px !important; color: #0f172a !important; word-break: break-word !important; }
