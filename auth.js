@@ -62,6 +62,7 @@
         },
 
         init() {
+            this._installSmartKeyboards();
             this._loadSession();
             // Detectar regreso desde enlace de verificación en URL: nunca confiar a ciegas en el parámetro;
             // se marca para revalidar directamente contra el servidor de Firebase Auth (user.reload()).
@@ -948,20 +949,291 @@
             }
         },
 
+        _installSmartKeyboards() {
+            if (this._smartKbInstalled || typeof document === 'undefined') return;
+            this._smartKbInstalled = true;
+            document.addEventListener('focusin', (ev) => {
+                const el = ev && ev.target;
+                if (!el || el.tagName !== 'INPUT') return;
+                const type = (el.getAttribute('type') || 'text').toLowerCase();
+                if (['checkbox', 'radio', 'file', 'submit', 'button', 'hidden', 'date', 'time', 'month', 'color', 'range'].includes(type)) return;
+                if (el.getAttribute('inputmode')) return;
+                const hint = `${el.id || ''} ${el.name || ''} ${el.placeholder || ''} ${el.getAttribute('aria-label') || ''}`.toLowerCase();
+                if (type === 'email' || /correo|e-?mail/.test(hint)) {
+                    el.setAttribute('inputmode', 'email');
+                    if (!el.getAttribute('autocapitalize')) el.setAttribute('autocapitalize', 'none');
+                    if (!el.getAttribute('autocorrect')) el.setAttribute('autocorrect', 'off');
+                    el.spellcheck = false;
+                } else if (type === 'tel' || /tel[eé]fono|cel(ular)?|whats|m[oó]vil|phone/.test(hint)) {
+                    el.setAttribute('inputmode', 'tel');
+                } else if (type === 'number') {
+                    const step = String(el.getAttribute('step') || '').toLowerCase();
+                    const isDec = step === 'any' || step.includes('.') || /nota|punt|porcent|pct|calif|prom|peso|valor/.test(hint);
+                    el.setAttribute('inputmode', isDec ? 'decimal' : 'numeric');
+                } else if (type === 'url') {
+                    el.setAttribute('inputmode', 'url');
+                    if (!el.getAttribute('autocapitalize')) el.setAttribute('autocapitalize', 'none');
+                } else if (type === 'search') {
+                    el.setAttribute('inputmode', 'search');
+                } else if (type === 'text') {
+                    if (/\b(dni|rne|identidad|c[eé]dula|pin|c[oó]digo\s*postal|tel[eé]fono)\b/.test(hint)) {
+                        el.setAttribute('inputmode', 'numeric');
+                    } else {
+                        el.setAttribute('inputmode', 'text');
+                        if (/nombre|apellido|docente|estudiante|director|alumno/.test(hint) && !el.getAttribute('autocapitalize')) {
+                            el.setAttribute('autocapitalize', 'words');
+                        }
+                    }
+                }
+            }, true);
+        },
+
         _updatePasswordChecklist(val) {
             const c = this.validatePassword(val);
+            const hasText = String(val || '').length > 0;
             const setItem = (id, ok) => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                el.style.color = ok ? '#047857' : '#64748b';
+                el.style.color = ok ? '#047857' : (hasText ? '#b45309' : '#64748b');
+                el.style.background = ok ? '#ecfdf5' : (hasText ? '#fffbeb' : '#f8fafc');
+                el.style.borderColor = ok ? '#a7f3d0' : (hasText ? '#fde68a' : '#e2e8f0');
                 el.style.fontWeight = ok ? '800' : '600';
                 const dot = el.querySelector('.a360-pwd-dot');
-                if (dot) dot.textContent = ok ? '✓' : '•';
+                if (dot) dot.textContent = ok ? '✓' : '○';
             };
             setItem('pwd-req-len', c.minLen);
             setItem('pwd-req-upper', c.hasUpper);
             setItem('pwd-req-lower', c.hasLower);
             setItem('pwd-req-num', c.hasNumber);
+
+            const score = [c.minLen, c.hasUpper, c.hasLower, c.hasNumber].filter(Boolean).length;
+            const bar = document.getElementById('pwd-strength-bar');
+            const lbl = document.getElementById('pwd-strength-lbl');
+            if (bar) {
+                bar.style.width = `${(score / 4) * 100}%`;
+                bar.style.background = score <= 1 ? '#ef4444' : (score <= 3 ? '#f59e0b' : '#10b981');
+            }
+            if (lbl) {
+                if (!hasText) {
+                    lbl.textContent = 'Cumple las 4 reglas para proteger tu cuenta';
+                    lbl.style.color = '#64748b';
+                } else if (score < 4) {
+                    lbl.textContent = `${score} de 4 requisitos cumplidos`;
+                    lbl.style.color = score <= 1 ? '#b91c1c' : '#b45309';
+                } else {
+                    lbl.textContent = '✓ Contraseña segura';
+                    lbl.style.color = '#047857';
+                }
+            }
+            this._onRegFieldInput('password', false);
+        },
+
+        _setFieldVisual(inputId, msgId, state, msgText = '') {
+            const inp = document.getElementById(inputId);
+            const msg = document.getElementById(msgId);
+            if (inp) {
+                if (state === 'valid') {
+                    inp.style.borderColor = '#10b981';
+                    inp.style.background = '#f0fdf4';
+                } else if (state === 'error') {
+                    inp.style.borderColor = '#ef4444';
+                    inp.style.background = '#fef2f2';
+                } else {
+                    inp.style.borderColor = '#cbd5e1';
+                    inp.style.background = '#ffffff';
+                }
+            }
+            if (msg) {
+                if (!msgText) {
+                    msg.style.display = 'none';
+                    msg.textContent = '';
+                } else {
+                    msg.style.display = 'block';
+                    msg.style.color = state === 'valid' ? '#047857' : (state === 'error' ? '#b91c1c' : '#64748b');
+                    msg.textContent = msgText;
+                }
+            }
+        },
+
+        _detectEmailTypo(email) {
+            const clean = String(email || '').trim().toLowerCase();
+            const parts = clean.split('@');
+            if (parts.length !== 2) return '';
+            const fixes = {
+                'gmial.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.con': 'gmail.com',
+                'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'outlok.com': 'outlook.com', 'yaho.com': 'yahoo.com'
+            };
+            return fixes[parts[1]] ? `${parts[0]}@${fixes[parts[1]]}` : '';
+        },
+
+        _onRegFieldInput(field, isBlur = false) {
+            if (!this._regTouched) this._regTouched = {};
+            if (isBlur) this._regTouched[field] = true;
+            const firstName = (document.getElementById('auth-first-name')?.value || '').trim();
+            const lastName = (document.getElementById('auth-last-name')?.value || '').trim();
+            const emailRaw = document.getElementById('auth-reg-email')?.value || '';
+            const email = emailRaw.trim().toLowerCase();
+            const emailConfirmRaw = document.getElementById('auth-reg-email-confirm')?.value || '';
+            const emailConfirm = emailConfirmRaw.trim().toLowerCase();
+            const password = document.getElementById('auth-reg-pwd')?.value || '';
+
+            if (field === 'firstName' && firstName.length > 0) this._regTouched.firstName = true;
+            if (field === 'lastName' && lastName.length > 0) this._regTouched.lastName = true;
+            if (field === 'email' && emailRaw.length > 0) this._regTouched.email = true;
+            if (field === 'emailConfirm' && emailConfirmRaw.length > 0) this._regTouched.emailConfirm = true;
+            if (field === 'password' && password.length > 0) this._regTouched.password = true;
+            if (field === 'terms') this._regTouched.terms = true;
+
+            this._updateRegisterFormState(false);
+        },
+
+        _updateRegisterFormState(revealAll = false) {
+            const t = this._regTouched || {};
+            const firstName = (document.getElementById('auth-first-name')?.value || '').trim();
+            const lastName = (document.getElementById('auth-last-name')?.value || '').trim();
+            const emailRaw = document.getElementById('auth-reg-email')?.value || '';
+            const email = emailRaw.trim().toLowerCase();
+            const emailConfirmRaw = document.getElementById('auth-reg-email-confirm')?.value || '';
+            const emailConfirm = emailConfirmRaw.trim().toLowerCase();
+            const password = document.getElementById('auth-reg-pwd')?.value || '';
+            const acceptedTerms = Boolean(document.getElementById('auth-terms')?.checked);
+
+            const nameRx = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ'\-\s]{2,}$/;
+            const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+            const okFirst = nameRx.test(firstName);
+            const okLast = nameRx.test(lastName);
+            const hasSpacesEmail = /\s/.test(emailRaw.trim());
+            const okEmail = Boolean(email && !hasSpacesEmail && emailRx.test(email));
+            const okConfirm = Boolean(okEmail && emailConfirm && email === emailConfirm);
+            const pwdCheck = this.validatePassword(password);
+            const okPwd = pwdCheck.valid;
+
+            // 1. Nombre
+            if (okFirst) {
+                this._setFieldVisual('auth-first-name', 'msg-auth-first-name', 'valid', '');
+            } else if (revealAll || t.firstName) {
+                const err = !firstName ? 'Escribe tu nombre.' : (firstName.length < 2 ? 'Mínimo 2 letras.' : 'Usa solo letras (sin números ni símbolos).');
+                this._setFieldVisual('auth-first-name', 'msg-auth-first-name', 'error', err);
+            } else {
+                this._setFieldVisual('auth-first-name', 'msg-auth-first-name', 'neutral', '');
+            }
+
+            // 2. Apellido
+            if (okLast) {
+                this._setFieldVisual('auth-last-name', 'msg-auth-last-name', 'valid', '');
+            } else if (revealAll || t.lastName) {
+                const err = !lastName ? 'Escribe tu apellido.' : (lastName.length < 2 ? 'Mínimo 2 letras.' : 'Usa solo letras (sin números ni símbolos).');
+                this._setFieldVisual('auth-last-name', 'msg-auth-last-name', 'error', err);
+            } else {
+                this._setFieldVisual('auth-last-name', 'msg-auth-last-name', 'neutral', '');
+            }
+
+            // 3. Correo
+            const typo = okEmail ? this._detectEmailTypo(email) : '';
+            if (okEmail) {
+                this._setFieldVisual('auth-reg-email', 'msg-auth-reg-email', 'valid', typo ? `✓ Formato válido (¿quisiste decir ${typo}?)` : '✓ Correo válido');
+            } else if (revealAll || t.email) {
+                const err = !email
+                    ? 'Escribe tu correo electrónico.'
+                    : (hasSpacesEmail ? 'El correo no debe tener espacios.' : (!email.includes('@') ? 'Falta el símbolo @ (ej. profe@gmail.com).' : 'Completa el dominio (ej. @gmail.com).'));
+                this._setFieldVisual('auth-reg-email', 'msg-auth-reg-email', 'error', err);
+            } else {
+                this._setFieldVisual('auth-reg-email', 'msg-auth-reg-email', 'neutral', '');
+            }
+
+            // 4. Confirmar correo
+            if (okConfirm) {
+                this._setFieldVisual('auth-reg-email-confirm', 'msg-auth-reg-email-confirm', 'valid', '✓ Los correos coinciden');
+            } else if (revealAll || t.emailConfirm) {
+                const err = !emailConfirm
+                    ? 'Repite tu correo para confirmar.'
+                    : (!okEmail ? 'Primero corrige el correo de arriba.' : 'Los correos aún no coinciden.');
+                this._setFieldVisual('auth-reg-email-confirm', 'msg-auth-reg-email-confirm', 'error', err);
+            } else {
+                this._setFieldVisual('auth-reg-email-confirm', 'msg-auth-reg-email-confirm', 'neutral', '');
+            }
+
+            // 5. Contraseña (borde visual sincronizado)
+            if (okPwd) {
+                this._setFieldVisual('auth-reg-pwd', 'msg-auth-reg-pwd', 'valid', '');
+            } else if (revealAll || t.password) {
+                const missingPwd = [];
+                if (!pwdCheck.minLen) missingPwd.push('8 caracteres');
+                if (!pwdCheck.hasUpper) missingPwd.push('1 mayúscula');
+                if (!pwdCheck.hasLower) missingPwd.push('1 minúscula');
+                if (!pwdCheck.hasNumber) missingPwd.push('1 número');
+                this._setFieldVisual('auth-reg-pwd', 'msg-auth-reg-pwd', 'error', `Falta: ${missingPwd.join(', ')}.`);
+            } else {
+                this._setFieldVisual('auth-reg-pwd', 'msg-auth-reg-pwd', 'neutral', '');
+            }
+
+            // 6. Lista dinámica de lo que falta para continuar (nunca botón gris mudo)
+            const missing = [];
+            let firstInvalidId = '';
+            if (!okFirst) { missing.push('tu nombre'); firstInvalidId = firstInvalidId || 'auth-first-name'; }
+            if (!okLast) { missing.push('tu apellido'); firstInvalidId = firstInvalidId || 'auth-last-name'; }
+            if (!okEmail) { missing.push('un correo válido'); firstInvalidId = firstInvalidId || 'auth-reg-email'; }
+            if (!okConfirm) { missing.push('confirmar tu correo'); firstInvalidId = firstInvalidId || 'auth-reg-email-confirm'; }
+            if (!okPwd) { missing.push('contraseña segura'); firstInvalidId = firstInvalidId || 'auth-reg-pwd'; }
+            if (!acceptedTerms) { missing.push('aceptar los términos'); firstInvalidId = firstInvalidId || 'auth-terms'; }
+
+            const hintEl = document.getElementById('auth-reg-next-hint');
+            const submitBtn = document.getElementById('auth-reg-submit');
+            const allValid = missing.length === 0;
+
+            if (hintEl) {
+                if (allValid) {
+                    hintEl.style.background = '#ecfdf5';
+                    hintEl.style.borderColor = '#a7f3d0';
+                    hintEl.style.color = '#047857';
+                    hintEl.innerHTML = '<strong>✓ Todo listo</strong> — ya puedes crear tu cuenta gratis.';
+                } else {
+                    hintEl.style.background = '#f8fafc';
+                    hintEl.style.borderColor = '#e2e8f0';
+                    hintEl.style.color = '#475569';
+                    const prefix = missing.length === 1 ? 'Solo falta para continuar:' : 'Para continuar falta:';
+                    hintEl.innerHTML = `<span style="font-weight:800; color:#0b4fa3;">${prefix}</span> ${missing.join(' · ')}.`;
+                }
+            }
+            if (submitBtn && !submitBtn.disabled) {
+                submitBtn.setAttribute('aria-disabled', allValid ? 'false' : 'true');
+                submitBtn.style.opacity = allValid ? '1' : '0.78';
+                submitBtn.style.boxShadow = allValid ? '0 4px 12px rgba(11,79,163,0.28)' : 'none';
+            }
+            return { allValid, firstInvalidId, missing };
+        },
+
+        _updateLoginFormState(revealAll = false) {
+            const email = (document.getElementById('auth-login-email')?.value || '').trim();
+            const pwd = document.getElementById('auth-login-pwd')?.value || '';
+            const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+            const okPwd = pwd.length >= 6;
+            if (okEmail) this._setFieldVisual('auth-login-email', 'msg-auth-login-email', 'valid', '');
+            else if (revealAll || email.length > 0) this._setFieldVisual('auth-login-email', 'msg-auth-login-email', 'error', !email ? 'Escribe tu correo electrónico.' : 'Ingresa un correo válido (ej. profe@gmail.com).');
+            else this._setFieldVisual('auth-login-email', 'msg-auth-login-email', 'neutral', '');
+
+            if (okPwd) this._setFieldVisual('auth-login-pwd', 'msg-auth-login-pwd', 'valid', '');
+            else if (revealAll || pwd.length > 0) this._setFieldVisual('auth-login-pwd', 'msg-auth-login-pwd', 'error', !pwd ? 'Escribe tu contraseña.' : 'Mínimo 6 caracteres.');
+            else this._setFieldVisual('auth-login-pwd', 'msg-auth-login-pwd', 'neutral', '');
+
+            const missing = [];
+            if (!okEmail) missing.push('tu correo válido');
+            if (!okPwd) missing.push('tu contraseña');
+            const hint = document.getElementById('auth-login-next-hint');
+            if (hint) {
+                if (!missing.length) {
+                    hint.style.background = '#ecfdf5';
+                    hint.style.borderColor = '#a7f3d0';
+                    hint.style.color = '#047857';
+                    hint.innerHTML = '<strong>✓ Listo</strong> — toca Iniciar sesión para entrar.';
+                } else {
+                    hint.style.background = '#f8fafc';
+                    hint.style.borderColor = '#e2e8f0';
+                    hint.style.color = '#475569';
+                    hint.innerHTML = `<span style="font-weight:800; color:#0b4fa3;">Para continuar falta:</span> ${missing.join(' · ')}.`;
+                }
+            }
+            return { allValid: missing.length === 0, firstInvalidId: !okEmail ? 'auth-login-email' : (!okPwd ? 'auth-login-pwd' : '') };
         },
 
         async changeUnverifiedEmail() {
@@ -980,6 +1252,13 @@
 
         async handleRegisterSubmit(e) {
             if (e) e.preventDefault();
+            this._setFeedback('');
+            const check = this._updateRegisterFormState(true);
+            if (!check.allValid) {
+                const el = check.firstInvalidId ? document.getElementById(check.firstInvalidId) : null;
+                if (el && typeof el.focus === 'function') el.focus();
+                return;
+            }
             const firstName = document.getElementById('auth-first-name')?.value || '';
             const lastName = document.getElementById('auth-last-name')?.value || '';
             const email = document.getElementById('auth-reg-email')?.value || '';
@@ -987,9 +1266,8 @@
             const password = document.getElementById('auth-reg-pwd')?.value || '';
             const acceptedTerms = Boolean(document.getElementById('auth-terms')?.checked);
 
-            this._setFeedback('');
             if (email.trim().toLowerCase() !== emailConfirm.trim().toLowerCase()) {
-                this._setFeedback('Los correos electrónicos no coinciden. Verifica cómo lo escribiste.', true);
+                this._setFieldVisual('auth-reg-email-confirm', 'msg-auth-reg-email-confirm', 'error', 'Los correos electrónicos no coinciden.');
                 return;
             }
             const btn = document.getElementById('auth-reg-submit');
@@ -1056,10 +1334,16 @@
 
         async handleLoginSubmit(e) {
             if (e) e.preventDefault();
+            this._setFeedback('');
+            const check = this._updateLoginFormState(true);
+            if (!check.allValid) {
+                const el = check.firstInvalidId ? document.getElementById(check.firstInvalidId) : null;
+                if (el && typeof el.focus === 'function') el.focus();
+                return;
+            }
             const email = document.getElementById('auth-login-email')?.value || '';
             const password = document.getElementById('auth-login-pwd')?.value || '';
             const btn = document.getElementById('auth-login-submit');
-            this._setFeedback('');
             this._setBtnBusy(btn, true, 'Ingresando...');
             const res = await this.loginWithEmail({ email, password });
             this._setBtnBusy(btn, false);
@@ -1173,7 +1457,7 @@
                 `;
             } else if (mode === 'login') {
                 bodyHtml = `
-                    <form onsubmit="AuthService.handleLoginSubmit(event)" style="display:flex; flex-direction:column; gap:11px;">
+                    <form novalidate onsubmit="AuthService.handleLoginSubmit(event)" style="display:flex; flex-direction:column; gap:10px;">
                         <button type="button" onclick="AuthService.handleGoogleClick(this)" style="width:100%; height:44px; border-radius:12px; border:1.5px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; box-shadow:0 1px 3px rgba(15,23,42,0.05);">
                             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28a7.21 7.21 0 0 1 0-4.56V6.62H1.26a12 12 0 0 0 0 10.76l4.01-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
                             <span>Continuar con Google</span>
@@ -1184,7 +1468,8 @@
                         <div id="a360-auth-feedback" style="display:none; border:1px solid; border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:700;"></div>
                         <div>
                             <label for="auth-login-email" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:4px;">Correo electrónico</label>
-                            <input id="auth-login-email" type="email" autocomplete="email" required placeholder="tu.correo@gmail.com" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                            <input id="auth-login-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" oninput="AuthService._updateLoginFormState(false)" onblur="AuthService._updateLoginFormState(false)" placeholder="tu.correo@gmail.com" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 12px; font-size:14px; box-sizing:border-box; transition:border-color 0.15s, background 0.15s;">
+                            <div id="msg-auth-login-email" style="display:none; font-size:11px; font-weight:700; margin-top:3px;"></div>
                         </div>
                         <div>
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
@@ -1192,20 +1477,25 @@
                                 <button type="button" onclick="AuthService.openAuthModal('reset')" style="background:none; border:none; padding:0; color:#0b4fa3; font-size:11.5px; font-weight:700; cursor:pointer;">¿Olvidaste tu contraseña?</button>
                             </div>
                             <div style="position:relative;">
-                                <input id="auth-login-pwd" type="password" autocomplete="current-password" required placeholder="••••••••" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 42px 0 12px; font-size:14px; box-sizing:border-box;">
+                                <input id="auth-login-pwd" type="password" autocomplete="current-password" enterkeyhint="done" oninput="AuthService._updateLoginFormState(false)" onblur="AuthService._updateLoginFormState(false)" placeholder="••••••••" style="width:100%; height:42px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 42px 0 12px; font-size:14px; box-sizing:border-box; transition:border-color 0.15s, background 0.15s;">
                                 <button type="button" aria-label="Mostrar contraseña" title="Mostrar contraseña" onclick="AuthService._togglePwdVisibility('auth-login-pwd', this)" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); width:34px; height:34px; border:none; background:transparent; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 </button>
                             </div>
+                            <div id="msg-auth-login-pwd" style="display:none; font-size:11px; font-weight:700; margin-top:3px;"></div>
                         </div>
-                        <button id="auth-login-submit" type="submit" style="width:100%; height:44px; border-radius:12px; border:none; background:${brandGrad}; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(11,79,163,0.22);">
+                        <div id="auth-login-next-hint" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; font-size:11.5px; color:#475569; line-height:1.35;">
+                            <span style="font-weight:800; color:#0b4fa3;">Para continuar falta:</span> tu correo válido · tu contraseña.
+                        </div>
+                        <button id="auth-login-submit" type="submit" style="width:100%; height:44px; border-radius:12px; border:none; background:${brandGrad}; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(11,79,163,0.22); transition:opacity 0.15s, box-shadow 0.15s;">
                             Iniciar sesión
                         </button>
                     </form>
                 `;
             } else {
+                this._regTouched = {};
                 bodyHtml = `
-                    <form onsubmit="AuthService.handleRegisterSubmit(event)" style="display:flex; flex-direction:column; gap:10px;">
+                    <form novalidate onsubmit="AuthService.handleRegisterSubmit(event)" style="display:flex; flex-direction:column; gap:10px;">
                         <button type="button" onclick="AuthService.handleGoogleClick(this)" style="width:100%; height:42px; border-radius:12px; border:1.5px solid #e2e8f0; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; box-shadow:0 1px 3px rgba(15,23,42,0.05);">
                             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28a7.21 7.21 0 0 1 0-4.56V6.62H1.26a12 12 0 0 0 0 10.76l4.01-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
                             <span>Continuar con Google</span>
@@ -1217,38 +1507,49 @@
                         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px;">
                             <div>
                                 <label for="auth-first-name" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:3px;">Nombre</label>
-                                <input id="auth-first-name" type="text" autocomplete="given-name" required placeholder="Ej. Alexis" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box;">
+                                <input id="auth-first-name" type="text" inputmode="text" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" oninput="AuthService._onRegFieldInput('firstName', false)" onblur="AuthService._onRegFieldInput('firstName', true)" placeholder="Ej. Alexis" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box; transition:border-color 0.15s, background 0.15s;">
+                                <div id="msg-auth-first-name" style="display:none; font-size:11px; font-weight:700; margin-top:3px;"></div>
                             </div>
                             <div>
                                 <label for="auth-last-name" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:3px;">Apellido</label>
-                                <input id="auth-last-name" type="text" autocomplete="family-name" required placeholder="Ej. Hernández" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box;">
+                                <input id="auth-last-name" type="text" inputmode="text" autocomplete="family-name" autocapitalize="words" enterkeyhint="next" oninput="AuthService._onRegFieldInput('lastName', false)" onblur="AuthService._onRegFieldInput('lastName', true)" placeholder="Ej. Hernández" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box; transition:border-color 0.15s, background 0.15s;">
+                                <div id="msg-auth-last-name" style="display:none; font-size:11px; font-weight:700; margin-top:3px;"></div>
                             </div>
                         </div>
                         <div>
                             <label for="auth-reg-email" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:3px;">Correo electrónico</label>
-                            <input id="auth-reg-email" type="email" autocomplete="email" required placeholder="profe@gmail.com" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box;">
+                            <input id="auth-reg-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" oninput="AuthService._onRegFieldInput('email', false)" onblur="AuthService._onRegFieldInput('email', true)" placeholder="profe@gmail.com" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box; transition:border-color 0.15s, background 0.15s;">
+                            <div id="msg-auth-reg-email" style="display:none; font-size:11px; font-weight:700; margin-top:3px;"></div>
                         </div>
                         <div>
                             <label for="auth-reg-email-confirm" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:3px;">Confirmar correo electrónico</label>
-                            <input id="auth-reg-email-confirm" type="email" autocomplete="email" required placeholder="Repite tu correo para evitar errores" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box;">
+                            <input id="auth-reg-email-confirm" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" oninput="AuthService._onRegFieldInput('emailConfirm', false)" onblur="AuthService._onRegFieldInput('emailConfirm', true)" placeholder="Repite tu correo para evitar errores" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13.5px; box-sizing:border-box; transition:border-color 0.15s, background 0.15s;">
+                            <div id="msg-auth-reg-email-confirm" style="display:none; font-size:11px; font-weight:700; margin-top:3px;"></div>
                         </div>
                         <div>
-                            <label for="auth-reg-pwd" style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:3px;">Contraseña</label>
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px;">
+                                <label for="auth-reg-pwd" style="font-size:12px; font-weight:800; color:#334155;">Contraseña</label>
+                                <span id="pwd-strength-lbl" style="font-size:10.5px; font-weight:700; color:#64748b;">Cumple las 4 reglas para proteger tu cuenta</span>
+                            </div>
                             <div style="position:relative;">
-                                <input id="auth-reg-pwd" type="password" autocomplete="new-password" required oninput="AuthService._updatePasswordChecklist(this.value)" placeholder="Mínimo 8 caracteres" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 42px 0 11px; font-size:13.5px; box-sizing:border-box;">
+                                <input id="auth-reg-pwd" type="password" autocomplete="new-password" enterkeyhint="done" oninput="AuthService._updatePasswordChecklist(this.value)" onblur="AuthService._onRegFieldInput('password', true)" placeholder="Mínimo 8 caracteres" style="width:100%; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 42px 0 11px; font-size:13.5px; box-sizing:border-box; transition:border-color 0.15s, background 0.15s;">
                                 <button type="button" aria-label="Mostrar contraseña" title="Mostrar contraseña" onclick="AuthService._togglePwdVisibility('auth-reg-pwd', this)" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); width:34px; height:34px; border:none; background:transparent; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 </button>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px 10px; margin-top:5px; font-size:11px; color:#64748b; font-weight:600;">
-                                <span id="pwd-req-len"><span class="a360-pwd-dot">•</span> Mínimo 8 caracteres</span>
-                                <span id="pwd-req-upper"><span class="a360-pwd-dot">•</span> Una mayúscula</span>
-                                <span id="pwd-req-lower"><span class="a360-pwd-dot">•</span> Una minúscula</span>
-                                <span id="pwd-req-num"><span class="a360-pwd-dot">•</span> Un número</span>
+                            <div style="height:4px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:6px;">
+                                <div id="pwd-strength-bar" style="height:100%; width:0%; background:#ef4444; border-radius:999px; transition:width 0.2s ease, background 0.2s ease;"></div>
                             </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:6px; font-size:11px; color:#64748b; font-weight:600;">
+                                <span id="pwd-req-len" style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; transition:all 0.15s;"><span class="a360-pwd-dot">○</span> Mínimo 8 caracteres</span>
+                                <span id="pwd-req-upper" style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; transition:all 0.15s;"><span class="a360-pwd-dot">○</span> Una mayúscula</span>
+                                <span id="pwd-req-lower" style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; transition:all 0.15s;"><span class="a360-pwd-dot">○</span> Una minúscula</span>
+                                <span id="pwd-req-num" style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; transition:all 0.15s;"><span class="a360-pwd-dot">○</span> Un número</span>
+                            </div>
+                            <div id="msg-auth-reg-pwd" style="display:none; font-size:11px; font-weight:700; margin-top:4px;"></div>
                         </div>
                         <div style="display:flex; align-items:flex-start; gap:8px; font-size:11.5px; color:#475569; line-height:1.4;">
-                            <input id="auth-terms" type="checkbox" style="margin-top:2px; width:16px; height:16px; accent-color:#0b4fa3; flex-shrink:0; cursor:pointer;">
+                            <input id="auth-terms" type="checkbox" onchange="AuthService._onRegFieldInput('terms', true)" style="margin-top:2px; width:16px; height:16px; accent-color:#0b4fa3; flex-shrink:0; cursor:pointer;">
                             <div>
                                 <label for="auth-terms" style="cursor:pointer;">Acepto los</label>
                                 <button type="button" onclick="AuthService.openLegalModal('terminos');" style="background:none; border:none; padding:0; color:#0b4fa3; font-weight:800; text-decoration:underline; cursor:pointer; font-size:11.5px;">Términos</button>,
@@ -1258,7 +1559,10 @@
                                 <label for="auth-terms" style="cursor:pointer;">para mi prueba de ${this.CONFIG.trialDays} días.</label>
                             </div>
                         </div>
-                        <button id="auth-reg-submit" type="submit" style="width:100%; height:44px; border-radius:12px; border:none; background:${brandGrad}; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(11,79,163,0.22);">
+                        <div id="auth-reg-next-hint" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; font-size:11.5px; color:#475569; line-height:1.4;">
+                            <span style="font-weight:800; color:#0b4fa3;">Para continuar falta:</span> tu nombre · tu apellido · un correo válido · confirmar tu correo · contraseña segura · aceptar los términos.
+                        </div>
+                        <button id="auth-reg-submit" type="submit" aria-disabled="true" style="width:100%; height:44px; border-radius:12px; border:none; background:${brandGrad}; color:#ffffff; font-size:14px; font-weight:800; cursor:pointer; opacity:0.78; transition:opacity 0.15s, box-shadow 0.15s;">
                             Crear mi cuenta gratis
                         </button>
                     </form>

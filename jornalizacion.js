@@ -726,6 +726,8 @@
                 .jn-cal-day.sel-ex1 { background: #0b4fa3 !important; border-color: #0b4fa3 !important; color: #ffffff !important; font-weight: 900; box-shadow: 0 2px 6px rgba(11,79,163,0.3); }
                 .jn-cal-day.sel-ex2 { background: #d97706 !important; border-color: #d97706 !important; color: #ffffff !important; font-weight: 900; box-shadow: 0 2px 6px rgba(217,119,6,0.3); }
                 @keyframes jnSpin { to { transform: rotate(360deg); } }
+                @keyframes jnSkelShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+                .jn-skel-line { border-radius: 8px; background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: jnSkelShimmer 1.35s ease-in-out infinite; }
                 @keyframes jnModalPop { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
                 .jn-gen-backdrop { position: fixed; inset: 0; z-index: 99998; background: rgba(15,23,42,0.54); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; }
                 .jn-gen-card { width: 100%; max-width: 390px; background: #ffffff; border-radius: 24px; padding: 24px 20px 20px; box-shadow: 0 24px 60px rgba(15,23,42,0.24), 0 0 0 1px rgba(255,255,255,0.6) inset; border: 1px solid rgba(226,232,240,0.9); text-align: center; position: relative; animation: jnModalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; box-sizing: border-box; }
@@ -921,28 +923,44 @@
 
             if (state === 'loading') {
                 el.innerHTML = `
-                    <div class="jn-gen-card">
-                        <div class="jn-gen-spinner"></div>
-                        <div style="font-size:15.5px;font-weight:800;color:#0f172a;margin-bottom:6px;">Su jornalización se está generando…</div>
-                        <div style="font-size:12px;color:#64748b;line-height:1.45;">Espere un momento mientras procesamos las 9 semanas, estándares, actividades sumativas y el sistema oficial de evaluación (100%).</div>
+                    <div class="jn-gen-card" style="text-align:left;">
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+                            <div class="jn-skel-line" style="width:40px;height:40px;border-radius:12px;flex-shrink:0;"></div>
+                            <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+                                <div class="jn-skel-line" style="height:13px;width:72%;"></div>
+                                <div class="jn-skel-line" style="height:10px;width:48%;"></div>
+                            </div>
+                        </div>
+                        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+                            <div class="jn-skel-line" style="height:11px;width:88%;"></div>
+                            <div class="jn-skel-line" style="height:11px;width:96%;"></div>
+                            <div class="jn-skel-line" style="height:11px;width:64%;"></div>
+                        </div>
+                        <div style="font-size:13.5px;font-weight:800;color:#0f172a;text-align:center;margin-bottom:4px;">Preparando ${this._esc(metaParts.join(' · ') || 'tu jornalización')}…</div>
+                        <div style="font-size:11.5px;color:#64748b;text-align:center;line-height:1.4;">Organizando semanas, estándares oficiales, actividades sumativas y cuadratura al 100%.</div>
                     </div>
                 `;
                 return;
             }
 
+            const totalWks = Array.isArray(d.weeks) ? d.weeks.length : 9;
+            const fmtDmy = (iso) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '';
+            const rngTxt = (d.fechaInicioParcial && d.fechaFinParcial) ? ` · ${fmtDmy(d.fechaInicioParcial)} al ${fmtDmy(d.fechaFinParcial)}` : '';
+
             el.innerHTML = `
                 <div class="jn-gen-card">
                     <button type="button" onclick="Views.Jornalizacion.closeGenModal()" aria-label="Cerrar" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc;color:#475569;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">×</button>
-                    <div style="width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#fff7ed;border:1.5px solid #fed7aa;display:flex;align-items:center;justify-content:center;">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <div style="width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#ecfdf5;border:1.5px solid #a7f3d0;display:flex;align-items:center;justify-content:center;">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21.801 10A10 10 0 1 1 17 3.335"/>
                             <path d="m9 11 3 3L22 4"/>
                         </svg>
                     </div>
-                    <div style="font-size:15.5px;font-weight:800;color:#0f172a;line-height:1.25;margin-bottom:6px;">¡Su jornalización ha sido generada correctamente!</div>
-                    <div style="font-size:11.5px;color:#0b4fa3;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 10px;line-height:1.35;">
+                    <div style="font-size:15.5px;font-weight:800;color:#0f172a;line-height:1.25;margin-bottom:6px;">¡Jornalización generada y lista!</div>
+                    <div style="font-size:11.5px;color:#0b4fa3;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 10px;line-height:1.4;">
                         <strong>${this._esc(metaParts.join(' · ') || 'Jornalización')}</strong><br>
-                        <span style="color:#475569;">${this._esc(unidadLbl)} · 9 semanas listas</span>
+                        <span style="color:#334155;">${this._esc(unidadLbl)}</span><br>
+                        <span style="color:#475569;font-weight:700;">${totalWks} semanas estructuradas${this._esc(rngTxt)}</span>
                     </div>
                     <div class="jn-gen-actions">
                         <button type="button" class="jn-gen-act-btn" style="background:#0b4fa3;color:#ffffff;border:none;grid-column:span 2;" onclick="Views.Jornalizacion.closeGenModal(); Views.Jornalizacion.openPreview();">
@@ -4586,7 +4604,9 @@
             this._saveHistory(list);
             if (!silent) {
                 this.closeGenModal();
-                if (window.UI && UI.toast) UI.toast('✅ Jornalización de 9 semanas guardada.', 'success');
+                const wkCount = Array.isArray(d.weeks) ? d.weeks.length : 0;
+                const det = [d.asignatura, d.grado, d.parcial].filter(Boolean).join(' · ');
+                if (window.UI && UI.toast) UI.toast(`✅ Guardada: ${det || 'Jornalización'} (${wkCount} semanas) en Historial.`, 'success');
                 this.render();
             }
         },
