@@ -36126,9 +36126,9 @@ Horario: {
                 .h-cell.empty { padding: 0 !important; text-align: center !important; vertical-align: middle !important; }
                 .h-cell.empty:hover { background: #f8fafc; }
                 .h-empty-slot { position: static; width: 100%; height: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: visible; }
-                .h-empty-plus { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #64748b; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 0; box-sizing: border-box; transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s; }
-                .h-empty-plus svg { width: 14px; height: 14px; display: block; margin: 0; flex-shrink: 0; }
-                .h-cell.empty:hover .h-empty-plus { background: #eff6ff; border-color: #0b4fa3; color: #0b4fa3; transform: scale(1.06); }
+                .h-empty-plus { display: inline-flex; align-items: center; justify-content: center; color: #94a3b8; line-height: 0; transition: color 0.15s, transform 0.15s; }
+                .h-empty-plus svg { width: 15px; height: 15px; display: block; margin: 0; flex-shrink: 0; }
+                .h-cell.empty:hover .h-empty-plus { color: #0b4fa3; transform: scale(1.12); }
                 
                 .h-cell.today-col { background: #fafcff; }
                 .h-cell.recess { background: #fffbeb !important; text-align: center; vertical-align: middle; height: 34px; }
@@ -36354,8 +36354,7 @@ Horario: {
                     .h-cell { height: 46px !important; padding: 1.5px !important; }
                     .h-cell.empty { padding: 0 !important; }
                     .h-empty-slot { min-height: 44px !important; }
-                    .h-empty-plus { width: 24px !important; height: 24px !important; }
-                    .h-empty-plus svg { width: 13px !important; height: 13px !important; }
+                    .h-empty-plus svg { width: 14px !important; height: 14px !important; }
                     .h-block { padding: 3px 2px !important; border-radius: 5px !important; justify-content: center !important; }
                     .h-drag-handle { display: none !important; }
                     .h-b-title { font-size: 8px !important; line-height: 1.08 !important; margin-bottom: 2px !important; color: #0f172a !important; word-break: break-word !important; }
