@@ -792,8 +792,9 @@
 
             const top = this.viewMode === 'history' ? '' : `
                 <div class="jn-top">
-                    <div>
+                    <div style="display:flex;align-items:center;gap:4px;">
                         <div style="font-size:16px;font-weight:800;line-height:1.2;color:#0f172a;">Configuración del Parcial</div>
+                        <button type="button" class="a360-pop-btn" aria-label="Información sobre la configuración del parcial" data-pop-title="¿Cómo funciona la Jornalización?" data-a360-popover="Alinea automáticamente el catálogo oficial SEDUC con tu horario semanal y cuadratura al 100%. En el IV Parcial, los contenidos cierran la última semana de octubre para dejar noviembre libre a exámenes, reforzamiento, recuperación y cierre anual.">?</button>
                     </div>
                     <button type="button" class="jn-hbtn" onclick="Views.Jornalizacion.toggleHistory()" title="Historial">
                         <i data-lucide="history" style="width:15px;height:15px;"></i>

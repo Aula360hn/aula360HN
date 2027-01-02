@@ -17324,3 +17324,84 @@ body[data-a360-route="plan-pro"] .course-selector,
 body[data-a360-route="redes-sociales"] .course-selector {
     display: none !important;
 }
+
+/* --- SOMBRA SUTIL DIRECCIONAL HACIA ABAJO EN MODALES --- */
+.modal-overlay .modal,
+.modal-overlay .modal-content,
+.modal-overlay .modal-box,
+.jn-gen-card,
+.jn-fm-card {
+    box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* --- POPOVERS DE AYUDA CONTEXTUAL REUTILIZABLES --- */
+.a360-pop-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0b4fa3;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 5px;
+    vertical-align: middle;
+    flex-shrink: 0;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.a360-pop-btn:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+.a360-popover {
+    position: fixed;
+    z-index: 100050;
+    width: min(290px, calc(100vw - 24px));
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 11px 13px;
+    box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.14), 0 3px 8px -2px rgba(15, 23, 42, 0.06);
+    font-family: var(--font-main, 'Outfit', sans-serif);
+    color: #334155;
+    font-size: 12px;
+    line-height: 1.45;
+    animation: a360PopIn 0.14s ease-out;
+}
+@keyframes a360PopIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.a360-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+.a360-popover-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0f172a;
+}
+.a360-popover-close {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}

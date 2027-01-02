@@ -4333,4 +4333,63 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
             openFloatingSelect(sel);
         }
     }, true);
+
+    // --- POPOVERS DE AYUDA CONTEXTUAL REUTILIZABLES (UI.showPopover + [data-a360-popover]) ---
+    function closeA360Popover() {
+        var old = document.getElementById('a360-active-popover');
+        if (old) old.remove();
+    }
+    function showA360Popover(anchor, title, text) {
+        var existing = document.getElementById('a360-active-popover');
+        if (existing && existing._anchor === anchor) {
+            existing.remove();
+            return;
+        }
+        closeA360Popover();
+        var pop = document.createElement('div');
+        pop.id = 'a360-active-popover';
+        pop.className = 'a360-popover';
+        pop.setAttribute('role', 'dialog');
+        pop._anchor = anchor;
+        var esc = function(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+        pop.innerHTML =
+            '<div class="a360-popover-head">' +
+                '<span class="a360-popover-title">' + esc(title || 'Información') + '</span>' +
+                '<button type="button" class="a360-popover-close" aria-label="Cerrar">×</button>' +
+            '</div>' +
+            '<div>' + esc(text || '') + '</div>';
+        document.body.appendChild(pop);
+        pop.querySelector('.a360-popover-close').addEventListener('click', closeA360Popover);
+
+        var rect = anchor ? anchor.getBoundingClientRect() : { left: window.innerWidth / 2, bottom: window.innerHeight / 2, top: window.innerHeight / 2, width: 0 };
+        var pw = pop.offsetWidth || 270;
+        var ph = pop.offsetHeight || 110;
+        var left = Math.max(12, Math.min(window.innerWidth - pw - 12, rect.left + (rect.width / 2) - (pw / 2)));
+        var top = rect.bottom + 8;
+        if (top + ph > window.innerHeight - 12) {
+            top = Math.max(12, rect.top - ph - 8);
+        }
+        pop.style.left = left + 'px';
+        pop.style.top = top + 'px';
+    }
+    if (window.UI) {
+        window.UI.showPopover = showA360Popover;
+        window.UI.closePopover = closeA360Popover;
+    }
+    document.addEventListener('click', function(e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-a360-popover]') : null;
+        if (btn) {
+            e.preventDefault();
+            e.stopPropagation();
+            showA360Popover(btn, btn.getAttribute('data-pop-title') || 'Ayuda rápida', btn.getAttribute('data-a360-popover') || '');
+            return;
+        }
+        var pop = document.getElementById('a360-active-popover');
+        if (pop && !pop.contains(e.target)) {
+            closeA360Popover();
+        }
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeA360Popover();
+    });
 })();

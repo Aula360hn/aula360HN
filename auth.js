@@ -1528,7 +1528,10 @@
                         </div>
                         <div>
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px;">
-                                <label for="auth-reg-pwd" style="font-size:12px; font-weight:800; color:#334155;">Contraseña</label>
+                                <div style="display:flex; align-items:center;">
+                                    <label for="auth-reg-pwd" style="font-size:12px; font-weight:800; color:#334155;">Contraseña</label>
+                                    <button type="button" class="a360-pop-btn" aria-label="Información sobre contraseña segura" data-pop-title="¿Por qué estas 4 reglas?" data-a360-popover="Combinar mayúsculas, minúsculas y números protege tu cuenta docente y evita accesos no autorizados. Además verificamos que no sea una clave filtrada en internet.">?</button>
+                                </div>
                                 <span id="pwd-strength-lbl" style="font-size:10.5px; font-weight:700; color:#64748b;">Cumple las 4 reglas para proteger tu cuenta</span>
                             </div>
                             <div style="position:relative;">
