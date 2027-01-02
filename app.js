@@ -36052,6 +36052,21 @@ Horario: {
                                             </td>`;
                                         }
 
+                                        const fnSlot = this._getFuncionSlot(d.id, s.startM, tab);
+                                        if (fnSlot) {
+                                            return `
+                                            <td class="h-cell ${d.id === todayId ? 'today-col' : ''}" style="padding:0; background:${fnSlot.color}12;"
+                                                onclick="event.stopPropagation(); Views.Horario.openFuncionPanel('${d.id}', ${s.startM}, ${s.endM})"
+                                                title="${fnSlot.label} (Hora en funciones)">
+                                                <div class="h-sq-box">
+                                                    <div class="h-sq-inner h-block" style="border-left:3px solid ${fnSlot.color};">
+                                                        <div class="h-b-title" style="color:#0f172a;">${fnSlot.shortLabel || fnSlot.label}</div>
+                                                        <div class="h-b-meta" style="color:${fnSlot.color};">En funciones</div>
+                                                    </div>
+                                                </div>
+                                            </td>`;
+                                        }
+
                                         return `<td class="h-cell empty ${d.id === todayId ? 'today-col' : ''}" 
                                                     ondragover="Views.Horario.handleDragOver(event)" 
                                                     ondragleave="Views.Horario.handleDragLeave(event)"
@@ -36499,7 +36514,60 @@ Horario: {
         Router.navigate('horario');
     },
 
+    _funcionPresets: [
+        { id: 'coordinacion', label: 'Coordinación Académica', shortLabel: 'Coord. Acad.', color: '#4f46e5', desc: 'Apoyo pedagógico y seguimiento curricular' },
+        { id: 'secretaria', label: 'Secretaría', shortLabel: 'Secretaría', color: '#0d9488', desc: 'Gestión documental y trámites administrativos' },
+        { id: 'orientacion', label: 'Orientación', shortLabel: 'Orientación', color: '#d97706', desc: 'Acompañamiento estudiantil y vocacional' },
+        { id: 'consejeria', label: 'Consejería', shortLabel: 'Consejería', color: '#7c3aed', desc: 'Atención, convivencia y seguimiento escolar' }
+    ],
+
+    _getFuncionSlot(dayId, startM, shiftTab) {
+        const t = (shiftTab || this.activeTab || 'matutina').toLowerCase();
+        const map = (Store.data && Store.data.horarioFunciones) || {};
+        return map[`${t}_${dayId}_${startM}`] || null;
+    },
+
+    _selectedAssignMode: 'funciones',
     _selectedAssignCourseId: null,
+    _selectedAssignFuncionId: 'coordinacion',
+
+    setAssignMode(mode) {
+        this._selectedAssignMode = mode;
+        const tabFn = document.getElementById('h-assign-tab-funciones');
+        const tabCl = document.getElementById('h-assign-tab-clases');
+        const panelFn = document.getElementById('h-assign-panel-funciones');
+        const panelCl = document.getElementById('h-assign-panel-clases');
+        const submitLbl = document.getElementById('h-assign-submit-lbl');
+        const isFn = mode === 'funciones';
+        if (tabFn) {
+            tabFn.style.background = isFn ? '#0b4fa3' : 'transparent';
+            tabFn.style.color = isFn ? '#ffffff' : '#64748b';
+        }
+        if (tabCl) {
+            tabCl.style.background = !isFn ? '#0b4fa3' : 'transparent';
+            tabCl.style.color = !isFn ? '#ffffff' : '#64748b';
+        }
+        if (panelFn) panelFn.style.display = isFn ? 'block' : 'none';
+        if (panelCl) panelCl.style.display = !isFn ? 'block' : 'none';
+        if (submitLbl) submitLbl.textContent = isFn ? 'Asignar función' : 'Asignar clase';
+    },
+
+    selectAssignFuncion(funcionId) {
+        this._selectedAssignFuncionId = funcionId;
+        document.querySelectorAll('.h-assign-fn-card').forEach(el => {
+            const isSel = el.getAttribute('data-fid') === String(funcionId);
+            const col = el.getAttribute('data-fcol') || '#0b4fa3';
+            el.style.background = isSel ? col + '12' : '#ffffff';
+            el.style.borderColor = isSel ? col : '#e2e8f0';
+            el.style.boxShadow = isSel ? '0 2px 8px rgba(15,23,42,0.08)' : 'none';
+            const radio = el.querySelector('.h-assign-radio');
+            if (radio) {
+                radio.style.borderColor = isSel ? col : '#cbd5e1';
+                radio.style.background = isSel ? col : '#ffffff';
+                radio.innerHTML = isSel ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '';
+            }
+        });
+    },
 
     selectAssignCourse(courseId) {
         this._selectedAssignCourseId = courseId;
@@ -36515,29 +36583,44 @@ Horario: {
                 radio.innerHTML = isSel ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '';
             }
         });
-        const btn = document.getElementById('h-assign-submit-btn');
-        if (btn) {
-            btn.disabled = false;
-            btn.style.opacity = '1';
-            btn.style.cursor = 'pointer';
-        }
     },
 
-    openAssignmentModal(dayId, startM, endM) {
+    openAssignmentModal(dayId, startM, endM, initialMode) {
         const courses = (Store.get('cursos') || []).filter(c => !c.estado || String(c.estado).toUpperCase() === 'ACTIVO');
-        if (courses.length === 0) return UI.toast('Primero debes crear cursos.', 'warning');
-
         const activeCourse = Store.getActiveCourse && Store.getActiveCourse();
-        const defaultId = (activeCourse && courses.some(c => c.id === activeCourse.id)) ? activeCourse.id : courses[0].id;
-        this._selectedAssignCourseId = defaultId;
+        const defaultCourseId = courses.length > 0
+            ? ((activeCourse && courses.some(c => c.id === activeCourse.id)) ? activeCourse.id : courses[0].id)
+            : null;
+        this._selectedAssignCourseId = defaultCourseId;
+
+        const existingFn = this._getFuncionSlot(dayId, startM);
+        this._selectedAssignFuncionId = (existingFn && existingFn.id) || 'coordinacion';
+        this._selectedAssignMode = initialMode || 'funciones';
 
         const dias = { 'L': 'Lunes', 'Ma': 'Martes', 'Mi': 'Miércoles', 'J': 'Jueves', 'V': 'Viernes' };
         const tStart = this.formatTime(startM).trim();
         const tEnd = this.formatTime(endM).trim();
+        const isFnMode = this._selectedAssignMode === 'funciones';
 
-        const cardsHtml = courses.map(c => {
+        const fnCardsHtml = this._funcionPresets.map(f => {
+            const isSel = f.id === this._selectedAssignFuncionId;
+            return `
+                <button type="button" class="h-assign-fn-card" data-fid="${f.id}" data-fcol="${f.color}" onclick="Views.Horario.selectAssignFuncion('${f.id}')" style="width:100%; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; border:1.5px solid ${isSel ? f.color : '#e2e8f0'}; background:${isSel ? f.color + '12' : '#ffffff'}; box-shadow:${isSel ? '0 2px 8px rgba(15,23,42,0.08)' : 'none'}; cursor:pointer; text-align:left; transition:all 0.15s; box-sizing:border-box;">
+                    <span style="width:4px; height:32px; border-radius:4px; background:${f.color}; flex-shrink:0;"></span>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-size:13px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">${f.label}</div>
+                        <div style="font-size:11px; font-weight:500; color:#64748b; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.desc}</div>
+                    </div>
+                    <span class="h-assign-radio" style="width:20px; height:20px; border-radius:50%; border:1.5px solid ${isSel ? f.color : '#cbd5e1'}; background:${isSel ? f.color : '#ffffff'}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.15s;">
+                        ${isSel ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                    </span>
+                </button>
+            `;
+        }).join('');
+
+        const courseCardsHtml = courses.length > 0 ? courses.map(c => {
             const cl = (CONFIG && CONFIG.courseColors && CONFIG.courseColors[c.accentColor || 'teal']) || { start: '#0b4fa3' };
-            const isSel = c.id === defaultId;
+            const isSel = c.id === defaultCourseId;
             return `
                 <button type="button" class="h-assign-card" data-cid="${c.id}" onclick="Views.Horario.selectAssignCourse('${c.id}')" style="width:100%; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; border:1.5px solid ${isSel ? '#0b4fa3' : '#e2e8f0'}; background:${isSel ? '#eff6ff' : '#ffffff'}; box-shadow:${isSel ? '0 2px 8px rgba(11,79,163,0.12)' : 'none'}; cursor:pointer; text-align:left; transition:all 0.15s; box-sizing:border-box;">
                     <span style="width:4px; height:32px; border-radius:4px; background:${cl.start}; flex-shrink:0;"></span>
@@ -36550,9 +36633,9 @@ Horario: {
                     </span>
                 </button>
             `;
-        }).join('');
+        }).join('') : '<div style="text-align:center; padding:18px 12px; color:#64748b; font-size:12.5px; font-weight:600; background:#f8fafc; border-radius:10px; border:1px dashed #cbd5e1;">No tienes cursos activos registrados.</div>';
 
-        UI.modal('<span style="display:inline-flex; align-items:center; gap:8px;"><span style="width:28px; height:28px; border-radius:9px; background:#eff6ff; color:#0b4fa3; display:grid; place-items:center;"><i data-lucide="calendar-plus" style="width:16px; height:16px;"></i></span><span>Asignar Clase</span></span>', `
+        UI.modal('<span style="display:inline-flex; align-items:center; gap:8px;"><span style="width:28px; height:28px; border-radius:9px; background:#eff6ff; color:#0b4fa3; display:grid; place-items:center;"><i data-lucide="calendar-plus" style="width:16px; height:16px;"></i></span><span>Asignar Horario</span></span>', `
             <div style="display:flex; flex-direction:column; gap:12px;">
                 <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
                     <div style="display:flex; align-items:center; gap:8px; min-width:0;">
@@ -36564,12 +36647,30 @@ Horario: {
                     <span style="font-size:12px; font-weight:800; color:#0b4fa3; background:#eff6ff; border:1px solid #bfdbfe; padding:4px 10px; border-radius:999px; white-space:nowrap;">${tStart} &ndash; ${tEnd}</span>
                 </div>
 
-                <div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:3px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:10px;">
+                    <button type="button" id="h-assign-tab-funciones" onclick="Views.Horario.setAssignMode('funciones')" style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; background:${isFnMode ? '#0b4fa3' : 'transparent'}; color:${isFnMode ? '#ffffff' : '#64748b'}; transition:all 0.15s;">
+                        En Funciones
+                    </button>
+                    <button type="button" id="h-assign-tab-clases" onclick="Views.Horario.setAssignMode('clases')" style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; background:${!isFnMode ? '#0b4fa3' : 'transparent'}; color:${!isFnMode ? '#ffffff' : '#64748b'}; transition:all 0.15s;">
+                        Clases
+                    </button>
+                </div>
+
+                <div id="h-assign-panel-funciones" style="display:${isFnMode ? 'block' : 'none'};">
+                    <div style="font-size:11px; font-weight:800; color:#64748b; margin-bottom:7px; text-transform:uppercase; letter-spacing:0.04em;">
+                        Horas en funciones
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:7px; max-height:230px; overflow-y:auto; padding-right:2px;">
+                        ${fnCardsHtml}
+                    </div>
+                </div>
+
+                <div id="h-assign-panel-clases" style="display:${!isFnMode ? 'block' : 'none'};">
                     <div style="font-size:11px; font-weight:800; color:#64748b; margin-bottom:7px; text-transform:uppercase; letter-spacing:0.04em;">
                         Selecciona el curso
                     </div>
-                    <div style="display:flex; flex-direction:column; gap:7px; max-height:240px; overflow-y:auto; padding-right:2px;">
-                        ${cardsHtml}
+                    <div style="display:flex; flex-direction:column; gap:7px; max-height:230px; overflow-y:auto; padding-right:2px;">
+                        ${courseCardsHtml}
                     </div>
                 </div>
 
@@ -36579,7 +36680,7 @@ Horario: {
                     </button>
                     <button type="button" id="h-assign-submit-btn" onclick="Views.Horario.saveAssignment('${dayId}', ${startM}, ${endM})" style="height:40px; border-radius:10px; background:#0b4fa3; color:#ffffff; border:none; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 6px 14px rgba(11, 79, 163, 0.24);">
                         <i data-lucide="check" style="width:15px; height:15px;"></i>
-                        <span>Asignar clase</span>
+                        <span id="h-assign-submit-lbl">${isFnMode ? 'Asignar función' : 'Asignar clase'}</span>
                     </button>
                 </div>
             </div>
@@ -36588,13 +36689,33 @@ Horario: {
     },
 
     saveAssignment(dayId, startM, endM) {
+        const dias = { 'L': 'Lunes', 'Ma': 'Martes', 'Mi': 'Miércoles', 'J': 'Jueves', 'V': 'Viernes' };
+        const tStart = this.formatTime(startM).trim();
+        const tEnd = this.formatTime(endM).trim();
+
+        if (this._selectedAssignMode === 'funciones') {
+            const preset = this._funcionPresets.find(f => f.id === this._selectedAssignFuncionId);
+            if (!preset) return UI.toast('Selecciona una función para asignar.', 'warning');
+            const tabKey = (this.activeTab || 'matutina').toLowerCase();
+            if (!Store.data.horarioFunciones) Store.data.horarioFunciones = {};
+            Store.data.horarioFunciones[`${tabKey}_${dayId}_${startM}`] = {
+                id: preset.id,
+                label: preset.label,
+                shortLabel: preset.shortLabel,
+                color: preset.color
+            };
+            Store.save();
+            UI.closeModal();
+            UI.toast(`${preset.label} asignada el ${dias[dayId]} de ${tStart} a ${tEnd}.`, 'success');
+            Router.navigate('horario');
+            return;
+        }
+
         const id = this._selectedAssignCourseId;
         const c = Store.get('cursos').find(x => x.id === id);
         if (!c) return UI.toast('Selecciona un curso para asignar.', 'warning');
         
         let h = c.horario || {};
-        const tStart = this.formatTime(startM).trim();
-        const tEnd = this.formatTime(endM).trim();
         if (!h[dayId]) {
             h[dayId] = { inicio: tStart, fin: tEnd };
         } else {
@@ -36610,11 +36731,55 @@ Horario: {
             }
         }
         
-        const dias = { 'L': 'Lunes', 'Ma': 'Martes', 'Mi': 'Miércoles', 'J': 'Jueves', 'V': 'Viernes' };
+        const tabKey = (this.activeTab || 'matutina').toLowerCase();
+        if (Store.data.horarioFunciones && Store.data.horarioFunciones[`${tabKey}_${dayId}_${startM}`]) {
+            delete Store.data.horarioFunciones[`${tabKey}_${dayId}_${startM}`];
+        }
         Store.update('cursos', c.id, { horario: h });
         UI.closeModal();
         UI.toast(`${c.asignatura} (${c.grado}${c.seccion ? ' ' + c.seccion : ''}) asignada el ${dias[dayId]} de ${tStart} a ${tEnd}.`, 'success');
         Router.navigate('horario');
+    },
+
+    openFuncionPanel(dayId, startM, endM) {
+        const fnSlot = this._getFuncionSlot(dayId, startM);
+        if (!fnSlot) return this.openAssignmentModal(dayId, startM, endM, 'funciones');
+        const dias = { 'L': 'Lunes', 'Ma': 'Martes', 'Mi': 'Miércoles', 'J': 'Jueves', 'V': 'Viernes' };
+        const tStart = this.formatTime(startM).trim();
+        const tEnd = this.formatTime(endM).trim();
+
+        UI.modal('<span style="display:inline-flex; align-items:center; gap:8px;"><span style="width:28px; height:28px; border-radius:9px; background:' + fnSlot.color + '18; color:' + fnSlot.color + '; display:grid; place-items:center;"><i data-lucide="briefcase" style="width:16px; height:16px;"></i></span><span>Hora en Funciones</span></span>', `
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:12px; background:${fnSlot.color}10; border:1px solid ${fnSlot.color}33;">
+                    <span style="width:4px; height:38px; border-radius:4px; background:${fnSlot.color}; flex-shrink:0;"></span>
+                    <div style="min-width:0; flex:1;">
+                        <div style="font-size:14.5px; font-weight:800; color:#0f172a; line-height:1.2;">${fnSlot.label}</div>
+                        <div style="font-size:12px; font-weight:600; color:#64748b; margin-top:3px;">${dias[dayId]} · ${tStart} &ndash; ${tEnd}</div>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding-top:6px; border-top:1px solid #f1f5f9;">
+                    <button type="button" onclick="Views.Horario.openAssignmentModal('${dayId}', ${startM}, ${endM}, 'funciones')" style="height:40px; border-radius:10px; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                        <i data-lucide="refresh-cw" style="width:14px; height:14px;"></i> Cambiar
+                    </button>
+                    <button type="button" onclick="Views.Horario.freeFuncionSlot('${dayId}', ${startM})" style="height:40px; border-radius:10px; background:#dc2626; color:#ffffff; border:none; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                        <i data-lucide="trash-2" style="width:14px; height:14px;"></i> Quitar
+                    </button>
+                </div>
+            </div>
+        `);
+        setTimeout(() => { if(window.lucide) window.lucide.createIcons(); }, 10);
+    },
+
+    freeFuncionSlot(dayId, startM) {
+        const tabKey = (this.activeTab || 'matutina').toLowerCase();
+        if (Store.data.horarioFunciones && Store.data.horarioFunciones[`${tabKey}_${dayId}_${startM}`]) {
+            const label = Store.data.horarioFunciones[`${tabKey}_${dayId}_${startM}`].label;
+            delete Store.data.horarioFunciones[`${tabKey}_${dayId}_${startM}`];
+            Store.save();
+            UI.closeModal();
+            UI.toast(`${label} liberada del horario.`, 'success');
+            Router.navigate('horario');
+        }
     },
     
     openCoursePanel(courseId, dayId, startM, endM) {
@@ -36861,6 +37026,7 @@ Horario: {
             const isNow = nowMin>=s.startM&&nowMin<s.endM;
             const isPast = nowMin>=s.endM;
             const col = course ? colorOf(course) : null;
+            const fnSlot = !course ? this._getFuncionSlot(todayId, s.startM, this.activeTab) : null;
             let topic = this._getPlannedTopicForToday(course, todayStr);
 
             return `
@@ -36882,9 +37048,19 @@ Horario: {
                             ${isPast ? '<i data-lucide="check-circle-2" style="width:17px;height:17px;color:#16a34a;"></i>' : ''}
                             ${!isNow && !isPast ? '<i data-lucide="chevron-right" style="width:16px;height:16px;color:#cbd5e1;"></i>' : ''}
                         </div>
+                    ` : fnSlot ? `
+                        <div style="width:3px;border-radius:3px;align-self:stretch;flex-shrink:0;background:${fnSlot.color};"></div>
+                        <div style="flex:1;min-width:0;cursor:pointer;" onclick="Views.Horario.openFuncionPanel('${todayId}', ${s.startM}, ${s.endM})">
+                            <div style="font-size:14px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;">${fnSlot.label}</div>
+                            <div style="font-size:12px;font-weight:600;color:${fnSlot.color};margin-top:2px;">Hora en funciones</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                            ${isNow ? `<span style="background:${fnSlot.color};color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;">En curso</span>` : ''}
+                            ${!isNow ? '<i data-lucide="chevron-right" style="width:16px;height:16px;color:#cbd5e1;"></i>' : ''}
+                        </div>
                     ` : `
                         <div style="flex:1;display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="Views.Horario.openAssignmentModal('${todayId}', ${s.startM}, ${s.endM})">
-                            <span style="font-size:12.5px;color:#94a3b8;font-weight:500;">Hora libre</span>
+                            <span style="font-size:12.5px;color:#94a3b8;font-weight:500;">Hora en funciones / libre</span>
                             <span style="font-size:11.5px;color:#0b4fa3;font-weight:600;display:inline-flex;align-items:center;gap:4px;"><i data-lucide="plus" style="width:13px;height:13px;"></i> Asignar</span>
                         </div>
                     `}
