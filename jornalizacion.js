@@ -472,17 +472,25 @@
             const normP = this._normParcial(d.parcial);
             const unidadNum = normP === 'Parcial 2' ? 2 : (normP === 'Parcial 3' ? 3 : (normP === 'Parcial 4' ? 4 : 1));
             const cat = this._getCatalogFor(d.asignatura, d.grado);
-            let uTitle = '';
             if (cat && Array.isArray(cat.unidades)) {
-                const uObj = cat.unidades.find(u => Number(u.unidad) === unidadNum);
+                const matchedUnits = cat.unidades.filter(u => Number(u.parcial_num || u.unidad) === unidadNum);
+                if (matchedUnits.length > 1) {
+                    const labels = matchedUnits.map(u => {
+                        const t = String(u.titulo || u.nombre || u.bloque_curricular || '').replace(/^Unidad\s*\d+\s*[:—–-]\s*/i, '').trim();
+                        return t ? `U${u.unidad}: ${t}` : `U${u.unidad}`;
+                    });
+                    return labels.join(' · ');
+                }
+                const uObj = matchedUnits[0] || cat.unidades.find(u => Number(u.unidad) === unidadNum);
                 if (uObj) {
                     const chaps = Array.isArray(uObj.capitulos_incluidos) && uObj.capitulos_incluidos.length
                         ? `Chapters ${uObj.capitulos_incluidos[0]}–${uObj.capitulos_incluidos[uObj.capitulos_incluidos.length - 1]}`
                         : '';
-                    uTitle = String(uObj.titulo || uObj.nombre || chaps || uObj.parcial || '').replace(/^Unidad\s*\d+\s*[:—–-]\s*/i, '').trim();
+                    const uTitle = String(uObj.titulo || uObj.nombre || chaps || uObj.bloque_curricular || uObj.parcial || '').replace(/^Unidad\s*\d+\s*[:—–-]\s*/i, '').trim();
+                    return uTitle ? `Unidad ${uObj.unidad || unidadNum} — ${uTitle}` : `Unidad ${uObj.unidad || unidadNum}`;
                 }
             }
-            return uTitle ? `Unidad ${unidadNum} — ${uTitle}` : `Unidad ${unidadNum}`;
+            return `Unidad ${unidadNum}`;
         },
 
         _isExcludedFromSumativas: function (textOrObj) {
@@ -3463,7 +3471,7 @@
             const weeks = [];
             for (let w = 1; w <= totalWeeks; w++) {
                 let esp8Lec = isChapterFlow
-                    ? ((flatIngSessions[flatSesCursor] && flatIngSessions[flatSesCursor].lec) || esp8Unidad[Math.min(esp8Unidad.length - 1, Math.floor((w - 1) / 2))] || null)
+                    ? ((flatIngSessions[flatSesCursor] && flatIngSessions[flatSesCursor].lec) || esp8Unidad[esp8Unidad.length - 1] || null)
                     : (esp8Unidad[w - 1] || esp8Unidad.find(l => Number(l.leccion) === w) || null);
                 const match = primaryCatalog[w - 1] || null;
                 const lecDisplayNum = (esp8Lec && Number(esp8Lec.leccion)) ? Number(esp8Lec.leccion) : (isEsp ? w : w + lessonOffset);
@@ -3560,6 +3568,7 @@
                     let rawDaySesiones = [];
                     let dayLec = esp8Lec;
                     let effHoras = horasDia;
+                    let isPostSessionsConsolidation = false;
                     if (isChapterFlow && flatIngSessions.length) {
                         const isFinalIngSlot = isIng && (w === 8 && dIdx === daysPerWeek - 1);
                         const slicePairs = isFinalIngSlot
@@ -3567,6 +3576,10 @@
                             : flatIngSessions.slice(flatSesCursor, flatSesCursor + horasDia);
                         rawDaySesiones = slicePairs.map(p => p.ses);
                         if (slicePairs[0] && slicePairs[0].lec) dayLec = slicePairs[0].lec;
+                        else if (!slicePairs.length) {
+                            dayLec = esp8Unidad[esp8Unidad.length - 1] || dayLec;
+                            isPostSessionsConsolidation = true;
+                        }
                         flatSesCursor += slicePairs.length;
                         if (slicePairs.length > horasDia) effHoras = slicePairs.length;
                         else if (slicePairs.length > 0 && slicePairs.length < horasDia) effHoras = slicePairs.length;
@@ -3610,7 +3623,9 @@
 
                     let compText = '';
                     let dayEstandar = dayEstandarBase;
-                    if (dayConts.length) {
+                    if (isPostSessionsConsolidation) {
+                        compText = `Reforzamiento y ejercicios de cierre del ${d.parcial || 'parcial'} — Consolidación de contenidos y preparación para Examen 2 (${dayTemaLimpio}).`;
+                    } else if (dayConts.length) {
                         const dayBlocks = [];
                         const dayStds = [];
                         const seenCats = new Set();
