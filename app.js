@@ -36055,7 +36055,7 @@ Horario: {
                                                     ondrop="Views.Horario.handleDrop(event, '${d.id}', ${s.startM}, ${s.endM})"
                                                     onclick="Views.Horario.openAssignmentModal('${d.id}', ${s.startM}, ${s.endM})" 
                                                     title="Clic para asignar clase">
-                                                    <div class="h-empty-slot" aria-label="Asignar clase"><span class="h-empty-plus"><i data-lucide="plus"></i></span></div>
+                                                    <div class="h-empty-slot" aria-label="Asignar clase"><span class="h-empty-plus"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></div>
                                                 </td>`;
                                     }).join('')}
                                 </tr>
@@ -36123,13 +36123,12 @@ Horario: {
                 .h-time-end { font-size: 10.5px; font-weight: 500; color: #94a3b8; margin-top: 1px; }
                 
                 .h-cell { padding: 0; height: 50px; vertical-align: middle; background: #fff; position: relative; cursor: pointer; }
-                .h-cell.empty { padding: 0; text-align: center; vertical-align: middle; }
+                .h-cell.empty { padding: 0 !important; text-align: center !important; vertical-align: middle !important; }
                 .h-cell.empty:hover { background: #f8fafc; }
-                .h-empty-slot { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #cbd5e1; opacity: 0.78; transition: opacity 0.15s, color 0.15s; box-sizing: border-box; }
-                .h-empty-plus { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s, color 0.15s, transform 0.15s; }
-                .h-empty-plus svg { width: 14px; height: 14px; display: block; margin: 0; }
-                .h-cell.empty:hover .h-empty-slot { opacity: 1; color: #0b4fa3; }
-                .h-cell.empty:hover .h-empty-plus { background: #eff6ff; color: #0b4fa3; transform: scale(1.06); }
+                .h-empty-slot { position: static; width: 100%; height: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: visible; }
+                .h-empty-plus { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #64748b; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 0; box-sizing: border-box; transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s; }
+                .h-empty-plus svg { width: 14px; height: 14px; display: block; margin: 0; flex-shrink: 0; }
+                .h-cell.empty:hover .h-empty-plus { background: #eff6ff; border-color: #0b4fa3; color: #0b4fa3; transform: scale(1.06); }
                 
                 .h-cell.today-col { background: #fafcff; }
                 .h-cell.recess { background: #fffbeb !important; text-align: center; vertical-align: middle; height: 34px; }
@@ -36354,7 +36353,8 @@ Horario: {
                     .h-time-end { font-size: 7.5px !important; line-height: 1.1 !important; }
                     .h-cell { height: 46px !important; padding: 1.5px !important; }
                     .h-cell.empty { padding: 0 !important; }
-                    .h-empty-plus { width: 22px !important; height: 22px !important; }
+                    .h-empty-slot { min-height: 44px !important; }
+                    .h-empty-plus { width: 24px !important; height: 24px !important; }
                     .h-empty-plus svg { width: 13px !important; height: 13px !important; }
                     .h-block { padding: 3px 2px !important; border-radius: 5px !important; justify-content: center !important; }
                     .h-drag-handle { display: none !important; }
