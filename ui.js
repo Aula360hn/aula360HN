@@ -1084,7 +1084,7 @@ const UI = {
                 return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
                     <!-- Fusión Imagen 1 (Portapapeles turquesa + clip ámbar) + Imagen 2 (Estudiante en capas azules) -->
                     <rect x="9" y="10" width="38" height="46" rx="5" fill="#0891b2"/>
-                    <rect x="13" y="15" width="30" height="37" rx="2.5" fill="#f1f5f9"/>
+                    <rect x="13" y="15" width="30" height="37" rx="0.5" fill="#f1f5f9"/>
                     <rect x="20" y="6" width="16" height="9" rx="2.5" fill="#f59e0b"/>
                     <rect x="24" y="4" width="8" height="4" rx="1.5" fill="#d97706"/>
                     <circle cx="23" cy="10.5" r="1.3" fill="#0f172a"/>
@@ -1109,7 +1109,7 @@ const UI = {
                     <rect x="7" y="10" width="34" height="31" rx="5.5" fill="${violet}"/>
                     <line x1="16" y1="6" x2="16" y2="13" stroke="${violet}" stroke-width="3.4" stroke-linecap="round"/>
                     <line x1="32" y1="6" x2="32" y2="13" stroke="${violet}" stroke-width="3.4" stroke-linecap="round"/>
-                    <rect x="11" y="19" width="26" height="18" rx="3" fill="#ffffff"/>
+                    <rect x="11" y="19" width="26" height="18" rx="0.5" fill="#ffffff"/>
                     <circle cx="24" cy="28" r="6" fill="#ede9fe" stroke="${violet}" stroke-width="2.3"/>
                     <path d="M24 25 V28 L26.5 29.8" stroke="${violet}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>`;
@@ -1118,7 +1118,7 @@ const UI = {
                 return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
                     <!-- Hoja oficial Macro SACE sólida -->
                     <rect x="7" y="6" width="29" height="36" rx="5.5" fill="${deepBlue}"/>
-                    <rect x="11" y="16" width="21" height="21" rx="2.5" fill="#ffffff"/>
+                    <rect x="11" y="16" width="21" height="21" rx="0.5" fill="#ffffff"/>
                     <line x1="21.5" y1="16" x2="21.5" y2="37" stroke="#bfdbfe" stroke-width="2"/>
                     <line x1="11" y1="23" x2="32" y2="23" stroke="#bfdbfe" stroke-width="2"/>
                     <line x1="11" y1="30" x2="32" y2="30" stroke="#bfdbfe" stroke-width="2"/>
@@ -4486,5 +4486,124 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
     });
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeA360Popover();
+        if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k') {
+            e.preventDefault();
+            if (typeof window.openGlobalSearchModal === 'function') window.openGlobalSearchModal();
+        }
     });
+
+    // --- BUSCADOR GLOBAL DESPLEGABLE (LUPA EN HEADER + CTRL+K) ---
+    window.openGlobalSearchModal = function () {
+        var existing = document.getElementById('a360-global-search-overlay');
+        if (existing) { existing.remove(); return; }
+        var overlay = document.createElement('div');
+        overlay.id = 'a360-global-search-overlay';
+        overlay.style.cssText = 'position:fixed; inset:0; z-index:100040; background:rgba(15,23,42,0.48); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); display:flex; align-items:flex-start; justify-content:center; padding:12vh 14px 14px; box-sizing:border-box;';
+
+        var modules = [
+            { label: 'Panel Principal (Inicio)', route: 'panel', cat: 'Módulo' },
+            { label: 'Control de Matrícula (Estudiantes)', route: 'estudiantes', cat: 'Módulo' },
+            { label: 'Mis Cursos y Secciones', route: 'cursos', cat: 'Módulo' },
+            { label: 'Asistencia Diaria y Excusas', route: 'asistencia', cat: 'Módulo' },
+            { label: 'Cuadro Controlador (Evaluación)', route: 'evaluacion', cat: 'Módulo' },
+            { label: 'Jornalización Oficial SEDUC', route: 'jornalizacion', cat: 'Módulo' },
+            { label: 'Planificación Didáctica', route: 'planificacion', cat: 'Módulo' },
+            { label: 'Conducta y Alertas Disciplinarias', route: 'conducta', cat: 'Módulo' },
+            { label: 'Cuadro #1 SACE', route: 'cuadro-sace', cat: 'Módulo' },
+            { label: 'Agenda Escolar y Horario', route: 'agenda', cat: 'Módulo' },
+            { label: 'Reportes y Estadísticas', route: 'reportes', cat: 'Módulo' },
+            { label: 'Ajustes Generales', route: 'config', cat: 'Sistema' }
+        ];
+
+        var sd = (window.Store && Store.data) ? Store.data : {};
+        var cursos = Array.isArray(sd.cursos) ? sd.cursos : [];
+        var alumnos = Array.isArray(sd.estudiantes) ? sd.estudiantes : [];
+
+        overlay.innerHTML =
+            '<div style="background:#ffffff; width:100%; max-width:460px; max-height:74dvh; border-radius:18px; box-shadow:0 14px 30px -8px rgba(15,23,42,0.16), 0 4px 10px -2px rgba(15,23,42,0.08); border:1px solid #e2e8f0; display:flex; flex-direction:column; overflow:hidden; font-family:\'Outfit\', sans-serif;">' +
+                '<div style="padding:10px 12px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; gap:8px;">' +
+                    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0b4fa3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="7.5"></circle><line x1="20" y1="20" x2="16.4" y2="16.4"></line></svg>' +
+                    '<input id="a360-gsearch-inp" type="search" inputmode="search" placeholder="Buscar estudiante, módulo o curso..." style="flex:1; height:36px; border:none; background:transparent; font-size:14px; font-weight:600; color:#0f172a; outline:none;">' +
+                    '<button type="button" id="a360-gsearch-close" aria-label="Cerrar" style="width:28px; height:28px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:800; cursor:pointer;">✕</button>' +
+                '</div>' +
+                '<div id="a360-gsearch-res" style="padding:8px 10px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>' +
+            '</div>';
+
+        document.body.appendChild(overlay);
+        var close = function () { overlay.remove(); };
+        overlay.querySelector('#a360-gsearch-close').onclick = close;
+        overlay.onclick = function (ev) { if (ev.target === overlay) close(); };
+
+        var inp = overlay.querySelector('#a360-gsearch-inp');
+        var resBox = overlay.querySelector('#a360-gsearch-res');
+        var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+        var escH = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+
+        function renderResults(q) {
+            var nq = norm(q).trim();
+            var items = [];
+            if (!nq) {
+                modules.slice(0, 7).forEach(function (m) {
+                    items.push({ title: m.label, sub: m.cat, action: function () { close(); if (window.Router) Router.navigate(m.route); } });
+                });
+            } else {
+                alumnos.forEach(function (st) {
+                    var full = st.nombreCompleto || ((st.nombres || '') + ' ' + (st.apellidos || '')).trim();
+                    if (norm(full).indexOf(nq) !== -1) {
+                        var cr = cursos.find(function (c) { return String(c.id) === String(st.cursoId); });
+                        items.push({
+                            title: full,
+                            sub: 'Estudiante' + (cr ? (' · ' + (cr.grado || '') + ' ' + (cr.asignatura || '')) : ''),
+                            action: function () {
+                                close();
+                                if (cr && window.Store && typeof Store.setActiveCourse === 'function') Store.setActiveCourse(cr.id);
+                                if (window.Router) Router.navigate('estudiantes');
+                            }
+                        });
+                    }
+                });
+                cursos.forEach(function (cr) {
+                    var lbl = ((cr.grado || '') + ' ' + (cr.seccion ? ('Sec. ' + cr.seccion) : '') + ' · ' + (cr.asignatura || '')).trim();
+                    if (norm(lbl).indexOf(nq) !== -1) {
+                        items.push({
+                            title: lbl,
+                            sub: 'Curso activo',
+                            action: function () {
+                                close();
+                                if (window.Store && typeof Store.setActiveCourse === 'function') Store.setActiveCourse(cr.id);
+                                if (window.Router) Router.navigate('panel');
+                            }
+                        });
+                    }
+                });
+                modules.forEach(function (m) {
+                    if (norm(m.label).indexOf(nq) !== -1) {
+                        items.push({ title: m.label, sub: m.cat, action: function () { close(); if (window.Router) Router.navigate(m.route); } });
+                    }
+                });
+            }
+            items = items.slice(0, 12);
+            if (!items.length) {
+                resBox.innerHTML = '<div style="text-align:center; padding:18px 8px; font-size:12.5px; color:#64748b; font-weight:600;">Sin resultados para "' + escH(q) + '".</div>';
+                return;
+            }
+            resBox.innerHTML = items.map(function (it, i) {
+                return '<button type="button" data-gs-idx="' + i + '" style="width:100%; text-align:left; padding:9px 11px; border-radius:11px; border:1px solid #f1f5f9; background:#ffffff; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
+                    '<span style="font-size:13px; font-weight:700; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escH(it.title) + '</span>' +
+                    '<span style="font-size:10.5px; font-weight:700; color:#0b4fa3; background:#eff6ff; padding:3px 8px; border-radius:999px; flex-shrink:0;">' + escH(it.sub) + '</span>' +
+                '</button>';
+            }).join('');
+            resBox.querySelectorAll('[data-gs-idx]').forEach(function (b) {
+                b.onclick = function () {
+                    var idx = parseInt(b.getAttribute('data-gs-idx'), 10);
+                    if (items[idx] && items[idx].action) items[idx].action();
+                };
+            });
+        }
+
+        renderResults('');
+        inp.addEventListener('input', function () { renderResults(inp.value); });
+        inp.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
+        setTimeout(function () { inp.focus(); }, 30);
+    };
 })();

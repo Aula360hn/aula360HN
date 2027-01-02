@@ -28628,6 +28628,48 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                 return { bg: '#dcfce7', color: '#166534' };
             }
         },
+        _isExtDateExpired(dateVal, maxDays = 8) {
+            if (!dateVal) return false;
+            const iso = String(dateVal).trim().slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+            const target = new Date(iso + 'T12:00:00');
+            if (isNaN(target.getTime())) return false;
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+            const diffDays = Math.floor((today.getTime() - target.getTime()) / 86400000);
+            return diffDays > maxDays;
+        },
+
+        _getDismissedExtSet(courseId) {
+            const cKey = String(courseId || '');
+            const merged = new Set();
+            try {
+                const raw = JSON.parse(localStorage.getItem('a360_dismissed_ext_reminders_v1') || '{}');
+                (raw[cKey] || []).forEach(k => merged.add(String(k)));
+            } catch (_) {}
+            try {
+                const stList = (Store.data && Store.data.dismissedExtReminders && Store.data.dismissedExtReminders[cKey]) || [];
+                stList.forEach(k => merged.add(String(k)));
+            } catch (_) {}
+            return merged;
+        },
+
+        _saveDismissedExtSet(courseId, set) {
+            const cKey = String(courseId || '');
+            const arr = Array.from(set);
+            try {
+                if (Store.data) {
+                    if (!Store.data.dismissedExtReminders) Store.data.dismissedExtReminders = {};
+                    Store.data.dismissedExtReminders[cKey] = arr;
+                }
+            } catch (_) {}
+            try {
+                const raw = JSON.parse(localStorage.getItem('a360_dismissed_ext_reminders_v1') || '{}');
+                raw[cKey] = arr;
+                localStorage.setItem('a360_dismissed_ext_reminders_v1', JSON.stringify(raw));
+            } catch (_) {}
+        },
+
         cleanCompletedAgendaEvents(actId = null, courseId = null) {
             if (!Store.data || !Array.isArray(Store.data.agendaEventos)) return;
             const cId = courseId || Store.data.activeCourseId;
@@ -28636,6 +28678,11 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             let changed = false;
             Store.data.agendaEventos = Store.data.agendaEventos.filter(ev => {
                 if (ev.tipo !== 'revision_extemporanea' && ev.type !== 'revision_extemporanea') return true;
+                // Regla oficial: pasados 8 días de la fecha de revisión sin actualizar, se cancela automáticamente
+                if (this._isExtDateExpired(ev.fecha || ev.start || ev.createdAt, 8)) {
+                    changed = true;
+                    return false;
+                }
                 if (cId && ev.cursoId && ev.cursoId !== cId) return true;
                 if (actId && ev.actividadId && ev.actividadId !== actId) return true;
 
@@ -28817,8 +28864,21 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
 
             const pendingItems = [];
             const existingAgenda = Store.get('agendaEventos') || [];
+            const dismissedSet = this._getDismissedExtSet(course.id);
+            const parcialesList = (Store.get('parciales') || []).filter(p => String(p.cursoId) === String(course.id));
 
             activities.forEach(act => {
+                // Regla de 8 días: si la fecha de la actividad o el fin del parcial ya pasó hace más de 8 días, cancelar notificación
+                const actRefDate = act.fecha || act.fechaEntrega || act.createdAt || '';
+                if (!specificActivityId && this._isExtDateExpired(actRefDate, 8)) {
+                    return;
+                }
+                if (!specificActivityId && act.parcialId) {
+                    const pObj = parcialesList.find(p => String(p.id) === String(act.parcialId));
+                    if (pObj && this._isExtDateExpired(pObj.fechaFin || pObj.fin, 8)) {
+                        return;
+                    }
+                }
                 const gradesForAct = califs.filter(k => k.actividadId === act.id);
                 // Si la actividad tiene al menos una nota registrada o se especificó directamente
                 const hasAnyGrade = gradesForAct.some(k => 
@@ -28843,8 +28903,7 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                             ev.estudiantes && ev.estudiantes.some(st => st.id === s.id)
                         );
 
-                        const dismissedList = (Store.data.dismissedExtReminders && Store.data.dismissedExtReminders[course.id]) || [];
-                        const isDismissed = dismissedList.includes(`${act.id}|${s.id}`);
+                        const isDismissed = dismissedSet.has(`${act.id}|${s.id}`) || dismissedSet.has(`${act.id}|*`);
 
                         if (!alreadyAgended && !isDismissed) {
                             const est = (cal && (cal.estadoEspecial === 'NSP' || cal.estadoEspecial === 'NPT'))
@@ -28915,8 +28974,8 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
                     .a360-ext-btn-sec:hover { background:#e2e8f0; color:#1e293b; }
                     .a360-ext-btn-pri { background:#0b4fa3; color:#ffffff; box-shadow:0 4px 14px rgba(0, 140, 168, 0.24); }
                     .a360-ext-btn-pri:hover { filter:brightness(1.05); box-shadow:0 6px 18px rgba(0, 140, 168, 0.32); }
-                    .a360-ext-btn-ghost-danger { background:transparent; border:none; color:#94a3b8; font-size:12px; font-weight:600; padding:6px 12px; border-radius:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; transition:color 0.15s ease, background 0.15s ease; margin:0 auto; }
-                    .a360-ext-btn-ghost-danger:hover { color:#dc2626; background:#fef2f2; }
+                    .a360-ext-btn-ghost-danger { width:100%; height:40px; background:#fef2f2; border:1.5px solid #fca5a5; color:#dc2626; font-size:13px; font-weight:800; padding:0 14px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:color 0.15s ease, background 0.15s ease, border-color 0.15s ease; box-sizing:border-box; }
+                    .a360-ext-btn-ghost-danger:hover { color:#ffffff; background:#dc2626; border-color:#dc2626; }
                     @media (max-width: 1024px) {
                         .a360-ext-overlay { padding:14px; }
                         .a360-ext-dialog { max-width:410px; width:100%; height:auto; max-height:88dvh; border-radius:22px; }
@@ -29082,26 +29141,28 @@ ${window.innerWidth <= 768 ? '<div id="att-picker-panel-mobile-anchor" style="po
             }
             if (step1Dismiss) {
                 step1Dismiss.onclick = () => {
-                    if (!Store.data.dismissedExtReminders) Store.data.dismissedExtReminders = {};
-                    const set = new Set(Store.data.dismissedExtReminders[course.id] || []);
+                    const set = this._getDismissedExtSet(course.id);
                     const actIds = new Set();
                     pendingItems.forEach(p => {
                         set.add(`${p.actividadId}|${p.estudianteId}`);
-                        actIds.add(p.actividadId);
+                        set.add(`${p.actividadId}|*`);
+                        actIds.add(String(p.actividadId));
                     });
-                    Store.data.dismissedExtReminders[course.id] = Array.from(set);
+                    this._saveDismissedExtSet(course.id, set);
                     if (Array.isArray(Store.data.agendaEventos)) {
                         Store.data.agendaEventos = Store.data.agendaEventos.filter(ev => !(
                             ev &&
                             (ev.tipo === 'revision_extemporanea' || ev.type === 'revision_extemporanea') &&
                             String(ev.cursoId || ev.courseId) === String(course.id) &&
-                            (!ev.actividadId || actIds.has(ev.actividadId))
+                            (!ev.actividadId || actIds.has(String(ev.actividadId)))
                         ));
                     }
                     if (typeof Store.save === 'function') Store.save();
                     const ov = document.getElementById(modalId);
                     if (ov) ov.remove();
-                    if (window.UI && typeof UI.toast === 'function') UI.toast('Pendientes eliminados.', 'success');
+                    if (window.UI && typeof UI.toast === 'function') {
+                        UI.toast(`✅ ${pendingItems.length} revisión(es) pendiente(s) eliminadas definitivamente.`, 'success');
+                    }
                     if (typeof onProceed === 'function') onProceed();
                 };
             }
@@ -34086,7 +34147,11 @@ Agenda: {
         }
 
         const extemporaneos = (Store.get('agendaEventos') || [])
-            .filter(e => (e.tipo === 'revision_extemporanea' || e.type === 'revision_extemporanea') && !e.resuelta)
+            .filter(e => {
+                if (!e || (e.tipo !== 'revision_extemporanea' && e.type !== 'revision_extemporanea') || e.resuelta) return false;
+                if (Views.Cuadro && typeof Views.Cuadro._isExtDateExpired === 'function' && Views.Cuadro._isExtDateExpired(e.fecha || e.start || e.createdAt, 8)) return false;
+                return true;
+            })
             .map(e => ({
                 id: e.id,
                 title: e.title || ('Revisión: ' + (e.actividadNombre || 'Evaluación')),
