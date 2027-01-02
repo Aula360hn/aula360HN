@@ -35995,10 +35995,12 @@ Horario: {
                                         const isBlocked = is12Block && d.id !== 'Mi';
 
                                         if (isBlocked) {
-                                            return `<td class="h-cell blocked" style="background:#f8fafc; border-right: 1px solid #f1f5f9; position:relative; vertical-align:middle; text-align:center; cursor:not-allowed; padding:0;">
-                                                <div class="h-blocked-inner">
-                                                    <i data-lucide="lock" style="width:13px; height:13px; flex-shrink:0;"></i>
-                                                    <span style="font-size:8.5px; font-weight:800; letter-spacing:0.04em; line-height:1;">BLOQUEADO</span>
+                                            return `<td class="h-cell blocked" style="background:#f8fafc; border-right: 1px solid #f1f5f9; vertical-align:middle; text-align:center; cursor:not-allowed; padding:0;">
+                                                <div class="h-sq-box">
+                                                    <div class="h-sq-inner h-blocked-inner">
+                                                        <i data-lucide="lock" style="width:13px; height:13px; flex-shrink:0;"></i>
+                                                        <span style="font-size:8.5px; font-weight:800; letter-spacing:0.04em; line-height:1;">BLOQUEADO</span>
+                                                    </div>
                                                 </div>
                                             </td>`;
                                         }
@@ -36032,19 +36034,20 @@ Horario: {
                                             }
 
                                             return `
-                                            <td class="h-cell ${d.id === todayId ? 'today-col' : ''}" style="padding:0; background:${cBg}; border-left:3px solid ${cMain};"
+                                            <td class="h-cell ${d.id === todayId ? 'today-col' : ''}" style="padding:0; background:${cBg};"
                                                 ondragover="Views.Horario.handleDragOver(event)" 
                                                 ondragleave="Views.Horario.handleDragLeave(event)"
                                                 ondrop="Views.Horario.handleDrop(event, '${d.id}', ${s.startM}, ${s.endM})">
-                                                
-                                                <div class="h-block"
-                                                     draggable="true"
-                                                     ondragstart="Views.Horario.handleDragStart(event, '${course.id}', '${d.id}', ${s.startM}, ${s.endM})"
-                                                     onclick="event.stopPropagation(); Views.Horario.openCoursePanel('${course.id}', '${d.id}', ${s.startM}, ${s.endM})"
-                                                     title="Arrastra para mover o toca para opciones">
-                                                    ${alertHtml}
-                                                    <div class="h-b-title" style="color:${isActive ? cMain : '#0f172a'};">${course.asignatura}</div>
-                                                    <div class="h-b-meta">${course.grado}${course.seccion ? ' · ' + course.seccion : ''}</div>
+                                                <div class="h-sq-box">
+                                                    <div class="h-sq-inner h-block" style="border-left:3px solid ${cMain};"
+                                                         draggable="true"
+                                                         ondragstart="Views.Horario.handleDragStart(event, '${course.id}', '${d.id}', ${s.startM}, ${s.endM})"
+                                                         onclick="event.stopPropagation(); Views.Horario.openCoursePanel('${course.id}', '${d.id}', ${s.startM}, ${s.endM})"
+                                                         title="Arrastra para mover o toca para opciones">
+                                                        ${alertHtml}
+                                                        <div class="h-b-title" style="color:${isActive ? cMain : '#0f172a'};">${course.asignatura}</div>
+                                                        <div class="h-b-meta">${course.grado}${course.seccion ? ' · ' + course.seccion : ''}</div>
+                                                    </div>
                                                 </div>
                                             </td>`;
                                         }
@@ -36055,7 +36058,9 @@ Horario: {
                                                     ondrop="Views.Horario.handleDrop(event, '${d.id}', ${s.startM}, ${s.endM})"
                                                     onclick="Views.Horario.openAssignmentModal('${d.id}', ${s.startM}, ${s.endM})" 
                                                     title="Clic para asignar clase">
-                                                    <div class="h-empty-slot" aria-label="Asignar clase"><span class="h-empty-plus"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></div>
+                                                    <div class="h-sq-box">
+                                                        <div class="h-sq-inner h-empty-slot" aria-label="Asignar clase"><span class="h-empty-plus"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></div>
+                                                    </div>
                                                 </td>`;
                                     }).join('')}
                                 </tr>
@@ -36125,17 +36130,19 @@ Horario: {
                 .h-cell { padding: 0; height: auto; vertical-align: middle; background: #fff; position: relative; cursor: pointer; line-height: 1.1; }
                 .h-cell.empty { padding: 0 !important; text-align: center !important; vertical-align: middle !important; }
                 .h-cell.empty:hover { background: #f8fafc; }
-                .h-empty-slot { position: static; width: 100%; aspect-ratio: 1 / 1; max-height: 86px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: hidden; line-height: 0; }
+                .h-sq-box { position: relative; width: 100%; height: 68px; overflow: hidden; box-sizing: border-box; }
+                .h-sq-inner { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; overflow: hidden; }
+                .h-empty-slot { line-height: 0; }
                 .h-empty-plus { display: inline-flex; align-items: center; justify-content: center; color: #94a3b8; line-height: 0; transition: color 0.15s, transform 0.15s; }
                 .h-empty-plus svg { width: 15px; height: 15px; display: block; margin: 0; flex-shrink: 0; }
                 .h-cell.empty:hover .h-empty-plus { color: #0b4fa3; transform: scale(1.12); }
-                .h-blocked-inner { width: 100%; aspect-ratio: 1 / 1; max-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #cbd5e1; opacity: 0.85; box-sizing: border-box; overflow: hidden; }
+                .h-blocked-inner { gap: 3px; color: #cbd5e1; opacity: 0.85; }
                 
                 .h-cell.today-col { background: #fafcff; }
                 .h-cell.recess { background: #fffbeb !important; text-align: center; vertical-align: middle; height: 28px; }
                 .h-recess-text { font-size: 10.5px; font-weight: 700; color: #b45309; letter-spacing: 0.12em; display: flex; align-items: center; justify-content: center; gap: 6px; line-height: 1; }
                 
-                .h-block { width: 100%; aspect-ratio: 1 / 1; max-height: 86px; padding: 6px 6px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; overflow: hidden; box-sizing: border-box; line-height: 1.15; text-align: center; }
+                .h-block { padding: 6px 6px; gap: 3px; cursor: pointer; line-height: 1.15; text-align: center; }
                 .h-block:hover { filter: brightness(0.97); }
                 
                 .h-b-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 11px; font-weight: 700; line-height: 1.15; overflow: hidden; text-align: center; width: 100%; }
@@ -36357,10 +36364,9 @@ Horario: {
                     .h-cell { height: auto !important; max-height: none !important; padding: 0 !important; line-height: 1.1 !important; overflow: hidden !important; }
                     .h-cell.empty { height: auto !important; padding: 0 !important; }
                     .h-cell.recess { height: 24px !important; }
-                    .h-empty-slot { width: 100% !important; height: auto !important; aspect-ratio: 1 / 1 !important; max-height: none !important; min-height: 0 !important; }
+                    .h-sq-box { width: 100% !important; height: 0 !important; padding-top: 100% !important; }
                     .h-empty-plus svg { width: 15px !important; height: 15px !important; }
-                    .h-blocked-inner { width: 100% !important; height: auto !important; aspect-ratio: 1 / 1 !important; max-height: none !important; }
-                    .h-block { width: 100% !important; height: auto !important; aspect-ratio: 1 / 1 !important; max-height: none !important; padding: 4px 3px !important; border-radius: 0 !important; align-items: center !important; justify-content: center !important; gap: 2px !important; line-height: 1.12 !important; overflow: hidden !important; text-align: center !important; }
+                    .h-block { padding: 4px 3px !important; border-radius: 0 !important; gap: 2px !important; line-height: 1.12 !important; text-align: center !important; }
                     .h-drag-handle { display: none !important; }
                     .h-b-title { display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; font-size: 8.5px !important; line-height: 1.12 !important; margin: 0 !important; color: #0f172a !important; white-space: normal !important; word-break: break-word !important; overflow: hidden !important; text-align: center !important; }
                     .h-b-meta { display: block !important; font-size: 7.5px !important; line-height: 1.05 !important; margin: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; text-align: center !important; }
