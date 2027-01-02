@@ -36605,14 +36605,11 @@ Horario: {
         const fnCardsHtml = this._funcionPresets.map(f => {
             const isSel = f.id === this._selectedAssignFuncionId;
             return `
-                <button type="button" class="h-assign-fn-card" data-fid="${f.id}" data-fcol="${f.color}" onclick="Views.Horario.selectAssignFuncion('${f.id}')" style="width:100%; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; border:1.5px solid ${isSel ? f.color : '#e2e8f0'}; background:${isSel ? f.color + '12' : '#ffffff'}; box-shadow:${isSel ? '0 2px 8px rgba(15,23,42,0.08)' : 'none'}; cursor:pointer; text-align:left; transition:all 0.15s; box-sizing:border-box;">
-                    <span style="width:4px; height:32px; border-radius:4px; background:${f.color}; flex-shrink:0;"></span>
-                    <div style="flex:1; min-width:0;">
-                        <div style="font-size:13px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">${f.label}</div>
-                        <div style="font-size:11px; font-weight:500; color:#64748b; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.desc}</div>
-                    </div>
-                    <span class="h-assign-radio" style="width:20px; height:20px; border-radius:50%; border:1.5px solid ${isSel ? f.color : '#cbd5e1'}; background:${isSel ? f.color : '#ffffff'}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.15s;">
-                        ${isSel ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                <button type="button" class="h-assign-fn-card" data-fid="${f.id}" data-fcol="${f.color}" onclick="Views.Horario.selectAssignFuncion('${f.id}')" style="width:100%; display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:10px; border:1.5px solid ${isSel ? f.color : '#e2e8f0'}; background:${isSel ? f.color + '12' : '#ffffff'}; box-shadow:${isSel ? '0 2px 6px rgba(15,23,42,0.08)' : 'none'}; cursor:pointer; text-align:left; transition:all 0.15s; box-sizing:border-box;">
+                    <span style="width:4px; height:22px; border-radius:4px; background:${f.color}; flex-shrink:0;"></span>
+                    <div style="flex:1; min-width:0; font-size:12.5px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.label}</div>
+                    <span class="h-assign-radio" style="width:18px; height:18px; border-radius:50%; border:1.5px solid ${isSel ? f.color : '#cbd5e1'}; background:${isSel ? f.color : '#ffffff'}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.15s;">
+                        ${isSel ? '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
                     </span>
                 </button>
             `;
@@ -36622,69 +36619,61 @@ Horario: {
             const cl = (CONFIG && CONFIG.courseColors && CONFIG.courseColors[c.accentColor || 'teal']) || { start: '#0b4fa3' };
             const isSel = c.id === defaultCourseId;
             return `
-                <button type="button" class="h-assign-card" data-cid="${c.id}" onclick="Views.Horario.selectAssignCourse('${c.id}')" style="width:100%; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; border:1.5px solid ${isSel ? '#0b4fa3' : '#e2e8f0'}; background:${isSel ? '#eff6ff' : '#ffffff'}; box-shadow:${isSel ? '0 2px 8px rgba(11,79,163,0.12)' : 'none'}; cursor:pointer; text-align:left; transition:all 0.15s; box-sizing:border-box;">
-                    <span style="width:4px; height:32px; border-radius:4px; background:${cl.start}; flex-shrink:0;"></span>
+                <button type="button" class="h-assign-card" data-cid="${c.id}" onclick="Views.Horario.selectAssignCourse('${c.id}')" style="width:100%; display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:10px; border:1.5px solid ${isSel ? '#0b4fa3' : '#e2e8f0'}; background:${isSel ? '#eff6ff' : '#ffffff'}; box-shadow:${isSel ? '0 2px 6px rgba(11,79,163,0.1)' : 'none'}; cursor:pointer; text-align:left; transition:all 0.15s; box-sizing:border-box;">
+                    <span style="width:4px; height:24px; border-radius:4px; background:${cl.start}; flex-shrink:0;"></span>
                     <div style="flex:1; min-width:0;">
-                        <div style="font-size:13px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">${c.asignatura}</div>
-                        <div style="font-size:11.5px; font-weight:600; color:#64748b; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.grado}${c.seccion ? ' · Sec. ' + c.seccion : ''}</div>
+                        <div style="font-size:12.5px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15;">${c.asignatura}</div>
+                        <div style="font-size:11px; font-weight:600; color:#64748b; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.grado}${c.seccion ? ' · Sec. ' + c.seccion : ''}</div>
                     </div>
-                    <span class="h-assign-radio" style="width:20px; height:20px; border-radius:50%; border:1.5px solid ${isSel ? '#0b4fa3' : '#cbd5e1'}; background:${isSel ? '#0b4fa3' : '#ffffff'}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.15s;">
-                        ${isSel ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                    <span class="h-assign-radio" style="width:18px; height:18px; border-radius:50%; border:1.5px solid ${isSel ? '#0b4fa3' : '#cbd5e1'}; background:${isSel ? '#0b4fa3' : '#ffffff'}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.15s;">
+                        ${isSel ? '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
                     </span>
                 </button>
             `;
-        }).join('') : '<div style="text-align:center; padding:18px 12px; color:#64748b; font-size:12.5px; font-weight:600; background:#f8fafc; border-radius:10px; border:1px dashed #cbd5e1;">No tienes cursos activos registrados.</div>';
+        }).join('') : '<div style="text-align:center; padding:14px 10px; color:#64748b; font-size:12px; font-weight:600; background:#f8fafc; border-radius:10px; border:1px dashed #cbd5e1;">No tienes cursos activos registrados.</div>';
 
-        UI.modal('<span style="display:inline-flex; align-items:center; gap:8px;"><span style="width:28px; height:28px; border-radius:9px; background:#eff6ff; color:#0b4fa3; display:grid; place-items:center;"><i data-lucide="calendar-plus" style="width:16px; height:16px;"></i></span><span>Asignar Horario</span></span>', `
-            <div style="display:flex; flex-direction:column; gap:12px;">
-                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                        <span style="width:26px; height:26px; border-radius:8px; background:#eff6ff; color:#0b4fa3; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
-                            <i data-lucide="clock" style="width:14px; height:14px;"></i>
-                        </span>
-                        <span style="font-size:13px; font-weight:800; color:#0f172a; white-space:nowrap;">${dias[dayId]}</span>
+        UI.modal('<span style="display:inline-flex; align-items:center; gap:7px;"><span style="width:24px; height:24px; border-radius:7px; background:#eff6ff; color:#0b4fa3; display:grid; place-items:center;"><i data-lucide="calendar-plus" style="width:14px; height:14px;"></i></span><span style="font-size:14px;">Asignar Horario</span></span>', `
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                        <i data-lucide="clock" style="width:13px; height:13px; color:#0b4fa3; flex-shrink:0;"></i>
+                        <span style="font-size:12.5px; font-weight:800; color:#0f172a; white-space:nowrap;">${dias[dayId]}</span>
                     </div>
-                    <span style="font-size:12px; font-weight:800; color:#0b4fa3; background:#eff6ff; border:1px solid #bfdbfe; padding:4px 10px; border-radius:999px; white-space:nowrap;">${tStart} &ndash; ${tEnd}</span>
+                    <span style="font-size:11.5px; font-weight:800; color:#0b4fa3; background:#eff6ff; border:1px solid #bfdbfe; padding:2px 8px; border-radius:999px; white-space:nowrap;">${tStart} &ndash; ${tEnd}</span>
                 </div>
 
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:3px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:10px;">
-                    <button type="button" id="h-assign-tab-funciones" onclick="Views.Horario.setAssignMode('funciones')" style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; background:${isFnMode ? '#0b4fa3' : 'transparent'}; color:${isFnMode ? '#ffffff' : '#64748b'}; transition:all 0.15s;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:9px;">
+                    <button type="button" id="h-assign-tab-funciones" onclick="Views.Horario.setAssignMode('funciones')" style="height:30px; border:none; border-radius:7px; font-size:11.5px; font-weight:800; cursor:pointer; background:${isFnMode ? '#0b4fa3' : 'transparent'}; color:${isFnMode ? '#ffffff' : '#64748b'}; transition:all 0.15s;">
                         En Funciones
                     </button>
-                    <button type="button" id="h-assign-tab-clases" onclick="Views.Horario.setAssignMode('clases')" style="height:34px; border:none; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; background:${!isFnMode ? '#0b4fa3' : 'transparent'}; color:${!isFnMode ? '#ffffff' : '#64748b'}; transition:all 0.15s;">
+                    <button type="button" id="h-assign-tab-clases" onclick="Views.Horario.setAssignMode('clases')" style="height:30px; border:none; border-radius:7px; font-size:11.5px; font-weight:800; cursor:pointer; background:${!isFnMode ? '#0b4fa3' : 'transparent'}; color:${!isFnMode ? '#ffffff' : '#64748b'}; transition:all 0.15s;">
                         Clases
                     </button>
                 </div>
 
                 <div id="h-assign-panel-funciones" style="display:${isFnMode ? 'block' : 'none'};">
-                    <div style="font-size:11px; font-weight:800; color:#64748b; margin-bottom:7px; text-transform:uppercase; letter-spacing:0.04em;">
-                        Horas en funciones
-                    </div>
-                    <div style="display:flex; flex-direction:column; gap:7px; max-height:230px; overflow-y:auto; padding-right:2px;">
+                    <div style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;">
                         ${fnCardsHtml}
                     </div>
                 </div>
 
                 <div id="h-assign-panel-clases" style="display:${!isFnMode ? 'block' : 'none'};">
-                    <div style="font-size:11px; font-weight:800; color:#64748b; margin-bottom:7px; text-transform:uppercase; letter-spacing:0.04em;">
-                        Selecciona el curso
-                    </div>
-                    <div style="display:flex; flex-direction:column; gap:7px; max-height:230px; overflow-y:auto; padding-right:2px;">
+                    <div style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;">
                         ${courseCardsHtml}
                     </div>
                 </div>
 
-                <div style="display:grid; grid-template-columns:1fr 1.35fr; gap:10px; padding-top:8px; border-top:1px solid #f1f5f9;">
-                    <button type="button" onclick="UI.closeModal()" style="height:40px; border-radius:10px; background:#ffffff; color:#475569; border:1.5px solid #cbd5e1; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                <div style="display:grid; grid-template-columns:1fr 1.35fr; gap:8px; padding-top:6px; border-top:1px solid #f1f5f9;">
+                    <button type="button" onclick="UI.closeModal()" style="height:36px; border-radius:9px; background:#ffffff; color:#475569; border:1.5px solid #cbd5e1; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                         Cancelar
                     </button>
-                    <button type="button" id="h-assign-submit-btn" onclick="Views.Horario.saveAssignment('${dayId}', ${startM}, ${endM})" style="height:40px; border-radius:10px; background:#0b4fa3; color:#ffffff; border:none; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 6px 14px rgba(11, 79, 163, 0.24);">
-                        <i data-lucide="check" style="width:15px; height:15px;"></i>
+                    <button type="button" id="h-assign-submit-btn" onclick="Views.Horario.saveAssignment('${dayId}', ${startM}, ${endM})" style="height:36px; border-radius:9px; background:#0b4fa3; color:#ffffff; border:none; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 5px 12px rgba(11, 79, 163, 0.24);">
+                        <i data-lucide="check" style="width:14px; height:14px;"></i>
                         <span id="h-assign-submit-lbl">${isFnMode ? 'Asignar función' : 'Asignar clase'}</span>
                     </button>
                 </div>
             </div>
-        `);
+        `, '', { dialog: true });
         setTimeout(() => { if(window.lucide) window.lucide.createIcons(); }, 10);
     },
 
@@ -36761,12 +36750,12 @@ Horario: {
                     <button type="button" onclick="Views.Horario.openAssignmentModal('${dayId}', ${startM}, ${endM}, 'funciones')" style="height:40px; border-radius:10px; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
                         <i data-lucide="refresh-cw" style="width:14px; height:14px;"></i> Cambiar
                     </button>
-                    <button type="button" onclick="Views.Horario.freeFuncionSlot('${dayId}', ${startM})" style="height:40px; border-radius:10px; background:#dc2626; color:#ffffff; border:none; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                    <button type="button" onclick="Views.Horario.freeFuncionSlot('${dayId}', ${startM})" style="height:38px; border-radius:9px; background:#dc2626; color:#ffffff; border:none; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
                         <i data-lucide="trash-2" style="width:14px; height:14px;"></i> Quitar
                     </button>
                 </div>
             </div>
-        `);
+        `, '', { dialog: true });
         setTimeout(() => { if(window.lucide) window.lucide.createIcons(); }, 10);
     },
 
@@ -36839,7 +36828,7 @@ Horario: {
                 </div>
             </div>
         `;
-        UI.modal('<span style="display:inline-flex; align-items:center; gap:8px;"><span style="width:28px; height:28px; border-radius:8px; background:#eff6ff; color:#008ca8; display:grid; place-items:center;"><i data-lucide="calendar-check" style="width:16px; height:16px;"></i></span><span>Bloque de Clase</span></span>', html);
+        UI.modal('<span style="display:inline-flex; align-items:center; gap:8px;"><span style="width:28px; height:28px; border-radius:8px; background:#eff6ff; color:#0b4fa3; display:grid; place-items:center;"><i data-lucide="calendar-check" style="width:16px; height:16px;"></i></span><span>Bloque de Clase</span></span>', html, '', { dialog: true });
         if(window.lucide) window.lucide.createIcons();
     },
 
