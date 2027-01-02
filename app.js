@@ -36392,13 +36392,12 @@ Horario: {
 
                     <!-- RIGHT: Module Tabs -->
                     <div class="h-right-col" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                        ${this.activeModuleTab === 'examenes' ? this.renderExamMetrics() : (this.activeModuleTab === 'aseo' ? this.renderAseoMetrics() : '')}
+                        ${this.activeModuleTab === 'examenes' ? this.renderExamMetrics() : ''}
 
                         <!-- Module Switchers -->
-                        <div class="h-module-tabs">
-                            <button class="h-module-tab ${this.activeModuleTab==='clases' ? 'active' : ''}" onclick="Views.Horario.activeModuleTab='clases'; Router.navigate('horario')">Clases</button>
+                        <div class="h-module-tabs" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                            <button class="h-module-tab ${this.activeModuleTab!=='examenes' ? 'active' : ''}" onclick="Views.Horario.activeModuleTab='clases'; Router.navigate('horario')">Clases</button>
                             <button class="h-module-tab ${this.activeModuleTab==='examenes' ? 'active' : ''}" onclick="Views.Horario.activeModuleTab='examenes'; Router.navigate('horario')">Exámenes</button>
-                            <button class="h-module-tab ${this.activeModuleTab==='aseo' ? 'active' : ''}" onclick="Views.Horario.activeModuleTab='aseo'; Router.navigate('horario')">Aseo</button>
                         </div>
                     </div>
 
@@ -36407,10 +36406,8 @@ Horario: {
 
 
                 <!-- Content Area -->
-                <div class="h-content-wrap" style="margin-top:20px; overflow-x:auto; min-width:0;">
-                    ${Views.Horario.activeModuleTab === 'clases' ? horarioHtml : 
-                      Views.Horario.activeModuleTab === 'examenes' ? Views.Horario.renderExamenes() : 
-                      Views.Horario.renderAseo()}
+                <div class="h-content-wrap" style="margin-top:16px; overflow-x:auto; min-width:0;">
+                    ${Views.Horario.activeModuleTab === 'examenes' ? Views.Horario.renderExamenes() : horarioHtml}
                 </div>
             </div>
         `;
@@ -36864,18 +36861,20 @@ Horario: {
             : '';
 
         return `
-            <div style="display:flex;flex-direction:column;gap:0;padding:0;max-width:700px;margin:0 auto;">
-                <div style="display:flex;align-items:center;padding:20px 24px;border-radius:16px;background:linear-gradient(135deg,#0F172A,#1E293B);color:#fff;gap:16px;margin-bottom:20px;box-shadow:0 8px 16px rgba(15,23,42,0.15);">
-                    <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,0.1);display:grid;place-items:center;">
-                        <i data-lucide="calendar" style="width:24px;color:#E2E8F0;"></i>
+            <div style="display:flex;flex-direction:column;gap:12px;padding:0;max-width:700px;margin:0 auto;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(15,23,42,0.04);">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                        <div style="width:36px;height:36px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#0b4fa3;display:grid;place-items:center;flex-shrink:0;">
+                            <i data-lucide="calendar" style="width:18px;height:18px;"></i>
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="font-size:13.5px;font-weight:800;color:#0f172a;text-transform:capitalize;line-height:1.2;white-space:nowrap;">${todayLabel}</div>
+                            <div style="font-size:11.5px;color:#64748b;font-weight:600;margin-top:2px;text-transform:capitalize;">Jornada ${this.activeTab}</div>
+                        </div>
                     </div>
-                    <div>
-                        <div style="font-size:1.1rem;font-weight:800;text-transform:capitalize;">${todayLabel}</div>
-                        <div style="font-size:0.8rem;color:#94A3B8;font-weight:600;margin-top:4px;">Jornada activa: ${this.activeTab}</div>
-                    </div>
-                    <div style="margin-left:auto;text-align:right;">
-                        <div id="hor-hoy-clock" style="font-size:1.5rem;font-weight:900;letter-spacing:-0.5px;color:#38BDF8;">${nowStr}</div>
-                        <div style="font-size:0.65rem;text-transform:uppercase;font-weight:700;color:#94A3B8;letter-spacing:0.5px;">Hora Actual</div>
+                    <div style="text-align:right;flex-shrink:0;padding:5px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+                        <div id="hor-hoy-clock" style="font-size:13.5px;font-weight:900;letter-spacing:-0.01em;color:#0b4fa3;white-space:nowrap;line-height:1.15;">${nowStr}</div>
+                        <div style="font-size:9.5px;text-transform:uppercase;font-weight:700;color:#64748b;letter-spacing:0.04em;margin-top:1px;white-space:nowrap;">Hora actual</div>
                     </div>
                 </div>
                 
@@ -36963,54 +36962,116 @@ Horario: {
         const filteredExams = exams.filter(e => e.jornada.toLowerCase() === tab.toLowerCase());
         const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
         const todayIdx = new Date().getDay();
-        const dayToId = { 'Lunes': 'L', 'Martes': 'Ma', 'Miércoles': 'Mi', 'Jueves': 'J', 'Viernes': 'V' };
-        
-        // Get week dates for subtitle (optional but professional)
-        const now = new Date();
-        const monday = new Date(now.setDate(now.getDate() - (now.getDay() || 7) + 1));
+
+        // Fechas completas DD/MM/YYYY de la semana actual (sin truncar)
+        const refNow = new Date();
+        const monday = new Date(refNow.getFullYear(), refNow.getMonth(), refNow.getDate() - ((refNow.getDay() || 7) - 1));
         const dates = days.map((d, i) => {
             const dt = new Date(monday);
             dt.setDate(monday.getDate() + i);
-            return dt.toLocaleDateString('es-HN', { day: '2-digit', month: '2-digit' });
+            const dd = String(dt.getDate()).padStart(2, '0');
+            const mm = String(dt.getMonth() + 1).padStart(2, '0');
+            const yyyy = dt.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
         });
 
-        let tableHtml = `
-            <div class="h-table-wrap fade-in">
-                <table class="h-table">
+        let desktopTableHtml = `
+            <div class="h-ex-desk" style="overflow-x:auto; border-radius:14px; border:1px solid #e2e8f0; background:#ffffff;">
+                <table class="h-table" style="min-width:680px; width:100%; table-layout:auto;">
                     <thead>
                         <tr>
-                            <th style="width: 120px;" class="h-header-cell">
-                                <div style="display:flex; align-items:center; justify-content:center; gap:6px; color:#64748B; font-size:0.8rem; font-weight:800;">
-                                    <i data-lucide="clock" style="width:14px;"></i> BLOQUE
+                            <th style="width:96px; padding:10px 8px;" class="h-header-cell">
+                                <div style="display:flex; align-items:center; justify-content:center; gap:5px; color:#64748B; font-size:11px; font-weight:800; white-space:nowrap;">
+                                    <i data-lucide="clock" style="width:13px;height:13px;"></i> BLOQUE
                                 </div>
                             </th>
                             ${days.map((d, i) => `
-                                <th class="h-header-cell ${i+1 === todayIdx ? 'today' : ''}">
-                                    <div class="h-day-name">${d}</div>
-                                    <div class="h-day-date">${dates[i]}</div>
+                                <th class="h-header-cell ${i + 1 === todayIdx ? 'today' : ''}" style="padding:10px 8px; min-width:110px;">
+                                    <div style="font-size:12px; font-weight:800; color:#0f172a; white-space:nowrap;">${d}</div>
+                                    <div style="font-size:11px; font-weight:700; color:#0b4fa3; margin-top:2px; white-space:nowrap;">${dates[i]}</div>
                                 </th>
                             `).join('')}
                         </tr>
                     </thead>
                     <tbody>`;
         for (let b = 1; b <= 3; b++) {
-            tableHtml += `<tr><td class="h-time-cell" style="font-weight:900; background:#F1F5F9;">Bloque ${b}</td>`;
+            desktopTableHtml += `<tr><td class="h-time-cell" style="font-weight:800; font-size:12px; background:#f8fafc; white-space:nowrap; padding:10px 8px;">Bloque ${b}</td>`;
             days.forEach(d => {
                 const dayExams = filteredExams.filter(e => e.dia === d && parseInt(e.bloqueExamen) === b);
-                tableHtml += `<td class="h-cell" style="padding:8px; vertical-align:top;">`;
+                desktopTableHtml += `<td class="h-cell" style="padding:8px; vertical-align:top;">`;
                 if (dayExams.length > 0) {
                     dayExams.forEach(ex => {
-                        tableHtml += `<div class="h-block hover-lift" style="background:var(--primary-dim); border-color:var(--primary); padding:10px; margin-bottom:8px; height:auto; cursor:pointer; text-align:center; align-items:center;" onclick="Views.Horario.openNewExamModal('${ex.id}')"><div style="font-size:10px; font-weight:800; color:var(--primary); text-align:center;">${ex.horaInicio} - ${ex.horaFin}</div><div style="font-size:13px; font-weight:900; color:var(--text-main); margin-top:4px; text-align:center;">${ex.asignatura}</div><div style="font-size:11px; font-weight:700; color:var(--text-soft); text-align:center;">${ex.curso} ${ex.seccion}</div><div style="font-size:10px; color:var(--text-muted); margin-top:4px; font-style:italic; text-align:center;">${ex.docenteResponsable}</div></div>`;
+                        desktopTableHtml += `<div class="h-block hover-lift" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px; margin-bottom:6px; height:auto; cursor:pointer; text-align:left;" onclick="Views.Horario.openNewExamModal('${ex.id}')"><div style="font-size:10.5px; font-weight:800; color:#0b4fa3; white-space:nowrap;">${ex.horaInicio} - ${ex.horaFin}</div><div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-top:2px;">${ex.asignatura}</div><div style="font-size:11px; font-weight:600; color:#475569;">${ex.curso} ${ex.seccion}</div>${ex.docenteResponsable ? `<div style="font-size:10.5px; color:#64748b; margin-top:2px;">${ex.docenteResponsable}</div>` : ''}</div>`;
                     });
                 } else {
-                    tableHtml += `<div class="h-empty-slot" style="position:static; opacity:0.3; font-size:11px; font-weight:700;" onclick="Views.Horario.openNewExamModal(null, '${d}', ${b})"><i data-lucide="plus"></i> AGREGAR</div>`;
+                    desktopTableHtml += `<button type="button" style="width:100%; padding:8px 6px; border-radius:9px; border:1px dashed #cbd5e1; background:#f8fafc; color:#64748b; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px;" onclick="Views.Horario.openNewExamModal(null, '${d}', ${b})"><i data-lucide="plus" style="width:13px;height:13px;"></i> Agregar</button>`;
                 }
-                tableHtml += `</td>`;
+                desktopTableHtml += `</td>`;
             });
-            tableHtml += `</tr>`;
+            desktopTableHtml += `</tr>`;
         }
-        tableHtml += `</tbody></table></div>`;
-        return `<div class="fade-in"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;"><div style="font-size:14px; color:var(--text-soft); font-weight:700;"><i data-lucide="info" style="width:16px; vertical-align:-3px; margin-right:4px;"></i> Gestión de horarios de evaluación parcial</div><button class="btn btn-primary" onclick="Views.Horario.openNewExamModal()"><i data-lucide="plus" style="width:18px;"></i> Nuevo Horario de Examen</button></div>${tableHtml}</div>`;
+        desktopTableHtml += `</tbody></table></div>`;
+
+        // Vista móvil nativa en tarjetas por día (fechas DD/MM/YYYY completas, cero truncamiento)
+        const mobileCardsHtml = `
+            <div class="h-ex-mob" style="display:none; flex-direction:column; gap:10px;">
+                ${days.map((d, i) => {
+                    const isToday = (i + 1 === todayIdx);
+                    const blocksHtml = [1, 2, 3].map(b => {
+                        const dayExams = filteredExams.filter(e => e.dia === d && parseInt(e.bloqueExamen) === b);
+                        if (dayExams.length > 0) {
+                            return dayExams.map(ex => `
+                                <div onclick="Views.Horario.openNewExamModal('${ex.id}')" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:11px; background:#eff6ff; border:1px solid #bfdbfe; cursor:pointer;">
+                                    <div style="min-width:0;">
+                                        <div style="font-size:10.5px; font-weight:800; color:#0b4fa3; white-space:nowrap;">Bloque ${b} · ${ex.horaInicio} - ${ex.horaFin}</div>
+                                        <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:2px;">${ex.asignatura}</div>
+                                        <div style="font-size:11.5px; font-weight:600; color:#475569;">${ex.curso} ${ex.seccion}${ex.docenteResponsable ? ' · ' + ex.docenteResponsable : ''}</div>
+                                    </div>
+                                    <i data-lucide="chevron-right" style="width:16px;height:16px;color:#0b4fa3;flex-shrink:0;"></i>
+                                </div>
+                            `).join('');
+                        }
+                        return `
+                            <button type="button" onclick="Views.Horario.openNewExamModal(null, '${d}', ${b})" style="width:100%; display:flex; align-items:center; justify-content:space-between; padding:8px 11px; border-radius:10px; border:1px dashed #cbd5e1; background:#f8fafc; color:#64748b; font-size:12px; font-weight:700; cursor:pointer;">
+                                <span>Bloque ${b} · Libre</span>
+                                <span style="color:#0b4fa3; display:inline-flex; align-items:center; gap:3px;"><i data-lucide="plus" style="width:13px;height:13px;"></i> Agregar</span>
+                            </button>
+                        `;
+                    }).join('');
+                    return `
+                        <div style="background:#ffffff; border:1px solid ${isToday ? '#93c5fd' : '#e2e8f0'}; border-radius:14px; padding:12px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; padding-bottom:7px; border-bottom:1px solid #f1f5f9;">
+                                <span style="font-size:13.5px; font-weight:800; color:#0f172a;">${d}</span>
+                                <span style="font-size:11.5px; font-weight:800; color:${isToday ? '#ffffff' : '#0b4fa3'}; background:${isToday ? '#0b4fa3' : '#eff6ff'}; padding:3px 9px; border-radius:999px; white-space:nowrap;">${dates[i]}</span>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:7px;">${blocksHtml}</div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
+
+        return `
+            <div class="fade-in">
+                <style>
+                    @media (max-width: 720px) {
+                        .h-ex-desk { display: none !important; }
+                        .h-ex-mob { display: flex !important; }
+                    }
+                </style>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:11px 14px;">
+                    <div style="font-size:13px; color:#334155; font-weight:700; display:flex; align-items:center; gap:6px; min-width:0;">
+                        <i data-lucide="calendar-days" style="width:16px;height:16px;color:#0b4fa3;flex-shrink:0;"></i>
+                        <span>Horario de exámenes (${tab})</span>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="Views.Horario.openNewExamModal()" style="height:38px; padding:0 14px; border-radius:10px; font-size:12.5px; font-weight:800; white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:6px;">
+                        <i data-lucide="plus" style="width:16px;height:16px;"></i>
+                        <span>Nuevo examen</span>
+                    </button>
+                </div>
+                ${desktopTableHtml}
+                ${mobileCardsHtml}
+            </div>`;
     },
 
     renderAseo() {
@@ -37173,8 +37234,25 @@ Horario: {
         const exam = examId ? exams.find(e => e.id === examId) : null;
         const courses = (Store.get('cursos') || []).filter(c => !c.estado || String(c.estado).toUpperCase() === 'ACTIVO');
         const coursesOpts = courses.map(c => `<option value="${c.id}" ${exam && exam.courseId === c.id ? 'selected' : ''}>${c.grado} ${c.seccion} - ${c.asignatura}</option>`).join('');
-        UI.modal(exam ? 'Editar Examen' : 'Nuevo Horario de Examen', `<div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;"><div class="form-group"><label class="form-label">Jornada</label><select id="ex-jornada" class="form-control"><option value="Matutina" ${exam && exam.jornada === 'Matutina' ? 'selected' : ''}>Matutina</option><option value="Vespertina" ${exam && exam.jornada === 'Vespertina' ? 'selected' : ''}>Vespertina</option><option value="Nocturna" ${exam && exam.jornada === 'Nocturna' ? 'selected' : ''}>Nocturna</option></select></div><div class="form-group"><label class="form-label">Día</label><select id="ex-dia" class="form-control">${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'].map(d => `<option value="${d}" ${(exam && exam.dia === d) || day === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">Bloque de Examen</label><select id="ex-bloque" class="form-control"><option value="1" ${(exam && exam.bloqueExamen == 1) || block == 1 ? 'selected' : ''}>Bloque 1</option><option value="2" ${(exam && exam.bloqueExamen == 2) || block == 2 ? 'selected' : ''}>Bloque 2</option><option value="3" ${(exam && exam.bloqueExamen == 3) || block == 3 ? 'selected' : ''}>Bloque 3</option></select></div><div class="form-group"><label class="form-label">Curso / Asignatura</label><select id="ex-curso" class="form-control"><option value="">Seleccionar curso...</option>${coursesOpts}</select></div><div class="form-group"><label class="form-label">Hora Inicio</label><input type="time" id="ex-inicio" class="form-control" value="${exam ? exam.horaInicio : ''}"></div><div class="form-group"><label class="form-label">Hora Fin</label><input type="time" id="ex-fin" class="form-control" value="${exam ? exam.horaFin : ''}"></div><div class="form-group" style="grid-column: span 2;"><label class="form-label">Docente Responsable</label><input type="text" id="ex-docente" class="form-control" value="${exam ? exam.docenteResponsable : ''}" placeholder="Nombre del docente"></div><div class="form-group" style="grid-column: span 2;"><label class="form-label">Observaciones (Opcional)</label><textarea id="ex-obs" class="form-control" rows="2">${exam ? exam.observaciones : ''}</textarea></div></div><div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">${exam ? `<button class="btn btn-secondary" style="color:#EF4444;" onclick="Views.Horario.deleteExam('${exam.id}')"><i data-lucide="trash-2"></i> Eliminar</button>` : ''}<button class="btn btn-secondary" onclick="UI.closeModal()">Cancelar</button><button class="btn btn-primary" onclick="Views.Horario.saveExam('${examId || ''}')"><i data-lucide="check"></i> Guardar Examen</button></div>`);
-        if(window.lucide) lucide.createIcons();
+        const body = `
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:12px;">
+                <div class="form-group" style="margin:0;"><label class="form-label">Jornada</label><select id="ex-jornada" class="form-control"><option value="Matutina" ${(exam && exam.jornada === 'Matutina') || (!exam && this.activeTab === 'matutina') ? 'selected' : ''}>Matutina</option><option value="Vespertina" ${(exam && exam.jornada === 'Vespertina') || (!exam && this.activeTab === 'vespertina') ? 'selected' : ''}>Vespertina</option><option value="Nocturna" ${exam && exam.jornada === 'Nocturna' ? 'selected' : ''}>Nocturna</option></select></div>
+                <div class="form-group" style="margin:0;"><label class="form-label">Día</label><select id="ex-dia" class="form-control">${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'].map(d => `<option value="${d}" ${(exam && exam.dia === d) || day === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+                <div class="form-group" style="margin:0;"><label class="form-label">Bloque de Examen</label><select id="ex-bloque" class="form-control"><option value="1" ${(exam && exam.bloqueExamen == 1) || block == 1 ? 'selected' : ''}>Bloque 1</option><option value="2" ${(exam && exam.bloqueExamen == 2) || block == 2 ? 'selected' : ''}>Bloque 2</option><option value="3" ${(exam && exam.bloqueExamen == 3) || block == 3 ? 'selected' : ''}>Bloque 3</option></select></div>
+                <div class="form-group" style="margin:0;"><label class="form-label">Curso / Asignatura</label><select id="ex-curso" class="form-control"><option value="">Seleccionar curso...</option>${coursesOpts}</select></div>
+                <div class="form-group" style="margin:0;"><label class="form-label">Hora Inicio</label><input type="time" id="ex-inicio" class="form-control" value="${exam ? exam.horaInicio : '07:30'}"></div>
+                <div class="form-group" style="margin:0;"><label class="form-label">Hora Fin</label><input type="time" id="ex-fin" class="form-control" value="${exam ? exam.horaFin : '09:00'}"></div>
+                <div class="form-group" style="grid-column:1 / -1; margin:0;"><label class="form-label">Docente Responsable</label><input type="text" id="ex-docente" class="form-control" value="${exam ? exam.docenteResponsable : ''}" placeholder="Nombre del docente"></div>
+                <div class="form-group" style="grid-column:1 / -1; margin:0;"><label class="form-label">Observaciones (Opcional)</label><textarea id="ex-obs" class="form-control" rows="2" placeholder="Aula, materiales permitidos...">${exam ? exam.observaciones : ''}</textarea></div>
+            </div>`;
+        const footer = `
+            <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; width:100%; flex-wrap:wrap;">
+                ${exam ? `<button type="button" class="btn btn-secondary" style="margin-right:auto; color:#dc2626; border-color:#fecaca; background:#fef2f2;" onclick="Views.Horario.deleteExam('${exam.id}')"><i data-lucide="trash-2" style="width:14px;height:14px;"></i> Eliminar</button>` : ''}
+                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="Views.Horario.saveExam('${examId || ''}')"><i data-lucide="check" style="width:15px;height:15px;"></i> Guardar Examen</button>
+            </div>`;
+        UI.modal(exam ? 'Editar Examen' : 'Nuevo Examen', body, footer, { dialog: true, maxWidth: '480px' });
+        if (window.lucide) lucide.createIcons();
     },
 
     saveExam(examId) {
