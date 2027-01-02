@@ -3833,30 +3833,43 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
 
         var overlay = document.createElement('div');
         overlay.id = 'a360-select-overlay';
-        overlay.style.cssText = 'position:fixed; inset:0; z-index:100030; background:rgba(15,23,42,0.52); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;';
+        overlay.style.cssText = 'position:fixed; inset:0; z-index:100030; background:rgba(15,23,42,0.48); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;';
 
         var title = getSelectLabel(sel);
         var curIdx = sel.selectedIndex;
+        var visibleCount = 0;
         var optsHtml = '';
         for (var i = 0; i < sel.options.length; i++) {
             var opt = sel.options[i];
             if (opt.hidden) continue;
+            visibleCount++;
             var isSel = (i === curIdx);
             var isDis = opt.disabled;
-            optsHtml += '<button type="button" data-opt-idx="' + i + '" ' + (isDis ? 'disabled' : '') + ' style="width:100%; text-align:left; padding:11px 13px; border-radius:12px; border:1.5px solid ' + (isSel ? '#f97316' : '#e2e8f0') + '; background:' + (isSel ? '#fff7ed' : (isDis ? '#f8fafc' : '#ffffff')) + '; color:' + (isSel ? '#c2410c' : (isDis ? '#94a3b8' : '#0f172a')) + '; font-size:13.5px; font-weight:' + (isSel ? '800' : '600') + '; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:' + (isDis ? 'not-allowed' : 'pointer') + '; transition:background 0.14s ease, border-color 0.14s ease; box-sizing:border-box;">' +
-                '<span style="min-width:0; flex:1; line-height:1.3;">' + esc(opt.textContent.trim()) + '</span>' +
-                (isSel ? UI.getCheckIconSvg(21, '#f97316') : '') +
+            var labelTxt = opt.textContent.trim();
+            optsHtml += '<button type="button" data-opt-idx="' + i + '" data-opt-search="' + esc(labelTxt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')) + '" ' + (isDis ? 'disabled' : '') + ' style="width:100%; text-align:left; padding:11px 13px; border-radius:12px; border:1.5px solid ' + (isSel ? '#0b4fa3' : '#e2e8f0') + '; background:' + (isSel ? '#eff6ff' : (isDis ? '#f8fafc' : '#ffffff')) + '; color:' + (isSel ? '#0b4fa3' : (isDis ? '#94a3b8' : '#0f172a')) + '; font-size:13.5px; font-weight:' + (isSel ? '800' : '600') + '; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:' + (isDis ? 'not-allowed' : 'pointer') + '; transition:background 0.14s ease, border-color 0.14s ease; box-sizing:border-box;">' +
+                '<span style="min-width:0; flex:1; line-height:1.3;">' + esc(labelTxt) + '</span>' +
+                (isSel ? UI.getCheckIconSvg(20, '#0b4fa3') : '') +
             '</button>';
         }
 
+        // Ley de Hick: mostrar buscador automático únicamente cuando hay más de 7 opciones
+        var showSearch = visibleCount > 7;
+        var searchHtml = showSearch
+            ? '<div style="padding:8px 12px; background:#ffffff; border-bottom:1px solid #f1f5f9; flex-shrink:0;">' +
+                  '<input id="a360-select-search" type="search" inputmode="search" placeholder="Buscar entre ' + visibleCount + ' opciones..." style="width:100%; height:36px; border-radius:10px; border:1.5px solid #cbd5e1; padding:0 11px; font-size:13px; box-sizing:border-box;">' +
+              '</div>'
+            : '';
+
         overlay.innerHTML =
-            '<div class="a360-select-card" style="background:#ffffff; width:100%; max-width:420px; max-height:78dvh; border-radius:18px; box-shadow:0 20px 50px rgba(15,23,42,0.28); border:1px solid #e2e8f0; display:flex; flex-direction:column; overflow:hidden; font-family:\'Outfit\', -apple-system, BlinkMacSystemFont, sans-serif;">' +
+            '<div class="a360-select-card" style="background:#ffffff; width:100%; max-width:420px; max-height:78dvh; border-radius:18px; box-shadow:0 14px 30px -8px rgba(15,23,42,0.14), 0 4px 10px -2px rgba(15,23,42,0.06); border:1px solid #e2e8f0; display:flex; flex-direction:column; overflow:hidden; font-family:\'Outfit\', -apple-system, BlinkMacSystemFont, sans-serif;">' +
                 '<div style="padding:13px 16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0;">' +
                     '<div style="font-size:14px; font-weight:800; color:#0f172a; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(title) + '</div>' +
                     '<button type="button" id="a360-select-close" aria-label="Cerrar" style="width:30px; height:30px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:800; cursor:pointer; flex-shrink:0;">✕</button>' +
                 '</div>' +
-                '<div style="padding:10px 12px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; background:#ffffff; -webkit-overflow-scrolling:touch;">' +
+                searchHtml +
+                '<div id="a360-select-list" style="padding:10px 12px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; background:#ffffff; -webkit-overflow-scrolling:touch;">' +
                     optsHtml +
+                    '<div id="a360-select-empty" style="display:none; text-align:center; padding:18px 8px; font-size:12.5px; color:#64748b; font-weight:600;">No se encontraron coincidencias.</div>' +
                 '</div>' +
             '</div>';
 
@@ -3864,6 +3877,22 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
         function closeOverlay() { overlay.remove(); }
         overlay.querySelector('#a360-select-close').onclick = closeOverlay;
         overlay.onclick = function(ev) { if (ev.target === overlay) closeOverlay(); };
+
+        var searchInp = overlay.querySelector('#a360-select-search');
+        if (searchInp) {
+            searchInp.addEventListener('input', function() {
+                var q = (searchInp.value || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                var shown = 0;
+                overlay.querySelectorAll('[data-opt-idx]').forEach(function(b) {
+                    var hay = b.getAttribute('data-opt-search') || '';
+                    var match = !q || hay.indexOf(q) !== -1;
+                    b.style.display = match ? 'flex' : 'none';
+                    if (match) shown++;
+                });
+                var emp = overlay.querySelector('#a360-select-empty');
+                if (emp) emp.style.display = shown === 0 ? 'block' : 'none';
+            });
+        }
 
         overlay.querySelectorAll('[data-opt-idx]').forEach(function(btn) {
             btn.onclick = function() {
@@ -3891,22 +3920,39 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
         var title = getSelectLabel(inp) || 'Seleccionar fecha';
         if (title === 'Seleccionar opción') title = 'Seleccionar fecha';
 
+        var metaHint = (title + ' ' + (inp.id || '') + ' ' + (inp.name || '')).toLowerCase();
+        var isBirthDate = /nacim|birth|cumple|f_nac|fecha_nac/.test(metaHint);
+        var showFullCal = !isBirthDate;
+
         var today = new Date();
         var selParts = (inp.value || '').split('-').map(Number);
         var curYear = (selParts.length === 3 && selParts[0]) ? selParts[0] : today.getFullYear();
         var curMonth = (selParts.length === 3 && selParts[1]) ? (selParts[1] - 1) : today.getMonth();
+        var curDay = (selParts.length === 3 && selParts[2]) ? selParts[2] : '';
         var viewYear = curYear;
         var viewMonth = curMonth;
+        var draftD = curDay ? pad2(curDay) : '';
+        var draftM = (selParts.length === 3 && selParts[1]) ? pad2(selParts[1]) : '';
+        var draftY = (selParts.length === 3 && selParts[0]) ? String(selParts[0]) : '';
 
         var monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
         var dayHeaders = ['DO', 'LU', 'MA', 'MI', 'JU', 'VI', 'SA'];
 
         var overlay = document.createElement('div');
         overlay.id = 'a360-select-overlay';
-        overlay.style.cssText = 'position:fixed; inset:0; z-index:100030; background:rgba(15,23,42,0.52); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;';
+        overlay.style.cssText = 'position:fixed; inset:0; z-index:100030; background:rgba(15,23,42,0.48); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;';
 
         function pad2(n) { return n < 10 ? '0' + n : '' + n; }
         function formatISO(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
+        function commitIso(iso) {
+            var changed = inp.value !== iso;
+            inp.value = iso;
+            overlay.remove();
+            if (changed) {
+                inp.dispatchEvent(new Event('input', { bubbles: true }));
+                inp.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
 
         function renderCalendar() {
             var firstDow = new Date(viewYear, viewMonth, 1).getDay();
@@ -3922,64 +3968,113 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
                 var iso = formatISO(viewYear, viewMonth, d);
                 var isSel = iso === selIso;
                 var isToday = iso === todayIso;
-                cells += '<button type="button" data-date-iso="' + iso + '" style="height:36px; border-radius:10px; border:1.5px solid ' + (isSel ? '#008ca8' : (isToday ? '#67e8f9' : 'transparent')) + '; background:' + (isSel ? '#0b4fa3' : (isToday ? '#ecfeff' : '#ffffff')) + '; color:' + (isSel ? '#ffffff' : (isToday ? '#0e7490' : '#0f172a')) + '; font-size:13px; font-weight:' + (isSel || isToday ? '800' : '600') + '; cursor:pointer; display:grid; place-items:center;">' + d + '</button>';
+                cells += '<button type="button" data-date-iso="' + iso + '" style="height:34px; border-radius:9px; border:1.5px solid ' + (isSel ? '#0b4fa3' : (isToday ? '#67e8f9' : 'transparent')) + '; background:' + (isSel ? '#0b4fa3' : (isToday ? '#ecfeff' : '#ffffff')) + '; color:' + (isSel ? '#ffffff' : (isToday ? '#0e7490' : '#0f172a')) + '; font-size:12.5px; font-weight:' + (isSel || isToday ? '800' : '600') + '; cursor:pointer; display:grid; place-items:center;">' + d + '</button>';
             }
 
+            var calBlock = showFullCal
+                ? '<div style="padding:8px 14px 4px; display:flex; align-items:center; justify-content:space-between; border-top:1px solid #f1f5f9;">' +
+                      '<button type="button" id="a360-cal-prev" style="width:30px; height:30px; border-radius:9px; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a; font-weight:900; cursor:pointer;">‹</button>' +
+                      '<div style="font-size:13.5px; font-weight:800; color:#0f172a;">' + monthNames[viewMonth] + ' ' + viewYear + '</div>' +
+                      '<button type="button" id="a360-cal-next" style="width:30px; height:30px; border-radius:9px; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a; font-weight:900; cursor:pointer;">›</button>' +
+                  '</div>' +
+                  '<div style="padding:4px 12px 10px;">' +
+                      '<div style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:4px; text-align:center; font-size:10px; font-weight:800; color:#64748b;">' +
+                          dayHeaders.map(function(dh) { return '<div>' + dh + '</div>'; }).join('') +
+                      '</div>' +
+                      '<div style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px;">' + cells + '</div>' +
+                  '</div>'
+                : '';
+
             overlay.innerHTML =
-                '<div class="a360-select-card" style="background:#ffffff; width:100%; max-width:360px; border-radius:18px; box-shadow:0 20px 50px rgba(15,23,42,0.28); border:1px solid #e2e8f0; display:flex; flex-direction:column; overflow:hidden; font-family:\'Outfit\', -apple-system, BlinkMacSystemFont, sans-serif;">' +
+                '<div class="a360-select-card" style="background:#ffffff; width:100%; max-width:360px; border-radius:18px; box-shadow:0 14px 30px -8px rgba(15,23,42,0.14), 0 4px 10px -2px rgba(15,23,42,0.06); border:1px solid #e2e8f0; display:flex; flex-direction:column; overflow:hidden; font-family:\'Outfit\', -apple-system, BlinkMacSystemFont, sans-serif;">' +
                     '<div style="padding:12px 14px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
                         '<div style="font-size:13.5px; font-weight:800; color:#0f172a;">' + esc(title) + '</div>' +
                         '<button type="button" id="a360-select-close" aria-label="Cerrar" style="width:28px; height:28px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:800; cursor:pointer;">✕</button>' +
                     '</div>' +
-                    '<div style="padding:10px 14px 6px; display:flex; align-items:center; justify-content:space-between;">' +
-                        '<button type="button" id="a360-cal-prev" style="width:32px; height:32px; border-radius:9px; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a; font-weight:900; cursor:pointer;">‹</button>' +
-                        '<div style="font-size:14px; font-weight:800; color:#0f172a;">' + monthNames[viewMonth] + ' ' + viewYear + '</div>' +
-                        '<button type="button" id="a360-cal-next" style="width:32px; height:32px; border-radius:9px; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a; font-weight:900; cursor:pointer;">›</button>' +
-                    '</div>' +
-                    '<div style="padding:4px 12px 10px;">' +
-                        '<div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:4px; text-align:center; font-size:10.5px; font-weight:800; color:#64748b;">' +
-                            dayHeaders.map(function(dh) { return '<div>' + dh + '</div>'; }).join('') +
+                    '<div style="padding:10px 14px 8px; background:#ffffff;">' +
+                        '<div style="font-size:11px; font-weight:700; color:#64748b; margin-bottom:6px;">Entrada rápida (Día / Mes / Año)</div>' +
+                        '<div style="display:grid; grid-template-columns:1fr 1fr 1.35fr auto; gap:6px; align-items:center;">' +
+                            '<input id="a360-dt-d" type="text" inputmode="numeric" maxlength="2" placeholder="DD" value="' + esc(draftD) + '" style="width:100%; height:36px; text-align:center; border-radius:9px; border:1.5px solid #cbd5e1; font-size:13.5px; font-weight:700; box-sizing:border-box;">' +
+                            '<input id="a360-dt-m" type="text" inputmode="numeric" maxlength="2" placeholder="MM" value="' + esc(draftM) + '" style="width:100%; height:36px; text-align:center; border-radius:9px; border:1.5px solid #cbd5e1; font-size:13.5px; font-weight:700; box-sizing:border-box;">' +
+                            '<input id="a360-dt-y" type="text" inputmode="numeric" maxlength="4" placeholder="AAAA" value="' + esc(draftY) + '" style="width:100%; height:36px; text-align:center; border-radius:9px; border:1.5px solid #cbd5e1; font-size:13.5px; font-weight:700; box-sizing:border-box;">' +
+                            '<button type="button" id="a360-dt-apply" style="height:36px; padding:0 12px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">Aplicar</button>' +
                         '</div>' +
-                        '<div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px;">' + cells + '</div>' +
+                        '<div id="a360-dt-err" style="display:none; font-size:11px; font-weight:700; color:#dc2626; margin-top:4px;"></div>' +
+                        '<button type="button" id="a360-cal-toggle" style="margin-top:8px; width:100%; height:32px; border-radius:9px; border:1px solid #e2e8f0; background:#f8fafc; color:#0b4fa3; font-size:11.5px; font-weight:700; cursor:pointer;">' +
+                            (showFullCal ? '▲ Ocultar calendario completo' : '📅 Desplegar calendario completo') +
+                        '</button>' +
                     '</div>' +
+                    calBlock +
                     '<div style="padding:10px 14px; border-top:1px solid #e2e8f0; background:#f8fafc; display:flex; justify-content:space-between; gap:8px;">' +
-                        '<button type="button" id="a360-cal-today" style="padding:7px 14px; border-radius:9px; border:1px solid #67e8f9; background:#ecfeff; color:#0e7490; font-size:12px; font-weight:800; cursor:pointer;">Hoy</button>' +
                         '<button type="button" id="a360-cal-cancel" style="padding:7px 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; font-weight:700; cursor:pointer;">Cerrar</button>' +
+                        '<button type="button" id="a360-cal-today" style="padding:7px 14px; border-radius:9px; border:1px solid #bae6fd; background:#eff6ff; color:#0b4fa3; font-size:12px; font-weight:800; cursor:pointer;">Hoy</button>' +
                     '</div>' +
                 '</div>';
 
             overlay.querySelector('#a360-select-close').onclick = function() { overlay.remove(); };
             overlay.querySelector('#a360-cal-cancel').onclick = function() { overlay.remove(); };
-            overlay.querySelector('#a360-cal-prev').onclick = function() {
+            overlay.querySelector('#a360-cal-toggle').onclick = function() {
+                draftD = (overlay.querySelector('#a360-dt-d')?.value || '').trim();
+                draftM = (overlay.querySelector('#a360-dt-m')?.value || '').trim();
+                draftY = (overlay.querySelector('#a360-dt-y')?.value || '').trim();
+                showFullCal = !showFullCal;
+                renderCalendar();
+            };
+
+            var dInp = overlay.querySelector('#a360-dt-d');
+            var mInp = overlay.querySelector('#a360-dt-m');
+            var yInp = overlay.querySelector('#a360-dt-y');
+            var errEl = overlay.querySelector('#a360-dt-err');
+            if (dInp && mInp && yInp) {
+                dInp.addEventListener('input', function() {
+                    dInp.value = dInp.value.replace(/\D/g, '').slice(0, 2);
+                    if (dInp.value.length === 2) mInp.focus();
+                });
+                mInp.addEventListener('input', function() {
+                    mInp.value = mInp.value.replace(/\D/g, '').slice(0, 2);
+                    if (mInp.value.length === 2) yInp.focus();
+                });
+                yInp.addEventListener('input', function() {
+                    yInp.value = yInp.value.replace(/\D/g, '').slice(0, 4);
+                });
+                var applyTyped = function() {
+                    var dd = parseInt(dInp.value, 10), mm = parseInt(mInp.value, 10), yy = parseInt(yInp.value, 10);
+                    if (!dd || !mm || !yy || yy < 1920 || yy > 2100 || mm < 1 || mm > 12) {
+                        if (errEl) { errEl.textContent = 'Ingresa una fecha válida en formato DD / MM / AAAA.'; errEl.style.display = 'block'; }
+                        return;
+                    }
+                    var maxD = new Date(yy, mm, 0).getDate();
+                    if (dd < 1 || dd > maxD) {
+                        if (errEl) { errEl.textContent = 'Ese mes solo tiene ' + maxD + ' días.'; errEl.style.display = 'block'; }
+                        return;
+                    }
+                    commitIso(formatISO(yy, mm - 1, dd));
+                };
+                overlay.querySelector('#a360-dt-apply').onclick = applyTyped;
+                [dInp, mInp, yInp].forEach(function(el) {
+                    el.addEventListener('keydown', function(ev) { if (ev.key === 'Enter') { ev.preventDefault(); applyTyped(); } });
+                });
+                if (isBirthDate && !showFullCal) setTimeout(function() { dInp.focus(); }, 30);
+            }
+
+            var prevBtn = overlay.querySelector('#a360-cal-prev');
+            var nextBtn = overlay.querySelector('#a360-cal-next');
+            if (prevBtn) prevBtn.onclick = function() {
                 viewMonth--;
                 if (viewMonth < 0) { viewMonth = 11; viewYear--; }
                 renderCalendar();
             };
-            overlay.querySelector('#a360-cal-next').onclick = function() {
+            if (nextBtn) nextBtn.onclick = function() {
                 viewMonth++;
                 if (viewMonth > 11) { viewMonth = 0; viewYear++; }
                 renderCalendar();
             };
             overlay.querySelector('#a360-cal-today').onclick = function() {
-                var iso = formatISO(today.getFullYear(), today.getMonth(), today.getDate());
-                var changed = inp.value !== iso;
-                inp.value = iso;
-                overlay.remove();
-                if (changed) {
-                    inp.dispatchEvent(new Event('input', { bubbles: true }));
-                    inp.dispatchEvent(new Event('change', { bubbles: true }));
-                }
+                commitIso(formatISO(today.getFullYear(), today.getMonth(), today.getDate()));
             };
             overlay.querySelectorAll('[data-date-iso]').forEach(function(btn) {
                 btn.onclick = function() {
-                    var iso = btn.getAttribute('data-date-iso');
-                    var changed = inp.value !== iso;
-                    inp.value = iso;
-                    overlay.remove();
-                    if (changed) {
-                        inp.dispatchEvent(new Event('input', { bubbles: true }));
-                        inp.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
+                    commitIso(btn.getAttribute('data-date-iso'));
                 };
             });
         }
