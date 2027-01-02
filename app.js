@@ -36113,32 +36113,32 @@ Horario: {
                 .h-table th:first-child, .h-table td:first-child { position: sticky; left: 0; z-index: 20; background: #fafbfc; border-right: 1px solid #eef2f6; }
                 .h-table th:first-child { z-index: 30; }
 
-                .h-header-cell { background: #fafbfc; padding: 7px 6px; text-align: center; vertical-align: middle; border-bottom: 1px solid #e2e8f0 !important; }
+                .h-header-cell { background: #fafbfc; padding: 5px 4px; text-align: center; vertical-align: middle; border-bottom: 1px solid #e2e8f0 !important; }
                 .h-header-cell.today { background: #f0f7ff; border-bottom: 2px solid #0b4fa3 !important; }
-                .h-day-name { font-size: 12px; font-weight: 700; color: #334155; letter-spacing: 0.02em; }
+                .h-day-name { font-size: 11px; font-weight: 700; color: #334155; letter-spacing: 0.02em; line-height: 1.1; }
                 .h-header-cell.today .h-day-name { color: #0b4fa3; }
-                .h-day-date { font-size: 10.5px; font-weight: 500; color: #94a3b8; margin-top: 1px; }
-                .h-time-cell { background: #fafbfc; width: 64px; text-align: center; padding: 3px 4px; vertical-align: middle; }
-                .h-time-start { font-size: 11.5px; font-weight: 700; color: #334155; line-height: 1.1; }
-                .h-time-end { font-size: 10px; font-weight: 500; color: #94a3b8; margin-top: 1px; line-height: 1.1; }
+                .h-day-date { font-size: 9.5px; font-weight: 500; color: #94a3b8; margin-top: 0; line-height: 1.1; }
+                .h-time-cell { background: #fafbfc; width: 58px; text-align: center; padding: 1px 3px; vertical-align: middle; line-height: 1; }
+                .h-time-start { font-size: 9.5px; font-weight: 700; color: #334155; line-height: 1; }
+                .h-time-end { font-size: 8px; font-weight: 500; color: #94a3b8; margin-top: 0; line-height: 1; }
                 
-                .h-cell { padding: 0; height: 34px; max-height: 34px; vertical-align: middle; background: #fff; position: relative; cursor: pointer; }
+                .h-cell { padding: 0; height: 18px; max-height: 20px; vertical-align: middle; background: #fff; position: relative; cursor: pointer; line-height: 1; }
                 .h-cell.empty { padding: 0 !important; text-align: center !important; vertical-align: middle !important; }
                 .h-cell.empty:hover { background: #f8fafc; }
-                .h-empty-slot { position: static; width: 100%; height: 34px; min-height: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: visible; line-height: 0; }
+                .h-empty-slot { position: static; width: 100%; height: 18px; min-height: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: visible; line-height: 0; }
                 .h-empty-plus { display: inline-flex; align-items: center; justify-content: center; color: #94a3b8; line-height: 0; transition: color 0.15s, transform 0.15s; }
-                .h-empty-plus svg { width: 13px; height: 13px; display: block; margin: 0; flex-shrink: 0; }
+                .h-empty-plus svg { width: 11px; height: 11px; display: block; margin: 0; flex-shrink: 0; }
                 .h-cell.empty:hover .h-empty-plus { color: #0b4fa3; transform: scale(1.12); }
                 
                 .h-cell.today-col { background: #fafcff; }
-                .h-cell.recess { background: #fffbeb !important; text-align: center; vertical-align: middle; height: 26px; }
-                .h-recess-text { font-size: 11px; font-weight: 600; color: #b45309; letter-spacing: 0.14em; display: flex; align-items: center; justify-content: center; gap: 6px; }
+                .h-cell.recess { background: #fffbeb !important; text-align: center; vertical-align: middle; height: 16px; }
+                .h-recess-text { font-size: 9.5px; font-weight: 600; color: #b45309; letter-spacing: 0.12em; display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1; }
                 
-                .h-block { height: 100%; padding: 3px 6px; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer; overflow: hidden; box-sizing: border-box; }
+                .h-block { height: 100%; padding: 1px 4px; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; cursor: pointer; overflow: hidden; box-sizing: border-box; line-height: 1; }
                 .h-block:hover { filter: brightness(0.97); }
                 
-                .h-b-title { font-size: 11px; font-weight: 700; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; text-align: left; width: 100%; }
-                .h-b-meta { font-size: 10px; font-weight: 500; color: #64748b; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: left; }
+                .h-b-title { font-size: 9.5px; font-weight: 700; line-height: 1.05; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; text-align: left; width: 100%; }
+                .h-b-meta { font-size: 8px; font-weight: 500; color: #64748b; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: left; }
 
                 .h-alert-badge { position: absolute; top: 4px; right: 4px; background: #ef4444; color: #fff; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; border: 1.5px solid #fff; z-index: 10; cursor: pointer; pointer-events: auto; }
                 
@@ -36335,36 +36335,38 @@ Horario: {
                     }
                     .h-th-hora,
                     .h-time-cell {
-                        width: 38px !important;
-                        min-width: 38px !important;
-                        max-width: 38px !important;
-                        padding: 2px 1px !important;
+                        width: 36px !important;
+                        min-width: 36px !important;
+                        max-width: 36px !important;
+                        padding: 1px 1px !important;
+                        height: 16px !important;
+                        line-height: 1 !important;
                         position: static !important;
                         box-shadow: none !important;
                     }
                     .h-hora-lbl svg { display: none !important; }
-                    .h-hora-lbl span { font-size: 8.5px !important; }
-                    .h-header-cell { padding: 4px 2px !important; }
+                    .h-hora-lbl span { font-size: 8px !important; }
+                    .h-header-cell { padding: 3px 1px !important; }
                     .h-day-full { display: none !important; }
                     .h-day-short { display: inline !important; }
-                    .h-day-name { font-size: 10px !important; letter-spacing: 0.02em !important; }
-                    .h-day-date { font-size: 8px !important; margin-top: 0 !important; }
-                    .h-time-start { font-size: 8.5px !important; line-height: 1.05 !important; }
-                    .h-time-end { font-size: 7px !important; line-height: 1.05 !important; margin-top: 0 !important; }
-                    .h-cell { height: 28px !important; max-height: 28px !important; padding: 1px !important; }
-                    .h-cell.empty { height: 28px !important; padding: 0 !important; }
-                    .h-cell.recess { height: 22px !important; }
-                    .h-empty-slot { height: 28px !important; min-height: 0 !important; }
-                    .h-empty-plus svg { width: 12px !important; height: 12px !important; }
-                    .h-block { padding: 2px 2px !important; border-radius: 4px !important; justify-content: center !important; gap: 0 !important; }
+                    .h-day-name { font-size: 9.5px !important; letter-spacing: 0.02em !important; line-height: 1.05 !important; }
+                    .h-day-date { font-size: 7.5px !important; margin-top: 0 !important; line-height: 1 !important; }
+                    .h-time-start { font-size: 7.5px !important; line-height: 1 !important; }
+                    .h-time-end { font-size: 6.5px !important; line-height: 1 !important; margin-top: 0 !important; }
+                    .h-cell { height: 16px !important; max-height: 18px !important; padding: 0 1px !important; line-height: 1 !important; }
+                    .h-cell.empty { height: 16px !important; padding: 0 !important; }
+                    .h-cell.recess { height: 14px !important; }
+                    .h-empty-slot { height: 16px !important; min-height: 0 !important; }
+                    .h-empty-plus svg { width: 10px !important; height: 10px !important; }
+                    .h-block { padding: 1px 2px !important; border-radius: 3px !important; justify-content: center !important; gap: 0 !important; line-height: 1 !important; }
                     .h-drag-handle { display: none !important; }
-                    .h-b-title { font-size: 8px !important; line-height: 1.05 !important; margin-bottom: 1px !important; color: #0f172a !important; word-break: break-word !important; -webkit-line-clamp: 1 !important; }
-                    .h-b-meta { font-size: 7px !important; line-height: 1.05 !important; gap: 1px !important; }
-                    .h-badge { padding: 0.5px 2.5px !important; font-size: 7px !important; }
-                    .h-recess-text { font-size: 9px !important; letter-spacing: 0.12em !important; gap: 5px !important; }
-                    .h-recess-text svg { width: 11px !important; height: 11px !important; }
+                    .h-b-title { font-size: 7.5px !important; line-height: 1 !important; margin-bottom: 0 !important; color: #0f172a !important; word-break: break-word !important; -webkit-line-clamp: 1 !important; }
+                    .h-b-meta { font-size: 6.5px !important; line-height: 1 !important; gap: 1px !important; }
+                    .h-badge { padding: 0.5px 2px !important; font-size: 6.5px !important; }
+                    .h-recess-text { font-size: 8px !important; letter-spacing: 0.1em !important; gap: 4px !important; line-height: 1 !important; }
+                    .h-recess-text svg { width: 10px !important; height: 10px !important; }
                     .h-cell.blocked span { display: none !important; }
-                    .h-cell.blocked svg { width: 11px !important; height: 11px !important; }
+                    .h-cell.blocked svg { width: 10px !important; height: 10px !important; }
                 }
             </style>
             <div class="h-dashboard">
