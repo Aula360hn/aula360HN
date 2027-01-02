@@ -35975,7 +35975,7 @@ Horario: {
                                         </td>
                                         <td colspan="5" class="h-cell recess">
                                             <div class="h-recess-text">
-                                                <i data-lucide="coffee" style="width:18px;"></i>
+                                                <i data-lucide="coffee" style="width:13px;height:13px;flex-shrink:0;"></i>
                                                 RECREO · DESCANSO
                                             </div>
                                         </td>
@@ -35996,8 +35996,8 @@ Horario: {
 
                                         if (isBlocked) {
                                             return `<td class="h-cell blocked" style="background:#f8fafc; border-right: 1px solid #f1f5f9; position:relative; vertical-align:middle; text-align:center; cursor:not-allowed; padding:0;">
-                                                <div style="display:flex; flex-direction:row; align-items:center; justify-content:center; gap:4px; color:#cbd5e1; opacity:0.8; height:100%; overflow:hidden;">
-                                                    <i data-lucide="lock" style="width:11px; height:11px; flex-shrink:0;"></i>
+                                                <div class="h-blocked-inner">
+                                                    <i data-lucide="lock" style="width:13px; height:13px; flex-shrink:0;"></i>
                                                     <span style="font-size:8.5px; font-weight:800; letter-spacing:0.04em; line-height:1;">BLOQUEADO</span>
                                                 </div>
                                             </td>`;
@@ -36113,32 +36113,33 @@ Horario: {
                 .h-table th:first-child, .h-table td:first-child { position: sticky; left: 0; z-index: 20; background: #fafbfc; border-right: 1px solid #eef2f6; }
                 .h-table th:first-child { z-index: 30; }
 
-                .h-header-cell { background: #fafbfc; padding: 5px 4px; text-align: center; vertical-align: middle; border-bottom: 1px solid #e2e8f0 !important; }
+                .h-header-cell { background: #fafbfc; padding: 7px 6px; text-align: center; vertical-align: middle; border-bottom: 1px solid #e2e8f0 !important; }
                 .h-header-cell.today { background: #f0f7ff; border-bottom: 2px solid #0b4fa3 !important; }
-                .h-day-name { font-size: 11px; font-weight: 700; color: #334155; letter-spacing: 0.02em; line-height: 1.1; }
+                .h-day-name { font-size: 11.5px; font-weight: 700; color: #334155; letter-spacing: 0.02em; line-height: 1.15; }
                 .h-header-cell.today .h-day-name { color: #0b4fa3; }
-                .h-day-date { font-size: 9.5px; font-weight: 500; color: #94a3b8; margin-top: 0; line-height: 1.1; }
-                .h-time-cell { background: #fafbfc; width: 58px; text-align: center; padding: 1px 3px; vertical-align: middle; line-height: 1; }
-                .h-time-start { font-size: 9.5px; font-weight: 700; color: #334155; line-height: 1; }
-                .h-time-end { font-size: 8px; font-weight: 500; color: #94a3b8; margin-top: 0; line-height: 1; }
+                .h-day-date { font-size: 10px; font-weight: 500; color: #94a3b8; margin-top: 1px; line-height: 1.1; }
+                .h-time-cell { background: #fafbfc; width: 62px; text-align: center; padding: 4px 3px; vertical-align: middle; line-height: 1.1; }
+                .h-time-start { font-size: 11px; font-weight: 700; color: #334155; line-height: 1.15; }
+                .h-time-end { font-size: 9.5px; font-weight: 500; color: #94a3b8; margin-top: 1px; line-height: 1.1; }
                 
-                .h-cell { padding: 0; height: 22px; max-height: 22px; vertical-align: middle; background: #fff; position: relative; cursor: pointer; line-height: 1; }
+                .h-cell { padding: 0; height: auto; vertical-align: middle; background: #fff; position: relative; cursor: pointer; line-height: 1.1; }
                 .h-cell.empty { padding: 0 !important; text-align: center !important; vertical-align: middle !important; }
                 .h-cell.empty:hover { background: #f8fafc; }
-                .h-empty-slot { position: static; width: 100%; height: 22px; max-height: 22px; min-height: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: hidden; line-height: 0; }
+                .h-empty-slot { position: static; width: 100%; aspect-ratio: 1 / 1; max-height: 86px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: hidden; line-height: 0; }
                 .h-empty-plus { display: inline-flex; align-items: center; justify-content: center; color: #94a3b8; line-height: 0; transition: color 0.15s, transform 0.15s; }
-                .h-empty-plus svg { width: 11px; height: 11px; display: block; margin: 0; flex-shrink: 0; }
+                .h-empty-plus svg { width: 15px; height: 15px; display: block; margin: 0; flex-shrink: 0; }
                 .h-cell.empty:hover .h-empty-plus { color: #0b4fa3; transform: scale(1.12); }
+                .h-blocked-inner { width: 100%; aspect-ratio: 1 / 1; max-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #cbd5e1; opacity: 0.85; box-sizing: border-box; overflow: hidden; }
                 
                 .h-cell.today-col { background: #fafcff; }
-                .h-cell.recess { background: #fffbeb !important; text-align: center; vertical-align: middle; height: 16px; }
-                .h-recess-text { font-size: 9.5px; font-weight: 600; color: #b45309; letter-spacing: 0.12em; display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1; }
+                .h-cell.recess { background: #fffbeb !important; text-align: center; vertical-align: middle; height: 28px; }
+                .h-recess-text { font-size: 10.5px; font-weight: 700; color: #b45309; letter-spacing: 0.12em; display: flex; align-items: center; justify-content: center; gap: 6px; line-height: 1; }
                 
-                .h-block { height: 22px; max-height: 22px; padding: 1px 4px; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer; overflow: hidden; box-sizing: border-box; line-height: 1; }
+                .h-block { width: 100%; aspect-ratio: 1 / 1; max-height: 86px; padding: 6px 6px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; overflow: hidden; box-sizing: border-box; line-height: 1.15; text-align: center; }
                 .h-block:hover { filter: brightness(0.97); }
                 
-                .h-b-title { display: block; font-size: 9.5px; font-weight: 700; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; width: 100%; }
-                .h-b-meta { display: block; font-size: 8px; font-weight: 500; color: #64748b; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: left; }
+                .h-b-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 11px; font-weight: 700; line-height: 1.15; overflow: hidden; text-align: center; width: 100%; }
+                .h-b-meta { display: block; font-size: 9.5px; font-weight: 600; color: #64748b; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: center; }
 
                 .h-alert-badge { position: absolute; top: 4px; right: 4px; background: #ef4444; color: #fff; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; border: 1.5px solid #fff; z-index: 10; cursor: pointer; pointer-events: auto; }
                 
@@ -36335,40 +36336,41 @@ Horario: {
                     }
                     .h-th-hora,
                     .h-time-cell {
-                        width: 36px !important;
-                        min-width: 36px !important;
-                        max-width: 36px !important;
-                        padding: 1px 1px !important;
-                        height: 16px !important;
-                        line-height: 1 !important;
+                        width: 38px !important;
+                        min-width: 38px !important;
+                        max-width: 38px !important;
+                        padding: 2px 1px !important;
+                        height: auto !important;
+                        line-height: 1.1 !important;
                         position: static !important;
                         box-shadow: none !important;
                     }
                     .h-hora-lbl svg { display: none !important; }
                     .h-hora-lbl span { font-size: 8px !important; }
-                    .h-header-cell { padding: 3px 1px !important; }
+                    .h-header-cell { padding: 5px 2px !important; }
                     .h-day-full { display: none !important; }
                     .h-day-short { display: inline !important; }
-                    .h-day-name { font-size: 9.5px !important; letter-spacing: 0.02em !important; line-height: 1.05 !important; }
-                    .h-day-date { font-size: 7.5px !important; margin-top: 0 !important; line-height: 1 !important; }
-                    .h-time-start { font-size: 7.5px !important; line-height: 1 !important; }
-                    .h-time-end { font-size: 6.5px !important; line-height: 1 !important; margin-top: 0 !important; }
-                    .h-cell { height: 18px !important; max-height: 18px !important; padding: 0 !important; line-height: 1 !important; overflow: hidden !important; }
-                    .h-cell.empty { height: 18px !important; padding: 0 !important; }
-                    .h-cell.recess { height: 14px !important; }
-                    .h-empty-slot { height: 18px !important; max-height: 18px !important; min-height: 0 !important; }
-                    .h-empty-plus svg { width: 10px !important; height: 10px !important; }
-                    .h-block { height: 18px !important; max-height: 18px !important; padding: 1px 2px !important; border-radius: 0 !important; justify-content: center !important; gap: 0 !important; line-height: 1 !important; overflow: hidden !important; }
+                    .h-day-name { font-size: 10px !important; letter-spacing: 0.02em !important; line-height: 1.1 !important; }
+                    .h-day-date { font-size: 8px !important; margin-top: 1px !important; line-height: 1 !important; }
+                    .h-time-start { font-size: 8.5px !important; line-height: 1.1 !important; }
+                    .h-time-end { font-size: 7.5px !important; line-height: 1.1 !important; margin-top: 1px !important; }
+                    .h-cell { height: auto !important; max-height: none !important; padding: 0 !important; line-height: 1.1 !important; overflow: hidden !important; }
+                    .h-cell.empty { height: auto !important; padding: 0 !important; }
+                    .h-cell.recess { height: 24px !important; }
+                    .h-empty-slot { width: 100% !important; height: auto !important; aspect-ratio: 1 / 1 !important; max-height: none !important; min-height: 0 !important; }
+                    .h-empty-plus svg { width: 15px !important; height: 15px !important; }
+                    .h-blocked-inner { width: 100% !important; height: auto !important; aspect-ratio: 1 / 1 !important; max-height: none !important; }
+                    .h-block { width: 100% !important; height: auto !important; aspect-ratio: 1 / 1 !important; max-height: none !important; padding: 4px 3px !important; border-radius: 0 !important; align-items: center !important; justify-content: center !important; gap: 2px !important; line-height: 1.12 !important; overflow: hidden !important; text-align: center !important; }
                     .h-drag-handle { display: none !important; }
-                    .h-b-title { display: block !important; font-size: 7.5px !important; line-height: 1 !important; margin: 0 !important; color: #0f172a !important; white-space: nowrap !important; word-break: normal !important; overflow: hidden !important; text-overflow: ellipsis !important; }
-                    .h-b-meta { display: block !important; font-size: 6.5px !important; line-height: 1 !important; margin: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
-                    .h-alert-badge { width: 10px !important; height: 10px !important; top: 1px !important; right: 1px !important; border-width: 1px !important; }
-                    .h-alert-badge svg { width: 6px !important; height: 6px !important; }
-                    .h-badge { padding: 0.5px 2px !important; font-size: 6.5px !important; }
-                    .h-recess-text { font-size: 8px !important; letter-spacing: 0.1em !important; gap: 4px !important; line-height: 1 !important; }
-                    .h-recess-text svg { width: 10px !important; height: 10px !important; }
+                    .h-b-title { display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; font-size: 8.5px !important; line-height: 1.12 !important; margin: 0 !important; color: #0f172a !important; white-space: normal !important; word-break: break-word !important; overflow: hidden !important; text-align: center !important; }
+                    .h-b-meta { display: block !important; font-size: 7.5px !important; line-height: 1.05 !important; margin: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; text-align: center !important; }
+                    .h-alert-badge { width: 12px !important; height: 12px !important; top: 2px !important; right: 2px !important; border-width: 1px !important; }
+                    .h-alert-badge svg { width: 7px !important; height: 7px !important; }
+                    .h-badge { padding: 0.5px 2px !important; font-size: 7px !important; }
+                    .h-recess-text { font-size: 9px !important; letter-spacing: 0.12em !important; gap: 5px !important; line-height: 1 !important; }
+                    .h-recess-text svg { width: 12px !important; height: 12px !important; }
                     .h-cell.blocked span { display: none !important; }
-                    .h-cell.blocked svg { width: 10px !important; height: 10px !important; }
+                    .h-cell.blocked svg { width: 13px !important; height: 13px !important; }
                 }
             </style>
             <div class="h-dashboard">
