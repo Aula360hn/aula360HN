@@ -2251,12 +2251,33 @@
             this.render();
         },
 
+        _getIvParcialOctEndIso: function (startStr) {
+            if (!startStr || !/^\d{4}-\d{2}-\d{2}$/.test(startStr)) return '';
+            const yr = startStr.slice(0, 4);
+            const mm = parseInt(startStr.slice(5, 7), 10);
+            if (mm >= 11) return '';
+            return `${yr}-10-31`;
+        },
+
+        _getNovWeekRanges: function (yearStr, activeDays, horasPorDia) {
+            const yr = String(yearStr || new Date().getFullYear());
+            const allowed = (Array.isArray(activeDays) && activeDays.length) ? activeDays : [1, 2, 3, 4, 5];
+            const dpw = allowed.length;
+            const novDates = this._nextTeachingDates(`${yr}-11-01`, allowed, 4 * dpw + dpw, horasPorDia)
+                .filter(s => s.fecha <= `${yr}-11-30`);
+            const pickWeek = (idx) => novDates.slice(idx * dpw, (idx + 1) * dpw);
+            const w1 = pickWeek(0);
+            const w2 = pickWeek(1);
+            const w3 = pickWeek(2);
+            const w4 = novDates.slice(3 * dpw);
+            return { w1, w2, w3, w4 };
+        },
+
         _getSuggestedExamDates: function () {
             const d = this.draft;
             if (!d || !d.fechaInicioParcial) return { sem5: [], sem9: [] };
             const activeDays = (Array.isArray(d.diasClase) && d.diasClase.length) ? d.diasClase : [1, 2, 3, 4, 5];
             const daysPerWeek = activeDays.length;
-            const all9 = this._nextTeachingDates(d.fechaInicioParcial, activeDays, 9 * daysPerWeek, d.horasPorDia);
             const enrich = (slot) => {
                 const info = this._getCivicAndAgendaForDate(slot.fecha, slot.mmdd);
                 return {
@@ -2265,6 +2286,20 @@
                     feriadoLabel: (info && info.feriadoLabel) || ''
                 };
             };
+            const isParcial4 = this._normParcial(d.parcial) === 'Parcial 4';
+            const octEnd = isParcial4 ? this._getIvParcialOctEndIso(d.fechaInicioParcial) : '';
+            if (isParcial4 && octEnd) {
+                const allOct = this._nextTeachingDates(d.fechaInicioParcial, activeDays, 9 * daysPerWeek, d.horasPorDia)
+                    .filter(s => s.fecha <= octEnd);
+                const midWeekIdx = Math.max(1, Math.floor(Math.ceil(allOct.length / daysPerWeek) / 2));
+                const semMid = allOct.slice(midWeekIdx * daysPerWeek, (midWeekIdx + 1) * daysPerWeek);
+                const novW = this._getNovWeekRanges(d.fechaInicioParcial.slice(0, 4), activeDays, d.horasPorDia);
+                return {
+                    sem5: (semMid.length ? semMid : allOct.slice(-daysPerWeek)).map(enrich),
+                    sem9: (novW.w1.length ? novW.w1 : allOct.slice(-daysPerWeek)).map(enrich)
+                };
+            }
+            const all9 = this._nextTeachingDates(d.fechaInicioParcial, activeDays, 9 * daysPerWeek, d.horasPorDia);
             return {
                 sem5: all9.slice(4 * daysPerWeek, 5 * daysPerWeek).map(enrich),
                 sem9: all9.slice(8 * daysPerWeek, 9 * daysPerWeek).map(enrich)
@@ -3379,9 +3414,23 @@
             let esp8Unidad = (activeCat && Array.isArray(activeCat.lecciones))
                 ? activeCat.lecciones.filter(l => Number(l.parcial_num || l.unidad) === unidadNum)
                 : [];
-            const totalWeeks = (esp8Unidad.length > 8) ? esp8Unidad.length : 8;
-            const totalTeachingDays = totalWeeks * daysPerWeek;
-            const teachingDates = this._nextTeachingDates(d.fechaInicioParcial, activeDays, totalTeachingDays, d.horasPorDia);
+            let totalWeeks = (esp8Unidad.length > 8) ? esp8Unidad.length : 8;
+            const isParcial4OctClose = (unidadNum === 4) && Boolean(this._getIvParcialOctEndIso(d.fechaInicioParcial));
+            let teachingDates;
+            if (isParcial4OctClose) {
+                const octEndIso = this._getIvParcialOctEndIso(d.fechaInicioParcial);
+                const rawOctDates = this._nextTeachingDates(d.fechaInicioParcial, activeDays, Math.max(totalWeeks, 9) * daysPerWeek, d.horasPorDia)
+                    .filter(s => s.fecha <= octEndIso);
+                if (rawOctDates.length > 0) {
+                    teachingDates = rawOctDates;
+                    totalWeeks = Math.max(1, Math.ceil(rawOctDates.length / daysPerWeek));
+                } else {
+                    teachingDates = this._nextTeachingDates(d.fechaInicioParcial, activeDays, totalWeeks * daysPerWeek, d.horasPorDia);
+                }
+            } else {
+                const totalTeachingDays = totalWeeks * daysPerWeek;
+                teachingDates = this._nextTeachingDates(d.fechaInicioParcial, activeDays, totalTeachingDays, d.horasPorDia);
+            }
             const isChapterFlow = (isIng || isMatEarly) && esp8Unidad.length > 0 && esp8Unidad.length < 8;
             const flatIngSessions = isChapterFlow
                 ? esp8Unidad.flatMap(lec => (Array.isArray(lec.sesiones) ? lec.sesiones : []).map(ses => ({ lec, ses })))
@@ -3510,7 +3559,9 @@
                 const weekChaptersSeen = [];
                 let hourCursor = 0;
                 for (let dIdx = 0; dIdx < daysPerWeek; dIdx++) {
-                    const slot = teachingDates[(w - 1) * daysPerWeek + dIdx] || { fecha: '', dia: '', mmdd: '', horas: 1 };
+                    const slotIdx = (w - 1) * daysPerWeek + dIdx;
+                    if (isParcial4OctClose && slotIdx >= teachingDates.length) break;
+                    const slot = teachingDates[slotIdx] || { fecha: '', dia: '', mmdd: '', horas: 1 };
                     if (ex1TargetFecha && slot.fecha === ex1TargetFecha && !ex1Placed) {
                         ex1Placed = true;
                         const ex1Title = isIng ? `Midterm Exam 1 / Aplicación Examen 1 (${ex1LecsTxt})` : `Aplicación de Examen 1 (${ex1LecsTxt})`;
@@ -3570,8 +3621,9 @@
                     let effHoras = horasDia;
                     let isPostSessionsConsolidation = false;
                     if (isChapterFlow && flatIngSessions.length) {
-                        const isFinalIngSlot = isIng && (w === 8 && dIdx === daysPerWeek - 1);
-                        const slicePairs = isFinalIngSlot
+                        const isFinalSlot = (isIng && w === 8 && dIdx === daysPerWeek - 1)
+                            || (isParcial4OctClose && ((w - 1) * daysPerWeek + dIdx === teachingDates.length - 1));
+                        const slicePairs = isFinalSlot
                             ? flatIngSessions.slice(flatSesCursor)
                             : flatIngSessions.slice(flatSesCursor, flatSesCursor + horasDia);
                         rawDaySesiones = slicePairs.map(p => p.ses);
@@ -3805,12 +3857,12 @@
                 });
             }
 
-            // Semana 9: Evaluación Final — únicamente la fecha exacta asignada para Examen 2
+            // Semana de Evaluación Final — únicamente la fecha exacta asignada para Examen 2
             const sug9 = this._getSuggestedExamDates().sem9 || [];
             const ex2Date = (d.fechaExamen2 && String(d.fechaExamen2).trim())
                 || (sug9[0] && sug9[0].fecha)
                 || (teachingDates.length ? teachingDates[teachingDates.length - 1].fecha : d.fechaInicioParcial);
-            let ex2Dia = 'Sem. 9';
+            let ex2Dia = isParcial4OctClose ? '1.ª Sem. Nov' : 'Sem. 9';
             let ex2Mmdd = '';
             if (ex2Date) {
                 const dtEx2 = new Date(ex2Date + 'T12:00:00');
@@ -3819,29 +3871,93 @@
                 ex2Mmdd = ex2Date.slice(5);
             }
             const ex2Title = isIng ? `Term Closing Exam 2 / Aplicación Examen 2 (${ex2LecsTxt})` : `Aplicación de Examen 2 (${ex2LecsTxt})`;
+            const closingWeekNum = isParcial4OctClose ? (totalWeeks + 1) : 9;
+            const closingRows = [{
+                id: `w${closingWeekNum}_ex2_${Date.now()}`,
+                leccion: isIng ? `Term Closing Evaluation: Exam 2 (${d.parcial})` : `Evaluación de Cierre de Parcial: Aplicación de Examen 2 (${d.parcial})`,
+                dia: ex2Dia,
+                fecha: ex2Date,
+                horasDia: 0,
+                hc: 'Examen 2',
+                estandar: '—',
+                componentes: ex2Title,
+                evaluacion: ex2Title,
+                evalLines: [{ momento: 'Sumativa', texto: ex2Title, valor: ex2PctTxt }],
+                valor: ex2PctTxt,
+                observaciones: (ex2Mmdd && EFEMERIDES_HN[ex2Mmdd] && EFEMERIDES_HN[ex2Mmdd].label) || (isParcial4OctClose ? '1.ª semana de noviembre — Evaluación final de contenidos cerrados en octubre.' : (isIng ? 'Final term exam administration (no new content).' : 'Sin desarrollo de contenidos por aplicación de examen.')),
+                sesionesData: [],
+                expectativas: [],
+                isActividadEscolar: false,
+                isExamen: true
+            }];
             weeks.push({
-                semana: 9,
-                titulo: isIng ? 'Week 9: Term Closing Evaluation (Exam 2)' : 'Semana 9: Evaluación de Cierre de Parcial (Aplicación de Examen 2)',
+                semana: closingWeekNum,
+                titulo: isParcial4OctClose
+                    ? `Semana ${closingWeekNum} (1.ª Sem. Noviembre): Evaluación Final de IV Parcial (Aplicación de Examen 2)`
+                    : (isIng ? 'Week 9: Term Closing Evaluation (Exam 2)' : 'Semana 9: Evaluación de Cierre de Parcial (Aplicación de Examen 2)'),
                 locked: true,
-                rows: [{
-                    id: `w9_ex2_${Date.now()}`,
-                    leccion: isIng ? `Term Closing Evaluation: Exam 2 (${d.parcial})` : `Evaluación de Cierre de Parcial: Aplicación de Examen 2 (${d.parcial})`,
-                    dia: ex2Dia,
-                    fecha: ex2Date,
-                    horasDia: 0,
-                    hc: 'Examen 2',
-                    estandar: '—',
-                    componentes: ex2Title,
-                    evaluacion: ex2Title,
-                    evalLines: [{ momento: 'Sumativa', texto: ex2Title, valor: ex2PctTxt }],
-                    valor: ex2PctTxt,
-                    observaciones: (ex2Mmdd && EFEMERIDES_HN[ex2Mmdd] && EFEMERIDES_HN[ex2Mmdd].label) || (isIng ? 'Final term exam administration (no new content).' : 'Sin desarrollo de contenidos por aplicación de examen.'),
-                    sesionesData: [],
-                    expectativas: [],
-                    isActividadEscolar: false,
-                    isExamen: true
-                }]
+                rows: closingRows
             });
+
+            if (isParcial4OctClose) {
+                const novW = this._getNovWeekRanges(d.fechaInicioParcial.slice(0, 4), activeDays, d.horasPorDia);
+                const fmtDmy = (iso) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : (iso || '');
+                const fmtRange = (arr) => arr.length ? (arr.length === 1 ? fmtDmy(arr[0].fecha) : `${fmtDmy(arr[0].fecha)} al ${fmtDmy(arr[arr.length - 1].fecha)}`) : '';
+                const novMilestones = [
+                    {
+                        sem: closingWeekNum + 1,
+                        titulo: `Semana ${closingWeekNum + 1} (2.ª Sem. Noviembre): Proceso de Reforzamiento Académico`,
+                        hc: 'Reforzamiento',
+                        fecha: (novW.w2[0] && novW.w2[0].fecha) || '',
+                        dia: 'Lun–Vie',
+                        comp: `Proceso de reforzamiento académico (${fmtRange(novW.w2) || '2.ª semana de noviembre'}).`,
+                        obs: 'Sin contenidos nuevos — Nivelación y acompañamiento previo a recuperación anual.'
+                    },
+                    {
+                        sem: closingWeekNum + 2,
+                        titulo: `Semana ${closingWeekNum + 2} (3.ª Sem. Noviembre): Aplicación de Examen de Recuperación Anual`,
+                        hc: 'Recuperación',
+                        fecha: (novW.w3[0] && novW.w3[0].fecha) || '',
+                        dia: 'Lun–Vie',
+                        comp: `Aplicación de examen de recuperación anual (${fmtRange(novW.w3) || '3.ª semana de noviembre'}).`,
+                        obs: 'Evaluación extraordinaria de recuperación según normativa SEDUC.'
+                    },
+                    {
+                        sem: closingWeekNum + 3,
+                        titulo: `Semana ${closingWeekNum + 3} (Última Sem. Noviembre): Revisión de Documentación y Promoción Final`,
+                        hc: 'Cierre Anual',
+                        fecha: (novW.w4[0] && novW.w4[0].fecha) || '',
+                        dia: 'Lun–Vie',
+                        comp: `Revisión de documentación del año: cuadros de actas, certificados y evento de promoción final (${fmtRange(novW.w4) || 'última semana de noviembre'}).`,
+                        obs: 'Cierre administrativo del año lectivo (Cuadro N.º 1, actas, certificados y clausura).'
+                    }
+                ];
+                novMilestones.forEach(m => {
+                    weeks.push({
+                        semana: m.sem,
+                        titulo: m.titulo,
+                        locked: true,
+                        rows: [{
+                            id: `w${m.sem}_nov_${Date.now()}`,
+                            leccion: m.titulo,
+                            dia: m.dia,
+                            fecha: m.fecha,
+                            horasDia: 0,
+                            hc: m.hc,
+                            estandar: '—',
+                            componentes: m.comp,
+                            evaluacion: '—',
+                            evalLines: [],
+                            valor: '—',
+                            observaciones: m.obs,
+                            sesionesData: [],
+                            expectativas: [],
+                            isActividadEscolar: true,
+                            isExamen: false
+                        }]
+                    });
+                });
+            }
 
             d.weeks = weeks;
             d.activeTab = 'config';
