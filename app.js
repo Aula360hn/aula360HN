@@ -36054,8 +36054,8 @@ Horario: {
                                                     ondragleave="Views.Horario.handleDragLeave(event)"
                                                     ondrop="Views.Horario.handleDrop(event, '${d.id}', ${s.startM}, ${s.endM})"
                                                     onclick="Views.Horario.openAssignmentModal('${d.id}', ${s.startM}, ${s.endM})" 
-                                                    title="Clic vacio para asignar clase">
-                                                    <div class="h-empty-slot"><i data-lucide="plus"></i><span style="font-size:10px; margin-left:4px; font-weight:700;">ASIGNAR</span></div>
+                                                    title="Clic para asignar clase">
+                                                    <div class="h-empty-slot" aria-label="Asignar clase"><span class="h-empty-plus"><i data-lucide="plus"></i></span></div>
                                                 </td>`;
                                     }).join('')}
                                 </tr>
@@ -36123,9 +36123,13 @@ Horario: {
                 .h-time-end { font-size: 10.5px; font-weight: 500; color: #94a3b8; margin-top: 1px; }
                 
                 .h-cell { padding: 0; height: 50px; vertical-align: middle; background: #fff; position: relative; cursor: pointer; }
+                .h-cell.empty { padding: 0; text-align: center; vertical-align: middle; }
                 .h-cell.empty:hover { background: #f8fafc; }
+                .h-empty-slot { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #cbd5e1; opacity: 0.78; transition: opacity 0.15s, color 0.15s; box-sizing: border-box; }
+                .h-empty-plus { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s, color 0.15s, transform 0.15s; }
+                .h-empty-plus svg { width: 14px; height: 14px; display: block; margin: 0; }
                 .h-cell.empty:hover .h-empty-slot { opacity: 1; color: #0b4fa3; }
-                .h-empty-slot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #cbd5e1; opacity: 0; transition: opacity 0.15s; }
+                .h-cell.empty:hover .h-empty-plus { background: #eff6ff; color: #0b4fa3; transform: scale(1.06); }
                 
                 .h-cell.today-col { background: #fafcff; }
                 .h-cell.recess { background: #fffbeb !important; text-align: center; vertical-align: middle; height: 34px; }
@@ -36349,6 +36353,9 @@ Horario: {
                     .h-time-start { font-size: 9px !important; line-height: 1.1 !important; }
                     .h-time-end { font-size: 7.5px !important; line-height: 1.1 !important; }
                     .h-cell { height: 46px !important; padding: 1.5px !important; }
+                    .h-cell.empty { padding: 0 !important; }
+                    .h-empty-plus { width: 22px !important; height: 22px !important; }
+                    .h-empty-plus svg { width: 13px !important; height: 13px !important; }
                     .h-block { padding: 3px 2px !important; border-radius: 5px !important; justify-content: center !important; }
                     .h-drag-handle { display: none !important; }
                     .h-b-title { font-size: 8px !important; line-height: 1.08 !important; margin-bottom: 2px !important; color: #0f172a !important; word-break: break-word !important; }
@@ -36584,7 +36591,7 @@ Horario: {
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr; gap:7px;">
-                    <button type="button" style="display:flex; align-items:center; gap:10px; width:100%; font-weight:800; font-size:12.5px; color:#0f172a; border-radius:10px; padding:10px 12px; background:#ffffff; border:1.5px solid #cbd5e1; cursor:pointer;" onclick="UI.closeModal(); Store.setActiveCourse('${c.id}','jornalizacion'); Router.navigate('jornalizacion')">
+                    <button type="button" style="display:flex; align-items:center; gap:10px; width:100%; font-weight:800; font-size:12.5px; color:#0f172a; border-radius:10px; padding:10px 12px; background:#ffffff; border:1.5px solid #cbd5e1; cursor:pointer;" onclick="UI.closeModal(); Store.setActiveCourse('${c.id}','jornalizacion'); Router.navigate('jornalizacion-hn')">
                         <i data-lucide="book-open-check" style="width:17px; height:17px; color:#008ca8; flex-shrink:0;"></i>
                         <span>Planificación</span>
                         ${hasJorn ? '<span style="margin-left:auto; font-size:10px; background:#dcfce7; color:#166534; padding:2px 8px; border-radius:999px; font-weight:800;">Activa</span>' : '<span style="margin-left:auto; font-size:10px; color:#64748b; font-weight:700;">Crear</span>'}
@@ -36875,27 +36882,6 @@ Horario: {
                 
                 ${slotsHtml}
                 
-                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px;">
-                    <button type="button" onclick="Router.navigate('jornalizacion-hn')" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#ffffff;border:1px solid #bfdbfe;cursor:pointer;text-align:left;box-shadow:0 2px 6px rgba(15,23,42,0.03);transition:background 0.15s,border-color 0.15s;" onmouseover="this.style.background='#eff6ff';this.style.borderColor='#0b4fa3';" onmouseout="this.style.background='#ffffff';this.style.borderColor='#bfdbfe';">
-                        <div style="width:34px;height:34px;border-radius:10px;background:#eff6ff;color:#0b4fa3;display:grid;place-items:center;flex-shrink:0;">
-                            <i data-lucide="calendar-clock" style="width:18px;height:18px;"></i>
-                        </div>
-                        <div style="min-width:0;flex:1;">
-                            <div style="font-size:13px;font-weight:800;color:#0f172a;line-height:1.2;">Jornalización</div>
-                            <div style="font-size:11px;color:#64748b;font-weight:600;margin-top:2px;">Distribución SEDUC</div>
-                        </div>
-                    </button>
-                    <button type="button" onclick="Router.navigate('planificacion-hn')" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#ffffff;border:1px solid #a7f3d0;cursor:pointer;text-align:left;box-shadow:0 2px 6px rgba(15,23,42,0.03);transition:background 0.15s,border-color 0.15s;" onmouseover="this.style.background='#ecfdf5';this.style.borderColor='#059669';" onmouseout="this.style.background='#ffffff';this.style.borderColor='#a7f3d0';">
-                        <div style="width:34px;height:34px;border-radius:10px;background:#ecfdf5;color:#059669;display:grid;place-items:center;flex-shrink:0;">
-                            <i data-lucide="book-open-check" style="width:18px;height:18px;"></i>
-                        </div>
-                        <div style="min-width:0;flex:1;">
-                            <div style="font-size:13px;font-weight:800;color:#0f172a;line-height:1.2;">Planificación</div>
-                            <div style="font-size:11px;color:#64748b;font-weight:600;margin-top:2px;">Plan diario de clases</div>
-                        </div>
-                    </button>
-                </div>
-                
                 ${notesPanel}
             </div>`;
     },
@@ -37044,7 +37030,7 @@ Horario: {
                         desktopTableHtml += `<div class="h-block hover-lift" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px; margin-bottom:6px; height:auto; cursor:pointer; text-align:left;" onclick="Views.Horario.openNewExamModal('${ex.id}')"><div style="font-size:10.5px; font-weight:800; color:#0b4fa3; white-space:nowrap;">${ex.horaInicio} - ${ex.horaFin}</div><div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-top:2px;">${ex.asignatura}</div><div style="font-size:11px; font-weight:600; color:#475569;">${ex.curso} ${ex.seccion}</div>${ex.docenteResponsable ? `<div style="font-size:10.5px; color:#64748b; margin-top:2px;">${ex.docenteResponsable}</div>` : ''}</div>`;
                     });
                 } else {
-                    desktopTableHtml += `<button type="button" style="width:100%; padding:8px 6px; border-radius:9px; border:1px dashed #cbd5e1; background:#f8fafc; color:#64748b; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px;" onclick="Views.Horario.openNewExamModal(null, '${d}', ${b})"><i data-lucide="plus" style="width:13px;height:13px;"></i> Agregar</button>`;
+                    desktopTableHtml += `<button type="button" style="width:100%; min-height:36px; padding:8px 6px; border-radius:9px; border:1px dashed #cbd5e1; background:#f8fafc; color:#64748b; font-size:11px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="Views.Horario.openNewExamModal(null, '${d}', ${b})"><i data-lucide="plus" style="width:13px;height:13px;display:block;"></i><span>Agregar</span></button>`;
                 }
                 desktopTableHtml += `</td>`;
             });
