@@ -34646,10 +34646,10 @@ Agenda: {
             </div>
         ` : `
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%;">
+                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:40px; font-size:13px; font-weight:700; border-radius:10px;">Cerrar</button>
                 <button type="button" onclick="Views.Agenda.deleteManualEvent('${e.id}')" style="height:40px; font-size:12.5px; font-weight:700; border-radius:10px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
                     <i data-lucide="trash-2" style="width:14px; height:14px;"></i> Eliminar
                 </button>
-                <button type="button" class="btn btn-secondary" onclick="UI.closeModal()" style="height:40px; font-size:13px; font-weight:700; border-radius:10px;">Cerrar</button>
             </div>
         `));
 

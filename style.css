@@ -12974,8 +12974,9 @@ input[type="date"], input[type="time"], select, textarea {
 }
 input:focus, select:focus, textarea:focus {
     outline: none !important;
-    border-color: var(--primary) !important;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12) !important;
+    border-color: #0b4fa3 !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(11, 79, 163, 0.14) !important;
 }
 
 /* === 11. UNIVERSAL BADGE NORMALIZATION === */
@@ -17323,6 +17324,68 @@ body.a360-drawer-mode .sidebar-backdrop.active {
 body[data-a360-route="plan-pro"] .course-selector,
 body[data-a360-route="redes-sociales"] .course-selector {
     display: none !important;
+}
+
+/* --- ESTADOS ESTANDARIZADOS DE CAMPOS (DEFAULT / HOVER / TYPING / TYPED / ERROR / DISABLED) --- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]),
+select,
+textarea {
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+/* 1. Hover */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):hover:not(:disabled):not(:focus):not([readonly]),
+select:hover:not(:disabled):not(:focus),
+textarea:hover:not(:disabled):not(:focus):not([readonly]) {
+    border-color: #94a3b8 !important;
+    background-color: #f8fafc;
+}
+/* 2. Typed (campo con valor ingresado, sin foco activo) */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not(:placeholder-shown):not(:focus):not(:disabled):not(.is-invalid),
+textarea:not(:placeholder-shown):not(:focus):not(:disabled):not(.is-invalid) {
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+/* 3. Typing (foco activo) */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):focus,
+select:focus,
+textarea:focus {
+    outline: none !important;
+    border-color: #0b4fa3 !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(11, 79, 163, 0.14) !important;
+}
+/* 4. Error */
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid,
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"],
+input:not([type="checkbox"]):not([type="radio"]):user-invalid,
+textarea:user-invalid {
+    border-color: #dc2626 !important;
+    background-color: #fef2f2 !important;
+}
+input.is-invalid:focus,
+select.is-invalid:focus,
+textarea.is-invalid:focus,
+input[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus,
+input:not([type="checkbox"]):not([type="radio"]):user-invalid:focus {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important;
+}
+/* 5. Disabled / Readonly */
+input:disabled,
+select:disabled,
+textarea:disabled,
+input[readonly]:not([type="date"]):not([type="time"]),
+textarea[readonly] {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
 }
 
 /* --- SOMBRA SUTIL DIRECCIONAL HACIA ABAJO EN MODALES --- */

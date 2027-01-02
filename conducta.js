@@ -1664,8 +1664,8 @@ const Views_Conducta = {
         UI.closeModal();
         const body = `<div id="cond-acta-printable" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; overflow:auto; max-height:70vh;">${sheetHtml}</div>`;
         const footer = `
-            <button type="button" onclick="Views.Conducta._printActaSheet('cond-acta-printable', 'Acta_${actaNum}_${String(st.nombreCompleto || 'Estudiante').replace(/[^a-zA-Z0-9]+/g, '_')}')" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><i data-lucide="printer" style="width:15px; height:15px;"></i><span>Imprimir / Guardar PDF</span></button>
             <button type="button" onclick="UI.closeModal()" style="height:38px; padding:0 14px; border-radius:9px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12.5px; font-weight:700; cursor:pointer;">Cerrar</button>
+            <button type="button" onclick="Views.Conducta._printActaSheet('cond-acta-printable', 'Acta_${actaNum}_${String(st.nombreCompleto || 'Estudiante').replace(/[^a-zA-Z0-9]+/g, '_')}')" style="height:38px; padding:0 16px; border-radius:9px; border:none; background:#0b4fa3; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><i data-lucide="printer" style="width:15px; height:15px;"></i><span>Imprimir / Guardar PDF</span></button>
         `;
         UI.modal(`Acta N.° ${actaNum} · ${st.nombreCompleto}`, body, footer, { dialog: true, maxWidth: '780px', bodyPadding: '12px' });
         if (window.lucide) window.lucide.createIcons();
