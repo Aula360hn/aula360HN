@@ -36793,8 +36793,7 @@ Horario: {
             const isNow = nowMin>=s.startM&&nowMin<s.endM;
             const isPast = nowMin>=s.endM;
             const col = course ? colorOf(course) : null;
-            let topic = null;
-            if (course) { try { const jorns=Store.get('jornalizaciones')||[],j=jorns.find(x=>x.cursoId===course.id); if(j&&j.dias){const d=j.dias.find(x=>x.fecha===todayStr);topic=d?(d.tema||d.contenido||null):null;} } catch(e){} }
+            let topic = this._getPlannedTopicForToday(course, todayStr);
 
             return `
             <div style="display:flex;align-items:stretch;border-bottom:${bBot};background:${isNow ? '#f0f7ff' : '#ffffff'};opacity:${isPast ? '0.68' : '1'};">
@@ -36837,11 +36836,7 @@ Horario: {
             });
             if(!c) return null;
             try {
-                const jorns=Store.get('jornalizaciones')||[];
-                const j=jorns.find(x=>x.cursoId===c.id);
-                if(!j||!j.dias) return null;
-                const d=j.dias.find(x=>x.fecha===todayStr);
-                const topic=d?(d.tema||d.contenido||null):null;
+                const topic = this._getPlannedTopicForToday(c, todayStr);
                 if(!topic) return null;
                 const col=colorOf(c);
                 return `<div style="background:#fff;border-radius:10px;padding:12px 14px;border-left:4px solid ${col};margin-bottom:8px;box-shadow:0 2px 4px rgba(15,23,42,0.03);display:flex;flex-direction:column;gap:6px;">
@@ -36880,19 +36875,64 @@ Horario: {
                 
                 ${slotsHtml}
                 
-                <div style="display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:14px;background:#F0FDF4;border:1px dashed #BBF7D0;cursor:pointer;transition:all 0.2s;margin-top:8px;" onclick="Router.navigate('jornalizacion')" onmouseover="this.style.background='#DCFCE7'; this.style.borderColor='#86EFAC';" onmouseout="this.style.background='#F0FDF4'; this.style.borderColor='#BBF7D0';">
-                    <div style="width:36px;height:36px;border-radius:10px;background:#fff;display:grid;place-items:center;box-shadow:0 2px 4px rgba(22,163,74,0.1);">
-                        <i data-lucide="book-open-check" style="width:20px;color:#16A34A;"></i>
-                    </div>
-                    <div style="flex:1;">
-                        <div style="font-size:0.9rem;font-weight:800;color:#166534;">Jornalización / Planificación</div>
-                        <div style="font-size:0.75rem;color:#15803D;font-weight:600;margin-top:2px;">Gestionar planes de manera extendida</div>
-                    </div>
-                    <i data-lucide="arrow-right" style="width:18px;color:#22C55E;"></i>
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px;">
+                    <button type="button" onclick="Router.navigate('jornalizacion-hn')" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#ffffff;border:1px solid #bfdbfe;cursor:pointer;text-align:left;box-shadow:0 2px 6px rgba(15,23,42,0.03);transition:background 0.15s,border-color 0.15s;" onmouseover="this.style.background='#eff6ff';this.style.borderColor='#0b4fa3';" onmouseout="this.style.background='#ffffff';this.style.borderColor='#bfdbfe';">
+                        <div style="width:34px;height:34px;border-radius:10px;background:#eff6ff;color:#0b4fa3;display:grid;place-items:center;flex-shrink:0;">
+                            <i data-lucide="calendar-clock" style="width:18px;height:18px;"></i>
+                        </div>
+                        <div style="min-width:0;flex:1;">
+                            <div style="font-size:13px;font-weight:800;color:#0f172a;line-height:1.2;">Jornalización</div>
+                            <div style="font-size:11px;color:#64748b;font-weight:600;margin-top:2px;">Distribución SEDUC</div>
+                        </div>
+                    </button>
+                    <button type="button" onclick="Router.navigate('planificacion-hn')" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#ffffff;border:1px solid #a7f3d0;cursor:pointer;text-align:left;box-shadow:0 2px 6px rgba(15,23,42,0.03);transition:background 0.15s,border-color 0.15s;" onmouseover="this.style.background='#ecfdf5';this.style.borderColor='#059669';" onmouseout="this.style.background='#ffffff';this.style.borderColor='#a7f3d0';">
+                        <div style="width:34px;height:34px;border-radius:10px;background:#ecfdf5;color:#059669;display:grid;place-items:center;flex-shrink:0;">
+                            <i data-lucide="book-open-check" style="width:18px;height:18px;"></i>
+                        </div>
+                        <div style="min-width:0;flex:1;">
+                            <div style="font-size:13px;font-weight:800;color:#0f172a;line-height:1.2;">Planificación</div>
+                            <div style="font-size:11px;color:#64748b;font-weight:600;margin-top:2px;">Plan diario de clases</div>
+                        </div>
+                    </button>
                 </div>
                 
                 ${notesPanel}
             </div>`;
+    },
+
+    _getPlannedTopicForToday(course, todayStr) {
+        if (!course || !todayStr) return null;
+        try {
+            const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+            const cAsig = norm(course.asignatura);
+            const cGrado = norm(course.grado);
+            let localJorns = [];
+            try { localJorns = JSON.parse(localStorage.getItem('a360_jornalizaciones_v1') || '[]') || []; } catch (_) {}
+            const storeJorns = (Store.get && Store.get('jornalizaciones')) || [];
+            const allJorns = [...localJorns, ...storeJorns];
+            const matches = allJorns.filter(j => {
+                if (!j) return false;
+                if (j.cursoId && String(j.cursoId) === String(course.id)) return true;
+                return cAsig && norm(j.asignatura) === cAsig && (!cGrado || norm(j.grado).includes(cGrado.replace(/[^\d]/g, '')));
+            });
+            for (const j of matches) {
+                if (Array.isArray(j.weeks)) {
+                    for (const wk of j.weeks) {
+                        const row = (wk && Array.isArray(wk.rows)) ? wk.rows.find(r => r && r.fecha === todayStr && !r.isActividadEscolar) : null;
+                        if (row) {
+                            const main = String(row.leccion || '').trim();
+                            const comp = String(row.componentes || '').split('\n')[0].trim();
+                            if (main || comp) return comp && !comp.startsWith('Sin asignación') ? `${main ? main + ' — ' : ''}${comp}` : main;
+                        }
+                    }
+                }
+                if (Array.isArray(j.dias)) {
+                    const d = j.dias.find(x => x && x.fecha === todayStr);
+                    if (d && (d.tema || d.contenido)) return d.tema || d.contenido;
+                }
+            }
+        } catch (_) {}
+        return null;
     },
 
     formatTime(m) {

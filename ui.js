@@ -4506,10 +4506,10 @@ UI.attachReportTouchZoom = function(targetId, labelId, initialZoom) {
             { label: 'Mis Cursos y Secciones', route: 'cursos', cat: 'Módulo' },
             { label: 'Asistencia Diaria y Excusas', route: 'asistencia', cat: 'Módulo' },
             { label: 'Cuadro Controlador (Evaluación)', route: 'evaluacion', cat: 'Módulo' },
-            { label: 'Jornalización Oficial SEDUC', route: 'jornalizacion', cat: 'Módulo' },
-            { label: 'Planificación Didáctica', route: 'planificacion', cat: 'Módulo' },
+            { label: 'Jornalización Oficial SEDUC', route: 'jornalizacion-hn', cat: 'Módulo' },
+            { label: 'Planificación Didáctica', route: 'planificacion-hn', cat: 'Módulo' },
             { label: 'Conducta y Alertas Disciplinarias', route: 'conducta', cat: 'Módulo' },
-            { label: 'Cuadro #1 SACE', route: 'cuadro-sace', cat: 'Módulo' },
+            { label: 'Cuadro #1 SACE', route: 'cuadro1', cat: 'Módulo' },
             { label: 'Agenda Escolar y Horario', route: 'agenda', cat: 'Módulo' },
             { label: 'Reportes y Estadísticas', route: 'reportes', cat: 'Módulo' },
             { label: 'Ajustes Generales', route: 'config', cat: 'Sistema' }
