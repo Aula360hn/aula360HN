@@ -36499,41 +36499,87 @@ Horario: {
         Router.navigate('horario');
     },
 
+    _selectedAssignCourseId: null,
+
+    selectAssignCourse(courseId) {
+        this._selectedAssignCourseId = courseId;
+        document.querySelectorAll('.h-assign-card').forEach(el => {
+            const isSel = el.getAttribute('data-cid') === String(courseId);
+            el.style.background = isSel ? '#eff6ff' : '#ffffff';
+            el.style.borderColor = isSel ? '#0b4fa3' : '#e2e8f0';
+            el.style.boxShadow = isSel ? '0 2px 8px rgba(11,79,163,0.12)' : 'none';
+            const radio = el.querySelector('.h-assign-radio');
+            if (radio) {
+                radio.style.borderColor = isSel ? '#0b4fa3' : '#cbd5e1';
+                radio.style.background = isSel ? '#0b4fa3' : '#ffffff';
+                radio.innerHTML = isSel ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '';
+            }
+        });
+        const btn = document.getElementById('h-assign-submit-btn');
+        if (btn) {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+        }
+    },
+
     openAssignmentModal(dayId, startM, endM) {
         const courses = (Store.get('cursos') || []).filter(c => !c.estado || String(c.estado).toUpperCase() === 'ACTIVO');
         if (courses.length === 0) return UI.toast('Primero debes crear cursos.', 'warning');
-        
-        const opts = courses.map(c => `<option value="${c.id}">${c.asignatura} · ${c.grado}${c.seccion ? ' "' + c.seccion + '"' : ''}</option>`).join('');
+
+        const activeCourse = Store.getActiveCourse && Store.getActiveCourse();
+        const defaultId = (activeCourse && courses.some(c => c.id === activeCourse.id)) ? activeCourse.id : courses[0].id;
+        this._selectedAssignCourseId = defaultId;
+
         const dias = { 'L': 'Lunes', 'Ma': 'Martes', 'Mi': 'Miércoles', 'J': 'Jueves', 'V': 'Viernes' };
         const tStart = this.formatTime(startM).trim();
         const tEnd = this.formatTime(endM).trim();
 
-        UI.modal('<span style="display:inline-flex; align-items:center; gap:8px;"><span style="width:28px; height:28px; border-radius:8px; background:#eff6ff; color:#008ca8; display:grid; place-items:center;"><i data-lucide="calendar-plus" style="width:16px; height:16px;"></i></span><span>Crear Bloque Rápido</span></span>', `
-            <div style="display:flex; flex-direction:column; gap:14px;">
-                <div style="background:#eff6ff; border:1.5px solid #bae6fd; border-radius:11px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                        <i data-lucide="clock" style="width:16px; height:16px; color:#008ca8; flex-shrink:0;"></i>
-                        <span style="font-size:13px; font-weight:800; color:#0f172a;">${dias[dayId]}</span>
+        const cardsHtml = courses.map(c => {
+            const cl = (CONFIG && CONFIG.courseColors && CONFIG.courseColors[c.accentColor || 'teal']) || { start: '#0b4fa3' };
+            const isSel = c.id === defaultId;
+            return `
+                <button type="button" class="h-assign-card" data-cid="${c.id}" onclick="Views.Horario.selectAssignCourse('${c.id}')" style="width:100%; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; border:1.5px solid ${isSel ? '#0b4fa3' : '#e2e8f0'}; background:${isSel ? '#eff6ff' : '#ffffff'}; box-shadow:${isSel ? '0 2px 8px rgba(11,79,163,0.12)' : 'none'}; cursor:pointer; text-align:left; transition:all 0.15s; box-sizing:border-box;">
+                    <span style="width:4px; height:32px; border-radius:4px; background:${cl.start}; flex-shrink:0;"></span>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-size:13px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">${c.asignatura}</div>
+                        <div style="font-size:11.5px; font-weight:600; color:#64748b; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.grado}${c.seccion ? ' · Sec. ' + c.seccion : ''}</div>
                     </div>
-                    <span style="font-size:12px; font-weight:800; color:#0b4fa3; background:#ffffff; border:1px solid #bae6fd; padding:3px 9px; border-radius:999px; white-space:nowrap;">${tStart} &ndash; ${tEnd}</span>
+                    <span class="h-assign-radio" style="width:20px; height:20px; border-radius:50%; border:1.5px solid ${isSel ? '#0b4fa3' : '#cbd5e1'}; background:${isSel ? '#0b4fa3' : '#ffffff'}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.15s;">
+                        ${isSel ? '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                    </span>
+                </button>
+            `;
+        }).join('');
+
+        UI.modal('<span style="display:inline-flex; align-items:center; gap:8px;"><span style="width:28px; height:28px; border-radius:9px; background:#eff6ff; color:#0b4fa3; display:grid; place-items:center;"><i data-lucide="calendar-plus" style="width:16px; height:16px;"></i></span><span>Asignar Clase</span></span>', `
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                        <span style="width:26px; height:26px; border-radius:8px; background:#eff6ff; color:#0b4fa3; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                            <i data-lucide="clock" style="width:14px; height:14px;"></i>
+                        </span>
+                        <span style="font-size:13px; font-weight:800; color:#0f172a; white-space:nowrap;">${dias[dayId]}</span>
+                    </div>
+                    <span style="font-size:12px; font-weight:800; color:#0b4fa3; background:#eff6ff; border:1px solid #bfdbfe; padding:4px 10px; border-radius:999px; white-space:nowrap;">${tStart} &ndash; ${tEnd}</span>
                 </div>
 
                 <div>
-                    <label for="assign-course-sel" style="display:block; font-size:11.5px; font-weight:800; color:#475569; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.03em;">
-                        Campo del conocimiento
-                    </label>
-                    <select id="assign-course-sel" style="width:100%; height:42px; padding:0 12px; border-radius:10px; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:13.5px; font-weight:700; outline:none; box-sizing:border-box; cursor:pointer;">
-                        ${opts}
-                    </select>
+                    <div style="font-size:11px; font-weight:800; color:#64748b; margin-bottom:7px; text-transform:uppercase; letter-spacing:0.04em;">
+                        Selecciona el curso
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:7px; max-height:240px; overflow-y:auto; padding-right:2px;">
+                        ${cardsHtml}
+                    </div>
                 </div>
 
-                <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:10px; padding-top:6px; border-top:1px solid #e2e8f0;">
-                    <button type="button" onclick="UI.closeModal()" style="height:40px; border-radius:10px; background:#ffffff; color:#1e293b; border:1.5px solid #1e293b; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                <div style="display:grid; grid-template-columns:1fr 1.35fr; gap:10px; padding-top:8px; border-top:1px solid #f1f5f9;">
+                    <button type="button" onclick="UI.closeModal()" style="height:40px; border-radius:10px; background:#ffffff; color:#475569; border:1.5px solid #cbd5e1; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
                         Cancelar
                     </button>
-                    <button type="button" onclick="Views.Horario.saveAssignment('${dayId}', ${startM}, ${endM})" style="height:40px; border-radius:10px; background:#0b4fa3; color:#ffffff; border:none; font-size:12.5px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 3px 10px rgba(0, 140, 168,0.25);">
+                    <button type="button" id="h-assign-submit-btn" onclick="Views.Horario.saveAssignment('${dayId}', ${startM}, ${endM})" style="height:40px; border-radius:10px; background:#0b4fa3; color:#ffffff; border:none; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 6px 14px rgba(11, 79, 163, 0.24);">
                         <i data-lucide="check" style="width:15px; height:15px;"></i>
-                        <span>Asignar Bloque</span>
+                        <span>Asignar clase</span>
                     </button>
                 </div>
             </div>
@@ -36542,29 +36588,32 @@ Horario: {
     },
 
     saveAssignment(dayId, startM, endM) {
-        const id = document.getElementById('assign-course-sel').value;
+        const id = this._selectedAssignCourseId;
         const c = Store.get('cursos').find(x => x.id === id);
-        if (!c) return;
+        if (!c) return UI.toast('Selecciona un curso para asignar.', 'warning');
         
         let h = c.horario || {};
+        const tStart = this.formatTime(startM).trim();
+        const tEnd = this.formatTime(endM).trim();
         if (!h[dayId]) {
-            h[dayId] = { inicio: this.formatTime(startM).trim(), fin: this.formatTime(endM).trim() };
+            h[dayId] = { inicio: tStart, fin: tEnd };
         } else {
             const day = h[dayId];
             if (!day.inicio2) {
-                day.inicio2 = this.formatTime(startM).trim();
-                day.fin2 = this.formatTime(endM).trim();
+                day.inicio2 = tStart;
+                day.fin2 = tEnd;
             } else if (!day.inicio3) {
-                day.inicio3 = this.formatTime(startM).trim();
-                day.fin3 = this.formatTime(endM).trim();
+                day.inicio3 = tStart;
+                day.fin3 = tEnd;
             } else {
                 return UI.toast('M\u00e1ximo 3 bloques por d\u00eda para este curso.', 'warning');
             }
         }
         
+        const dias = { 'L': 'Lunes', 'Ma': 'Martes', 'Mi': 'Miércoles', 'J': 'Jueves', 'V': 'Viernes' };
         Store.update('cursos', c.id, { horario: h });
         UI.closeModal();
-        UI.toast('S\u00faper. Clase insertada.', 'success');
+        UI.toast(`${c.asignatura} (${c.grado}${c.seccion ? ' ' + c.seccion : ''}) asignada el ${dias[dayId]} de ${tStart} a ${tEnd}.`, 'success');
         Router.navigate('horario');
     },
     
